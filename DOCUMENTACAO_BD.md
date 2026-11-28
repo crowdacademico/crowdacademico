@@ -1276,7 +1276,7 @@ O raciocínio de arquitetura por trás de regras que valem para o banco inteiro.
 
 ## Como conferir este inventário
 
-**Contagem do inventário** (recontada nos `.sql` em 21-11-2026; evite repetir estes números em outros documentos, eles envelhecem): **44 tabelas**, **122 policies**, **130 triggers** no `05` (124 comuns e 6 `CONSTRAINT TRIGGER`), **207 funções** (164 no `05`, 41 no `03`, 1 no `08`, 1 no `01`), **70 índices** no `02` e **154 códigos** de ERRCODE próprio (tabelas no `DOCUMENTACAO_ERRCODE.md`).
+**Contagem do inventário** (recontada nos `.sql` em 28-11-2026, depois da saída do modelo antigo da recompensa e da fase da atualização; evite repetir estes números em outros documentos, eles envelhecem): **41 tabelas**, **113 policies**, **125 triggers** no `05` (121 comuns e 4 `CONSTRAINT TRIGGER`), **209 funções** (163 no `05`, 44 no `03`, 1 no `08`, 1 no `01`), **65 índices** no `02` e **152 códigos** de ERRCODE próprio (tabelas no `DOCUMENTACAO_ERRCODE.md`).
 
 Para recontar direto do banco (no SQL Editor do Supabase ou no banco local):
 

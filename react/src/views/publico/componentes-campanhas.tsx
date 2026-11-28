@@ -7,6 +7,7 @@ import {
   rotuloStatusCampanha,
 } from '../../services/12-campanha/constants/status-campanha.constants';
 import type { CampanhaResponse } from '../../services/12-campanha/type/campanha.type';
+import { useImagemCampanha } from '../../services/12-campanha/hook/use-imagem-campanha';
 import { formatarMoeda } from '../../services/constant/util/formatacao.util';
 import { diasAteInicio, diasRestantes, duracaoEmDias, formatarData, percentualArrecadado } from './util-campanhas';
 
@@ -34,6 +35,8 @@ export function CartaoCampanha({
   seguirDesabilitado?: boolean;
   aoAlternarSeguir?: (idCampanha: number, titulo: string) => void;
 }) {
+  // Capa, ou o quadro parado do vídeo quando a campanha tem vídeo (28-11-2026); sem nenhum, o frasco.
+  const imagem = useImagemCampanha(campanha);
   const percentual = percentualArrecadado(campanha);
   const aguardandoInicio = emBreve(campanha);
   const diasAteFim = diasRestantes(campanha.dataFim);
@@ -55,10 +58,10 @@ export function CartaoCampanha({
   return (
     <article className="cartao-campanha fundo-cartao border borda-padrao rounded-xl overflow-hidden">
       <div className="cartao-campanha__capa relative flex items-center justify-center">
-        {campanha.imagemCapaUrl ? (
+        {imagem ? (
           <img
             className="cartao-campanha__imagem-capa"
-            src={campanha.imagemCapaUrl}
+            src={imagem}
             alt=""
             aria-hidden="true"
           />

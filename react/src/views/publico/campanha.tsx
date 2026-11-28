@@ -43,6 +43,7 @@ import { ModalFicha } from '../../components/crud/modal-ficha';
 import { LinkAcademicoExterno } from './links-academicos';
 import { useLinksAcademicos } from './use-links-academicos';
 import { enderecoVideoIncorporado } from '../../services/12-campanha/util/video-incorporado.util';
+import { useImagemCampanha } from '../../services/12-campanha/hook/use-imagem-campanha';
 import { ContagemRegressiva } from './contagem-regressiva';
 import { recompensaApi } from '../../services/18-recompensa/api/recompensa.api';
 import type { MuralResponse } from '../../services/18-recompensa/type/recompensa.type';
@@ -179,6 +180,8 @@ export function Campanha({ auth }: PropsPagina) {
   }, [campanha]);
 
   const videoIncorporado = enderecoVideoIncorporado(campanha?.videoApresentacaoUrl);
+  // Fundo do banner: a capa, ou o quadro parado do vídeo (28-11-2026, use-imagem-campanha.ts).
+  const imagemBanner = useImagemCampanha({ imagemCapaUrl: campanha?.imagemCapaUrl, videoApresentacaoUrl: campanha?.videoApresentacaoUrl });
   const linksPesquisador = useLinksAcademicos(auth.authFetch, campanha?.idUsuario);
   const linkPrincipal = linksPesquisador?.[0] ?? null;
   const percentual = campanha ? percentualArrecadado(campanha) : null;
@@ -223,10 +226,11 @@ export function Campanha({ auth }: PropsPagina) {
             className="campanha-detalhe__hero pt-14 pb-24 relative overflow-hidden texto-sobre-escuro superficie-escura"
             style={{ background: 'var(--cor-cianotipo-800)' }}
           >
-            {/* Capa de fundo no banner (capaNoBanner, marcada por padrão), escurecida para o texto continuar legível. */}
-            {campanha.imagemCapaUrl && campanha.capaNoBanner && (
+            {/* Capa de fundo no banner (capaNoBanner, marcada por padrão), escurecida para o texto continuar legível. Sem
+                capa, o quadro parado do vídeo faz o mesmo papel (28-11-2026); a mesma opção capaNoBanner vale para ele. */}
+            {imagemBanner && campanha.capaNoBanner && (
               <>
-                <img src={campanha.imagemCapaUrl} alt="" aria-hidden="true" className="campanha-detalhe__imagem-capa" />
+                <img src={imagemBanner} alt="" aria-hidden="true" className="campanha-detalhe__imagem-capa" />
                 <div className="campanha-detalhe__capa-sobreposicao" aria-hidden="true" />
               </>
             )}

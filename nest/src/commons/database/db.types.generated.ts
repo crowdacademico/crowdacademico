@@ -5,7 +5,6 @@
 
 import type { ColumnType } from "kysely";
 
-
 export type Generated<T> = T extends ColumnType<infer S, infer I, infer U>
   ? ColumnType<S, I | undefined, U>
   : ColumnType<T, T | undefined, T>;
@@ -48,13 +47,11 @@ export type StatusRepasse = "concluido" | "erro" | "pendente" | "processando";
 
 export type Timestamp = ColumnType<Date, Date | string, Date | string>;
 
-
 export type TipoChavePix = "aleatoria" | "cnpj" | "cpf" | "email" | "telefone";
 
 export type TipoConfiguracao = "booleano" | "decimal" | "dinheiro" | "inteiro" | "texto";
 
 export type TipoMotivoDenuncia = "campanha" | "perfil";
-
 
 export type TipoTermo = "cadastro" | "upgrade_pesquisador";
 
@@ -170,9 +167,9 @@ export interface Configuracoes {
 export interface Contribuicao {
   anonima: Generated<boolean>;
   ciencia_modelo_em: Timestamp | null;
-  desistida_em: Timestamp | null;
   cobranca_cancelada_em: Timestamp | null;
   criado_em: Generated<Timestamp>;
+  desistida_em: Timestamp | null;
   dinheiro_liberado_em: Timestamp | null;
   id_campanha: number;
   id_contribuicao: Generated<number>;
@@ -487,12 +484,12 @@ export interface TipoLink {
 }
 
 export interface Usuario {
+  anonimizado_em: Timestamp | null;
   bloqueado_ate: Timestamp | null;
   criado_em: Generated<Timestamp>;
   deletado: Generated<boolean>;
   deletado_em: Timestamp | null;
   deletado_por: number | null;
-  anonimizado_em: Timestamp | null;
   email: string;
   email_verificado: Generated<boolean>;
   google_sub: string | null;

@@ -73,14 +73,16 @@ test.describe('Área pública', () => {
   });
 
   test('vídeo do YouTube incorporado na página (RF-057)', async ({ page }) => {
-    await sql("SET session_replication_role = replica; UPDATE campanha SET video_apresentacao_url = 'https://youtu.be/dQw4w9WgXcQ' WHERE id_campanha = 7; SET session_replication_role = origin;");
+    // Campanha 26: pública, sem capa e sem vídeo no seed de 22-11-2026. A 7 ganhou capa, e o banco não deixa ter capa e
+    // vídeo juntos (CK_CAMPANHA_VIDEO_OU_IMAGEM_CAPA).
+    await sql("SET session_replication_role = replica; UPDATE campanha SET video_apresentacao_url = 'https://youtu.be/dQw4w9WgXcQ' WHERE id_campanha = 26; SET session_replication_role = origin;");
     try {
-      await page.goto('/campanha/7');
+      await page.goto('/campanha/26');
       const video = page.locator('iframe[title^="Vídeo de apresentação"]');
       await expect(video).toHaveAttribute('src', 'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ');
       await expect(video).toHaveAttribute('loading', 'lazy');
     } finally {
-      await sql("SET session_replication_role = replica; UPDATE campanha SET video_apresentacao_url = NULL WHERE id_campanha = 7; SET session_replication_role = origin;");
+      await sql("SET session_replication_role = replica; UPDATE campanha SET video_apresentacao_url = NULL WHERE id_campanha = 26; SET session_replication_role = origin;");
     }
   });
 

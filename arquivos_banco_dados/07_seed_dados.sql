@@ -1314,6 +1314,14 @@ FROM (VALUES
 ) AS v(n, chave, banner)
 JOIN arquivo a ON a.chave = v.chave
 WHERE c.id_campanha = v.n;
+-- Vídeos de apresentação: vídeos públicos do YouTube, incorporados (o vídeo continua no canal de origem, que fica com a
+-- visualização). Conferidos pelo oEmbed do YouTube em 28-11-2026, com o canal de cada um:
+--   5 (dengue)            "Dengue - A Pesquisa na Fiocruz Bahia", canal Fiocruz Bahia (youtube.com/@FiocruzBahiaIGM)
+--   6 (prótese 3D)        "#BCC132 - Próteses humanas feitas com impressora 3D: Brasil dá aula na Alemanha", canal Brasil
+--                         com Ciência (youtube.com/@BrasilcomCiência)
+--   9 (espécies invasoras) "Espécies Exóticas Invasoras: Impactos Ambientais e Noções de Manejo", canal Bora Aprender:
+--                         Meio Ambiente (youtube.com/@BoraAprenderAmbiente)
+-- Sem capa, o quadro parado do vídeo faz o papel de capa no cartão e no banner (use-imagem-campanha.ts, React).
 UPDATE campanha c
 SET video_apresentacao_url = v.url
 FROM (VALUES
