@@ -104,7 +104,7 @@ O sistema não conhece o Asaas: conhece três "tomadas" (ports, em `nest/src/23-
 
 Decidido em 16-11-2026 (Lucas). Arquivos: `react/src/views/publico/modal-apoiar.tsx`, `painel-pix.tsx`, `apoio-confirmado.tsx` e `apoio-em-andamento.ts`.
 
-1. Na página da campanha, **Apoiar esta pesquisa** (ou "Apoiar com R$ X", na aba Recompensas) abre o modal **Apoiar**. A pessoa escolhe o valor, vê as recompensas que ele alcança (só para ver: ninguém escolhe, RF-105), a tarifa estimada e o total. **Formas de pagamento (heurísticas de Nielsen):** o que a pessoa não pode resolver some: na campanha Tudo ou Nada só aparece o Pix, com uma caixa explicando por quê (o valor pode precisar voltar inteiro, e só o Pix volta sozinho); meio desligado pela plataforma não aparece. O que ela pode resolver aparece apagado, com o caminho: sem conta, cartão e boleto ficam com "Requer conta" e o link para entrar. A ciência do modelo flexível (RF-041) e o aceite dos Termos também ficam no modal.
+1. Na página da campanha, **Apoiar esta pesquisa** (ou "Apoiar e entrar no mural", no cartão do Mural dos apoiadores) abre o modal **Apoiar**. A pessoa escolhe o valor e vê se ele alcança o mínimo do **Mural dos apoiadores** (RF-103 a RF-105, desde 22-11-2026; antes eram recompensas por tipo), a tarifa estimada e o total. **Formas de pagamento (heurísticas de Nielsen):** o que a pessoa não pode resolver some: na campanha Tudo ou Nada só aparece o Pix, com uma caixa explicando por quê (o valor pode precisar voltar inteiro, e só o Pix volta sozinho); meio desligado pela plataforma não aparece. O que ela pode resolver aparece apagado, com o caminho: sem conta, cartão e boleto ficam com "Requer conta" e o link para entrar. A ciência do modelo flexível (RF-041) e o aceite dos Termos também ficam no modal.
 2. **Pix:** "Gerar Pix" cria a contribuição e o **QR aparece no próprio modal** (`PainelPix`): imagem, "copia e cola", contagem até expirar (RF-085) e, como alternativa, a mesma cobrança na página do Asaas. A situação é consultada a cada 15 s, e o modal vira "Obrigado pelo apoio!" quando o aviso do Asaas confirma.
 3. **Cartão e boleto:** "Ir para o pagamento" cria a contribuição e leva a pessoa à página do Asaas (o cartão é digitado lá; o sistema nunca vê o número). Antes de sair, o endereço da página vira `/apoio-confirmado`, para o "voltar" do navegador cair no acompanhamento. Com `ASAAS_URL_RETORNO` preenchida no Nest, o Asaas devolve a pessoa a essa tela sozinho (só com o domínio cadastrado na conta do Asaas; vazia em desenvolvimento, ver `asaas.config.ts`).
 4. **`/apoio-confirmado`** mostra o apoio em andamento desta aba: o mesmo QR do Pix (depois de fechar o modal ou dar F5), ou a situação do cartão e do boleto. O apoio fica guardado na aba (sessionStorage), com o token que deixa quem apoiou sem conta consultar a própria contribuição; o token nunca vai na URL.
@@ -118,6 +118,8 @@ Decidido em 16-11-2026 (Lucas). Arquivos: `react/src/views/publico/modal-apoiar.
 ---
 
 ## 3. Meios de pagamento
+
+**O TCC final só tem Pix e cartão de crédito** (Resumo, Seção 3.3.2, RS-04 e RF-079 a RF-081). O boleto continua no código, com o fluxo inteiro, mas nasce desligado e não deve ser ligado antes da banca. A coluna dele fica abaixo para quem for mexer no código.
 
 | | Pix | Cartão de crédito | Boleto |
 |---|---|---|---|
@@ -237,7 +239,7 @@ Alguém devolve pelo painel do provedor e registra em **Reembolsos Manuais** com
 - **Onde:** "Desistir do apoio" na Minha Conta, aba Financeiro (`POST /contribuicao/:id/desistir`). Quem apoiou sem conta desiste pelo suporte, com o protocolo (o aviso está na tela de confirmação do apoio).
 - **Fundamento legal:** Código de Defesa do Consumidor (Lei 8.078/1990), art. 49: "O consumidor pode desistir do contrato, no prazo de 7 dias a contar de sua assinatura ou do ato de recebimento do produto ou serviço, sempre que a contratação de fornecimento de produtos e serviços ocorrer fora do estabelecimento comercial".
 - **Por que a regra do Catarse saiu (decisão do Lucas, 14-11-2026):** a regra estudada em 24-10-2026 (campanha ainda arrecadando, pelo menos 2 dias úteis até o fim e sem derrubar o financiamento) podia negar uma desistência que o CDC garante nos 7 dias. Vale só o prazo do CDC.
-- **Falta:** o texto do Termo de Uso sobre a desistência, que o Administrador escreve numa versão nova pelo painel (`PENDENCIAS e correcoes.md`).
+- **Falta:** o texto do Termo de Uso sobre a desistência, que o Administrador escreve numa versão nova pelo painel (`informacoes/.PENDENCIAS e correcoes.md`).
 
 ---
 
@@ -330,4 +332,4 @@ Tabela `configuracoes`, editáveis no painel, grupo "Pagamentos".
 - **O ambiente de testes não devolve Pix de pagador inventado.** O Pix pago pelo botão "Confirmar pagamento" vem de um pagador fictício, e o banco simulado recusa a devolução ("O tipo desta transação não permite que ela seja estornada"). O sistema trata como qualquer devolução que não sai: tenta de novo e, esgotadas as tentativas, manda para reembolso manual.
 - **Túnel no computador.** Enquanto o Nest roda no computador, o provedor só alcança o webhook por um túnel (`npm run tunel`, com endereço fixo do ngrok). Depois do deploy o sistema tem endereço próprio e o túnel deixa de existir.
 - **Tarifas do provedor mudam.** Os valores atuais (Pix recebido R$ 0,99 em promoção até 17-01-2027, depois R$ 1,99; transferência Pix R$ 2,00) vêm da conta. A tarifa de receber se corrige sozinha; `taxa_minima_repasse` precisa ser revista no painel se a tarifa de transferência mudar.
-- O que ainda está em aberto no dinheiro fica no `PENDENCIAS e correcoes.md`, seção de Pagamento.
+- O que ainda está em aberto no dinheiro fica no `informacoes/.PENDENCIAS e correcoes.md`, seção de Pagamento.

@@ -3,25 +3,30 @@ import type { ColunaEditavel } from './tabela-editavel';
 import { formatarData } from '../../../services/constant/util/formatacao.util';
 import type { MarcoCronogramaResponse } from '../../../services/14-marco-cronograma/type/marco-cronograma.type';
 import { dataLocal, inicioDoDia } from '../../../services/12-campanha/util/prazo-campanha.util';
+import { useRegrasCampanha } from '../../../services/12-campanha/hook/use-regras-campanha';
 
-// Marcos do cronograma de uma campanha (título e data prevista), com edição na linha. Usada pelo painel de
-// Orçamento e Cronograma (views/12-campanha/painel-orcamento-cronograma.tsx), que busca e salva.
+// Marcos do cronograma de uma campanha (título, descrição opcional e data prevista, RF-044), com edição na linha.
+// Usada pelo painel de Orçamento e Cronograma (views/12-campanha/painel-orcamento-cronograma.tsx), que busca e salva.
 
 export interface DadosMarco {
   titulo: string;
+  descricao?: string;
   dataPrevista: string;
 }
 
 interface FormMarco {
   titulo: string;
+  descricao: string;
   dataPrevista: string;
 }
 
-const FORM_VAZIO: FormMarco = { titulo: '', dataPrevista: '' };
+const FORM_VAZIO: FormMarco = { titulo: '', descricao: '', dataPrevista: '' };
 
-
+// Descrição vazia vai como ausente: o Nest grava NULL (e, ao editar, apaga a descrição antiga), como no orçamento.
 const paraDados = (form: FormMarco): DadosMarco | null =>
-  form.titulo && form.dataPrevista ? { titulo: form.titulo, dataPrevista: inicioDoDia(form.dataPrevista) } : null;
+  form.titulo && form.dataPrevista
+    ? { titulo: form.titulo, descricao: form.descricao.trim() || undefined, dataPrevista: inicioDoDia(form.dataPrevista) }
+    : null;
 
 interface TabelaMarcosCronogramaProps {
   marcos: MarcoCronogramaResponse[];
@@ -45,12 +50,31 @@ export function TabelaMarcosCronograma({
   aoSalvar,
   aoExcluir,
 }: TabelaMarcosCronogramaProps) {
+  // Limite da descrição lido de Parâmetros (limite_caracteres_descricao_marco); quem barra de verdade é o banco
+  // (fn_valida_limite_texto_livre). O maxLength só evita a pessoa descobrir o limite num erro depois.
+  const { limiteDescricaoMarco } = useRegrasCampanha();
+
   const colunas: ColunaEditavel<MarcoCronogramaResponse, FormMarco>[] = [
     {
       rotulo: 'Título',
       exibir: (marco) => marco.titulo,
       campo: (form, mudar) => (
         <input type="text" aria-label="Título do marco" placeholder="Ex.: Coleta das amostras" value={form.titulo} onChange={(evento) => mudar({ titulo: evento.target.value })} className="input-padrao" />
+      ),
+    },
+    {
+      rotulo: 'Descrição (opcional)',
+      exibir: (marco) => marco.descricao ?? '',
+      campo: (form, mudar) => (
+        <input
+          type="text"
+          aria-label="Descrição do marco (opcional)"
+          placeholder="Ex.: Envio dos filtros para análise por PCR"
+          value={form.descricao}
+          maxLength={limiteDescricaoMarco}
+          onChange={(evento) => mudar({ descricao: evento.target.value })}
+          className="input-padrao"
+        />
       ),
     },
     {
@@ -77,7 +101,7 @@ export function TabelaMarcosCronograma({
         chave={(marco) => marco.idMarco}
         colunas={colunas}
         formVazio={FORM_VAZIO}
-        paraForm={(marco) => ({ titulo: marco.titulo, dataPrevista: dataLocal(marco.dataPrevista) })}
+        paraForm={(marco) => ({ titulo: marco.titulo, descricao: marco.descricao ?? '', dataPrevista: dataLocal(marco.dataPrevista) })}
         podeEditar={podeEditar}
         minimoLinhas={minimoMarcos}
         aoAdicionar={(form) => {

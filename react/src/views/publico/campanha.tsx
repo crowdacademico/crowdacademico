@@ -68,6 +68,9 @@ export function Campanha({ auth }: PropsPagina) {
   const [campanha, setCampanha] = useState<CampanhaResponse | null>(null);
   const [orcamentos, setOrcamentos] = useState<EstadoSecundario<OrcamentoCampanhaResponse>>(VAZIO);
   const [marcos, setMarcos] = useState<EstadoSecundario<MarcoCronogramaResponse>>(VAZIO);
+  // O "agora" do cronograma (marco que já chegou ou ainda não), lido uma vez ao abrir a página, como na
+  // contagem-regressiva.tsx: o React não aceita Date.now() direto na renderização (regra de pureza).
+  const [agora] = useState(() => Date.now());
   const [mural, setMural] = useState<{ dados: MuralResponse | null; erro: boolean }>({ dados: null, erro: false });
   const [atualizacoes, setAtualizacoes] = useState<EstadoSecundario<AtualizacaoCampanhaResponse>>(VAZIO);
   const [comentarios, setComentarios] = useState<EstadoSecundario<ComentarioResponse>>(VAZIO);
@@ -434,15 +437,23 @@ export function Campanha({ auth }: PropsPagina) {
                       <ol className="linha-do-tempo">
                         {marcos.dados
                           .sort((a, b) => a.ordem - b.ordem)
-                          .map((marco) => (
-                            <li className="linha-do-tempo__marco" key={marco.idMarco}>
-                              <p className="rotulo-leitura texto-marca">{formatarData(marco.dataPrevista)}</p>
-                              {/* Só a data tem destaque (23-11-2026); título em texto normal e descrição menor e mais
-                                  clara, no tamanho do Orçamento. */}
-                              <h3 className="paragrafo font-medium texto-forte mt-1">{marco.titulo}</h3>
-                              {marco.descricao && <p className="legenda texto-fraco mt-1 whitespace-pre-wrap">{marco.descricao}</p>}
-                            </li>
-                          ))}
+                          .map((marco) => {
+                            // Data prevista que ainda não chegou: bolinha e traço cinza (padrão do Experiment.com).
+                            // A data prevista é o início do dia, então o marco "chega" à meia-noite daquele dia.
+                            const futuro = new Date(marco.dataPrevista).getTime() > agora;
+                            return (
+                              <li className={'linha-do-tempo__marco' + (futuro ? ' linha-do-tempo__marco--futuro' : '')} key={marco.idMarco}>
+                                {/* Só a data tem destaque (23-11-2026, 28-11-2026); título e descrição no tamanho do texto
+                                    do Orçamento, o título escuro e a descrição clara. */}
+                                <p className="rotulo-leitura texto-marca">
+                                  {formatarData(marco.dataPrevista)}
+                                  <span className="sr-only">{futuro ? ', data ainda não chegou' : ', data já alcançada'}</span>
+                                </p>
+                                <h3 className="paragrafo texto-forte mt-1">{marco.titulo}</h3>
+                                {marco.descricao && <p className="paragrafo texto-fraco mt-1 whitespace-pre-wrap">{marco.descricao}</p>}
+                              </li>
+                            );
+                          })}
                       </ol>
                     )}
                   </section>

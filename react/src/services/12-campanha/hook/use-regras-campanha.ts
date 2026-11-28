@@ -15,6 +15,8 @@ export interface RegrasCampanha {
   minimoMarcosCronograma: number;
   // Máximo de caracteres da descrição da campanha (RF-076).
   limiteDescricao: number;
+  // Máximo de caracteres da descrição opcional de um marco do cronograma (RF-044 e RF-076).
+  limiteDescricaoMarco: number;
   // Máximo de caracteres de um comentário (RF-096).
   limiteComentario: number;
 }
@@ -29,6 +31,7 @@ export function useRegrasCampanha(): RegrasCampanha {
     minimoItensOrcamento: numero('orcamento_min_itens', 1),
     minimoMarcosCronograma: numero('cronograma_min_marcos', 3),
     limiteDescricao: numero('limite_caracteres_descricao_campanha', 5000),
+    limiteDescricaoMarco: numero('limite_caracteres_descricao_marco', 300),
     limiteComentario: numero('limite_caracteres_comentario', 500),
   };
 }

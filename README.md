@@ -85,7 +85,7 @@ crowdacademico/                          (repo único na Organization)
 │       ├── 15-atualizacao-campanha/      (+ arquivo_atualizacao)
 │       ├── 16-seguir/                (seguir_campanha; seguir_pesquisador entra aqui)
 │       ├── 17-comentario/
-│       ├── 18-recompensa/                (+ contribuicao_recompensa, arquivo_recompensa, link_recompensa)
+│       ├── 18-recompensa/                (o Mural dos apoiadores, uma recompensa por campanha)
 │       ├── 19-denuncia/
 │       ├── 20-solicitacao-encerramento/
 │       ├── 21-historico-rejeicao/

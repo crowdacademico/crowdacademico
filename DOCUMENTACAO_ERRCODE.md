@@ -36,8 +36,7 @@ Nenhuma faixa colide com os SQLSTATE nativos do Postgres já tratados em `postgr
 
 | Código | Função | Tabela | Mensagem |
 |---|---|---|---|
-| 90001 | `trg_valida_contribuicao_recompensa` | `contribuicao_recompensa` | A recompensa não pertence à campanha da contribuição |
-| 90002 | `trg_valida_escopo_tipolink` | `link_academico` / `link_atualizacao` / `link_recompensa` | Este tipo de link não pode ser usado no perfil do pesquisador / em atualização de campanha / em recompensa |
+| 90002 | `trg_valida_escopo_tipolink` | `link_academico` / `link_atualizacao` | Este tipo de link não pode ser usado no perfil do pesquisador / em atualização de campanha |
 | 90003 | `fn_valida_limite_texto_livre` | `denuncia`, `campanha`, `atualizacao_campanha`, `solicitacao_encerramento`, `recompensa`, `orcamento_campanha`, `marco_cronograma` (genérica via `TG_ARGV`) | Campo excede o limite de caracteres configurado (só quando o texto muda; a mensagem não cita o nome da chave) |
 | 90004 | `fn_valida_area_conhecimento_nivel2` | `campanha` | Área de conhecimento precisa ser nível 2 (não a grande área raiz) |
 | 90005 | `trg_valida_tipo_motivo_denuncia` | `denuncia` | Motivo selecionado não é válido para denúncia de campanha |
@@ -57,10 +56,10 @@ Nenhuma faixa colide com os SQLSTATE nativos do Postgres já tratados em `postgr
 | 90019 | `fn_valida_pares_min_max_configuracoes` | `configuracoes` | O mínimo de um par (prazo, orçamento, cronograma, tamanho de arquivo) não pode ser maior que o máximo (constraint trigger, roda no `COMMIT`). Leva `dados` no corpo: `chaveMinimo`, `valorMinimo`, `chaveMaximo`, `valorMaximo` |
 | 90020 | `suspender_usuario` / `suspender_pesquisador` | `usuario` / `perfil_pesquisador` | Motivo da suspensão é obrigatório |
 | 90021 | `criar_campanha_para_outro` | `campanha` | O usuário escolhido não é um pesquisador ativo |
-| 90022 | `fn_valida_posse_imagem_perfil` / `fn_valida_posse_imagem_capa_campanha` / `fn_valida_posse_anexo` | `usuario` / `campanha` / `arquivo_atualizacao`, `arquivo_recompensa` | O arquivo escolhido (foto, capa ou anexo) não existe mais ou foi removido (a capa também precisa ser imagem) |
+| 90022 | `fn_valida_posse_imagem_perfil` / `fn_valida_posse_imagem_capa_campanha` / `fn_valida_posse_anexo` | `usuario` / `campanha` / `arquivo_atualizacao` | O arquivo escolhido (foto, capa ou anexo) não existe mais ou foi removido (a capa também precisa ser imagem) |
 | 90023 | `suspender_usuario` / `suspender_papel_usuario` / `suspender_pesquisador` | `usuario` / `usuario_papel` / `perfil_pesquisador` | A data final da suspensão precisa estar no futuro |
-| 90024 | `trg_valida_escopo_tipolink` | `link_academico` / `link_atualizacao` / `link_recompensa` | O endereço do link não é de nenhum dos domínios do tipo (ex.: Lattes fora de lattes.cnpq.br), RF-022 |
-| 90025 | `trg_valida_escopo_tipolink` | `link_academico` / `link_atualizacao` / `link_recompensa` | O link não segue o formato (`regex`) do tipo |
+| 90024 | `trg_valida_escopo_tipolink` | `link_academico` / `link_atualizacao` | O endereço do link não é de nenhum dos domínios do tipo (ex.: Lattes fora de lattes.cnpq.br), RF-022 |
+| 90025 | `trg_valida_escopo_tipolink` | `link_academico` / `link_atualizacao` | O link não segue o formato (`regex`) do tipo |
 | 90026 | `fn_valida_denuncia_alvo` | `denuncia` | O perfil denunciado não é de um pesquisador |
 | 90027 | `encerrar_campanha_por_denuncia` | `denuncia`, `campanha` | Justificativa obrigatória para encerrar campanha por moderação |
 | 90028 | `fn_valida_solicitacao_encerramento`, `encerrar_campanha_sem_contribuicao` | `solicitacao_encerramento` | Justificativa obrigatória para encerrar a campanha antes do prazo |
@@ -85,7 +84,6 @@ Nenhuma faixa colide com os SQLSTATE nativos do Postgres já tratados em `postgr
 
 | Código | Função | Tabela | Mensagem |
 |---|---|---|---|
-| 91001 | `trg_valida_contribuicao_recompensa` | `contribuicao_recompensa` | Estoque insuficiente para a recompensa |
 | 91002 | `fn_valida_limite_link_academico` | `link_academico` | Limite de links acadêmicos por perfil atingido |
 | 91003 | `fn_valida_repasse_all_or_nothing` | `repasse` | Repasse bloqueado: meta financeira não atingida (all-or-nothing) |
 | 91004 | `fn_congela_regras_campanha` | `campanha` | Meta financeira congelada após aprovação |
@@ -113,7 +111,7 @@ Nenhuma faixa colide com os SQLSTATE nativos do Postgres já tratados em `postgr
 | 91026 | `fn_valida_transicao_campanha` | `campanha` | Prazo para reenviar a campanha rejeitada já venceu |
 | 91027 | `fn_congela_regras_campanha` / `fn_congela_orcamento_campanha` / `fn_congela_marco_cronograma` | `campanha` / `orcamento_campanha` / `marco_cronograma` | Campanha rejeitada sem reenvios restantes é somente leitura |
 | 91028 | `fn_exige_historico_rejeicao` | `campanha` | Rejeição sem registro em `historico_rejeicao` na mesma transação (constraint trigger, roda no `COMMIT`) |
-| 91029 | `fn_valida_posse_imagem_perfil` / `fn_valida_posse_imagem_capa_campanha` / `fn_valida_posse_anexo` | `usuario` / `campanha` / `arquivo_atualizacao`, `arquivo_recompensa` | O arquivo escolhido (foto, capa ou anexo) já está em uso em outro lugar |
+| 91029 | `fn_valida_posse_imagem_perfil` / `fn_valida_posse_imagem_capa_campanha` / `fn_valida_posse_anexo` | `usuario` / `campanha` / `arquivo_atualizacao` | O arquivo escolhido (foto, capa ou anexo) já está em uso em outro lugar |
 | 91030 | `suspender_usuario` / `suspender_papel_usuario` / `excluir_conta_usuario` / `fn_protege_ultimo_admin` | `usuario` / `usuario_papel` | Não é possível suspender, excluir ou tirar o papel do último administrador ativo do sistema |
 | 91031 | `excluir_conta_usuario` | `usuario` | Não é possível excluir a conta enquanto houver campanha ativa |
 | 91032 | `fn_protege_termo_aceito` | `termos_de_uso` | Versão do Termo já aceita não pode ser excluída, RF-095 |
@@ -178,7 +176,7 @@ Nenhuma faixa colide com os SQLSTATE nativos do Postgres já tratados em `postgr
 | 92022 | `suspender_papel_usuario` | `usuario_papel` | Sem permissão para suspender papel de usuário |
 | 92023 | `revogar_suspensao_papel_usuario` | `usuario_papel` | Sem permissão para revogar suspensão de papel de usuário |
 | 92024 | `alterar_perfil_pesquisador_de_outro` | `perfil_pesquisador` | Sem permissão para alterar perfil de pesquisador de outro usuário |
-| 92025 | `fn_valida_posse_imagem_perfil` / `fn_valida_posse_imagem_capa_campanha` / `fn_valida_posse_anexo` | `usuario` / `campanha` / `arquivo_atualizacao`, `arquivo_recompensa` | Só é possível usar como foto, como capa ou anexar um arquivo que você mesmo enviou |
+| 92025 | `fn_valida_posse_imagem_perfil` / `fn_valida_posse_imagem_capa_campanha` / `fn_valida_posse_anexo` | `usuario` / `campanha` / `arquivo_atualizacao` | Só é possível usar como foto, como capa ou anexar um arquivo que você mesmo enviou |
 | 92026 | `trg_valida_escopo_tipolink` | `link_academico` | Só pesquisador tem links acadêmicos |
 | 92027 | `suspender_usuario` | `usuario` | Ninguém suspende a própria conta |
 | 92029 | `fn_valida_denuncia_alvo` | `denuncia` | Não é possível denunciar a própria campanha nem o próprio perfil |

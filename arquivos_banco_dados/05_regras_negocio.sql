@@ -6738,7 +6738,7 @@ $$;
 -- Bloco:      [05-L]
 -- Regra:      Apaga (deixa vazio) o IP do aceite de contribuição mais velho que
 --             configuracoes.ip_aceite_contribuicao_retencao_dias (1825, 5 anos; 0 = guardar para sempre), o prazo
---             que o Termo de Uso promete (item 5.4). O resto do aceite (termo, data) continua: só o IP sai.
+--             que o Termo de Uso promete (item 5.9). O resto do aceite (termo, data) continua: só o IP sai.
 --             SECURITY DEFINER (app_nestjs não tem UPDATE na tabela), chamada pelo job diário do Nest. Retorna
 --             quantos IPs foram apagados.
 -- ----------------------------------------------------------------------------

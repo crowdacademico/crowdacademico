@@ -473,56 +473,79 @@ INSERT INTO motivo_denuncia (descricao, tipo) VALUES
 -- `tipo` explícito em toda linha abaixo: o sistema sempre tem 1 versão vigente de cada termo, o da conta
 -- ('cadastro', que cobre também as contribuições) e o de pesquisador ('upgrade_pesquisador'), cada um com a
 -- sua PRÓPRIA versão/histórico.
--- v2 da conta: em relação à v1, o item 5.4 diz que o IP de onde a contribuição foi feita é registrado (inclusive na
+-- v2 da conta: em relação à v1, o item 5.9 diz que o IP de onde a contribuição foi feita é registrado (inclusive na
 -- anônima) e guardado por 5 anos (configuracoes.ip_aceite_contribuicao_retencao_dias). Versão nova, não edição da
 -- v1: versão já aceita não se altera, e toda conta aceita a v2 no próximo login.
+-- Revista em 28-11-2026 contra o TCC entregue à banca (decisão do Lucas, que recria o banco do zero; não vai para o
+-- ATUALIZAR): situação atual da plataforma, projeto acadêmico e pagamentos em ambiente de testes (1.2); e-mail não
+-- confirmado (2.2, RF-003 e RF-008); meios de pagamento (5.2, RF-079 e RF-080); limitações da contribuição sem conta
+-- (5.7, RF-014); consentimento para os e-mails (6, RF-014); comentários sem exibição pública (7.2); LGPD com
+-- responsável, dados, o que é público, compartilhamento e armazenamento no navegador (9, art. 9 da LGPD); exclusão
+-- com carência (10, RF-016). Continuam as frases que a suíte 35 confere (IP e 5 anos) e o nome da versão.
 INSERT INTO termos_de_uso (id_termo, tipo, versao, conteudo, ativo, criado_em) VALUES
 (3, 'cadastro', 'v2-2026-10-03', 'TERMOS DE USO E POLÍTICA DE PRIVACIDADE - CROWDACADÊMICO
 
-Estes Termos valem para a conta e para todas as contribuições feitas na plataforma. O aceite é registrado no cadastro e novamente a cada contribuição, com a versão vigente naquele momento.
+Estes Termos valem para a conta e para todas as contribuições feitas na plataforma. O aceite é registrado no cadastro e novamente a cada contribuição, com a versão vigente naquele momento. Não existe termo separado para contribuições.
 
-1. OBJETO
-O CrowdAcadêmico é uma plataforma de financiamento coletivo (crowdfunding) dedicada exclusivamente a projetos de pesquisa científica e tecnológica brasileira. Estes Termos regem o uso da plataforma por pesquisadores, apoiadores e demais usuários, cadastrados ou não.
+1. OBJETO E SITUAÇÃO ATUAL DA PLATAFORMA
+1.1. O CrowdAcadêmico é uma plataforma de financiamento coletivo (crowdfunding) dedicada exclusivamente a projetos de pesquisa científica e tecnológica brasileira. Estes Termos regem o uso da plataforma por pesquisadores, apoiadores e demais usuários, cadastrados ou não.
+1.2. O CrowdAcadêmico é um projeto acadêmico, desenvolvido como Trabalho de Conclusão de Curso no Instituto Federal de São Paulo (IFSP), câmpus Birigui. Nesta fase, os pagamentos usam o ambiente de testes do provedor de pagamento: nenhuma contribuição movimenta dinheiro real. A operação com dinheiro real depende de uma nova versão destes Termos.
 
 2. CADASTRO E CONTA
-O cadastro exige informações verdadeiras, completas e atualizadas. Cada pessoa pode manter apenas uma conta ativa. O usuário é responsável por manter a confidencialidade de sua senha e por toda atividade realizada em sua conta.
+2.1. O cadastro é gratuito e exige informações verdadeiras, completas e atualizadas. Cada pessoa pode manter apenas uma conta ativa. O usuário é responsável por manter a confidencialidade de sua senha e por toda atividade realizada em sua conta.
+2.2. Confirmação do e-mail. Depois do cadastro, a plataforma envia um link para confirmar o e-mail. Enquanto o e-mail não for confirmado, o usuário acessa a plataforma e pode contribuir, mas não pode solicitar o perfil de pesquisador, enviar campanha para aprovação nem comentar. Até a confirmação, o e-mail pode ser corrigido pela área Minha Conta; depois dela, só o suporte o altera, mediante análise.
+2.3. Entrada com o Google. Quem escolhe entrar com a conta Google autoriza a plataforma a receber do Google apenas o nome, o e-mail e a confirmação de que o e-mail é verificado.
+2.4. Segurança. Depois de várias tentativas de entrada com a senha errada, a conta fica bloqueada por um tempo. O usuário pode consultar os acessos à sua conta e encerrar as sessões abertas pela área Minha Conta.
 
 3. PERFIL DE PESQUISADOR
-Para submeter e gerenciar campanhas, o usuário deve solicitar o upgrade para perfil de pesquisador, que tem termo próprio, aceito no momento do upgrade.
+Para submeter e gerenciar campanhas, o usuário solicita o upgrade para perfil de pesquisador, sem criar outra conta. O perfil de pesquisador tem termo próprio, o Termo de Pesquisador, aceito no momento do upgrade.
 
-4. CAMPANHAS E REPASSE
-4.1. Toda campanha passa por aprovação administrativa antes de ficar visível ao público. O CrowdAcadêmico não garante o sucesso de nenhuma campanha nem se responsabiliza pelo uso dos recursos arrecadados após o repasse ao pesquisador responsável.
+4. CAMPANHAS, CURADORIA E REPASSE
+4.1. Curadoria. Toda campanha passa pela análise da curadoria antes de ficar visível ao público, que confere a coerência entre a proposta, o orçamento e o prazo. O CrowdAcadêmico não garante o sucesso de nenhuma campanha nem se responsabiliza pelo uso dos recursos arrecadados após o repasse ao pesquisador responsável.
 4.2. Taxa da plataforma. Do valor arrecadado, a plataforma retém a taxa vigente na aprovação da campanha, nunca menor que o valor mínimo por repasse informado na página de Transparência. A taxa de uma campanha não muda depois da aprovação.
 4.3. Carência. O repasse ao pesquisador só é feito depois de um prazo de carência contado do encerramento da campanha, para cobrir devoluções, desistências e contestações de pagamento. O que for devolvido nesse prazo sai do valor repassado. Depois do repasse, eventual ressarcimento é de responsabilidade do pesquisador.
+4.4. Encerramento antes do prazo. O pesquisador pode pedir o encerramento antecipado de uma campanha, com justificativa. Se a campanha já tiver contribuições, o encerramento depende da aprovação da administração, e os apoiadores identificados são avisados por e-mail se o valor será repassado ou devolvido.
 
 5. CONTRIBUIÇÕES
 5.1. Natureza. A contribuição é voluntária e destinada ao financiamento do projeto de pesquisa descrito na campanha. O CrowdAcadêmico atua como intermediário entre apoiador e pesquisador, não é parte na relação de pesquisa e não garante os resultados científicos do projeto apoiado.
-5.2. Modelo de arrecadação. O modelo da campanha é informado na página antes da contribuição. No modelo tudo ou nada, o valor só é repassado ao pesquisador se a meta for atingida até o fim do prazo; caso contrário, é devolvido. No modelo flexível, o valor é cobrado na confirmação do pagamento e repassado ao pesquisador no encerramento da campanha, mesmo que a meta não seja atingida, e o apoiador confirma ciência disso antes de contribuir.
-5.3. Tarifas. A tarifa do meio de pagamento (Pix ou cartão) é cobrada pelo provedor de pagamento e paga pelo apoiador, por cima do valor da contribuição. A tarifa não entra no valor arrecadado e não é devolvida em nenhum caso, porque fica com o provedor.
-5.4. Desistência. Em até 7 (sete) dias contados da contribuição, o apoiador pode desistir dela e receber de volta o valor contribuído, pelo mesmo meio de pagamento, conforme o art. 49 do Código de Defesa do Consumidor. Quem contribuiu com conta desiste pela área Minha Conta; quem contribuiu sem conta, pelo suporte, informando o protocolo da contribuição. A desistência não altera o resultado da campanha: uma campanha encerrada como bem-sucedida continua bem-sucedida, e o valor devolvido sai do repasse ao pesquisador.
-5.5. Outras devoluções. A contribuição também é devolvida quando a campanha tudo ou nada não atinge a meta e quando a campanha é encerrada por moderação. Fora desses casos e do prazo do item 5.4, a contribuição é definitiva a partir da confirmação do pagamento.
-5.6. Recompensa. A recompensa é simbólica, sem entrega: o nome e a foto do apoiador no Mural dos apoiadores da campanha, quando o pesquisador o oferece. Entra no mural quem soma, nas suas contribuições à campanha, o valor mínimo definido pelo pesquisador. Quem contribuiu de forma anônima ou sem conta aparece como anônimo. Quem desiste da contribuição deixa de contar para o mural; a devolução porque a campanha não atingiu a meta ou foi cancelada não tira ninguém do mural.
-5.7. Aceite por contribuição. A cada contribuição, o apoiador confirma estes Termos e as regras do modelo da campanha. A plataforma registra a data, a hora, a versão destes Termos vigente naquele momento, o identificador da transação e o endereço IP de onde a contribuição foi feita (inclusive na contribuição anônima), para fins de auditoria e de defesa em eventual contestação do pagamento. O endereço IP é guardado por 5 (cinco) anos, o prazo para reclamações de consumo (Código de Defesa do Consumidor, art. 27), e depois é apagado; os demais registros da contribuição seguem o item 5.8. A versão registrada é a que se aplica àquela contribuição, mesmo que uma versão nova seja publicada depois.
-5.8. Dados de pagamento. Os dados de pagamento são processados pelo meio de pagamento escolhido (Pix ou cartão). A plataforma guarda o registro da contribuição e do aceite pelo prazo exigido em lei, mesmo que a conta seja encerrada.
+5.2. Meios de pagamento. O Pix é aceito em todas as campanhas, com ou sem conta. O cartão de crédito é aceito só nas campanhas flexíveis, só para quem entrou na conta, à vista e entre os valores mínimo e máximo informados na tela. Toda contribuição respeita o valor mínimo informado na tela. Os dados do cartão são digitados apenas na página do provedor de pagamento e nunca passam pela plataforma. O código Pix vale pelo prazo mostrado na tela; se não for pago nesse prazo, expira sem nenhuma cobrança. A contribuição só conta para a campanha depois que o provedor confirma o pagamento.
+5.3. Modelo de arrecadação. O modelo da campanha é informado na página antes da contribuição. No modelo tudo ou nada, o valor só é repassado ao pesquisador se a meta for atingida até o fim do prazo; caso contrário, é devolvido automaticamente, e os códigos Pix ainda não pagos expiram sem cobrança. No modelo flexível, o valor é cobrado na confirmação do pagamento e repassado ao pesquisador no encerramento da campanha, mesmo que a meta não seja atingida, e o apoiador confirma ciência disso antes de contribuir. Pagamento confirmado depois do encerramento segue o mesmo destino das demais contribuições da campanha.
+5.4. Tarifas. A tarifa do meio de pagamento (Pix ou cartão) é cobrada pelo provedor de pagamento e paga pelo apoiador, por cima do valor da contribuição, e aparece antes da confirmação. A tarifa não entra no valor arrecadado. Nas devoluções, volta ao apoiador o valor da contribuição; a tarifa fica com o provedor, que já a cobrou, e só volta se o próprio provedor a devolver.
+5.5. Desistência. Em até 7 (sete) dias contados da contribuição, o apoiador pode desistir dela e receber de volta o valor contribuído, pelo mesmo meio de pagamento, conforme o art. 49 do Código de Defesa do Consumidor. Quem contribuiu com conta desiste pela área Minha Conta; quem contribuiu sem conta, pelo suporte, informando o protocolo da contribuição. A desistência não altera o resultado da campanha: uma campanha encerrada como bem-sucedida continua bem-sucedida, e o valor devolvido sai do repasse ao pesquisador.
+5.6. Outras devoluções. A contribuição também é devolvida quando a campanha tudo ou nada não atinge a meta (inclusive quando é encerrada antes do prazo sem a meta) e quando a campanha é encerrada por moderação, em qualquer modelo, inclusive no flexível. Fora desses casos e do prazo do item 5.5, a contribuição é definitiva a partir da confirmação do pagamento: no modelo flexível, não há reembolso depois do processamento do pagamento. Se a devolução automática não for possível, a administração a conclui manualmente.
+5.7. Contribuição sem conta. Quem contribui sem conta só pode usar o Pix e não informa nenhum dado de identificação à plataforma: os dados que o provedor de pagamento pede ao pagador ficam com o provedor. Por isso, a contribuição sem conta aparece como anônima, não entra em nenhum histórico, não recebe avisos por e-mail (nem do resultado da campanha, nem da devolução) e só pode ser acompanhada pelo código que a plataforma gera no momento da contribuição e guarda no navegador. A desistência, nesse caso, depende do protocolo da contribuição.
+5.8. Recompensa. A recompensa é simbólica, sem entrega: o nome e a foto do apoiador no Mural dos apoiadores da campanha, quando o pesquisador o oferece. Entra no mural quem soma, nas suas contribuições à campanha, o valor mínimo definido pelo pesquisador. Quem contribuiu sem conta, ou com conta escolhendo apoiar como anônimo, aparece no mural sem nome e sem foto. Quem desiste da contribuição, ou tem o pagamento estornado a seu pedido, e fica abaixo do mínimo deixa o mural; a devolução porque a campanha não atingiu a meta ou foi cancelada não tira ninguém do mural.
+5.9. Aceite por contribuição. A cada contribuição, o apoiador confirma estes Termos e as regras do modelo da campanha. A plataforma registra a data, a hora, a versão destes Termos vigente naquele momento, o identificador da transação e o endereço IP de onde a contribuição foi feita (inclusive na contribuição anônima), para fins de auditoria e de defesa em eventual contestação do pagamento. O endereço IP é guardado por 5 (cinco) anos, o prazo para reclamações de consumo (Código de Defesa do Consumidor, art. 27), e depois é apagado; os demais registros da contribuição seguem o item 5.10. A versão registrada é a que se aplica àquela contribuição, mesmo que uma versão nova seja publicada depois.
+5.10. Dados de pagamento. Os dados de pagamento são processados pelo provedor de pagamento, no meio escolhido (Pix ou cartão). A plataforma guarda o registro da contribuição e do aceite pelo prazo exigido em lei, mesmo que a conta seja encerrada.
 
-6. PROPRIEDADE INTELECTUAL
-O conteúdo publicado por pesquisadores (descrição de projeto, atualizações, materiais anexados) permanece de titularidade do autor. Ao publicar, o pesquisador concede ao CrowdAcadêmico licença não exclusiva para exibição pública do conteúdo na plataforma, pelo tempo em que a campanha ou o perfil permanecerem ativos.
+6. COMUNICAÇÕES POR E-MAIL
+Ao aceitar estes Termos, o usuário concorda em receber, no e-mail cadastrado, as mensagens ligadas às suas atividades na plataforma: confirmação do cadastro e redefinição de senha; confirmação e resultado das suas contribuições, devoluções e encerramento das campanhas que apoiou; novas atualizações e lembretes das campanhas e dos pesquisadores que segue; e, para pesquisadores, as decisões sobre as suas campanhas, denúncias e repasses. A plataforma não envia publicidade. Para deixar de receber os avisos de uma campanha ou de um pesquisador, basta deixar de segui-los. O usuário é responsável por manter o e-mail atualizado.
 
-7. PROTEÇÃO DE DADOS PESSOAIS (LGPD)
-O tratamento de dados pessoais nesta plataforma segue a Lei Geral de Proteção de Dados Pessoais (Lei 13.709/2018). Coletamos apenas os dados necessários para cadastro, validação de identidade, processamento de contribuições e cumprimento de obrigações legais. O titular dos dados tem direito a: confirmação da existência de tratamento; acesso aos dados; correção de dados incompletos ou desatualizados; anonimização, bloqueio ou eliminação de dados desnecessários; portabilidade; e revogação do consentimento, a qualquer momento, mediante solicitação pelos canais oficiais da plataforma. Dados sensíveis, como CPF, são armazenados de forma protegida e nunca exibidos publicamente em sua forma completa.
+7. CONTEÚDO, COMENTÁRIOS E PROPRIEDADE INTELECTUAL
+7.1. O conteúdo publicado por pesquisadores (descrição de projeto, atualizações, materiais anexados) permanece de titularidade do autor. Ao publicar, o pesquisador concede ao CrowdAcadêmico licença não exclusiva para exibição pública do conteúdo na plataforma, pelo tempo em que a campanha ou o perfil permanecerem ativos.
+7.2. Comentários. Só pesquisadores comentam, e apenas em campanhas de outros pesquisadores. O comentário não é público: vai para o autor da campanha, que pode endossá-lo (e então ele aparece na página da campanha, com o nome e o vínculo de quem comentou), excluí-lo ou bloquear o autor. A plataforma não tem comentários públicos livres. É proibido publicar conteúdo ofensivo, discriminatório, ilegal ou que viole direitos de terceiros. Quem endossa um comentário assume a responsabilidade de exibi-lo publicamente na campanha.
 
-8. MODERAÇÃO, COMENTÁRIOS E DENÚNCIAS
-8.1. A equipe administrativa pode suspender ou encerrar campanhas, perfis ou contas que violem estes Termos, mediante denúncia fundamentada ou verificação própria, assegurado o direito de manifestação do usuário afetado.
-8.2. Comentários. Pesquisadores podem comentar campanhas de outros pesquisadores. O autor da campanha pode endossar, excluir ou bloquear comentários recebidos. É proibido publicar conteúdo ofensivo, discriminatório, ilegal ou que viole direitos de terceiros. Quem endossa um comentário assume a responsabilidade de exibi-lo publicamente na campanha.
-8.3. Denúncias. Qualquer usuário cadastrado pode denunciar campanhas, perfis e comentários. As denúncias são analisadas pela administração, que pode aplicar as medidas do item 8.1 tanto ao autor do conteúdo quanto a quem o endossou.
+8. MODERAÇÃO E DENÚNCIAS
+8.1. Denúncias. Qualquer usuário cadastrado pode denunciar uma campanha ou o perfil de um pesquisador, escolhendo um dos motivos disponíveis, uma vez por campanha ou perfil e dentro do limite de denúncias por período informado na plataforma. Quem denunciou não é identificado para o denunciado.
+8.2. A administração analisa cada denúncia e pode ocultar atualizações, encerrar e ocultar campanhas e suspender contas ou perfis que violem estes Termos. O encerramento de uma campanha por moderação devolve aos apoiadores todo o valor já pago, em qualquer modelo, e os apoiadores identificados são avisados por e-mail. O pesquisador é avisado da decisão e pode contestar a denúncia julgada procedente, conforme o Termo de Pesquisador.
 
-9. ENCERRAMENTO DE CONTA
-O usuário pode solicitar o encerramento de sua conta a qualquer momento. Dados vinculados a obrigações legais ou financeiras, como o histórico de contribuições, podem ser mantidos pelo prazo exigido pela legislação aplicável, mesmo após o encerramento.
+9. PROTEÇÃO DE DADOS PESSOAIS (LGPD)
+9.1. Responsável e contato. Os dados pessoais são tratados pela equipe do CrowdAcadêmico, conforme a Lei Geral de Proteção de Dados Pessoais (Lei 13.709/2018). Pedidos e dúvidas sobre dados pessoais vão para o e-mail de suporte informado na plataforma.
+9.2. Dados tratados e finalidade. A plataforma coleta apenas o necessário para cada finalidade: nome, e-mail, senha (guardada só de forma irreversível) e foto opcional, para a conta; CPF, vínculo, título, links acadêmicos e chave Pix, para o perfil de pesquisador, a verificação de identidade e o repasse; as contribuições e os aceites destes Termos, para o processamento e a defesa em contestações; e o histórico de acessos à conta, com o endereço IP do último acesso, para a segurança dela. O CPF e a chave Pix são guardados de forma cifrada e nunca são exibidos publicamente em sua forma completa.
+9.3. O que fica público. O perfil de pesquisador (nome, vínculo, título, links acadêmicos, pontuação de reputação e campanhas), o nome e a foto de quem entra no Mural dos apoiadores sem escolher o anonimato e os comentários endossados. O pesquisador vê, no painel dele, o nome de quem apoiou as suas campanhas (ou "Apoiador anônimo"), o valor, o meio e a data, nunca o e-mail ou outro dado de contato.
+9.4. Compartilhamento. A plataforma não vende dados pessoais. Ela usa serviços de terceiros apenas para funcionar: o provedor de pagamento, que processa as contribuições e confere a identidade de quem recebe repasses; o serviço de envio de e-mails; e os serviços de hospedagem, banco de dados e armazenamento de arquivos.
+9.5. Navegador. A plataforma não usa cookies de publicidade nem ferramentas de rastreamento. Ela guarda no próprio navegador apenas o necessário para funcionar: a sessão, as preferências da tela (como o tema e o tamanho da letra) e o acompanhamento da contribuição em andamento.
+9.6. Direitos do titular. O titular pode confirmar a existência do tratamento, acessar e corrigir os seus dados, pedir a anonimização, o bloqueio ou a eliminação de dados desnecessários, a portabilidade e a revogação do consentimento. A exportação dos próprios dados, em formato estruturado, e a exclusão da conta ficam na área Minha Conta, aba Privacidade; os demais pedidos, pelo e-mail de suporte.
 
-10. ALTERAÇÕES DESTES TERMOS
-Estes Termos podem ser atualizados periodicamente. A versão vigente é sempre a mais recente publicada, e o usuário é notificado para revisar e aceitar o texto atualizado.
+10. EXCLUSÃO DA CONTA
+10.1. O usuário pode solicitar a exclusão da própria conta pela área Minha Conta, exceto enquanto tiver campanha ativa. Na solicitação, a conta deixa de aparecer e de permitir a entrada, e as campanhas que aguardam a primeira aprovação são apagadas.
+10.2. Durante o prazo de carência informado no momento da solicitação, o próprio usuário pode reativar a conta ao entrar de novo. A conta excluída pela administração não é reativada dessa forma. Ao fim do prazo, a exclusão torna-se definitiva: os rascunhos são apagados e os dados pessoais são anonimizados, o que libera o e-mail para um novo cadastro.
+10.3. Registros de contribuições, repasses e auditoria são mantidos pelo prazo exigido em lei, com os dados pessoais substituídos por valores anonimizados, de modo que continuem íntegros sem identificar a pessoa.
 
-11. FORO
+11. ALTERAÇÕES DESTES TERMOS
+Estes Termos podem ser atualizados periodicamente. A versão vigente é sempre a mais recente publicada. Quando uma nova versão entra em vigor, o usuário precisa lê-la e aceitá-la no próximo acesso para continuar usando a plataforma; até lá, pode apenas ler os Termos, aceitá-los ou sair. Uma versão já aceita nunca é alterada, apenas substituída por outra.
+
+12. FORO
 Fica eleito o foro da comarca do domicílio do usuário para dirimir eventuais controvérsias, conforme o Código de Defesa do Consumidor, quando aplicável.', TRUE, '2026-10-03 00:00:00')
 ON CONFLICT (tipo, versao) DO NOTHING;
 
@@ -531,33 +554,49 @@ ON CONFLICT (tipo, versao) DO NOTHING;
 -- de revisão (LGPD, art. 20). Versão nova, não edição da v1: versão já aceita não se altera. Em 18-11-2026 (decisão
 -- do Lucas, que recria o banco do zero) a seção 3 ganhou o prazo de análise das campanhas (3.2, os 5 dias úteis da
 -- Seção 2.4.3 do TCC) e a responsabilidade pela chave Pix (3.3, RF-026).
+-- Revista em 28-11-2026 contra o TCC entregue à banca (mesma decisão, sem ATUALIZAR): o título passou a "Termo de
+-- Pesquisador", o nome do TCC; CPF e links (2, RF-022, RF-024, RF-025); prestação de contas pelas atualizações (3.2);
+-- regras das campanhas: limite, congelamento, encerramento antecipado, comentários, Mural e suspensão (4, RF-051,
+-- RF-060, RF-068, RF-098, RF-104, RF-122 e RF-125); a pontuação como no RF-031 (5.3) e a contestação no lugar do
+-- "pedido de revisão pelo suporte" (5.6, RF-034).
 INSERT INTO termos_de_uso (id_termo, tipo, versao, conteudo, ativo, criado_em) VALUES
-(4, 'upgrade_pesquisador', 'v2-2026-10-03', 'TERMOS DE UPGRADE DE PERFIL DE PESQUISADOR - CROWDACADÊMICO
+(4, 'upgrade_pesquisador', 'v2-2026-10-03', 'TERMO DE PESQUISADOR - CROWDACADÊMICO
 
 1. OBJETO
-Este termo é exibido no momento em que um usuário comum solicita o upgrade de sua conta para perfil de pesquisador, complementando os Termos de Uso gerais aceitos no cadastro.
+Este termo é exibido no momento em que um usuário solicita o upgrade da sua conta para perfil de pesquisador e complementa os Termos de Uso aceitos no cadastro. O upgrade não cria outra conta: todo pesquisador continua sendo um usuário da plataforma.
 
-2. RESPONSABILIDADE PELAS INFORMAÇÕES DECLARADAS
-Ao solicitar o upgrade, o usuário declara que o CPF, o vínculo institucional (quando aplicável) e o título acadêmico informados são verdadeiros. Informações falsas podem levar à suspensão do perfil de pesquisador e das campanhas vinculadas a ele.
+2. INFORMAÇÕES DECLARADAS E IDENTIDADE
+2.1. Ao solicitar o upgrade, o usuário declara que o CPF, o título acadêmico, o tipo de vínculo (institucional ou independente) e, quando houver, a instituição informados são verdadeiros. Pesquisadores sem vínculo institucional formal também podem submeter campanhas. Informações falsas podem levar à suspensão do perfil de pesquisador.
+2.2. O CPF é obrigatório, é guardado de forma cifrada e é usado apenas para a verificação de identidade junto ao provedor de pagamento. Depois do upgrade, o próprio pesquisador não altera o CPF: a correção é pedida ao suporte.
+2.3. Os links acadêmicos são opcionais, até o limite informado na plataforma, e cada um precisa ser de um dos tipos aceitos (como Lattes, ORCID, ResearchGate, LinkedIn e GitHub) e estar no domínio daquela plataforma. Eles aparecem no perfil público na ordem escolhida pelo pesquisador. O primeiro link da lista aparece também na página de cada campanha.
 
-3. RESPONSABILIDADES DO PERFIL DE PESQUISADOR
-3.1. O perfil de pesquisador autoriza submeter e gerenciar campanhas de financiamento coletivo. O pesquisador é responsável pela veracidade das informações de cada campanha, pela execução do projeto descrito e pela prestação de contas aos apoiadores, conforme as regras de moderação da plataforma.
-3.2. Análise das campanhas. Toda campanha enviada passa pela análise da curadoria antes de ficar visível ao público. A plataforma busca concluir essa análise em até 5 (cinco) dias úteis contados do envio; campanhas de maior risco, como as que envolvem seres humanos, animais ou dados sensíveis, podem levar mais tempo. A campanha rejeitada recebe a justificativa da curadoria e pode ser corrigida e reenviada, nos limites de reenvio e de prazo informados na plataforma.
-3.3. Chave Pix para os repasses. O pesquisador é o único responsável por cadastrar e manter correta a chave Pix que recebe os repasses das suas campanhas. A plataforma confere que a chave pertence ao CPF do pesquisador antes de usá-la e avisa, por e-mail, a data prevista de cada repasse. O repasse feito para a chave cadastrada e conferida é considerado cumprido; um erro na chave informada pelo pesquisador não obriga a plataforma a repetir o pagamento.
+3. RESPONSABILIDADES DO PESQUISADOR
+3.1. O perfil de pesquisador autoriza criar, submeter e gerenciar campanhas de financiamento coletivo. A titularidade da campanha é sempre do pesquisador, pessoa física, mesmo quando o projeto é conduzido em nome de um grupo, laboratório ou instituição. O pesquisador é responsável pela veracidade das informações de cada campanha e pela execução do projeto descrito.
+3.2. Prestação de contas. O pesquisador se compromete a publicar atualizações de progresso durante e depois da campanha, até a conclusão do projeto, para que os apoiadores saibam o que foi feito com o dinheiro. A regularidade dessas atualizações conta na pontuação do item 5.
+3.3. Análise das campanhas. Toda campanha enviada passa pela análise da curadoria antes de ficar visível ao público. A plataforma busca concluir essa análise em até 5 (cinco) dias úteis contados do envio; campanhas de maior risco, como as que envolvem seres humanos, animais ou dados sensíveis, podem levar mais tempo. A campanha rejeitada recebe a justificativa da curadoria e pode ser corrigida e reenviada, nos limites de reenvio e de prazo informados na plataforma. Rascunhos não enviados e campanhas rejeitadas sem reenvio são excluídos ao fim dos prazos informados na plataforma.
+3.4. Chave Pix para os repasses. O pesquisador é o único responsável por cadastrar e manter correta a chave Pix que recebe os repasses das suas campanhas. A plataforma confere que a chave pertence ao CPF do pesquisador antes de usá-la e avisa, por e-mail, a data prevista de cada repasse. O repasse feito para a chave cadastrada e conferida é considerado cumprido; um erro na chave informada pelo pesquisador não obriga a plataforma a repetir o pagamento.
 
-4. PONTUAÇÃO E REPUTAÇÃO
-4.1. O perfil de pesquisador recebe uma pontuação (score) de 0 a 100, calculada automaticamente pela plataforma e exibida publicamente junto com uma faixa de reputação.
-4.2. A pontuação considera quatro dimensões: (a) o perfil acadêmico declarado (links acadêmicos, vínculo institucional e título); (b) o histórico na plataforma (campanhas concluídas com sucesso e campanhas aprovadas pela moderação); (c) a regularidade das atualizações publicadas nas campanhas; e (d) a reputação na comunidade, que diminui com denúncias julgadas procedentes pela moderação, tanto contra o perfil quanto contra as campanhas do pesquisador.
-4.3. Denúncias pendentes, em análise ou julgadas improcedentes não afetam a pontuação. A campanha encerrada pelo próprio pesquisador antes do prazo, sem nenhuma contribuição confirmada, não entra no histórico.
-4.4. Os pesos de cada dimensão e as faixas de reputação são definidos pela administração da plataforma e podem ser ajustados. A pontuação é recalculada sempre que os dados do pesquisador ou esses pesos mudam.
-4.5. A pontuação não impede a criação de campanhas: uma pontuação baixa apenas sinaliza à moderação que a campanha merece uma revisão mais cuidadosa.
-4.6. O pesquisador pode pedir a revisão de uma pontuação que considere incorreta pelo canal de suporte da plataforma, conforme o artigo 20 da Lei 13.709/2018 (LGPD).
+4. REGRAS DAS CAMPANHAS
+4.1. Campanhas simultâneas. Cada pesquisador pode ter, ao mesmo tempo, um número limitado de campanhas aguardando aprovação ou ativas, informado na plataforma. Rascunhos não contam nesse limite.
+4.2. Congelamento. A partir da aprovação, o título, a descrição, a meta, o modelo de financiamento, a taxa aplicada e o orçamento ficam congelados, para todos, inclusive a administração. As datas e o cronograma podem ser ajustados enquanto a campanha aprovada ainda não começou e ficam congelados quando ela começa. Depois disso, o pesquisador se comunica com os apoiadores pelas atualizações de progresso.
+4.3. Encerramento antes do prazo. O pesquisador pode encerrar uma campanha ativa antes do prazo, com justificativa. Sem nenhuma contribuição confirmada nem pagamento pendente, ele mesmo a encerra. Caso contrário, o encerramento depende da aprovação da administração; durante a análise, a campanha continua recebendo contribuições, e o pesquisador pode cancelar o pedido. Aprovado o encerramento, o valor arrecadado é repassado (campanha flexível, ou tudo ou nada que já atingiu a meta) ou devolvido aos apoiadores (tudo ou nada sem a meta).
+4.4. Comentários e endossos. O pesquisador pode comentar campanhas de outros pesquisadores, com um comentário por campanha, que pode ser alterado enquanto não for endossado. Nas próprias campanhas, ele não comenta: recebe os comentários dos colegas no painel e escolhe quais endossar, até o limite informado na plataforma. O comentário endossado aparece na página da campanha com o nome e o vínculo do autor.
+4.5. Mural dos apoiadores. O pesquisador pode oferecer, em cada campanha, o Mural dos apoiadores, definindo o valor mínimo para entrar nele e uma mensagem de agradecimento. A plataforma não oferece recompensas físicas nem entrega de conteúdo. Depois que houver ao menos um apoiador no mural, o valor mínimo não pode ser alterado e o mural não pode ser desativado nem excluído.
+4.6. Suspensão. A administração pode suspender o perfil de pesquisador depois de uma denúncia julgada procedente, informando o motivo. Durante a suspensão, o pesquisador não submete nem reenvia campanhas e não publica atualizações; as campanhas ativas são encerradas por moderação, com a devolução de todo o valor aos apoiadores, e as que aguardam aprovação são rejeitadas. O pesquisador suspenso continua com acesso à plataforma como usuário e é avisado por e-mail da suspensão e da reativação.
 
-5. DADOS PESSOAIS (LGPD)
-O CPF é armazenado de forma cifrada e nunca exibido publicamente em sua forma completa, conforme a Lei 13.709/2018 (LGPD). O vínculo institucional e o título acadêmico são exibidos publicamente no perfil, por serem informações de natureza profissional/acadêmica relevantes para os apoiadores.
+5. PONTUAÇÃO E REPUTAÇÃO
+5.1. O perfil de pesquisador recebe uma pontuação (score) de 0 a 100, calculada automaticamente pela plataforma e exibida publicamente junto com uma faixa de reputação: Atenção, Em Construção, Confiável ou Referência.
+5.2. A pontuação considera quatro dimensões: (a) o perfil acadêmico declarado (links acadêmicos, vínculo institucional e título); (b) o histórico na plataforma (campanhas concluídas com sucesso e campanhas aprovadas pela curadoria); (c) a regularidade das atualizações publicadas nas campanhas; e (d) a reputação na comunidade, que diminui com denúncias julgadas procedentes, tanto contra o perfil quanto contra as campanhas do pesquisador.
+5.3. Denúncias pendentes ou julgadas improcedentes não afetam a pontuação. Rascunhos não entram no cálculo. Na taxa de aprovação, conta como rejeitada apenas a campanha excluída sem nunca ter sido aprovada. Na taxa de conclusão, a campanha encerrada antes do prazo com aprovação da administração conta como não concluída, e ficam de fora a campanha encerrada pelo próprio pesquisador sem nenhuma contribuição confirmada e a encerrada por moderação, que já pesa pela denúncia procedente.
+5.4. Os pesos de cada dimensão e os limites das faixas são definidos pela administração e podem ser ajustados. A pontuação é recalculada sempre que os dados do pesquisador ou esses pesos mudam. A administração nunca altera a pontuação de um pesquisador diretamente.
+5.5. A pontuação não impede a criação de campanhas nem nenhuma outra ação: uma pontuação baixa apenas sinaliza à curadoria que a campanha merece uma revisão mais cuidadosa.
+5.6. Contestação. O pesquisador é avisado por e-mail quando uma denúncia contra o perfil ou contra uma campanha dele é julgada procedente, sem saber quem denunciou. Ele pode contestar cada denúncia procedente uma única vez, com justificativa, e manter uma contestação em análise por vez. A contestação é decidida com justificativa por alguém da administração que não registrou nem julgou a denúncia. Aceita a contestação, a denúncia passa a improcedente e a pontuação é recalculada. É o direito de revisão de decisões automatizadas previsto no artigo 20 da Lei 13.709/2018 (LGPD).
 
-6. ALTERAÇÕES DESTE TERMO
-Este termo pode ser atualizado periodicamente; a versão vigente no momento da solicitação do upgrade é a que se aplica.', TRUE, '2026-10-03 00:00:00');
+6. DADOS PESSOAIS (LGPD)
+O CPF e a chave Pix são armazenados de forma cifrada e nunca exibidos publicamente em sua forma completa, conforme a Lei 13.709/2018 (LGPD). O nome, o vínculo, a instituição, o título acadêmico, os links acadêmicos, a data de entrada como pesquisador, a pontuação e as campanhas publicadas são exibidos no perfil público, por serem informações de natureza profissional e acadêmica relevantes para os apoiadores. Campanhas rejeitadas ou ainda não aprovadas não aparecem no perfil público.
+
+7. ALTERAÇÕES DESTE TERMO
+Este termo pode ser atualizado periodicamente. Quando uma nova versão entra em vigor, o pesquisador precisa aceitá-la no próximo acesso, depois dos Termos de Uso, para continuar usando a plataforma. Uma versão já aceita nunca é alterada, apenas substituída por outra.', TRUE, '2026-10-03 00:00:00');
 -- Com id escrito à mão, a sequência não anda sozinha: a próxima versão criada recebe o id 5.
 SELECT setval(pg_get_serial_sequence('termos_de_uso', 'id_termo'), (SELECT max(id_termo) FROM termos_de_uso));
 
@@ -743,7 +782,7 @@ INSERT INTO configuracoes (id_usuario, chave, valor, tipo, descricao, ativo, pub
 (NULL, 'sessao_retencao_dias',  '180', 'inteiro', 'Dias que as sessões já encerradas (login e renovação) são guardadas antes de serem apagadas por job diário (0 = guardar para sempre). 180 = os 6 meses de registro de acesso do Marco Civil da Internet (art. 15)', TRUE, FALSE),
 (NULL, 'notificacao_retencao_dias',  '180', 'inteiro', 'Dias que os e-mails e avisos do sino já resolvidos (enviados, com falha ou cancelados) são guardados antes de serem apagados por job diário (0 = guardar para sempre; pendentes nunca são apagados)', TRUE, FALSE),
 -- Lida por limpar_ip_aceite_contribuicao() (05, [05-L]). 1825 dias = 5 anos, prazo do Código de Defesa do Consumidor
--- (art. 27) e o que o Termo de Uso promete (item 5.4): mudar o prazo pede uma versão nova do Termo.
+-- (art. 27) e o que o Termo de Uso promete (item 5.9): mudar o prazo pede uma versão nova do Termo.
 (NULL, 'ip_aceite_contribuicao_retencao_dias', '1825', 'inteiro', 'Dias que o IP do aceite de cada contribuição é guardado antes de ser apagado (0 = guardar para sempre). O prazo está escrito no Termo de Uso: mudar aqui pede uma versão nova do Termo.', TRUE, FALSE)
 ON CONFLICT (chave) DO NOTHING;
 
@@ -1486,7 +1525,7 @@ FROM (VALUES
     (3,  11, 'Como vocês vão lidar com a qualidade variável das câmeras dos celulares?', -10),
     (3,  12, 'O cronograma parece realista para a quantidade de fotos prevista.', -6),
     (3,  16, 'Acho que a acurácia anunciada é otimista demais para fotos de celular.', -3),
-    (4,  8,  'Vocês pretendem depositar as cepas numa coleção de referência? Isso ajudaria outros grupos.', -130),
+    (4,  8,  'Depositar as cepas numa coleção de referência ajudaria muito outros grupos.', -130),
     (5,  14, 'Pena que a arrecadação está lenta. O tema é urgente; vou divulgar.', -30),
     (5,  8,  'Os dados de campo são valiosos mesmo que a meta não seja batida. Torço por uma nova campanha.', -15),
     (6,  13, 'O custo por unidade ficou muito abaixo do mercado. Ótimo exemplo de retorno direto à sociedade.', -50),
@@ -1504,6 +1543,11 @@ FROM (VALUES
 
 -- Endossos, feitos como o dono de cada campanha (o mesmo caminho da tela): validar_comentario_endosso_autor (05)
 -- confere que quem endossa é o dono e calcula a posição do endosso na ordem em que eles acontecem.
+-- Endosso é sinal de validação entre pares (TCC, Seção 2.3 e glossário): só se endossa comentário que afirma algo
+-- a favor da pesquisa, nunca uma pergunta ou uma crítica, que ficariam na página sem resposta (o sistema não tem
+-- resposta pública a comentário). Em 28-11-2026 a campanha 3 passou a endossar o 12 no lugar do 11 (uma pergunta), e o
+-- comentário do 8 na campanha 4 virou afirmação. Pergunta e crítica continuam no seed, sem endosso: são o retorno
+-- privado que o pesquisador recebe no painel.
 DO $$
 DECLARE
     r RECORD;
@@ -1512,7 +1556,7 @@ BEGIN
         SELECT c.id_comentario, ca.id_usuario AS dono
         FROM comentario c
         JOIN campanha ca ON ca.id_campanha = c.id_campanha
-        JOIN (VALUES (1, 9), (1, 10), (3, 9), (3, 11), (4, 8), (5, 14), (6, 13), (10, 8), (23, 9), (23, 11), (25, 8), (26, 10))
+        JOIN (VALUES (1, 9), (1, 10), (3, 9), (3, 12), (4, 8), (5, 14), (6, 13), (10, 8), (23, 9), (23, 11), (25, 8), (26, 10))
             AS e(id_campanha, id_pesquisador)
           ON e.id_campanha = c.id_campanha AND e.id_pesquisador = c.id_pesquisador
         ORDER BY c.criado_em
@@ -2139,14 +2183,17 @@ FROM usuario u
 WHERE u.id_usuario = 16;
 
 -- [07-H-4] termos_de_uso: rascunhos da próxima versão (v3, id 5 e 6), feitos a partir da vigente com uma seção nova.
+-- Desde 28-11-2026, a seção nova de cada rascunho é uma decisão ainda em aberto no PENDENCIAS (grupo 2): a devolução
+-- que não pode ser concluída (opção C, 120 dias) e o ressarcimento depois do repasse (sem multa nem juros). As seções
+-- antigas dos rascunhos (comunicações e contestação) entraram nas versões vigentes.
 -- Ainda não publicados (ativo = FALSE) e sem aceite: a tela mostra "Rascunho" e deixa editar e excluir. Entram
 -- depois de todos os aceites porque um rascunho não muda a versão que valia em cada data. A quebra de linha da
 -- seção nova (\1) é a do próprio texto: o arquivo pode estar salvo com quebra do Windows ou do Linux.
 INSERT INTO termos_de_uso (tipo, versao, conteudo, ativo, criado_em)
-SELECT tipo, 'v3-rascunho', regexp_replace(conteudo, '11\. FORO(\r?\n)', '11. COMUNICAÇÕES\1As comunicações da plataforma (versão nova destes Termos, decisão de denúncia, encerramento de campanha apoiada) são enviadas para o e-mail cadastrado. O usuário é responsável por mantê-lo atualizado.\1\112. FORO\1'), FALSE, NOW()
+SELECT tipo, 'v3-rascunho', regexp_replace(conteudo, '12\. FORO(\r?\n)', '12. DEVOLUÇÃO QUE NÃO PODE SER CONCLUÍDA\1Quando uma devolução não puder ser concluída pelo mesmo meio de pagamento, o apoiador é avisado por e-mail e tem 120 (cento e vinte) dias, contados da primeira tentativa, para informar uma chave Pix pelo suporte. Passado o prazo sem resposta, a devolução é encerrada como não reclamada, com registro na auditoria.\1\113. FORO\1'), FALSE, NOW()
 FROM termos_de_uso WHERE tipo = 'cadastro' AND ativo;
 INSERT INTO termos_de_uso (tipo, versao, conteudo, ativo, criado_em)
-SELECT tipo, 'v3-rascunho', regexp_replace(conteudo, '6\. ALTERAÇÕES DESTE TERMO(\r?\n)', '6. CONTESTAÇÃO DE DENÚNCIAS\1O pesquisador pode contestar uma vez cada denúncia julgada procedente contra o perfil ou contra uma campanha dele. A contestação é decidida por outra pessoa da moderação, nunca por quem julgou a denúncia.\1\17. ALTERAÇÕES DESTE TERMO\1'), FALSE, NOW()
+SELECT tipo, 'v3-rascunho', regexp_replace(conteudo, '7\. ALTERAÇÕES DESTE TERMO(\r?\n)', '7. RESSARCIMENTO DE VALORES CONTESTADOS\1O pesquisador ressarce à plataforma o valor de uma contribuição que, depois de repassada, seja contestada por quem pagou ou devolvida pelo Mecanismo Especial de Devolução do Pix, junto com as tarifas que o provedor cobrar por isso. Antes de cobrar, a plataforma informa o motivo da contestação e, quando houver, o prazo para apresentar defesa ao provedor. O pesquisador é avisado por e-mail e tem 10 (dez) dias para devolver o valor pela forma indicada.\1\18. ALTERAÇÕES DESTE TERMO\1'), FALSE, NOW()
 FROM termos_de_uso WHERE tipo = 'upgrade_pesquisador' AND ativo;
 
 -- ----------------------------------------------------------------------------

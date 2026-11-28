@@ -1017,16 +1017,32 @@
     .orcamento-rosca__serie-7 { stroke: var(--serie-7); background: var(--serie-7); }
     .orcamento-rosca__serie-8 { stroke: var(--serie-8); background: var(--serie-8); }
 
-    /* Cronograma da campanha (RF-047): cada marco é uma bolinha na cor da marca, e um traço liga uma à seguinte.
-       O traço sai do pseudo-elemento ::after de cada marco e para no último. */
+    /* Cronograma da campanha (RF-047), no padrão do Experiment.com (28-11-2026): uma bolinha pequena por marco,
+       centrada na linha da data, e um traço que desce até a bolinha seguinte. Bolinha e traço têm a mesma cor: a
+       da marca quando a data já chegou, cinza quando ainda não (--futuro). O traço de um marco leva a cor dele, então
+       o trecho entre o último marco alcançado e o primeiro futuro ainda é verde, como no Experiment.
+       Medidas da peça, uma vez só (DS-01): --marco-bolinha é o diâmetro; --marco-linha-data é a altura da linha da
+       data (o .rotulo-leitura, no line-height do corpo, 1.5), e o topo da bolinha centra nela. */
     .linha-do-tempo {
+      --marco-bolinha: 0.625rem;
+      --marco-traco: 2px;
+      --marco-linha-data: calc(var(--font-size-xs) * 1.5);
+      --marco-topo-bolinha: calc((var(--marco-linha-data) - var(--marco-bolinha)) / 2);
+      --marco-cor: var(--cor-marca);
       display: flex;
       flex-direction: column;
     }
 
     .linha-do-tempo__marco {
       position: relative;
-      padding: 0 0 1.75rem 2rem;
+      padding: 0 0 var(--espaco-8) var(--espaco-6);
+      line-height: 1.5;
+    }
+
+    /* Cinza com 3:1 nos dois temas (WCAG 1.4.11, contraste de elemento gráfico): o único token cinza calibrado
+       para isso é o da borda de campo. */
+    .linha-do-tempo__marco--futuro {
+      --marco-cor: var(--cor-borda-campo);
     }
 
     .linha-do-tempo__marco:last-child {
@@ -1037,23 +1053,22 @@
       content: '';
       position: absolute;
       left: 0;
-      top: 0.2rem;
-      width: 0.875rem;
-      height: 0.875rem;
+      top: var(--marco-topo-bolinha);
+      width: var(--marco-bolinha);
+      height: var(--marco-bolinha);
       border-radius: var(--radius-full);
-      background: var(--cor-marca);
-      box-shadow: 0 0 0 4px color-mix(in srgb, var(--cor-marca) 18%, transparent);
+      background: var(--marco-cor);
     }
 
+    /* O traço sai de baixo da bolinha e entra no marco seguinte até encostar na bolinha dele (bottom negativo). */
     .linha-do-tempo__marco:not(:last-child)::after {
       content: '';
       position: absolute;
-      left: calc(0.4375rem - 1px);
-      top: 1.35rem;
-      bottom: 0.15rem;
-      width: 2px;
-      border-radius: 1px;
-      background: color-mix(in srgb, var(--cor-marca) 45%, transparent);
+      left: calc((var(--marco-bolinha) - var(--marco-traco)) / 2);
+      top: calc(var(--marco-topo-bolinha) + var(--marco-bolinha));
+      bottom: calc(-1 * var(--marco-topo-bolinha));
+      width: var(--marco-traco);
+      background: var(--marco-cor);
     }
 
     .campanha-detalhe__imagem-capa {
@@ -1503,46 +1518,6 @@
 
     .escala-progresso--compacta .escala-progresso__eixo {
       display: none;
-    }
-
-    .linha-do-tempo {
-      position: relative;
-      padding-left: 1.75rem;
-    }
-
-    .linha-do-tempo::before {
-      position: absolute;
-      top: 0.4rem;
-      bottom: 0.4rem;
-      left: 5px;
-      width: 2px;
-      background-color: var(--cor-borda);
-      content: '';
-    }
-
-    .linha-do-tempo__item {
-      position: relative;
-      padding-bottom: var(--espaco-8);
-    }
-
-    .linha-do-tempo__item:last-child {
-      padding-bottom: 0;
-    }
-
-    .linha-do-tempo__marcador {
-      position: absolute;
-      top: 0.35rem;
-      left: -1.75rem;
-      width: 12px;
-      height: 12px;
-      border: 2px solid var(--cor-borda-forte);
-      border-radius: var(--radius-full);
-      background-color: var(--cor-fundo-cartao);
-    }
-
-    .linha-do-tempo__item--marco .linha-do-tempo__marcador {
-      border-color: var(--cor-marca);
-      background-color: var(--cor-marca);
     }
 
     .pilula-valor {

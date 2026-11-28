@@ -673,7 +673,7 @@ A lista dos títulos acadêmicos válidos não é copiada em cada ficha: vem de 
 
 **Para o tamanho e a fase atual do projeto: sim, é a solução certa** - simples, usa infraestrutura que já existe (nenhuma peça nova além do agendador em si), e é literalmente o padrão recomendado no ecossistema NestJS para "preciso rodar algo periodicamente, sem que seja uma rota HTTP visitada por alguém" - qualquer outro job futuro deste tipo (ex.: expirar QR Code do RF-085, reprocessar notificação com falha) pode copiar exatamente este molde: injetar `PG_POOL`, um método com `@Cron`, pronto.
 
-**Uma limitação real, que vale você saber para explicar se perguntarem:** isto roda **dentro do mesmo processo** do servidor Nest - ou seja, só dispara enquanto o backend estiver de pé. Hospedagem gratuita (Render, citado em `PENDENCIAS e correcoes.md`/RNF-012) costuma **"dormir"** um serviço web depois de um tempo sem nenhuma requisição chegando, acordando de novo só quando alguém acessa. Se isso acontecer, o `@Cron` também dorme junto - nenhuma campanha vence "atrasado de verdade" nesse intervalo, só fica pendente de encerrar até o backend acordar por qualquer motivo (a próxima visita de qualquer usuário já é suficiente). Quando acorda, a própria natureza da função resolve isso sozinha, sem precisar de nada especial: ela sempre confere `data_fim <= NOW()` contra o relógio de agora, então uma campanha vencida há 2 horas ou há 2 minutos é encerrada do mesmo jeito na primeira checagem depois de acordar - nada fica "perdido pra sempre", só potencialmente **atrasado** enquanto o servidor está dormindo. Este é o mesmo tipo de limitação que o projeto já aceita conscientemente em outros lugares por causa da hospedagem gratuita (RNF-012: "disponibilidade mínima de 95%... limitações de uptime são reconhecidas como restrição do ambiente acadêmico") - não é uma falha de desenho, é uma característica do ambiente gratuito.
+**Uma limitação real, que vale você saber para explicar se perguntarem:** isto roda **dentro do mesmo processo** do servidor Nest - ou seja, só dispara enquanto o backend estiver de pé. Hospedagem gratuita (Render, citado em `informacoes/.PENDENCIAS e correcoes.md`/RNF-012) costuma **"dormir"** um serviço web depois de um tempo sem nenhuma requisição chegando, acordando de novo só quando alguém acessa. Se isso acontecer, o `@Cron` também dorme junto - nenhuma campanha vence "atrasado de verdade" nesse intervalo, só fica pendente de encerrar até o backend acordar por qualquer motivo (a próxima visita de qualquer usuário já é suficiente). Quando acorda, a própria natureza da função resolve isso sozinha, sem precisar de nada especial: ela sempre confere `data_fim <= NOW()` contra o relógio de agora, então uma campanha vencida há 2 horas ou há 2 minutos é encerrada do mesmo jeito na primeira checagem depois de acordar - nada fica "perdido pra sempre", só potencialmente **atrasado** enquanto o servidor está dormindo. Este é o mesmo tipo de limitação que o projeto já aceita conscientemente em outros lugares por causa da hospedagem gratuita (RNF-012: "disponibilidade mínima de 95%... limitações de uptime são reconhecidas como restrição do ambiente acadêmico") - não é uma falha de desenho, é uma característica do ambiente gratuito.
 
 **A alternativa mais robusta, se um dia isso importar de verdade:** a extensão `pg_cron` do próprio Postgres (o Supabase oferece ela pronta pra ativar) - ela agenda a chamada **dentro do banco**, independente de o backend Nest estar dormindo ou não. Não implementei isso agora porque adiciona uma peça de infraestrutura nova (mexer em configuração do Supabase, não só código do projeto) pra resolver um problema que, na prática, hoje é pequeno: ninguém está cronometrando o segundo exato em que uma campanha de TCC deveria fechar. Fica anotado aqui como o caminho natural de evolução, não como algo faltando.
 
@@ -983,7 +983,7 @@ Este é o único dado do sistema que é **cifrado** (não apenas hasheado). O ra
 
 📌 **O prefixo `v1:` não é dado criptográfico - é rótulo de versão da receita.** Se um dia o algoritmo mudar, `decifrarCpf()` olha o prefixo e escolhe a receita: linhas `v1:` antigas e `v2:` novas convivem na mesma coluna, e a migração pode ser gradual.
 
-**Validação de formato** - `cpf-validador.util.ts` + `cpf-valido.decorator.ts` (`@IsCpf()`), o **primeiro validador customizado do projeto** (todos os outros módulos usavam só decorators prontos). ⚠️ Ele valida **formato** (dígito verificador), **nunca existência real** - não há consulta a nenhuma fonte externa. Registrado como lacuna consciente em `PENDENCIAS e correcoes.md`, item 745.
+**Validação de formato** - `cpf-validador.util.ts` + `cpf-valido.decorator.ts` (`@IsCpf()`), o **primeiro validador customizado do projeto** (todos os outros módulos usavam só decorators prontos). ⚠️ Ele valida **formato** (dígito verificador), **nunca existência real** - não há consulta a nenhuma fonte externa. Registrado como lacuna consciente em `informacoes/.PENDENCIAS e correcoes.md`, item 745.
 
 ---
 
@@ -1161,6 +1161,8 @@ O `bootstrap().catch()` no fim imprime a falha e chama `process.exit(1)` - 📌 
 | AUTH | GET · DELETE | `/auth/sessoes` |
 | AUTH | DELETE | `/auth/sessoes/:id` |
 | AUTH | POST | `/auth/reenviar-verificacao/:idUsuario` *(Suporte: link novo de confirmar o e-mail de outra pessoa; exige `verificacao_email_reenviar`)* |
+| AUTH | POST | `/auth/reenviar-minha-verificacao` *(RF-003, 22-11-2026: link novo para o e-mail da própria conta, pelo aviso do topo; throttled)* |
+| AUTH | PATCH | `/auth/meu-email` *(RF-008, 22-11-2026: corrigir o e-mail ainda não confirmado; manda o link para o novo; `alterar_email_nao_confirmado`, 91066 se já confirmado)* |
 | **Usuário e RBAC** | | |
 | AUTH | POST | `/usuario` |
 | AUTH | GET | `/usuario` |
@@ -1237,13 +1239,10 @@ O `bootstrap().catch()` no fim imprime a falha e chama `process.exit(1)` - 📌 
 | AUTH | GET · POST | `/seguir-pesquisador` *(RF-029: a lista é sempre a da conta logada)* |
 | AUTH | DELETE | `/seguir-pesquisador/:idPesquisador` |
 | pub | GET | `/seguir-pesquisador/:idPesquisador/seguidores` *(só o número, para a página do perfil)* |
-| pub | GET | `/recompensa` *(`?idCampanha=`; o link especial só vem para o dono, o admin e quem ganhou)* |
-| AUTH | GET | `/recompensa/minhas` *(as recompensas que a conta ganhou, com o link e `liberada`: no Tudo ou Nada, só depois da meta)* |
-| AUTH | GET | `/recompensa/:id/ganhadores` *(quem ganhou, só o nome; só o dono da campanha e o admin: `listar_ganhadores_recompensa`, 92043)* |
-| AUTH | POST | `/recompensa` · `/recompensa/:id/link` *(só o dono da campanha)* |
-| AUTH | PATCH | `/recompensa/:id` *(alterar ou desativar)* |
-| AUTH | DELETE | `/recompensa/:id` *(só a que ninguém ganhou ainda; a ganha a FK segura, e se desativa no PATCH)* |
-| AUTH | DELETE | `/recompensa/link/:idLinkRecompensa` |
+| pub | GET | `/recompensa/mural/:idCampanha` *(o Mural dos apoiadores da campanha, desde 22-11-2026: a recompensa e quem entrou nele, sem nome nem foto para anônimo, sem conta ou conta excluída; `mural_apoiadores`)* |
+| AUTH | POST | `/recompensa` *(só o dono da campanha; uma por campanha, `UK_RECOMPENSA_CAMPANHA`)* |
+| AUTH | PATCH | `/recompensa/:idRecompensa` *(alterar a mensagem, o mínimo ou desativar; com alguém no mural, mudar o mínimo ou desativar é recusado, 91067)* |
+| AUTH | DELETE | `/recompensa/:idRecompensa` *(só sem ninguém no mural, 91067)* |
 | **Moderação** | | |
 | AUTH | GET · POST | `/denuncia` |
 | AUTH | PATCH | `/denuncia/:id` |
@@ -1259,11 +1258,12 @@ O `bootstrap().catch()` no fim imprime a falha e chama `process.exit(1)` - 📌 
 | **Pagamento** | | |
 | pub | POST | `/contribuicao` *(contribuir não exige conta, RF-077; exige `aceiteTermos: true` (RF-086); devolve o Pix (QR e "copia e cola"), a página do provedor (`linkPagamento`) e, no boleto, o boleto)* |
 | AUTH | GET | `/contribuicao/campanha/:idCampanha/resumo` *(quantas e quanto por meio e situação, para o Consultar da campanha; só o dono ou quem tem `contribuicao_visualizar_sensivel`)* |
-| AUTH | GET | `/contribuicao/minhas` *(o histórico da conta logada, com as recompensas ganhas de cada contribuição)* |
+| AUTH | GET | `/contribuicao/minhas` *(o histórico da conta logada, com `noMural`: se a pessoa está no Mural dos apoiadores, RF-105)* |
 | AUTH | GET | `/contribuicao/recebidas` *(as contribuições pagas das campanhas do pesquisador logado; anônimo aparece como "Apoiador anônimo")* |
 | pub | GET | `/contribuicao/campanha/:idCampanha/apoios` *(só o número de apoios pagos, para a página da campanha)* |
 | AUTH | POST | `/contribuicao/:id/desistir` *(desistir do apoio em até `desistencia_prazo_dias` (CDC, art. 49); a devolução é automática; `desistir_contribuicao`, 92042)* |
 | pub | GET | `/contribuicao/:id` *(acompanhar a contribuição: com login, pelo próprio usuário; sem conta, pelo cabeçalho `X-Token-Sessao`; traz `termoAceito`, a versão do Termo e quando)* |
+| pub | POST | `/contribuicao/:idContribuicao/simular-pagamento` *(só sandbox e só com `VITE_SIMULAR_PAGAMENTO_ASAAS=true` no `nest/.env`; desligado no Render por decisão do orientador, 28-11-2026; sem conta, pelo `X-Token-Sessao`)* |
 | pub | GET | `/compartilhar/campanha/:id` *(prévia do link, Open Graph: HTML pequeno com título, descrição e capa para o robô do WhatsApp/LinkedIn/X, e redireciona para a página da campanha)* |
 | pub | POST | `/pagamento/webhook/:provedor` · `/pagamento/webhook/:provedor/autorizacao-saque` *(quem chama é o provedor; a autenticidade é o token dele, conferido antes de tocar no banco; a segunda responde se uma transferência ou devolução pode sair)* |
 | AUTH | POST | `/pagamento/tarifas/sincronizar` *(o botão de Parâmetros: lê no provedor as tarifas de hoje e grava nos 4 parâmetros; exige `configuracao_gerenciar`; a tarefa diária das 5h faz o mesmo, `sincronizar_tarifas_provedor`)* |
@@ -1300,7 +1300,7 @@ O `bootstrap().catch()` no fim imprime a falha e chama `process.exit(1)` - 📌 
 Nenhuma pasta de módulo está vazia. O repasse vive em `23-pagamento`, `24-conta-recebimento` e `25-pagamento-revisao`; a auditoria financeira é gravada pelo banco.
 
 
-📌 **Este documento descreve o que EXISTE.** O que ainda falta está em **`PENDENCIAS e correcoes.md`**. A ordem em que os módulos foram construídos e o porquê de cada adiamento ficaram em `informacoes/HISTORICO/HISTORICO_PROXIMOS_MODULOS.md` (arquivado em 17-11-2026: todos os módulos estão prontos).
+📌 **Este documento descreve o que EXISTE.** O que ainda falta está em **`informacoes/.PENDENCIAS e correcoes.md`**. A ordem em que os módulos foram construídos e o porquê de cada adiamento ficaram em `informacoes/HISTORICO/HISTORICO_PROXIMOS_MODULOS.md` (arquivado em 17-11-2026: todos os módulos estão prontos).
 
 O que ficou registrado sobre o que faltava:
 
@@ -1471,7 +1471,7 @@ console.log('total de rotas:', out.length);
 |---|---|
 | `DOCUMENTACAO_BD.md` | O banco: schema, RLS, triggers, funções - e o log histórico das decisões |
 | `DOCUMENTACAO_ERRCODE.md` | Tabela completa código → função → mensagem dos `RAISE EXCEPTION` com ERRCODE customizado |
-| `PENDENCIAS e correcoes.md` | Decisões em aberto |
+| `informacoes/.PENDENCIAS e correcoes.md` | Decisões em aberto |
 | `ARQUIVO - Dica de Arquitetura.md` (em `informacoes/arquivo morto/`) | O "doc de arquitetura" citado nos comentários de `commons/storage` e `26-arquivo`; a substância está na seção 8 deste documento |
 | `nest/.env.example` | Todas as variáveis do `.env` do Nest, com o passo a passo do bucket do Supabase (`STORAGE_*`) |
 | `.Tutorial-rodar-projeto.md` | Instalação, incluindo o `ALTER ROLE app_nestjs LOGIN PASSWORD` obrigatório |
@@ -1698,7 +1698,7 @@ Testado com o backend rodando de verdade contra o Postgres real (não só compil
 - **Rotas** (`RecompensaController`): `GET /recompensa/mural/:idCampanha` (pública: a recompensa ou `null`, quem está no mural e `travada`), `POST /recompensa`, `PATCH /recompensa/:id` e `DELETE /recompensa/:id` (só o dono, pela RLS). A foto vem do banco como chave (`mural_apoiadores`) e o Nest monta a URL (`montarUrlPublica`).
 - **Quem entra e quem sai é do banco** (`mural_apoiadores`, `contribuicao_no_mural`, ver `DOCUMENTACAO_BD.md`, [05-K-1]): conta o pago e o devolvido porque a campanha não deu certo; a desistência e o estorno pelo provedor não contam. Com alguém no mural, mudar o valor mínimo, desativar ou excluir dá 409 (91067).
 - **Por quê:** recompensa em financiamento de ciência vira enfeite e complica muito (tipos, links de entrega, liberação na meta, ganhadores). O Experiment.com, o modelo do projeto, só reconhece quem apoiou. O nome "recompensa" ficou para o módulo poder crescer (faixas, entregas).
-- **Saiu:** título, tipo, quantidade, links e arquivos de entrega, a lista de ganhadores, `GET /recompensa/minhas` e o aviso `recompensa_liberada`. O modal Apoiar mostra se o valor entra no mural e ganhou a opção "Apoiar como anônimo" (o Nest já aceitava `anonima`).
+- **Saiu:** título, tipo, quantidade, links e arquivos de entrega, a lista de ganhadores, a rota das recompensas ganhas pela conta (/recompensa/minhas, escrita sem o método de propósito: a suíte 10 confere as rotas citadas) e o aviso `recompensa_liberada`. O modal Apoiar mostra se o valor entra no mural e ganhou a opção "Apoiar como anônimo" (o Nest já aceitava `anonima`).
 
 ### 21.3 Seguir pesquisador, minhas contribuições e líquido estimado
 

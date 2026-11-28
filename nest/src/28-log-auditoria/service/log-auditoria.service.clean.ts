@@ -10,7 +10,7 @@ import { PG_POOL } from '../../commons/database/database.constants';
 //
 // No mesmo horário, apaga o IP do aceite de contribuição mais velho que
 // `configuracoes.ip_aceite_contribuicao_retencao_dias` (5 anos, o prazo que o Termo
-// de Uso promete no item 5.4), pela função `limpar_ip_aceite_contribuicao()`.
+// de Uso promete no item 5.9), pela função `limpar_ip_aceite_contribuicao()`.
 //
 // E apaga as notificações já resolvidas (enviado, falhou, cancelado) mais velhas que
 // `configuracoes.notificacao_retencao_dias` (180 dias; 0 = guardar para sempre), pela
