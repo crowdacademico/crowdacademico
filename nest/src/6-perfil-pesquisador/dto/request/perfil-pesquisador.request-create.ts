@@ -6,6 +6,7 @@ import {
   ValidateIf,
 } from 'class-validator';
 import { IsCpf } from '../../../commons/seguranca/cpf-valido.decorator';
+import { TextoLimpo } from '../../../commons/validacao/transformacoes.decorator';
 import {
   TIPOS_VINCULO,
   TITULOS_ACADEMICOS,
@@ -41,6 +42,9 @@ export class PerfilPesquisadorRequestCreate {
   // @IsNotEmpty incondicional (quebraria o caso independente) - a palavra
   // final de qualquer combinação inválida continua sendo a CHECK constraint
   // do banco (o service traduz a violação numa mensagem amigável).
+  // @TextoLimpo (28-11-2026): sem espaço nas pontas e sem espaço repetido no meio, antes do @MinLength, para duas
+  // grafias que só diferem nos espaços não virarem duas sugestões do campo Instituição. O alterar herda (PickType).
+  @TextoLimpo()
   @ValidateIf(
     (dto: PerfilPesquisadorRequestCreate) =>
       dto.tipoVinculo === 'institucional',

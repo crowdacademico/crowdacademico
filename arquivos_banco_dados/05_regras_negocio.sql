@@ -6235,6 +6235,9 @@ EXECUTE FUNCTION public.fn_comentario_bloqueio();
 --             com quantos perfis a usam, da mais usada para a menos usada. O campo do cadastro sugere estas e continua
 --             aceitando texto livre. Só o nome da instituição sai (já é público no perfil); nada da pessoa. SECURITY
 --             DEFINER: o cadastro acontece sem login, e a RLS de perfil_pesquisador não deixaria ler. Limite de 500.
+--             28-11-2026: só entra a grafia usada por pelo menos configuracoes.instituicao_minimo_usos_sugestao perfis
+--             (padrão 2). Um erro de digitação ("UNIV. DE SAO PAULO") fica no perfil de quem digitou e não vira sugestão
+--             para os outros. A grafia igual à da lista do CAFe (constante do React) não precisa disso: já está na lista.
 -- ----------------------------------------------------------------------------
 CREATE OR REPLACE FUNCTION public.listar_instituicoes_sugeridas()
 RETURNS TABLE (nome TEXT, quantidade INT)
@@ -6249,6 +6252,7 @@ AS $$
       AND vinculo_institucional IS NOT NULL
       AND btrim(vinculo_institucional) <> ''
     GROUP BY btrim(vinculo_institucional)
+    HAVING count(*) >= GREATEST(public.config_numero('instituicao_minimo_usos_sugestao', 2), 1)
     ORDER BY count(*) DESC, btrim(vinculo_institucional)
     LIMIT 500;
 $$;

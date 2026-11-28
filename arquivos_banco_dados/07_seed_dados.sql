@@ -703,6 +703,9 @@ INSERT INTO configuracoes (id_usuario, chave, valor, tipo, descricao, ativo, pub
 (NULL, 'meta_minima_campanha',       '500.00', 'dinheiro',  'Valor mínimo de meta financeira aceito para uma campanha, em R$',            TRUE, TRUE),
 -- F
 (NULL, 'limite_links_academicos_perfil', '5', 'inteiro',  'Nº máximo de links acadêmicos por pesquisador', TRUE, TRUE),
+-- Grafia de instituição digitada à mão só vira sugestão do campo Instituição quando este número de perfis a usa
+-- (28-11-2026): um erro de digitação fica só no perfil de quem errou. Interna: só listar_instituicoes_sugeridas() (05) lê.
+(NULL, 'instituicao_minimo_usos_sugestao', '2', 'inteiro', 'Nº mínimo de pesquisadores usando a mesma grafia para a instituição virar sugestão do campo', TRUE, FALSE),
 -- H
 -- valor_minimo_contribuicao (RF-088): mesmo padrão de meta_minima_campanha, acima. R$5,00 não é piso do gateway
 -- de pagamento (o PIX em si não impõe mínimo), é política de negócio da própria plataforma, por isso
@@ -1112,7 +1115,7 @@ INSERT INTO configuracoes (id_usuario, chave, valor, tipo, descricao, ativo, pub
 -- chave_pix_verificada_em: a titularidade foi confirmada logo depois do cadastro da chave. A Renata (11) e o
 -- Gabriel (17) não cadastraram chave: o repasse da Renata espera na fila ("aguardando conta").
 INSERT INTO perfil_pesquisador (id_usuario, cpf_criptografado, cpf_hash, tipo_vinculo, vinculo_institucional, titulo_academico, status_pesquisador, ativado_em, tipo_chave_pix, chave_pix_criptografada, chave_pix_verificada_em) VALUES
-(7,  'v1:uUtOS/UIKkMBczzR:wKf1XU/T4DU7wxlBRIN9XA==:EdujkWtk43mcH08=', 'e44f434dd801bdcb2846daafc2646d428b8b8fe6ef64b37513c8c25ec219b639', 'institucional', 'CrowdAcadêmico (conta de teste)',                   'doutor',   'ativo', '2026-01-01 00:10:00', NULL, NULL, NULL),
+(7,  'v1:uUtOS/UIKkMBczzR:wKf1XU/T4DU7wxlBRIN9XA==:EdujkWtk43mcH08=', 'e44f434dd801bdcb2846daafc2646d428b8b8fe6ef64b37513c8c25ec219b639', 'institucional', 'IFSP - INSTITUTO FEDERAL DE EDUCAÇÃO, CIÊNCIA E TECNOLOGIA DE SÃO PAULO', 'doutor',   'ativo', '2026-01-01 00:10:00', NULL, NULL, NULL),
 (8,  'v1:mWTFzqRm8FMW14/u:iMiDqsRSTJ4KUyzcmKP18w==:bR7wgOpNkI+vSJ4=', '1610ee8b3555955f9e79eba6efa88324a4c30ced46b4bee5e6f2b6b3ed605797', 'institucional', 'USP - UNIVERSIDADE DE SÃO PAULO',                   'doutor',   'ativo', '2026-01-10 09:05:00', 'email',     'v1:DIg7v8LA7dyr+Hqc:/t3SmH58SpMInR0yfJkHNw==:pHcryKbuuai0kI/pNqU1pOw=', '2026-01-12 10:00:00'),
 (9,  'v1:LEFw0QnUeHqL2X91:6kAh7osqA4mnvClzmJIEpA==:YdQlSK3Dr/mdlFw=', 'a36805b35ddfe2257718bedd4035fd49afa11d5e3602285131419df0827d49f1', 'institucional', 'UFRGS - UNIVERSIDADE FEDERAL DO RIO GRANDE DO SUL', 'doutor',   'ativo', '2026-01-20 09:10:00', 'aleatoria', 'v1:EfKf5Hclz5tm/h+T:KJmGoeQeWZSNRaipD4HNUA==:KVxgWW8ltrfAJpbXZALbopeudEZSFV2yqIM0w9LTrmCP9PwI', '2026-01-22 10:00:00'),
 (10, 'v1:biXIzmT/+Z0OVzgl:y8lT16d44wlXzCKzGAsK9A==:HxBEvdcXcZk8bHY=', 'b3b4544a4ec41edae5514228ab14306250a0fce3bc3f149f8a0ed92be2536dd8', 'institucional', 'UNICAMP - UNIVERSIDADE ESTADUAL DE CAMPINAS',       'mestre',   'ativo', '2026-02-03 10:40:00', 'telefone',  'v1:I+ZcnKpeMi97idPx:NfCZ9KymQMW8UvQMGQu2mA==:8XC0qKatn99KCCOfdXo=', '2026-02-05 10:00:00'),

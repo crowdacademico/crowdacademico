@@ -2,8 +2,9 @@
 // (https://www.periodicos.capes.gov.br/index.php/acesso-cafe.html), copiada como está lá: "SIGLA - NOME", em
 // maiúsculas, em ordem pela sigla (pedido do Lucas). Quem digita a sigla ou um pedaço do nome acha, e o formato único
 // puxa a pessoa a escolher a sugestão em vez de inventar outra grafia. Soma-se às instituições que os pesquisadores já
-// digitaram (GET /perfil-pesquisador/instituicoes). Não é lista fechada: o campo continua aceitando texto livre (ver
-// ACHADOS_PARA_DISCUTIR.md, "Instituição: lista de verdade e nomes errados"). O seed usa o mesmo formato.
+// digitaram (GET /perfil-pesquisador/instituicoes). Não é lista fechada: o campo continua aceitando texto livre, e a grafia
+// digitada à mão só vira sugestão para os outros quando pelo menos 2 perfis a usam (28-11-2026, parâmetro
+// instituicao_minimo_usos_sugestao). O seed usa o mesmo formato.
 export const INSTITUICOES_INICIAIS: readonly string[] = [
   'A.C.CAMARGO - A.C.CAMARGO CANCER CENTER',
   'AEB - AGÊNCIA ESPACIAL BRASILEIRA',

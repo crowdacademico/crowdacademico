@@ -12,7 +12,8 @@ const chave = (nome: string) => nome.normalize('NFD').replace(/[\u0300-\u036f]/g
 // Uma busca por carregamento da página: o cadastro, o modal de virar pesquisador e o painel usam a mesma lista.
 let pedido: Promise<string[]> | null = null;
 
-// Sugestões do campo Instituição (21-11-2026): primeiro as que os pesquisadores já usam (a mais usada primeiro),
+// Sugestões do campo Instituição (21-11-2026): primeiro as que os pesquisadores já usam (a mais usada primeiro; desde
+// 28-11-2026, só as grafias com pelo menos instituicao_minimo_usos_sugestao perfis, padrão 2),
 // depois a lista inicial fixa, sem repetir (comparação sem acento e sem maiúsculas). Se a API falhar, fica só a fixa.
 export function listarInstituicoesSugeridas(): Promise<string[]> {
   pedido ??= fetch(`${API_BASE_URL}/perfil-pesquisador/instituicoes`)

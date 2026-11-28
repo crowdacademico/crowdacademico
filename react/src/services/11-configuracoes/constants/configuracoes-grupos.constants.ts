@@ -91,6 +91,7 @@ const GRUPO_CONFIGURACAO: Record<string, string> = {
   limite_caracteres_descricao_orcamento: 'Campanha',
   limite_caracteres_descricao_marco: 'Campanha',
   limite_links_academicos_perfil: 'Campanha',
+  instituicao_minimo_usos_sugestao: 'Campanha',
   // Pontuação / Reputação
   score_minimo_campanha: 'Pontuação / Reputação',
   score_denuncias_para_zerar: 'Pontuação / Reputação',
