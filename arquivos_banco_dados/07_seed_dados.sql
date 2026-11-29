@@ -1321,13 +1321,26 @@ WHERE c.id_campanha = v.n;
 --                         com Ciência (youtube.com/@BrasilcomCiência)
 --   9 (espécies invasoras) "Espécies Exóticas Invasoras: Impactos Ambientais e Noções de Manejo", canal Bora Aprender:
 --                         Meio Ambiente (youtube.com/@BoraAprenderAmbiente)
+-- Conferidos pelo oEmbed em 29-11-2026 (as campanhas sem capa que aparecem na Home e no Explorar):
+--   15 (probióticos UTI)  "Manuseio mínimo do recém-nascido - Dr. Guilherme Mendes Sant'anna", canal Portal de Boas
+--                         Práticas IFF/Fiocruz (youtube.com/@portaldeboaspraticas)
+--   16 (reforço escolar)  "PROGRAMA RECOMPOSIÇÃO DE APRENDIZAGENS - MATEMÁTICA", canal Setor de Tecnologias
+--                         Educacionais . SEDSC (youtube.com/@formacaosc)
+--   25 (anemia gestantes) "Encontro com Especialistas 13/04/2023 Anemia Ferropriva na Gestação", canal Portal de Boas
+--                         Práticas IFF/Fiocruz (youtube.com/@portaldeboaspraticas)
+--   26 (olimpíadas)       "Obmep Mirim estimula estudo da matemática em escolas públicas", canal TV Brasil
+--                         (youtube.com/@tvbrasil)
 -- Sem capa, o quadro parado do vídeo faz o papel de capa no cartão e no banner (use-imagem-campanha.ts, React).
 UPDATE campanha c
 SET video_apresentacao_url = v.url
 FROM (VALUES
     (5, 'https://www.youtube.com/watch?v=7bCwxKbA_ks'),
     (6, 'https://www.youtube.com/watch?v=S1twuIznlmE'),
-    (9, 'https://www.youtube.com/watch?v=KqTenGaBbj8')
+    (9, 'https://www.youtube.com/watch?v=KqTenGaBbj8'),
+    (15, 'https://www.youtube.com/watch?v=0e4USwlvFcY'),
+    (16, 'https://www.youtube.com/watch?v=ABm1YtkjXBs'),
+    (25, 'https://www.youtube.com/watch?v=sYFOd5lYRc8'),
+    (26, 'https://www.youtube.com/watch?v=DNmkfJy9wcU')
 ) AS v(n, url)
 WHERE c.id_campanha = v.n;
 ALTER TABLE campanha ENABLE TRIGGER trg_congela_regras_campanha;

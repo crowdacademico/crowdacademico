@@ -12,6 +12,7 @@ import { areaConhecimentoApi } from '../../services/8-area-conhecimento/api/area
 import {
   emBreve,
   ROTULO_MODELO_CAMPANHA,
+  STATUS_VISIVEL_PUBLICAMENTE,
 } from '../../services/12-campanha/constants/status-campanha.constants';
 import { ROTULO_TITULO_ACADEMICO } from '../../services/6-perfil-pesquisador/constants/status-pesquisador.constants';
 import type { TituloAcademico } from '../../services/6-perfil-pesquisador/constants/status-pesquisador.constants';
@@ -25,7 +26,7 @@ import { CartaoPesquisador } from './componentes-pesquisadores';
 import { campanhaVisivelNoCatalogo, percentualArrecadado } from './util-campanhas';
 import { useSeguirCampanhas } from './use-seguir-campanhas';
 
-type FiltroStatus = 'todos' | 'captacao' | 'em-breve' | 'financiados';
+type FiltroStatus = 'todos' | 'captacao' | 'em-breve' | 'financiados' | 'encerrados';
 type FiltroModelo = 'todos' | ModeloCampanha;
 type AbaExplorar = 'projetos' | 'pesquisadores';
 
@@ -38,10 +39,15 @@ function normalizar(texto: string) {
   return texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('pt-BR');
 }
 
+// Status (RF do Explorar: filtro por status da campanha). "Todos" é o que está no ar, como na Home
+// (campanhaVisivelNoCatalogo); as que já terminaram só aparecem pelos filtros delas (29-11-2026): antes o catálogo
+// escondia toda campanha encerrada, e "Financiados" nunca achava nada.
 function filtrarStatus(campanha: CampanhaResponse, filtro: FiltroStatus) {
+  if (filtro === 'financiados') return campanha.status === 'sucesso';
+  if (filtro === 'encerrados') return campanha.status === 'encerrado' || campanha.status === 'nao_atingido';
+  if (!campanhaVisivelNoCatalogo(campanha)) return false;
   if (filtro === 'captacao') return campanha.status === 'ativo' && !emBreve(campanha);
   if (filtro === 'em-breve') return emBreve(campanha);
-  if (filtro === 'financiados') return campanha.status === 'sucesso';
   return true;
 }
 
@@ -72,7 +78,7 @@ export function Explorar({ auth }: PropsPagina) {
   );
   const seguimento = useSeguirCampanhas(auth);
   const campanhas = useMemo(
-    () => campanhasRecebidas?.filter(campanhaVisivelNoCatalogo) ?? null,
+    () => campanhasRecebidas?.filter((campanha) => STATUS_VISIVEL_PUBLICAMENTE.has(campanha.status)) ?? null,
     [campanhasRecebidas],
   );
   const idAreaBaseParam = Number(parametros.get('areaBase'));
@@ -97,11 +103,12 @@ export function Explorar({ auth }: PropsPagina) {
   // opção que daria lista vazia).
   const areas = useMemo(() => {
     const contagem = new Map<string, number>();
-    for (const campanha of campanhas ?? []) {
+    // Só as do status escolhido: as encerradas entram na contagem quando o filtro é o delas.
+    for (const campanha of (campanhas ?? []).filter((item) => filtrarStatus(item, status))) {
       if (campanha.nomeArea) contagem.set(campanha.nomeArea, (contagem.get(campanha.nomeArea) ?? 0) + 1);
     }
     return [...contagem.entries()].sort(([a], [b]) => a.localeCompare(b, 'pt-BR')).map(([nome, quantidade]) => ({ nome, quantidade }));
-  }, [campanhas]);
+  }, [campanhas, status]);
   const resultados = useMemo(() => {
     const termo = normalizar(busca.trim());
     const filtradas = (campanhas ?? []).filter((campanha) => {
@@ -269,6 +276,7 @@ export function Explorar({ auth }: PropsPagina) {
                   ['captacao', 'Em captação'],
                   ['em-breve', 'Em breve'],
                   ['financiados', 'Financiados'],
+                  ['encerrados', 'Encerrados'],
                 ] as const).map(([valor, rotulo]) => (
                   <label className={`filtro-chip ${status === valor ? 'fundo-realce' : ''}`} key={valor}>
                     <input
