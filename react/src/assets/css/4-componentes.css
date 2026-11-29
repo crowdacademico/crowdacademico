@@ -1011,6 +1011,13 @@
     padding: 0.35rem 0.65rem;
   }
 
+  /* --larga: do tamanho do texto, com o limite na largura da tela menos a margem da página e o respiro do cartão
+     dos dois lados (não nos 16rem). Uma frase curta fica numa linha no computador e quebra dentro da tela no
+     celular, mesmo presa à borda direita do gatilho (--direita). */
+  .dica__bolha--larga {
+    max-width: calc(100vw - 2 * var(--espaco-8));
+  }
+
   /* O ícone ⓘ (`Tooltip`). */
   .dica--info {
     display: inline-flex;

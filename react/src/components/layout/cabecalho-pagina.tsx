@@ -9,7 +9,8 @@ interface CabecalhoPaginaProps {
   // A descrição ocupa a largura toda da página, em vez de parar em 768 px (o Sobre, 22-11-2026).
   descricaoLarga?: boolean;
   // Na mesma linha do título, encostada à direita (ex.: o botão de grade e lista das Perguntas frequentes, 22-11-2026).
-  // Quem passa decide em que larguras aparece.
+  // Quem passa decide em que larguras aparece. Quando não cabe ao lado do título (o "Marcar todas como lidas" no
+  // celular, 28-11-2026), desce para a linha de baixo, em vez de vazar da tela.
   acaoTitulo?: ReactNode;
   children?: ReactNode;
 }
@@ -27,7 +28,7 @@ export function CabecalhoPagina({
     <header className={className} id={id}>
       <Breadcrumb noCabecalho />
       {acaoTitulo ? (
-        <div className="flex items-center justify-between gap-4">
+        <div className="flex flex-wrap items-center justify-between gap-4">
           <h1 className="titulo-pagina">{titulo}</h1>
           {acaoTitulo}
         </div>

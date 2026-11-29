@@ -924,6 +924,8 @@ sharp(bytesOriginais)
 1. **Quantidade máxima de uploads dentro de uma janela de tempo** (`arquivo_limite_uploads_janela` a cada `arquivo_janela_limite_uploads_minutos`) - evita um usuário legítimo mas descuidado, ou um script, enchendo a conta de arquivos rápido demais. Complementar à cota de bytes, que sozinha não impede *muitos* arquivos pequenos.
 2. **Intervalo mínimo entre um upload confirmado e o próximo início de upload** (`arquivo_intervalo_minimo_segundos`) - barra rajada (ex.: um script chamando `iniciar-upload` em loop) sem incomodar uso humano normal.
 
+📌 **Vários arquivos seguidos (28-11-2026):** o intervalo responde **429** com `aguardarSegundos` no corpo. O React (`enviar-arquivo.util.ts`) espera esse tempo e continua, mostrando "Aguardando N s para enviar o arquivo X de Y..."; assim a atualização com vários anexos (RF-053) sai inteira e o intervalo continua sendo parâmetro do admin (RF-094). Antes era 400, e o segundo anexo derrubava a publicação.
+
 📌 **Mesmo espírito de outros pares já existentes no projeto:** `limite_tentativas_login`/`bloqueio_login_minutos` (`03_funcoes_seguranca.sql`, `[03-O]`) e `limite_denuncias_24h` - contagem numa janela, mais um intervalo mínimo, os dois configuráveis.
 
 ### 8.7 Remoção e avatar
@@ -1549,6 +1551,7 @@ Testado com o backend rodando de verdade contra o Postgres real (não só compil
 - A rotação já existia: cada renovação revoga o token usado e emite outro (`auth.service.refresh.ts`). Agora, quando chega um token **já trocado** (`sessao.revogado_por_rotacao`), o Nest entende que alguém o copiou e revoga **todas** as sessões da conta. Para voltar, precisa da senha, que só o dono tem.
 - **Por quê:** sem isso, o ladrão que usasse a cópia primeiro ficava com uma sessão viva, e o dono só via "sessão terminou". É o padrão da OWASP e da Auth0 para rotação de refresh token.
 - **Cuidados:** (1) o segredo é conferido antes, para ninguém derrubar as sessões de outra pessoa só adivinhando um id; (2) a revogação vai por uma conexão própria do pool, como o `registrar_falha_login`, porque o 401 dá `ROLLBACK`; (3) uma janela de 1 minuto (`PRAZO_CORRIDA_REUSO_MS`) não conta como roubo: duas abas renovando juntas e a renovação repetida depois de uma queda de rede.
+- **Correção de 28-11-2026 (achada com o Playwright: duas abas abertas derrubavam a sessão):** a janela de 1 minuto passou a exigir a linhagem explícita. A sessão trocada guarda `id_sessao_sucessora`; o token velho só ganha um par novo se voltar em menos de 1 minuto **e** a sucessora ainda estiver ativa (`dentroDoIntervaloDeReuso`). Fora disso, é reuso. No React (`use-auth.ts`), a aba que perde a corrida relê o token guardado e, se outra aba já trocou, renova com o novo; e só apaga o token guardado se ele ainda for o que falhou (`apagarToken(somenteSe)`), para não derrubar a aba vizinha. O logout continua limpando tudo.
 - **Por que não o cookie `HttpOnly`:** no Render, o site e a API ficam em subdomínios diferentes de `onrender.com`, que o navegador trata como sites diferentes; o Safari e o Chrome bloqueiam cookie entre sites, e a pessoa seria deslogada a cada F5. O cookie só vale com domínio próprio, que o projeto não terá.
 
 📌 **Prazo de carência na exclusão de conta (22-11-2026).**

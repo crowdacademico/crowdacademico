@@ -172,6 +172,7 @@ A pontuação dos pesquisadores é pública: todo papel a vê, sem permissão pr
 * **`sessao`:** refresh tokens guardados como hash. Permite sair com segurança, revogar sessões e controlar vários aparelhos numa arquitetura JWT.
   * **`origem`** (`'login'` ou `'refresh'`, `CK_SESSAO_ORIGEM`, `DEFAULT 'refresh'`): toda renovação silenciosa do token (a cada ~15 minutos de uso) também cria uma linha; a coluna separa isso de um login de verdade na tela de histórico de login. O padrão é `'refresh'` de propósito: uma linha sem origem informada nunca aparece como login sem ser.
   * **`revogado_por_rotacao`** (22-11-2026, `DEFAULT FALSE`): `TRUE` quando a sessão foi revogada porque o token foi trocado por um novo (rotação). Só esse caso dispara a detecção de reuso no Nest: um token trocado que volta depois de 1 minuto é cópia, e todas as sessões da conta caem. Logout, "encerrar sessão" e suspensão deixam `FALSE` (aba antiga, não roubo). Detalhe em `DOCUMENTACAO_BACKEND.md`, seção 19.
+  * **`id_sessao_sucessora`** (28-11-2026, `FK_SESSAO_SUCESSORA`, `ON DELETE SET NULL`): na rotação, aponta para a sessão que nasceu dela. É a linhagem que separa a corrida de duas abas (o token velho volta antes de 1 minuto e a sucessora ainda está ativa: ganha um par novo, sem derrubar nada) do reuso de verdade. Grupo DR do ATUALIZAR.
 
 #### CPF: cifra no Nest e índice cego
 

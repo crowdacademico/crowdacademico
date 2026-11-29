@@ -75,6 +75,7 @@ export interface SessaoTable {
   revogado_em: Date | null;
   // TRUE quando a revogação veio da rotação (token trocado por um novo): só esse caso dispara a detecção de reuso.
   revogado_por_rotacao: Generated<boolean>;
+  id_sessao_sucessora: number | null;
   ip: string | null;
   user_agent: string | null;
   // 'login' (senha digitada) ou 'refresh' (renovação silenciosa do token de acesso, a cada ~15min de uso), ver

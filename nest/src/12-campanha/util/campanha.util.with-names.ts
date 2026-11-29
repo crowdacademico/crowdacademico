@@ -9,6 +9,8 @@ import { DB } from '../../commons/database/db.types';
 // - `precisa_revisao_score`: SINAL para o admin, na fila de aprovação, de que o pesquisador está abaixo de
 // score_minimo_campanha (fn_precisa_revisao_score, 05 [05-I-1]). Só vem para quem pode aprovar e só para
 // campanha aguardando aprovação; nos outros casos é null. Nunca bloqueia nada.
+// - `arquivo_foto`: a foto de perfil do pesquisador (cartão "Pesquisador responsável" da página da campanha),
+// pelo mesmo caminho da capa (`arquivo_capa`).
 export function selecionarCampanhaComNomes(db: Kysely<DB>) {
   return db
     .selectFrom('campanha')
@@ -28,6 +30,11 @@ export function selecionarCampanhaComNomes(db: Kysely<DB>) {
         .onRef('arquivo_capa.id_arquivo', '=', 'campanha.id_imagem_capa')
         .on('arquivo_capa.ativo', '=', true),
     )
+    .leftJoin('arquivo as arquivo_foto', (join) =>
+      join
+        .onRef('arquivo_foto.id_arquivo', '=', 'usuario.id_imagem_perfil')
+        .on('arquivo_foto.ativo', '=', true),
+    )
     .selectAll('campanha')
     .select([
       'usuario.nome as nome_pesquisador',
@@ -37,6 +44,7 @@ export function selecionarCampanhaComNomes(db: Kysely<DB>) {
       END`.as('instituicao_pesquisador'),
       'area_conhecimento.nome as nome_area',
       'arquivo_capa.chave as imagem_capa_chave',
+      'arquivo_foto.chave as foto_pesquisador_chave',
     ])
     .select(
       sql<boolean | null>`CASE

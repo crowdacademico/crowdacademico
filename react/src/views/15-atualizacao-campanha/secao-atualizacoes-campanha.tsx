@@ -8,6 +8,7 @@ import { rotuloSituacaoAtualizacao } from '../../services/15-atualizacao-campanh
 import type { UseAuthReturn } from '../../services/3-auth/hook/use-auth';
 import type { AtualizacaoCampanhaResponse } from '../../services/15-atualizacao-campanha/type/atualizacao-campanha.type';
 import { ModalAtualizacao } from './modal-atualizacao';
+import { ModalConsultarAtualizacao } from './modal-consultar-atualizacao';
 import { ModalExcluirAtualizacao } from './modal-excluir-atualizacao';
 
 interface SecaoAtualizacoesCampanhaProps {
@@ -19,14 +20,15 @@ interface SecaoAtualizacoesCampanhaProps {
   podeGerenciar?: boolean;
 }
 
-// Atualizações de progresso do dono da campanha (RF-052, RF-053), em tabela. Nova, Alterar e Excluir abrem um modal por
-// cima (ModalAtualizacao, ModalExcluirAtualizacao). Elas aparecem na página pública da campanha, e quem segue a campanha
+// Atualizações de progresso do dono da campanha (RF-052, RF-053), em tabela. Nova, Consultar, Alterar e Excluir abrem um
+// modal por cima (ModalAtualizacao, ModalConsultarAtualizacao, ModalExcluirAtualizacao). Elas aparecem na página pública da campanha, e quem segue a campanha
 // recebe aviso por e-mail (RF-054).
 export function SecaoAtualizacoesCampanha({ auth, idCampanha, podePublicar, podeGerenciar = true }: SecaoAtualizacoesCampanhaProps) {
   const [atualizacoes, setAtualizacoes] = useState<AtualizacaoCampanhaResponse[] | null>(null);
   // null: nenhum modal. 'nova': publicando. Uma atualização: alterando ela.
   const [editando, setEditando] = useState<AtualizacaoCampanhaResponse | 'nova' | null>(null);
   const [excluindo, setExcluindo] = useState<AtualizacaoCampanhaResponse | null>(null);
+  const [consultando, setConsultando] = useState<AtualizacaoCampanhaResponse | null>(null);
   const [chaveRecarga, setChaveRecarga] = useState(0);
   const { reportarErro } = useErroToast();
 
@@ -64,6 +66,7 @@ export function SecaoAtualizacoesCampanha({ auth, idCampanha, podePublicar, pode
       ) : (
         <TabelaAtualizacoes
           atualizacoes={atualizacoes}
+          aoConsultar={setConsultando}
           aoAlterar={podeGerenciar ? setEditando : undefined}
           aoExcluir={podeGerenciar ? setExcluindo : undefined}
           campanhaAceita={podePublicar}
@@ -78,6 +81,9 @@ export function SecaoAtualizacoesCampanha({ auth, idCampanha, podePublicar, pode
           aoFechar={() => setEditando(null)}
           aoSalva={recarregar}
         />
+      )}
+      {consultando && (
+        <ModalConsultarAtualizacao atualizacao={consultando} doDono={podeGerenciar} aoFechar={() => setConsultando(null)} />
       )}
       {excluindo && (
         <ModalExcluirAtualizacao

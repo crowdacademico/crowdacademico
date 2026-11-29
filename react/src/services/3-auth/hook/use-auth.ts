@@ -61,8 +61,11 @@ function gravarToken(token: string, manter: boolean): void {
     // Sem gaveta, a sessão vale só enquanto a página estiver aberta.
   }
 }
-function apagarToken(): void {
+// `somenteSe`: apaga só se o token guardado ainda for este (o que acabou de falhar). Com duas abas, a outra pode já
+// ter renovado e gravado um token mais novo na mesma gaveta; apagar sem conferir derrubava a outra aba também.
+function apagarToken(somenteSe?: string): void {
   try {
+    if (somenteSe !== undefined && lerTokenSalvo().token !== somenteSe) return;
     localStorage.removeItem(CHAVE_REFRESH_TOKEN);
     sessionStorage.removeItem(CHAVE_REFRESH_TOKEN);
   } catch {
@@ -145,7 +148,9 @@ export function useAuth(): UseAuthReturn {
     setAceitePendente(resultado.aceitePendente);
   }, []);
 
-  const limparSessao = useCallback(() => {
+  // `tokenQueFalhou`: quando a limpeza vem de uma renovação recusada, o token guardado só é apagado se ainda for o
+  // que falhou (ver apagarToken). Sem ele (Sair), apaga sempre.
+  const limparSessao = useCallback((tokenQueFalhou?: string) => {
     setAccessToken(null);
     accessTokenRef.current = null;
     setUsuario(null);
@@ -153,7 +158,7 @@ export function useAuth(): UseAuthReturn {
     setPermissoes([]);
     setAceitePendente(false);
     refreshTokenRef.current = null;
-    apagarToken();
+    apagarToken(tokenQueFalhou);
   }, []);
 
   const login = useCallback(
@@ -209,6 +214,13 @@ export function useAuth(): UseAuthReturn {
       if (!refreshEmAndamentoRef.current) {
         refreshEmAndamentoRef.current = authApi
           .refresh(refreshToken)
+          // Outra aba renovou antes e gravou um token mais novo na mesma gaveta (o desta aba ficou velho): tenta de
+          // novo com o guardado, em vez de deslogar. Só uma vez, e só se o guardado for diferente do que falhou.
+          .catch((erro: unknown) => {
+            const guardado = lerTokenSalvo().token;
+            if (guardado && guardado !== refreshToken) return authApi.refresh(guardado);
+            throw erro;
+          })
           .then((resultado) => {
             salvarSessao(resultado);
             return resultado;
@@ -240,7 +252,7 @@ export function useAuth(): UseAuthReturn {
       return;
     }
     renovarSessao(refreshToken)
-      .catch(() => limparSessao())
+      .catch(() => limparSessao(refreshToken))
       .finally(() => setCarregando(false));
   }, [renovarSessao, limparSessao]);
 
@@ -294,7 +306,7 @@ export function useAuth(): UseAuthReturn {
         try {
           tokenInicial = (await renovarSessao(refreshInicial)).accessToken;
         } catch {
-          limparSessao();
+          limparSessao(refreshInicial);
         }
       }
 
@@ -312,7 +324,7 @@ export function useAuth(): UseAuthReturn {
             headers: montarHeaders(renovado.accessToken),
           });
         } catch {
-          limparSessao();
+          limparSessao(refreshToken);
         }
       }
 

@@ -449,6 +449,7 @@ export interface Sessao {
   refresh_token_hash: string;
   revogado_em: Timestamp | null;
   revogado_por_rotacao: Generated<boolean>;
+  id_sessao_sucessora: number | null;
   user_agent: string | null;
 }
 

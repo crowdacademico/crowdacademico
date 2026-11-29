@@ -10,22 +10,26 @@
 //
 // `direita`: abre alinhada pela borda direita do gatilho (gatilho na última coluna de uma tabela).
 // `esquerda`: abre a partir do gatilho, para a direita (gatilho perto da borda esquerda, como o rótulo de uma ficha).
+// `larga`: limite de largura pela tela (menos a margem da página) em vez dos 16rem: uma frase curta fica numa linha
+// só no computador e quebra dentro da tela no celular (a dica do Mural dos apoiadores, 29-11-2026).
 // `alerta`: aviso preso a um campo ("Apenas leitura"), no formato do aviso de validação do navegador: balão claro
 // embaixo do campo, com seta e ícone de alerta.
 interface DicaProps {
   texto: string;
   baixo?: boolean;
   curta?: boolean;
+  larga?: boolean;
   direita?: boolean;
   esquerda?: boolean;
   alerta?: boolean;
 }
 
-export function Dica({ texto, baixo, curta, direita, esquerda, alerta }: DicaProps) {
+export function Dica({ texto, baixo, curta, larga, direita, esquerda, alerta }: DicaProps) {
   const classe =
     'dica__bolha' +
     (baixo ? ' dica__bolha--baixo' : '') +
     (curta ? ' dica__bolha--curta' : '') +
+    (larga ? ' dica__bolha--larga' : '') +
     (direita ? ' dica__bolha--direita' : '') +
     (esquerda ? ' dica__bolha--esquerda' : '') +
     (alerta ? ' dica__bolha--baixo dica__bolha--alerta' : '');

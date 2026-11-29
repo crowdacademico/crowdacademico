@@ -33,6 +33,8 @@ export class CampanhaResponse {
   // regra. Nas demais respostas ficam null/false.
   nomePesquisador: string | null;
   instituicaoPesquisador: string | null;
+  // Foto de perfil do pesquisador; null sem foto (o React mostra a inicial).
+  fotoPesquisadorUrl: string | null;
   nomeArea: string | null;
   // Sinal para o admin na fila de aprovação; null fora dela ou para quem não aprova.
   precisaRevisaoScore: boolean | null;

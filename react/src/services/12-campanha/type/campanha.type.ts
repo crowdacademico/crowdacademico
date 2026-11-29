@@ -33,6 +33,8 @@ export interface CampanhaResponse {
   // o usuário/perfil. precisaRevisaoScore: sinal para quem aprova, só na fila de aprovação, senão null.
   nomePesquisador: string | null;
   instituicaoPesquisador: string | null;
+  // Foto de perfil do pesquisador; null sem foto (AvatarUsuario mostra a inicial).
+  fotoPesquisadorUrl: string | null;
   nomeArea: string | null;
   precisaRevisaoScore: boolean | null;
   // Só vêm preenchidos em GET /campanha/:id de uma campanha 'rejeitado'

@@ -641,9 +641,23 @@
       animation: sino-balanco 0.7s ease-in-out;
     }
 
+    /* Baú de tesouro do Mural dos apoiadores (29-11-2026): brilha na cor do aviso (âmbar) ao passar o mouse. */
+    .icone-tesouro {
+      transition: filter 0.3s ease;
+    }
+
+    .dica:hover > .icone-tesouro,
+    .dica:focus-visible > .icone-tesouro {
+      filter: brightness(1.15) drop-shadow(0 0 0.5rem var(--cor-borda-aviso));
+    }
+
     @media (prefers-reduced-motion: reduce) {
       .icone-sino {
         animation: none !important;
+      }
+
+      .icone-tesouro {
+        transition: none;
       }
     }
 

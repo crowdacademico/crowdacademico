@@ -9,7 +9,6 @@ import { BotaoCriar } from '../../components/crud/botao-criar';
 import { GenericTable } from '../../components/crud/generic-table';
 import { CampoFicha, SecaoFicha } from '../../components/crud/ficha-consulta';
 import { BadgeClicavel } from '../../components/crud/badge-clicavel';
-import { ListaAnexos } from '../../components/crud/lista-anexos';
 import { MensagemErro } from '../../components/crud/mensagem-erro';
 import { ModalExcluirComentario } from '../../components/crud/modal-excluir-comentario';
 import { CartaoEndosso } from './cartao-endosso';
@@ -56,7 +55,11 @@ import { ModalCriarCampanha } from '../12-campanha/modal-criar-campanha';
 import { ModalExcluirCampanha } from '../12-campanha/modal-excluir-campanha';
 import { ModalRecompensa } from '../18-recompensa/modal-recompensa';
 import { ModalAtualizacao } from '../15-atualizacao-campanha/modal-atualizacao';
-import { motivoAtualizacaoNaoEditavel } from '../../services/15-atualizacao-campanha/constants/atualizacao-campanha.constants';
+import { ModalConsultarAtualizacao } from '../15-atualizacao-campanha/modal-consultar-atualizacao';
+import {
+  motivoAtualizacaoNaoEditavel,
+  textoMotivoModeracao,
+} from '../../services/15-atualizacao-campanha/constants/atualizacao-campanha.constants';
 import { ModalExcluirAtualizacao } from '../15-atualizacao-campanha/modal-excluir-atualizacao';
 
 type SecaoEstudio = 'campanhas' | 'recompensas' | 'atualizacoes' | 'comentarios' | 'contribuicoes';
@@ -495,10 +498,6 @@ interface AtualizacaoLinha extends AtualizacaoCampanhaResponse {
   situacao: string;
 }
 
-// Excluídas antes de 21-11-2026 não têm motivo gravado (a moderação ainda não escrevia).
-const textoMotivoModeracao = (atualizacao: { motivoModeracao: string | null }) =>
-  atualizacao.motivoModeracao ?? 'A moderação não registrou o motivo (exclusão anterior a 21/11/2026).';
-
 function PainelAtualizacoes({ auth, campanhas }: { auth: PropsPagina['auth']; campanhas: CampanhaResponse[] }) {
   const [chaveRecarga, setChaveRecarga] = useState(0);
   const [editando, setEditando] = useState<{ campanha: number; atualizacao?: AtualizacaoCampanhaResponse } | null>(null);
@@ -615,22 +614,11 @@ function PainelAtualizacoes({ auth, campanhas }: { auth: PropsPagina['auth']; ca
         />
       )}
       {consultando && (
-        <ModalFicha
-          titulo={consultando.titulo}
+        <ModalConsultarAtualizacao
+          atualizacao={consultando}
           subtitulo={consultando.tituloCampanha}
           aoFechar={() => setConsultando(null)}
-          rodape={<RodapeAcoes aoCancelar={() => setConsultando(null)} rotuloCancelar="Fechar" />}
-        >
-          <div className="grade-ficha">
-            <CampoFicha rotulo="Publicada em" valor={formatarDataHora(consultando.publicadoEm)} />
-            <CampoFicha rotulo="Situação" valor={consultando.situacao} />
-            {consultando.ocultadaModeracao && (
-              <CampoFicha rotulo="Motivo da exclusão" valor={textoMotivoModeracao(consultando)} largura="cheia" />
-            )}
-            <CampoFicha rotulo="Conteúdo" valor={consultando.conteudo} largura="cheia" />
-            <CampoFicha rotulo="Anexos" valor={<ListaAnexos anexos={consultando.anexos} />} largura="cheia" />
-          </div>
-        </ModalFicha>
+        />
       )}
       {vendoMotivo && (
         <ModalFicha

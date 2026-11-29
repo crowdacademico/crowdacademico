@@ -565,9 +565,15 @@ CREATE TABLE sessao (
     -- reuso no Nest (auth.service.refresh.ts): token trocado que volta depois de 1 minuto é cópia, e todas as
     -- sessões da conta caem. Logout, "encerrar sessão" e suspensão deixam FALSE (aba antiga, não roubo).
     revogado_por_rotacao BOOLEAN NOT NULL DEFAULT FALSE,
+    -- A sessão que substituiu esta na rotação (28-11-2026). É a linhagem do intervalo de reuso no Nest: um token
+    -- trocado há menos de 1 minuto ainda renova se ESTE sucessor estiver ativo (duas abas abertas juntas, ou a resposta
+    -- da renovação perdida porque a pessoa recarregou a página). NULL em quem não foi trocada pela rotação.
+    id_sessao_sucessora  INT,
 
     CONSTRAINT "PK_SESSAO" PRIMARY KEY (id_sessao),
     CONSTRAINT "FK_SESSAO_USUARIO" FOREIGN KEY (id_usuario) REFERENCES usuario(id_usuario) ON DELETE CASCADE,
+    -- SET NULL: a limpeza por retenção apaga sessões velhas sem esbarrar na linhagem.
+    CONSTRAINT "FK_SESSAO_SUCESSORA" FOREIGN KEY (id_sessao_sucessora) REFERENCES sessao(id_sessao) ON DELETE SET NULL,
     CONSTRAINT "CK_SESSAO_EXPIRA" CHECK (expira_em > criado_em), -- garante que o refresh token não nasça já expirado
     CONSTRAINT "CK_SESSAO_ORIGEM" CHECK (origem IN ('login', 'refresh'))
 );

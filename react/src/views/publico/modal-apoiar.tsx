@@ -331,7 +331,9 @@ export function ModalApoiar({ auth, campanha, recompensa, valorInicial, aoFechar
             </>
           )}
           <p className="legenda texto-fraco text-center">
-            Protocolo <span className="font-dado">{apoioPix.idContribuicao}</span>. Se fechar esta janela, o Pix continua valendo:{' '}
+            {/* Sem o id da contribuição na área pública (29-11-2026): ele só aparece no e-mail de apoio confirmado e na
+                Minha Conta. */}
+            Se fechar esta janela, o Pix continua valendo:{' '}
             <Link to="/apoio-confirmado" className="link-texto">
               ver o apoio em andamento
             </Link>

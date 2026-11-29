@@ -49,6 +49,9 @@ export function useSeguirCampanhas(auth: UseAuthReturn) {
     (auth.autenticado && idUsuario !== undefined && resultadoSeguidas?.idUsuario !== idUsuario);
 
   async function alternarSeguir(idCampanha: number, titulo: string) {
+    // Enquanto a sessão é restaurada (logo depois de abrir a página), ainda não dá para saber se a pessoa entrou: o
+    // clique não faz nada, em vez de dizer "Entre na sua conta" a quem já está logado (28-11-2026).
+    if (auth.carregando) return;
     if (!auth.autenticado) {
       // Só avisa, sem levar ao login (16-11-2026, Lucas: ir ao login no clique irritava). O "Entrar" do cabeçalho já
       // volta para esta página depois do login.

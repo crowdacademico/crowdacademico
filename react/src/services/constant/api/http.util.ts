@@ -14,15 +14,20 @@
 // `campos`: erros por campo do formulário, quando o backend manda ({ <campo>: [mensagens] }; validação do DTO
 // e duplicidade, ver nest/src/commons/validacao e mensagens-duplicidade.constants.ts). useErroToast os guarda
 // para o componente `Campo` mostrar embaixo do campo certo.
+//
+// `aguardarSegundos`: no 429 de ritmo (ex.: o intervalo mínimo entre envios de arquivo, RF-094), quantos segundos
+// faltam; quem envia em sequência espera e continua (enviar-arquivo.util.ts).
 export class ErroHttp extends Error {
   status: number;
   campos?: Record<string, string[]>;
+  aguardarSegundos?: number;
 
-  constructor(mensagem: string, status: number, campos?: Record<string, string[]>) {
+  constructor(mensagem: string, status: number, campos?: Record<string, string[]>, aguardarSegundos?: number) {
     super(mensagem);
     this.name = 'ErroHttp';
     this.status = status;
     this.campos = campos;
+    this.aguardarSegundos = aguardarSegundos;
   }
 }
 
@@ -41,10 +46,10 @@ export async function tratarResposta<T>(resposta: Response): Promise<T> {
     // `message` pode ser texto ou lista de textos (validação por DTO no Nest devolve lista); a lista vira um
     // texto só. Cada mensagem já termina em ponto, então o separador é um espaço ("CPF inválido. Nome...").
     const corpo = (await resposta.json().catch(() => null)) as
-      | { message?: string | string[]; campos?: Record<string, string[]> }
+      | { message?: string | string[]; campos?: Record<string, string[]>; aguardarSegundos?: number }
       | null;
     const mensagem = Array.isArray(corpo?.message) ? corpo.message.join(' ') : corpo?.message;
-    throw new ErroHttp(mensagem || `Erro HTTP ${resposta.status}`, resposta.status, corpo?.campos);
+    throw new ErroHttp(mensagem || `Erro HTTP ${resposta.status}`, resposta.status, corpo?.campos, corpo?.aguardarSegundos);
   }
   const texto = await resposta.text();
   return texto ? (JSON.parse(texto) as T) : (undefined as T);

@@ -89,7 +89,9 @@ export function ApoioConfirmado({ auth }: PropsPagina) {
                   : 'Se você já pagou na página do Asaas, a confirmação chega em instantes. Esta tela atualiza sozinha.'}
           </p>
           <p className="legenda texto-fraco mb-6" role="status">
-            {ROTULOS_STATUS[status]} · Protocolo <span className="font-dado">{apoio.idContribuicao}</span>
+            {/* Sem o id da contribuição na área pública (29-11-2026): ele só aparece no e-mail de apoio confirmado e na
+                Minha Conta. */}
+            {ROTULOS_STATUS[status]}
           </p>
           <MensagemErro texto={erroConsulta} />
 
@@ -131,7 +133,10 @@ export function ApoioConfirmado({ auth }: PropsPagina) {
             </Link>
           )}
 
-          {/* CDC, art. 49: quem apoiou com conta desiste pela Minha Conta; sem conta, só pelo suporte, com o protocolo. */}
+          {/* CDC, art. 49: quem apoiou com conta desiste pela Minha Conta; sem conta, só pelo suporte, com o protocolo.
+              Só depois de confirmado (29-11-2026): é o recibo. Durante o pagamento o número não aparece; quem apoia sem
+              conta não recebe e-mail, então este é o único lugar em que ele vê o protocolo. */}
+          {confirmado && (
           <div className="text-left rounded-xl border borda-padrao fundo-sutil p-4 mb-6 text-sm texto-padrao" role="note">
             <p className="font-semibold texto-forte mb-1">
               Guarde o protocolo <span className="font-dado">{apoio.idContribuicao}</span>
@@ -142,6 +147,7 @@ export function ApoioConfirmado({ auth }: PropsPagina) {
                 : `Até ${prazoDesistencia} dias depois de apoiar, você pode desistir e receber o valor de volta pelo suporte (${emailSuporte}), informando este protocolo e o comprovante do pagamento. A tarifa do meio de pagamento não volta.`}
             </p>
           </div>
+          )}
 
           <dl className="text-left rounded-xl border borda-padrao p-5 mb-8 text-sm grid grid-cols-[1fr_auto] gap-x-4 gap-y-2">
             <dt className="texto-fraco">Projeto</dt>

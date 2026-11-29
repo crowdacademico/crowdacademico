@@ -10,6 +10,7 @@ import {
   EXPLICACAO_PUBLICA_MODELO_CAMPANHA,
   ROTULO_MODELO_CAMPANHA,
   rotuloStatusCampanha,
+  STATUS_ACEITA_ATUALIZACAO,
   STATUS_PUBLICADA,
 } from '../../services/12-campanha/constants/status-campanha.constants';
 import type { CampanhaResponse } from '../../services/12-campanha/type/campanha.type';
@@ -36,7 +37,11 @@ import {
 } from './util-campanhas';
 import { CartaoAcoesCampanha, FormComentarCampanha } from './acoes-campanha';
 import { ModalAtualizacoes } from './lista-atualizacoes';
+import { ModalAtualizacao } from '../15-atualizacao-campanha/modal-atualizacao';
 import { ModalApoiar } from './modal-apoiar';
+import { AvatarUsuario } from '../../components/layout/avatar-usuario';
+import { Dica } from '../../components/layout/tooltip';
+import iconeTesouro from '../../assets/icones/tesouro.png';
 import { definirTituloDaPagina } from '../../components/layout/definir-titulo-pagina';
 import { CartaoEndosso } from './cartao-endosso';
 import { ModalFicha } from '../../components/crud/modal-ficha';
@@ -84,6 +89,7 @@ export function Campanha({ auth }: PropsPagina) {
   const [vendoAtualizacoes, setVendoAtualizacoes] = useState(false);
   // Comentar (22-11-2026): saiu das abas e virou o botão de microfone ao lado de "Endosso", que abre este modal.
   const [comentando, setComentando] = useState(false);
+  const [publicandoAtualizacao, setPublicandoAtualizacao] = useState(false);
   // RF-061: a contagem regressiva chegou a zero; buscar a campanha de novo (passa a aceitar apoios).
   const [recarga, setRecarga] = useState(0);
   const recarregarCampanha = useCallback(() => setRecarga((total) => total + 1), []);
@@ -195,6 +201,16 @@ export function Campanha({ auth }: PropsPagina) {
     auth.usuario?.ehPesquisador === true &&
     auth.usuario.idUsuario !== campanha?.idUsuario &&
     campanha?.status !== 'encerrado_moderacao';
+  // O dono publica atualização pelo próprio modal Atualizações (28-11-2026), nas mesmas campanhas em que o banco aceita
+  // (RF-052). Depois de publicar, só a lista de atualizações é buscada de novo: a página e o modal continuam abertos.
+  const podePublicarAtualizacao =
+    campanha !== null && auth.usuario?.idUsuario === campanha.idUsuario && STATUS_ACEITA_ATUALIZACAO.has(campanha.status);
+  const recarregarAtualizacoes = () => {
+    atualizacaoCampanhaApi
+      .listar(auth.authFetch, idCampanha)
+      .then((lista) => setAtualizacoes({ dados: ordenarAtualizacoes(lista), erro: false }))
+      .catch(reportarErro);
+  };
   const abas: { chave: AbaCampanha; rotulo: string }[] = [
     { chave: 'sobre', rotulo: 'Sobre o projeto' },
     { chave: 'orcamento', rotulo: 'Orçamento' },
@@ -552,9 +568,9 @@ export function Campanha({ auth }: PropsPagina) {
                     className="flex items-center gap-4 mb-5 hover:opacity-80 transition-opacity"
                     to={`/pesquisador/${campanha.idUsuario}`}
                   >
-                    <div className="w-14 h-14 fundo-sucesso border borda-sucesso texto-sucesso rounded-full flex items-center justify-center text-xl font-black shadow-inner" aria-hidden="true">
-                      {campanha.nomePesquisador?.charAt(0).toLocaleUpperCase('pt-BR') ?? '?'}
-                    </div>
+                    {/* Foto do pesquisador, ou a inicial colorida sem foto (28-11-2026): o mesmo AvatarUsuario do perfil e
+                        do mural, que não encolhe ao lado de uma instituição de nome longo. */}
+                    <AvatarUsuario nome={campanha.nomePesquisador} foto={campanha.fotoPesquisadorUrl} tamanho="lg" />
                     <div>
                       <p className="font-bold texto-forte text-base">{campanha.nomePesquisador ?? 'Pesquisador não informado'}</p>
                       {campanha.instituicaoPesquisador && (
@@ -584,36 +600,24 @@ export function Campanha({ auth }: PropsPagina) {
           {publicada && !mural.erro && mural.dados?.recompensa?.ativo && (
             <section className="largura-site w-full pb-16" aria-labelledby="mural-apoiadores-titulo">
               <div className="fundo-cartao rounded-xl shadow-sm border borda-padrao p-6 sm:p-8">
-                <h2 id="mural-apoiadores-titulo" className="titulo-secao texto-forte mb-2">Mural dos apoiadores</h2>
-                <p className="paragrafo texto-fraco mb-4">
-                  Quem somar <span className="numero enfase texto-forte">{formatarMoeda(mural.dados.recompensa.valorMinimo)}</span> em
-                  apoios a esta pesquisa aparece aqui, com o nome e a foto. Quem apoiar como anônimo aparece sem nome.
-                </p>
+                {/* Só o título, o presente da recompensa (o valor mínimo na dica) e a mensagem do pesquisador (29-11-2026,
+                    Lucas): a frase longa e os números (no mural, da meta, arrecadado, apoio médio) saíram; o PDF pede
+                    o mural com o nome e a foto, o valor mínimo e a mensagem de agradecimento opcional. */}
+                <div className="flex items-center gap-3 mb-4">
+                  <h2 id="mural-apoiadores-titulo" className="titulo-secao texto-forte">Mural dos apoiadores</h2>
+                  {/* Selo da recompensa: o baú de tesouro (imagem própria, gerada por IA), que brilha ao passar o mouse. */}
+                  <span
+                    className="dica inline-flex shrink-0"
+                    tabIndex={0}
+                    aria-label={`O mural é uma recompensa a partir de ${formatarMoeda(mural.dados.recompensa.valorMinimo)}`}
+                  >
+                    <img src={iconeTesouro} alt="" className="icone-tesouro h-6 w-6" />
+                    <Dica larga direita texto={`O mural é uma recompensa a partir de ${formatarMoeda(mural.dados.recompensa.valorMinimo)}`} />
+                  </span>
+                </div>
                 {mural.dados.recompensa.descricao && (
                   <p className="paragrafo texto-padrao mb-4 whitespace-pre-wrap">{mural.dados.recompensa.descricao}</p>
                 )}
-                <dl className="flex flex-wrap gap-x-8 gap-y-3 mb-5">
-                  <div>
-                    <dt className="legenda texto-fraco">No mural</dt>
-                    <dd className="numero enfase texto-forte">{mural.dados.apoiadores.length}</dd>
-                  </div>
-                  {percentual !== null && (
-                    <div>
-                      <dt className="legenda texto-fraco">Da meta</dt>
-                      <dd className="numero enfase texto-forte">{percentual}%</dd>
-                    </div>
-                  )}
-                  <div>
-                    <dt className="legenda texto-fraco">Arrecadado</dt>
-                    <dd className="numero enfase texto-forte">{formatarMoeda(campanha.valorBrutoArrecadado)}</dd>
-                  </div>
-                  {apoiosPagos !== null && apoiosPagos > 0 && (
-                    <div>
-                      <dt className="legenda texto-fraco">Apoio médio</dt>
-                      <dd className="numero enfase texto-forte">{formatarMoeda(campanha.valorBrutoArrecadado / apoiosPagos)}</dd>
-                    </div>
-                  )}
-                </dl>
                 {mural.dados.apoiadores.length === 0 ? (
                   <p className="paragrafo texto-fraco">Ninguém no mural ainda. Seja o primeiro!</p>
                 ) : (
@@ -629,16 +633,6 @@ export function Campanha({ auth }: PropsPagina) {
                       Apoiar e entrar no mural
                     </button>
                   )}
-                  {!auth.autenticado && (
-                    <Link
-                      to="/login"
-                      state={{ voltarPara: `/campanha/${campanha.idCampanha}` }}
-                      className="flex items-center gap-2 text-sm texto-fraco hover:underline"
-                    >
-                      <i className="fa-solid fa-user" aria-hidden="true" />
-                      Entre na sua conta para aparecer no mural com o seu nome e a sua foto
-                    </Link>
-                  )}
                 </div>
               </div>
             </section>
@@ -653,7 +647,16 @@ export function Campanha({ auth }: PropsPagina) {
               titulo={campanha.titulo}
               atualizacoes={publicada ? atualizacoes.dados : []}
               erro={atualizacoes.erro}
+              aoNovaAtualizacao={podePublicarAtualizacao ? () => setPublicandoAtualizacao(true) : undefined}
               aoFechar={() => setVendoAtualizacoes(false)}
+            />
+          )}
+          {publicandoAtualizacao && podePublicarAtualizacao && (
+            <ModalAtualizacao
+              auth={auth}
+              idCampanha={campanha.idCampanha}
+              aoFechar={() => setPublicandoAtualizacao(false)}
+              aoSalva={recarregarAtualizacoes}
             />
           )}
           {aceitaApoios && parametros.get('apoiar') === '1' && (

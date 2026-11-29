@@ -149,6 +149,8 @@ export function PerfilPesquisador({ auth }: PropsPagina) {
   }, [menuAberto]);
 
   async function alternarSeguir(): Promise<void> {
+    // Enquanto a sessão é restaurada, ainda não dá para saber se a pessoa entrou (mesmo cuidado de use-seguir-campanhas).
+    if (auth.carregando) return;
     if (!auth.autenticado) {
       // Só avisa, sem levar ao login (16-11-2026), como o Seguir das campanhas.
       mostrar('Entre na sua conta para seguir pesquisadores.', 'Depois de entrar, você volta para esta página.', 'aviso');
@@ -170,6 +172,8 @@ export function PerfilPesquisador({ auth }: PropsPagina) {
             }
           : atual,
       );
+      // Mesmo retorno do Seguir das campanhas (use-seguir-campanhas): sem ele, o clique só trocava o botão (28-11-2026).
+      mostrar(seguia ? 'Deixou de seguir.' : 'Seguindo o pesquisador.', perfil?.nome ?? undefined);
     } catch (erro: unknown) {
       mostrar(traduzirErro(erro), undefined, 'erro');
       setSeguimento((atual) => (atual?.chave === chaveSeguimento ? { ...atual, enviando: false } : atual));
@@ -211,7 +215,7 @@ export function PerfilPesquisador({ auth }: PropsPagina) {
         // Largura fixa (a de "Seguindo") e texto centralizado: trocar Seguir/Seguindo não empurra o botão do menu.
         className={`btn justify-center min-w-[9.5rem] ${dadosSeguimento?.seguindo ? 'veu-claro texto-sobre-escuro-forte hover:bg-white/15' : 'btn-primary'}`}
         aria-busy={dadosSeguimento?.enviando ?? false}
-        disabled={auth.autenticado && (!dadosSeguimento || dadosSeguimento.seguindo === null || dadosSeguimento.enviando)}
+        disabled={auth.carregando || (auth.autenticado && (!dadosSeguimento || dadosSeguimento.seguindo === null || dadosSeguimento.enviando))}
         aria-pressed={dadosSeguimento?.seguindo ?? false}
         onClick={() => void alternarSeguir()}
       >

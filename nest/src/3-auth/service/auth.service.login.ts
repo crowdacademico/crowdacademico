@@ -322,6 +322,8 @@ Motivo: ${suspensao.motivoSuspensao}`,
     accessToken: string;
     refreshToken: string;
     aceitePendente: boolean;
+    // A renovação grava este id na sessão trocada (sessao.id_sessao_sucessora): a linhagem do intervalo de reuso.
+    idSessao: number;
   }> {
     const db = this.database.getDb();
     const segredo = randomBytes(32).toString('hex');
@@ -369,6 +371,11 @@ Motivo: ${suspensao.motivoSuspensao}`,
     });
     const refreshToken = `${sessao.id_sessao}${REFRESH_TOKEN_SEPARADOR}${segredo}`;
 
-    return { accessToken, refreshToken, aceitePendente };
+    return {
+      accessToken,
+      refreshToken,
+      aceitePendente,
+      idSessao: sessao.id_sessao,
+    };
   }
 }

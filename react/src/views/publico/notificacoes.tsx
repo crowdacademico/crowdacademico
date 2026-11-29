@@ -114,29 +114,29 @@ export function Notificacoes({ auth }: PropsPagina) {
                 <li key={notificacao.idNotificacao}>
                   {/* Layout de lista de e-mail/app (23-11-2026): o texto ocupa a largura toda do card e o "Marcar como
                       lida" fica embaixo, junto da data. Antes o botão ficava na coluna da direita e espremia o texto no
-                      celular (uma palavra por linha). */}
+                      celular (uma palavra por linha). No celular (28-11-2026), o ícone fica só ao lado do título, e a
+                      mensagem e a linha da data ocupam a largura toda; do sm em diante, o ícone volta a ser a coluna da
+                      esquerda das três linhas. */}
                   <article className={`fundo-cartao border rounded-xl p-4 sm:p-5 ${lida ? 'borda-padrao' : 'border-(--cor-marca)'}`}>
-                    <div className="flex items-start gap-3 sm:gap-4">
-                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg fundo-sutil texto-marca" aria-hidden="true">
+                    <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 sm:items-start sm:gap-x-4">
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg fundo-sutil texto-marca sm:row-span-3" aria-hidden="true">
                         <i className={`fa-solid ${lida ? 'fa-bell' : 'fa-bell-concierge'}`} />
                       </span>
-                      <div className="min-w-0 flex-1">
-                        <h2 className="paragrafo font-semibold texto-forte">{notificacao.titulo}</h2>
-                        <p className="paragrafo texto-padrao mt-1 whitespace-pre-wrap">{notificacao.mensagem}</p>
-                        <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-                          <p className="legenda texto-fraco">{dataNotificacao(notificacao.criadoEm)}</p>
-                          {!lida && (
-                            <button
-                              type="button"
-                              className="btn btn-secondary btn-pequeno"
-                              onClick={() => void marcarLida(notificacao.idNotificacao)}
-                              disabled={marcandoId === notificacao.idNotificacao || marcandoTodas}
-                              aria-label={`Marcar "${notificacao.titulo}" como lida`}
-                            >
-                              {marcandoId === notificacao.idNotificacao ? 'Salvando...' : 'Marcar como lida'}
-                            </button>
-                          )}
-                        </div>
+                      <h2 className="paragrafo font-semibold texto-forte">{notificacao.titulo}</h2>
+                      <p className="paragrafo texto-padrao col-span-2 mt-3 whitespace-pre-wrap sm:col-span-1 sm:col-start-2 sm:mt-1">{notificacao.mensagem}</p>
+                      <div className="col-span-2 mt-3 flex flex-wrap items-center justify-between gap-2 sm:col-span-1 sm:col-start-2">
+                        <p className="legenda texto-fraco">{dataNotificacao(notificacao.criadoEm)}</p>
+                        {!lida && (
+                          <button
+                            type="button"
+                            className="btn btn-secondary btn-pequeno"
+                            onClick={() => void marcarLida(notificacao.idNotificacao)}
+                            disabled={marcandoId === notificacao.idNotificacao || marcandoTodas}
+                            aria-label={`Marcar "${notificacao.titulo}" como lida`}
+                          >
+                            {marcandoId === notificacao.idNotificacao ? 'Salvando...' : 'Marcar como lida'}
+                          </button>
+                        )}
                       </div>
                     </div>
                   </article>

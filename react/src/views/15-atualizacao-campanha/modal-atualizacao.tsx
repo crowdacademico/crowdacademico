@@ -95,7 +95,10 @@ export function ModalAtualizacao({ auth, idCampanha, atualizacao, campanhasParaE
           for (const [indice, arquivo] of arquivos.entries()) {
             const rotulo = `Enviando arquivo ${indice + 1} de ${arquivos.length}`;
             setProgresso(`${rotulo}...`);
-            const enviado = await enviarAnexo(auth.authFetch, arquivo, (percentual) => setProgresso(`${rotulo} (${percentual}%)...`));
+            const enviado = await enviarAnexo(auth.authFetch, arquivo, {
+              aoProgresso: (percentual) => setProgresso(`${rotulo} (${percentual}%)...`),
+              aoAguardar: (segundos) => setProgresso(`Aguardando ${segundos} s para enviar o arquivo ${indice + 1} de ${arquivos.length}...`),
+            });
             idsArquivos.push(enviado.idArquivo);
           }
         } finally {

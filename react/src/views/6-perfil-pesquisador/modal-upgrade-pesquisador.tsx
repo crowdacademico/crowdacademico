@@ -35,7 +35,7 @@ import type { LinkAcademicoRequestCreate, LinkAcademicoResponse } from '../../se
 interface ModalUpgradePesquisadorProps {
   auth: Pick<UseAuthReturn, 'authFetch' | 'usuario' | 'renovarSessaoAgora' | 'atualizarUsuarioLocal'>;
   // Conta que vai virar pesquisadora: pode ser a própria conta logada OU a de outra pessoa (o cadeado da Bancada do Pesquisador,
-  // Bancada do Pesquisador, precisa funcionar em qualquer linha, não só na própria). O Termo de Uso aparece
+  // Bancada do Pesquisador, precisa funcionar em qualquer linha, não só na própria). O Termo de Pesquisador aparece
   // sempre, para qualquer conta: o aceite fica registrado em nome DESTE `idUsuarioAlvo`, nunca de quem está
   // preenchendo a tela.
   idUsuarioAlvo: number;
@@ -71,7 +71,7 @@ const FORM_VAZIO: FormUpgrade = {
 // foi gravado; na próxima vez que clicar no cadeado, começa do zero, no termo de novo. Não existe estado
 // parcial para destravar, porque não existe estado parcial gravado em lugar nenhum.
 //
-// SEMPRE a própria conta OU a de outra pessoa: o Termo de Uso da etapa 1 aparece nos dois casos; quando
+// SEMPRE a própria conta OU a de outra pessoa: o Termo de Pesquisador da etapa 1 aparece nos dois casos; quando
 // `idUsuarioAlvo` é outra pessoa, quem está fisicamente clicando é o administrador, mas o aceite é gravado em
 // nome do ALVO (mesma função SECURITY DEFINER `registrar_aceite_termo`, que aceita qualquer id_usuario, não só
 // o da sessão atual). Por baixo, chama `criar` (self) quando o alvo é a própria conta logada, ou
@@ -196,7 +196,7 @@ export function ModalUpgradePesquisador({
       variasTelas
       titulo={
         etapa === 'termo'
-          ? 'Upgrade de Perfil - Termo de Uso'
+          ? 'Upgrade de Perfil - Termo de Pesquisador'
           : 'Upgrade de Perfil - Dados de Pesquisador'
       }
       aoFechar={aoFechar}
@@ -248,7 +248,7 @@ export function ModalUpgradePesquisador({
           <Carregando className="text-center py-6" />
         ) : termoIndisponivel || !termo ? (
           <p className="paragrafo texto-erro text-center py-6">
-            O Termo de Uso deste tipo ainda não foi publicado. Peça a um administrador para
+            O Termo de Pesquisador ainda não foi publicado. Peça a um administrador para
             publicar e tornar vigente em Regras do Negócio.
           </p>
         ) : (
@@ -266,7 +266,7 @@ export function ModalUpgradePesquisador({
                 onChange={(evento) => setAceitou(evento.target.checked)}
                 aria-invalid={Boolean(aceite.erroDe('aceite'))}
               />
-              Li e aceito o Termo de Uso acima.
+              Li e aceito o Termo de Pesquisador acima.
             </label>
             {aceite.erroDe('aceite') && (
               <p className="legenda enfase erro-campo">{aceite.erroDe('aceite')}</p>

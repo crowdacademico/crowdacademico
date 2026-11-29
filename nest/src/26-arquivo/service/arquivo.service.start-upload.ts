@@ -1,5 +1,11 @@
 import { randomUUID } from 'crypto';
-import { BadRequestException, Inject, Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  HttpException,
+  HttpStatus,
+  Inject,
+  Injectable,
+} from '@nestjs/common';
 import { ConfiguracaoValorService } from '../../commons/configuracao/configuracao-valor.service';
 import { DatabaseService } from '../../commons/database/database.service';
 import {
@@ -134,9 +140,19 @@ export class ArquivoServiceStartUpload {
         const segundosDesdeUltimo =
           (Date.now() - new Date(ultimoUpload.criado_em).getTime()) / 1000;
         if (segundosDesdeUltimo < intervaloMinimoSegundos) {
-          throw new BadRequestException(
-            `Aguarde ${Math.ceil(intervaloMinimoSegundos - segundosDesdeUltimo)}s ` +
-              `antes de enviar outro arquivo.`,
+          // 429 (limite de ritmo), com os segundos que faltam em `aguardarSegundos`: quem envia vários arquivos
+          // seguidos (anexos da atualização, RF-053) espera esse tempo e continua, em vez de falhar (28-11-2026).
+          // O intervalo continua sendo parâmetro do admin (RF-094).
+          const aguardarSegundos = Math.ceil(
+            intervaloMinimoSegundos - segundosDesdeUltimo,
+          );
+          throw new HttpException(
+            {
+              statusCode: HttpStatus.TOO_MANY_REQUESTS,
+              message: `Aguarde ${aguardarSegundos}s antes de enviar outro arquivo.`,
+              aguardarSegundos,
+            },
+            HttpStatus.TOO_MANY_REQUESTS,
           );
         }
       }

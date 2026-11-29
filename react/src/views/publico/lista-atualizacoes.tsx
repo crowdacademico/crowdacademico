@@ -1,4 +1,5 @@
 import { Link } from 'react-router';
+import { BotaoCriar } from '../../components/crud/botao-criar';
 import { ModalFicha } from '../../components/crud/modal-ficha';
 import { enderecoVideoIncorporado } from '../../services/12-campanha/util/video-incorporado.util';
 import type { AnexoAtualizacao, AtualizacaoCampanhaResponse } from '../../services/15-atualizacao-campanha/type/atualizacao-campanha.type';
@@ -99,14 +100,22 @@ interface ModalAtualizacoesProps {
   titulo: string;
   atualizacoes: AtualizacaoCampanhaResponse[];
   erro: boolean;
+  // Só o dono, com a campanha aceitando atualização (STATUS_ACEITA_ATUALIZACAO): o botão "Nova atualização" no topo.
+  aoNovaAtualizacao?: () => void;
   aoFechar: () => void;
 }
 
 // Atualizações da campanha num modal, estilo blog (ideia da Alexia, 14-11-2026): rápido de abrir e de ler sem sair
-// da página da campanha.
-export function ModalAtualizacoes({ titulo, atualizacoes, erro, aoFechar }: ModalAtualizacoesProps) {
+// da página da campanha. O dono publica dali mesmo (28-11-2026), sem ir ao Estúdio.
+export function ModalAtualizacoes({ titulo, atualizacoes, erro, aoNovaAtualizacao, aoFechar }: ModalAtualizacoesProps) {
   return (
-    <ModalFicha titulo="Atualizações" subtitulo={titulo} aoFechar={aoFechar} fecharAoClicarFora>
+    <ModalFicha
+      titulo="Atualizações"
+      subtitulo={titulo}
+      aoFechar={aoFechar}
+      fecharAoClicarFora
+      acoesCabecalho={aoNovaAtualizacao && <BotaoCriar rotulo="Nova atualização" aoClicar={aoNovaAtualizacao} />}
+    >
       {erro && <p className="paragrafo texto-fraco">Não foi possível carregar as atualizações.</p>}
       {!erro && atualizacoes.length === 0 && (
         <p className="paragrafo texto-fraco">Ainda não há atualizações. Quando o pesquisador publicar novidades, elas aparecem aqui.</p>

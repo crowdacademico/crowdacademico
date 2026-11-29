@@ -16,3 +16,14 @@ export function motivoAtualizacaoNaoEditavel(atualizacao: { ocultadaModeracao: b
   if (!campanhaAceita) return 'Campanha encerrada: as atualizações dela não podem mais ser alteradas.';
   return undefined;
 }
+
+// Motivo da exclusão pela moderação (Estúdio e Consultar). Excluídas antes de 21-11-2026 não têm motivo gravado (a
+// moderação ainda não escrevia).
+export function textoMotivoModeracao(atualizacao: { motivoModeracao: string | null }): string {
+  return atualizacao.motivoModeracao ?? 'A moderação não registrou o motivo (exclusão anterior a 21/11/2026).';
+}
+
+// Cor da pílula da situação (tabela de atualizações e Consultar): visível, excluída pela moderação ou pelo dono.
+export function classeBadgeSituacaoAtualizacao(atualizacao: { ativo: boolean; ocultadaModeracao: boolean }): string {
+  return 'badge ' + (atualizacao.ativo ? 'badge-sucesso' : atualizacao.ocultadaModeracao ? 'badge-erro' : 'badge-neutro');
+}

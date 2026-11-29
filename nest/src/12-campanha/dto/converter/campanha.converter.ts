@@ -10,6 +10,7 @@ type CampanhaComExtras = CampanhaEntity & {
   nome_area?: string | null;
   precisa_revisao_score?: boolean | null;
   imagem_capa_chave?: string | null;
+  foto_pesquisador_chave?: string | null;
 };
 
 export class CampanhaConverter {
@@ -49,6 +50,10 @@ export class CampanhaConverter {
       criadoEm: entity.criado_em,
       nomePesquisador: entity.nome_pesquisador ?? null,
       instituicaoPesquisador: entity.instituicao_pesquisador ?? null,
+      fotoPesquisadorUrl:
+        entity.foto_pesquisador_chave && armazenamento
+          ? armazenamento.montarUrlPublica(entity.foto_pesquisador_chave)
+          : null,
       nomeArea: entity.nome_area ?? null,
       precisaRevisaoScore: entity.precisa_revisao_score ?? null,
       reenviosRestantes: null,
