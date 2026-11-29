@@ -120,11 +120,14 @@ test.describe('Área pública', () => {
     await modal.getByRole('group', { name: 'Valores sugeridos' }).getByRole('button').first().click();
     await modal.getByText('Entendi que o valor vai para o pesquisador mesmo sem a meta.').click();
     await modal.locator('label', { hasText: /Termos de Uso/ }).locator('input[type="checkbox"]').check();
+    // O número da contribuição vem da resposta do POST /contribuicao (29-11-2026): ele não aparece mais na tela do Pix
+    // (o id não fica na área pública durante o pagamento).
+    const criada = page.waitForResponse((resposta) => resposta.request().method() === 'POST' && new URL(resposta.url()).pathname === '/contribuicao');
     await modal.getByRole('button', { name: /Gerar Pix/ }).click();
+    const protocolo = Number(((await (await criada).json()) as { idContribuicao: number }).idContribuicao);
     await expect(modal.getByText('Pague com Pix')).toBeVisible();
     await expect(modal.locator('#pix-copia-cola')).not.toHaveValue('');
-
-    const protocolo = Number((await modal.getByText(/^Protocolo/).first().innerText()).match(/Protocolo\s+(\d+)/)?.[1]);
+    await expect(modal).not.toContainText(/Protocolo/);
     const token = await entrarPelaApi(request, CONTAS.admin);
     const pago = await request.post(`${URL_API}/campo-testes/pagamento/contribuicoes/${protocolo}/pagar`, {
       headers: { Authorization: `Bearer ${token}`, 'X-Forwarded-For': ipNovo() },

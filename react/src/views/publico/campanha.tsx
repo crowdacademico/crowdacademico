@@ -609,6 +609,7 @@ export function Campanha({ auth }: PropsPagina) {
                   <span
                     className="dica inline-flex shrink-0"
                     tabIndex={0}
+                    role="note"
                     aria-label={`O mural é uma recompensa a partir de ${formatarMoeda(mural.dados.recompensa.valorMinimo)}`}
                   >
                     <img src={iconeTesouro} alt="" className="icone-tesouro h-6 w-6" />
