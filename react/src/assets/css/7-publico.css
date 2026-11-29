@@ -200,17 +200,6 @@
     font-weight: 800;
   }
 
-  .pagina-publica__perfil {
-    display: grid;
-    grid-template-columns: 4.5rem minmax(0, 1fr);
-    align-items: start;
-    gap: 1.5rem;
-  }
-
-  .pagina-publica__perfil--invertido {
-    background: var(--cor-fundo-cartao);
-  }
-
   .pagina-publica__perfil-icone {
     display: flex;
     align-items: center;
@@ -358,11 +347,6 @@
 
     .pagina-publica__cartao {
       padding: 1.25rem;
-    }
-
-    .pagina-publica__perfil {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 1rem;
     }
   }
 
@@ -1299,10 +1283,6 @@
       color: var(--cor-texto-sucesso);
     }
 
-    .top-sticky {
-      top: var(--altura-topo-fixo);
-    }
-
     @media (min-width: 640px) {
       .home-confianca {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1396,7 +1376,6 @@
       --cor-sobre-escuro-borda: rgb(255 255 255 / 14%);
       --cor-divisoria-sobre-escuro: rgb(255 255 255 / 12%);
       --cor-marca-sobre-escuro: #5fc796;
-      --cor-urgencia-sobre-escuro: #f0b342;
     }
 
     .layout-publico .microrrotulo {
@@ -1483,14 +1462,6 @@
       border-color: var(--cor-borda-forte);
     }
 
-    .texto-urgencia-sobre-escuro {
-      color: var(--cor-urgencia-sobre-escuro);
-    }
-
-    .fundo-urgencia-sobre-escuro {
-      background-color: var(--cor-urgencia-sobre-escuro);
-    }
-
     .numero--kpi {
       font-size: var(--font-size-numero-kpi);
       font-weight: 800;
@@ -1500,38 +1471,6 @@
     .cartao--grande {
       padding: var(--espaco-cartao-grande);
       border-radius: var(--radius-2xl);
-    }
-
-    .escala-progresso__trilho {
-      position: relative;
-      width: 100%;
-      height: 12px;
-      border: 1px solid var(--cor-borda);
-      border-radius: 2px;
-      overflow: hidden;
-      background-color: var(--cor-fundo-sutil);
-      background-image: repeating-linear-gradient(
-        90deg,
-        transparent 0,
-        transparent calc(25% - 1px),
-        var(--cor-borda-forte) calc(25% - 1px),
-        var(--cor-borda-forte) 25%
-      );
-    }
-
-    .escala-progresso__eixo {
-      display: flex;
-      justify-content: space-between;
-      margin-top: var(--espaco-2);
-    }
-
-    .escala-progresso--compacta .escala-progresso__trilho {
-      height: 8px;
-      border-radius: 1px;
-    }
-
-    .escala-progresso--compacta .escala-progresso__eixo {
-      display: none;
     }
 
     .pilula-valor {
@@ -1598,45 +1537,6 @@
 
     .opcao-pagamento[data-escolhida] .opcao-pagamento__icone {
       color: var(--cor-texto-marca);
-    }
-
-    .painel-leitura {
-      border: 1px solid var(--cor-borda);
-      border-radius: var(--radius-xl);
-      background-color: var(--cor-fundo-cartao);
-      padding: var(--espaco-6);
-    }
-
-    .painel-leitura__decomposicao {
-      display: flex;
-      flex-direction: column;
-      gap: var(--espaco-3);
-      margin-top: var(--espaco-6);
-      padding-top: var(--espaco-5);
-      border-top: 1px solid var(--cor-borda);
-    }
-
-    .painel-leitura__resultado {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: var(--espaco-4);
-      margin-top: var(--espaco-5);
-      padding-top: var(--espaco-5);
-      border-top: 2px solid var(--cor-borda);
-    }
-
-    .painel-leitura__resultado-rotulo {
-      color: var(--cor-texto);
-      font-size: var(--font-size-sm);
-      font-weight: 700;
-    }
-
-    .painel-leitura__resultado-valor {
-      color: var(--cor-texto-marca);
-      font-family: var(--font-dado);
-      font-size: var(--font-size-numero-destaque);
-      font-weight: 800;
     }
 
     .cartao-campanha__progresso {

@@ -12,16 +12,6 @@ export function formatarMoeda(valor: string | number | null): string {
   return formatadorMoeda.format(Number(valor));
 }
 
-// Só o número, sem o "R$": para quando o símbolo é desenhado à parte (ex.: menor, no card do Dashboard).
-const formatadorReaisSemSimbolo = new Intl.NumberFormat('pt-BR', {
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
-});
-
-export function formatarReaisSemSimbolo(valor: string | number | null): string {
-  return formatadorReaisSemSimbolo.format(Number(valor));
-}
-
 // Compacto, para número grande em espaço pequeno (Dashboard): 78520 -> "78,5 mil", 1250000 -> "1,3 mi". O valor exato
 // vai junto em outro lugar (detalhe ou dica), nunca só o compacto.
 const formatadorCompacto = new Intl.NumberFormat('pt-BR', { notation: 'compact', maximumFractionDigits: 1 });

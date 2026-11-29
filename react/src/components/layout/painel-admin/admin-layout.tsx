@@ -1,10 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Navigate, Outlet, useLocation } from 'react-router';
 import { BuscaGlobal } from '../cabecalho/busca-global';
 import { LimiteErro } from '../limite-erro';
 import { AdminSidebar } from './admin-sidebar';
 import { TelaAceiteTermoUso } from '../../../views/5-termo-uso/tela-aceite-termo-uso';
-import { registrarAcesso } from '../../../services/router/acessados-recentemente';
 import type { UseAuthReturn } from '../../../services/3-auth/hook/use-auth';
 
 interface AdminLayoutProps {
@@ -23,12 +22,6 @@ interface AdminLayoutProps {
 export function AdminLayout({ auth }: AdminLayoutProps) {
   const [menuAberto, setMenuAberto] = useState(false);
   const local = useLocation();
-  const idUsuario = auth.usuario?.idUsuario;
-
-  // Alimenta "Acessados recentemente" do Dashboard (services/router/acessados-recentemente.ts).
-  useEffect(() => {
-    if (idUsuario !== undefined) registrarAcesso(idUsuario, local.pathname);
-  }, [idUsuario, local.pathname]);
 
   // Contas com papel usuario e/ou pesquisador não entram no painel; os demais papéis preservam
   // o acesso às telas correspondentes às permissões que possuem.
