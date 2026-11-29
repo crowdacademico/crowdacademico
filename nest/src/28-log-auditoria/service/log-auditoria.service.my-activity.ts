@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { DatabaseService } from '../../commons/database/database.service';
+import { consultarLogComResponsavel } from '../util/log-auditoria.util.consulta';
 import { LogAuditoriaConverter } from '../dto/converter/log-auditoria.converter';
 import { LogAuditoriaResponse } from '../dto/response/log-auditoria.response';
 
@@ -18,29 +19,8 @@ export class LogAuditoriaServiceMyActivity {
   constructor(private readonly database: DatabaseService) {}
 
   async executar(idUsuario: number): Promise<LogAuditoriaResponse[]> {
-    const linhas = await this.database
-      .getDb()
-      .selectFrom('log_auditoria')
-      .leftJoin(
-        'usuario',
-        'usuario.id_usuario',
-        'log_auditoria.id_usuario_responsavel',
-      )
-      .select([
-        'log_auditoria.id_log',
-        'log_auditoria.tabela',
-        'log_auditoria.identidade_registro',
-        'log_auditoria.operacao',
-        'log_auditoria.id_usuario_responsavel',
-        'usuario.nome as nome_responsavel',
-        'log_auditoria.campos_alterados',
-        'log_auditoria.dados_anteriores',
-        'log_auditoria.dados_novos',
-        'log_auditoria.ocorrido_em',
-      ])
+    const linhas = await consultarLogComResponsavel(this.database.getDb())
       .where('log_auditoria.id_usuario_responsavel', '=', idUsuario)
-      .orderBy('log_auditoria.ocorrido_em', 'desc')
-      .orderBy('log_auditoria.id_log', 'desc')
       .limit(LIMITE_ATIVIDADE_RECENTE)
       .execute();
 

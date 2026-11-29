@@ -1,11 +1,7 @@
 import { exigirEmailConfirmado } from '../../commons/seguranca/email-confirmado.util';
 import { Injectable } from '@nestjs/common';
 import { sql } from 'kysely';
-import {
-  calcularHashCpf,
-  cifrarCpf,
-  normalizarCpf,
-} from '../../commons/seguranca/cpf-cifra.util';
+import { prepararCpfParaGravar } from '../../commons/seguranca/cpf-cifra.util';
 import { DatabaseService } from '../../commons/database/database.service';
 import { TermoUsoServiceFindActive } from '../../5-termo-uso/service/termo-uso.service.find-active';
 import { PERFIL_PESQUISADOR_COLUNAS_SELECT } from '../constants/perfil-pesquisador.constants';
@@ -45,9 +41,7 @@ export class PerfilPesquisadorServiceCreate {
       this.database.getDb(),
       'pedir o perfil de pesquisador',
     );
-    const cpfNormalizado = normalizarCpf(dto.cpf);
-    const cpfCriptografado = cifrarCpf(cpfNormalizado);
-    const cpfHash = calcularHashCpf(cpfNormalizado);
+    const cpf = prepararCpfParaGravar(dto.cpf);
 
     const db = this.database.getDb();
 
@@ -58,8 +52,8 @@ export class PerfilPesquisadorServiceCreate {
       .insertInto('perfil_pesquisador')
       .values({
         id_usuario: idUsuario,
-        cpf_criptografado: cpfCriptografado,
-        cpf_hash: cpfHash,
+        cpf_criptografado: cpf.criptografado,
+        cpf_hash: cpf.hash,
         tipo_vinculo: dto.tipoVinculo,
         vinculo_institucional:
           dto.tipoVinculo === 'institucional'
@@ -85,6 +79,6 @@ export class PerfilPesquisadorServiceCreate {
     // Quem acabou de criar o próprio perfil sempre vê o próprio CPF de
     // volta (é o dono, não precisa da permissão de sensível pra isso -
     // mesma lógica de "ver o próprio e-mail" em qualquer outra tela).
-    return PerfilPesquisadorConverter.paraResponseDto(linha, cpfNormalizado);
+    return PerfilPesquisadorConverter.paraResponseDto(linha, cpf.normalizado);
   }
 }

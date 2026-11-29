@@ -26,6 +26,7 @@ import {
   type AsaasRefund,
   type AsaasTarifasConta,
 } from './asaas.types';
+import { mensagemDoErro } from '../../../commons/logging/mensagem-do-erro.util';
 
 export const NOME_PROVEDOR = 'asaas';
 
@@ -211,30 +212,28 @@ export class AsaasCobrancaAdapter implements CobrancaGatewayPort {
   // ficar dias falhando), entra um QR de TESTE (pixDeTesteSandbox), com espera curta, para a tela não travar 20 s.
   private async pixDaCobranca(idCobranca: string, expiraEm: Date) {
     const sandbox = this.config.ambiente === 'sandbox';
+    let dados: Awaited<ReturnType<typeof dadosPixAsaas>>;
     try {
-      const dados = await dadosPixAsaas(
+      dados = await dadosPixAsaas(
         this.http,
         idCobranca,
         expiraEm,
         sandbox ? ESPERA_QR_SANDBOX_MS : undefined,
       );
-      return this.config.simularPagamento
-        ? { ...dados, podeSimularPagamento: true }
-        : dados;
     } catch (erro) {
       if (!sandbox) throw erro;
       this.logger.warn(
         'Sandbox sem QR do Pix na cobrança ' +
           idCobranca +
           ' (' +
-          (erro instanceof Error ? erro.message : String(erro)) +
+          mensagemDoErro(erro) +
           '): segue com um QR de teste. Pague pelo "Confirmar pagamento" do painel do Asaas.',
       );
-      const teste = pixDeTesteSandbox(idCobranca, expiraEm);
-      return this.config.simularPagamento
-        ? { ...teste, podeSimularPagamento: true }
-        : teste;
+      dados = pixDeTesteSandbox(idCobranca, expiraEm);
     }
+    return this.config.simularPagamento
+      ? { ...dados, podeSimularPagamento: true }
+      : dados;
   }
 
   // Corrige o valor da cobrança até o líquido (`netValue`) cobrir a contribuição, sobrando no máximo 1 centavo. No Pix
@@ -354,7 +353,6 @@ export class AsaasCobrancaAdapter implements CobrancaGatewayPort {
     };
   }
 
-  // DELETE /payments/{id}: só funciona em cobrança ainda não paga. Paga => o Asaas recusa (400) e vira RECUSADO.
   // As tarifas de hoje da conta (GET /myAccount/fees), com o desconto enquanto ele vale. Cartão: à vista.
   async consultarTarifas(): Promise<TarifasProvedor> {
     const t = await this.http.requisitar<AsaasTarifasConta>(
@@ -416,6 +414,7 @@ export class AsaasCobrancaAdapter implements CobrancaGatewayPort {
     );
   }
 
+  // DELETE /payments/{id}: só funciona em cobrança ainda não paga. Paga => o Asaas recusa (400) e vira RECUSADO.
   async cancelarCobranca(idCobranca: string): Promise<void> {
     await this.http.requisitar(
       'DELETE',

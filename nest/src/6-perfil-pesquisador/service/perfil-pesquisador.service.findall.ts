@@ -10,7 +10,7 @@ import {
   ResultadoPaginado,
   paginar,
 } from '../../commons/database/paginacao.util';
-import { PERFIL_PESQUISADOR_COLUNAS_SELECT_QUALIFICADAS } from '../constants/perfil-pesquisador.constants';
+import { consultarPerfilComNomeEFoto } from '../util/perfil-pesquisador.util.consulta';
 import { PerfilPesquisadorConverter } from '../dto/converter/perfil-pesquisador.converter';
 import { PerfilPesquisadorRequestList } from '../dto/request/perfil-pesquisador.request-list';
 import { PerfilPesquisadorResponse } from '../dto/response/perfil-pesquisador.response';
@@ -38,21 +38,9 @@ export class PerfilPesquisadorServiceFindAll {
   ): Promise<ResultadoPaginado<PerfilPesquisadorResponse>> {
     const db = this.database.getDb();
 
-    let query = db
-      .selectFrom('perfil_pesquisador')
-      .leftJoin(
-        'usuario',
-        'usuario.id_usuario',
-        'perfil_pesquisador.id_usuario',
-      )
-      .leftJoin('arquivo as foto', (join) =>
-        join
-          .onRef('foto.id_arquivo', '=', 'usuario.id_imagem_perfil')
-          .on('foto.ativo', '=', true),
-      )
-      .select(PERFIL_PESQUISADOR_COLUNAS_SELECT_QUALIFICADAS)
-      .select(['usuario.nome as nome', 'foto.chave as foto_chave'])
-      .orderBy('perfil_pesquisador.id_usuario');
+    let query = consultarPerfilComNomeEFoto(db).orderBy(
+      'perfil_pesquisador.id_usuario',
+    );
 
     if (filtro.statusPesquisador !== undefined) {
       query = query.where(

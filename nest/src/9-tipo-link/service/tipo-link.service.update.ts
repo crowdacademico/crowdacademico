@@ -3,6 +3,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { camposParaAtualizar } from '../../commons/database/campos-para-atualizar.util';
 import { distinguir404ou403 } from '../../commons/database/distinguir-404-ou-403.util';
 import { DatabaseService } from '../../commons/database/database.service';
 import { TipoLinkConverter } from '../dto/converter/tipo-link.converter';
@@ -61,21 +62,14 @@ export class TipoLinkServiceUpdate {
       }
     }
 
-    const campos = {
-      ...(dto.nome !== undefined ? { nome: dto.nome } : {}),
-      ...(dto.ativo !== undefined ? { ativo: dto.ativo } : {}),
-      ...(dto.regex !== undefined ? { regex: dto.regex } : {}),
-      ...(dto.dominio !== undefined ? { dominio: dto.dominio } : {}),
-      ...(dto.permitePerfil !== undefined
-        ? { permite_perfil: dto.permitePerfil }
-        : {}),
-      ...(dto.permiteAtualizacao !== undefined
-        ? { permite_atualizacao: dto.permiteAtualizacao }
-        : {}),
-    };
-    if (Object.keys(campos).length === 0) {
-      throw new BadRequestException('Nenhum campo para atualizar.');
-    }
+    const campos = camposParaAtualizar({
+      nome: dto.nome,
+      ativo: dto.ativo,
+      regex: dto.regex,
+      dominio: dto.dominio,
+      permite_perfil: dto.permitePerfil,
+      permite_atualizacao: dto.permiteAtualizacao,
+    });
 
     const linha = await db
       .updateTable('tipo_link')

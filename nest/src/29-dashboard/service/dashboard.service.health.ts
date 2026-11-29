@@ -1,6 +1,5 @@
-import { ForbiddenException, Inject, Injectable } from '@nestjs/common';
-import { sql } from 'kysely';
-import { DatabaseService } from '../../commons/database/database.service';
+import { Inject, Injectable } from '@nestjs/common';
+import { AutorizacaoService } from '../../commons/seguranca/autorizacao.service';
 import {
   COBRANCA_GATEWAY,
   type CobrancaGatewayPort,
@@ -13,6 +12,7 @@ import type {
   DashboardResponseHealth,
   VerificacaoServicoExterno,
 } from '../dto/response/dashboard.response-health';
+import { mensagemDoErro } from '../../commons/logging/mensagem-do-erro.util';
 
 // Limite de cada verificação: o provedor lento não pode prender a tela (nem a conexão do banco desta requisição).
 const LIMITE_MS = 10_000;
@@ -35,7 +35,7 @@ async function medir<T>(acao: () => Promise<T>): Promise<Medido<T>> {
   } catch (erro) {
     return {
       ok: false,
-      erro: erro instanceof Error ? erro.message : String(erro),
+      erro: mensagemDoErro(erro),
       ms: Date.now() - inicio,
     };
   } finally {
@@ -49,21 +49,16 @@ async function medir<T>(acao: () => Promise<T>): Promise<Medido<T>> {
 @Injectable()
 export class DashboardServiceHealth {
   constructor(
-    private readonly database: DatabaseService,
+    private readonly autorizacao: AutorizacaoService,
     @Inject(COBRANCA_GATEWAY) private readonly gateway: CobrancaGatewayPort,
     @Inject(ENVIO_EMAIL) private readonly email: EnvioEmailPort,
   ) {}
 
   async executar(): Promise<DashboardResponseHealth> {
-    const db = this.database.getDb();
-    const pode = await sql<{
-      pode: boolean;
-    }>`SELECT public.tem_permissao('relatorio_visualizar') AS pode`.execute(db);
-    if (!pode.rows[0]?.pode) {
-      throw new ForbiddenException(
-        'Só quem vê os relatórios do sistema vê a saúde dele.',
-      );
-    }
+    await this.autorizacao.exigirPermissao(
+      'relatorio_visualizar',
+      'Só quem vê os relatórios do sistema vê a saúde dele.',
+    );
 
     const [pagamento, email] = await Promise.all([
       medir(() => this.gateway.verificarConexao()),

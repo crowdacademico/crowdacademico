@@ -198,23 +198,16 @@ export class UsuarioServiceExportData {
                 .execute(),
           ]);
 
-    // Score só existe (score_pesquisador) se ele já é/foi pesquisador -
-    // mesma consulta de PerfilPesquisadorServiceFindOneScore, mas
-    // tolerante a "nenhuma linha" em vez de lançar 404 (aqui é só mais uma
-    // seção do pacote, não o objetivo principal da chamada).
-    const linhasScore = perfil
-      ? await db
-          .selectFrom('score_pesquisador as sp')
-          .innerJoin(
-            'score_config as sc',
-            'sc.id_score_config',
-            'sp.id_score_config',
-          )
-          .select(['sp.score_total'])
-          .where('sp.id_usuario', '=', idUsuario)
-          .limit(1)
-          .execute()
-      : [];
+    // A seção "score" só entra se já existe linha em score_pesquisador (ele já é ou foi pesquisador). O valor
+    // vai em perfilPesquisador.scoreAtual; aqui basta saber se existe.
+    const temScore =
+      perfil !== undefined &&
+      (await db
+        .selectFrom('score_pesquisador')
+        .select('id_usuario')
+        .where('id_usuario', '=', idUsuario)
+        .limit(1)
+        .executeTakeFirst()) !== undefined;
 
     // Rastro em log_auditoria (RF-016: "toda exportação deve deixar rastro"). app_nestjs não tem GRANT INSERT
     // em log_auditoria de propósito (só a trigger de banco escreve lá); por isso via função SECURITY DEFINER
@@ -243,7 +236,7 @@ export class UsuarioServiceExportData {
       'aceites_termos',
       'sessoes',
       'historico_rejeicoes',
-      perfil && linhasScore.length > 0 ? 'score' : null,
+      temScore ? 'score' : null,
     ].filter((secao): secao is string => secao !== null);
 
     return {

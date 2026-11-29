@@ -1,10 +1,9 @@
-import { ForbiddenException, Injectable } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { DatabaseService } from '../../commons/database/database.service';
-import { CODIGO_PG_RLS_VIOLATION } from '../../commons/database/postgres-exception.filter';
 import { ConfiguracoesConverter } from '../dto/converter/configuracoes.converter';
 import { ConfiguracoesRequestCreate } from '../dto/request/configuracoes.request-create';
 import { ConfiguracoesResponse } from '../dto/response/configuracoes.response';
-import { temCodigoPostgres } from '../../commons/database/codigo-postgres.util';
+import { recusaDaRlsVira403 } from '../../commons/database/codigo-postgres.util';
 
 @Injectable()
 export class ConfiguracoesServiceCreate {
@@ -23,32 +22,28 @@ export class ConfiguracoesServiceCreate {
     // nesse ponto).
     const idUsuario = dto.global ? null : idUsuarioAutenticado;
 
-    try {
-      const linha = await this.database
-        .getDb()
-        .insertInto('configuracoes')
-        .values({
-          id_usuario: idUsuario,
-          chave: dto.chave,
-          valor: dto.valor ?? null,
-          tipo: dto.tipo,
-          descricao: dto.descricao ?? null,
-          ...(dto.publica !== undefined ? { publica: dto.publica } : {}),
-        })
-        .returningAll()
-        .executeTakeFirstOrThrow();
-
-      return ConfiguracoesConverter.paraResponseDto(linha);
-    } catch (erro) {
+    const linha = await this.database
+      .getDb()
+      .insertInto('configuracoes')
+      .values({
+        id_usuario: idUsuario,
+        chave: dto.chave,
+        valor: dto.valor ?? null,
+        tipo: dto.tipo,
+        descricao: dto.descricao ?? null,
+        ...(dto.publica !== undefined ? { publica: dto.publica } : {}),
+      })
+      .returningAll()
+      .executeTakeFirstOrThrow()
       // Chave duplicada segue para o filtro global (mensagens-duplicidade.constants.ts).
-      if (temCodigoPostgres(erro, CODIGO_PG_RLS_VIOLATION)) {
-        throw new ForbiddenException(
+      .catch(
+        recusaDaRlsVira403(
           dto.global
             ? 'Você não tem permissão para criar configuração global.'
             : 'Sem permissão para criar esta configuração.',
-        );
-      }
-      throw erro;
-    }
+        ),
+      );
+
+    return ConfiguracoesConverter.paraResponseDto(linha);
   }
 }

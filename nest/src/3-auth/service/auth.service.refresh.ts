@@ -1,13 +1,7 @@
-import {
-  ForbiddenException,
-  Inject,
-  Injectable,
-  UnauthorizedException,
-} from '@nestjs/common';
+import { Inject, Injectable, UnauthorizedException } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
 import { Pool } from 'pg';
 import { PG_POOL } from '../../commons/database/database.constants';
-import { formatarDataHoraBr } from '../util/auth.util.format-date-time';
 import { AuthServiceLogin } from './auth.service.login';
 import { DatabaseService } from '../../commons/database/database.service';
 import { UsuarioServiceFindOne } from '../../1-usuario/service/usuario.service.findone';
@@ -96,22 +90,14 @@ export class AuthServiceRefresh {
         'Sessão encerrada: esta conta não existe mais.',
       );
     }
-    const suspensao = await this.authServiceLogin.buscarSuspensao(
-      sessao.id_usuario,
-    );
-    if (suspensao.suspensoAte && suspensao.suspensoAte > new Date()) {
-      throw new ForbiddenException(
-        `Conta suspensa até ${formatarDataHoraBr(suspensao.suspensoAte)}\n\nMotivo: ${suspensao.motivoSuspensao}`,
-      );
-    }
+    await this.authServiceLogin.barrarSuspensao(sessao.id_usuario);
 
-    const { accessToken, refreshToken, aceitePendente, idSessao } =
-      await this.authServiceLogin.emitirTokens(
-        sessao.id_usuario,
-        ip,
-        userAgent,
-        'refresh',
-      );
+    const tokens = await this.authServiceLogin.emitirTokens(
+      sessao.id_usuario,
+      ip,
+      userAgent,
+      'refresh',
+    );
 
     // Rotação: revoga a sessão usada e grava qual sessão a substituiu (a linhagem que o intervalo de reuso
     // confere). Impede reuso do mesmo refresh token depois de consumido: se alguém roubar um token já usado, fora
@@ -123,7 +109,7 @@ export class AuthServiceRefresh {
         .set({
           revogado_em: new Date(),
           revogado_por_rotacao: true,
-          id_sessao_sucessora: idSessao,
+          id_sessao_sucessora: tokens.idSessao,
         })
         .where('id_sessao', '=', sessao.id_sessao)
         .execute();
@@ -132,19 +118,7 @@ export class AuthServiceRefresh {
     const usuario = await this.usuarioServiceFindOne.executar(
       sessao.id_usuario,
     );
-    const papeis = await this.authServiceLogin.listarPapeis(sessao.id_usuario);
-    const permissoes = await this.authServiceLogin.listarPermissoes(
-      sessao.id_usuario,
-    );
-
-    return {
-      accessToken,
-      refreshToken,
-      usuario,
-      papeis,
-      permissoes,
-      aceitePendente,
-    };
+    return this.authServiceLogin.respostaDeSessao(usuario, tokens);
   }
 
   // Intervalo de reuso (28-11-2026, o "reuse interval" do Auth0). Um token trocado há menos de

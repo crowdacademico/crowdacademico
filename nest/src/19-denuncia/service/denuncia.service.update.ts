@@ -1,10 +1,9 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { DatabaseService } from '../../commons/database/database.service';
 import { distinguir404ou403 } from '../../commons/database/distinguir-404-ou-403.util';
-import { DenunciaConverter } from '../dto/converter/denuncia.converter';
 import { DenunciaRequestUpdate } from '../dto/request/denuncia.request-update';
 import { DenunciaResponse } from '../dto/response/denuncia.response';
-import { consultaDenunciaComDetalhes } from './denuncia.util.with-details';
+import { buscarDenunciaComDetalhes } from './denuncia.util.with-details';
 
 // Julgar (RF-115): muda o status e grava a justificativa. Ao decidir (procedente ou improcedente), o porquê da decisão;
 // ao reabrir uma denúncia já julgada (voltar a pendente), o porquê da reabertura, que o log de auditoria mostra junto de
@@ -55,9 +54,6 @@ export class DenunciaServiceUpdate {
       );
     }
 
-    const atualizada = await consultaDenunciaComDetalhes(db)
-      .where('denuncia.id_denuncia', '=', id)
-      .executeTakeFirstOrThrow();
-    return DenunciaConverter.paraResponseDto(atualizada);
+    return buscarDenunciaComDetalhes(db, id);
   }
 }

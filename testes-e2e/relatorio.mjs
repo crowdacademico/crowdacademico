@@ -25,7 +25,9 @@ if (!soRelatorio && !args.includes('--sem-banco') && fs.existsSync(`${PASTA_BANC
     suite: m[2],
     ok: m[1] === 'OK',
     casos: Number(m[3]) || 0,
-    falhas: Number(m[4]) || 0,
+    // Suíte que parou no meio sai com "? casos, ? falha(s)": conta como falha, nunca como verde.
+    falhas: m[1] === 'FALHOU' ? Math.max(1, Number(m[4]) || 0) : Number(m[4]) || 0,
+    travou: m[3] === '?',
   }));
   banco = {
     segundos: Math.round((Date.now() - t0) / 1000),
@@ -106,7 +108,7 @@ md += `\n## Todos os casos\n\n| Suíte | Caso | Resultado |\n|---|---|---|\n`;
 for (const t of testes) md += `| ${t.projeto} | ${t.nome.replace(/\|/g, '/')} | ${t.status}${t.erro ? `: ${t.erro.replace(/\|/g, '/')}` : ''} |\n`;
 if (banco) {
   md += `\n## Suíte PGlite por arquivo\n\n| Suíte | Casos | Falhas |\n|---|---|---|\n`;
-  for (const s of banco.suites) md += `| ${s.suite} | ${s.casos} | ${s.falhas} |\n`;
+  for (const s of banco.suites) md += `| ${s.suite} | ${s.travou ? 'parou no meio' : s.casos} | ${s.falhas} |\n`;
 }
 
 fs.mkdirSync(`${AQUI}resultados`, { recursive: true });

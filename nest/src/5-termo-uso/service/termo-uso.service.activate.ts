@@ -4,6 +4,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { DatabaseService } from '../../commons/database/database.service';
+import { TermoUsoConverter } from '../dto/converter/termo-uso.converter';
 import { TermoUsoResponse } from '../dto/response/termo-uso.response';
 
 // Tornar UMA versão específica a vigente do seu tipo (ação separada de Criar, que NUNCA ativa sozinha, ver
@@ -57,13 +58,6 @@ export class TermoUsoServiceActivate {
       );
     }
 
-    return {
-      idTermo: linha.id_termo,
-      tipo: linha.tipo,
-      versao: linha.versao,
-      conteudo: linha.conteudo,
-      ativo: linha.ativo,
-      criadoEm: linha.criado_em,
-    };
+    return TermoUsoConverter.paraResponseDto(linha);
   }
 }

@@ -9,6 +9,7 @@ import {
   tarefaLigada,
 } from '../../commons/agendamento/tarefa-automatica';
 import { PG_POOL } from '../../commons/database/database.constants';
+import { numeroDoAmbiente } from '../util/pagamento.util.worker';
 import { NOME_PROVEDOR_NAO_CONFIGURADO } from '../adapters/nao-configurado/gateway-nao-configurado.adapter';
 import { GatewayPagamentoErro } from '../ports/erro-gateway-pagamento';
 import { PagamentoServiceWebhook } from './pagamento.service.webhook';
@@ -22,6 +23,7 @@ import {
   COBRANCA_GATEWAY,
   type CobrancaGatewayPort,
 } from '../ports/cobranca-gateway.port';
+import { mensagemDoErro } from '../../commons/logging/mensagem-do-erro.util';
 
 interface LinhaReconciliar {
   id: number;
@@ -135,9 +137,7 @@ export class PagamentoServiceReconcile {
         );
       }
     } catch (erro) {
-      this.logger.error(
-        `Falha na reconciliação: ${erro instanceof Error ? erro.message : String(erro)}`,
-      );
+      this.logger.error(`Falha na reconciliação: ${mensagemDoErro(erro)}`);
     } finally {
       this.emExecucao = false;
     }
@@ -174,16 +174,11 @@ export class PagamentoServiceReconcile {
             `Reconciliação da contribuição ${item.id} falhou: ${
               erro instanceof GatewayPagamentoErro
                 ? erro.codigo
-                : erro instanceof Error
-                  ? erro.message
-                  : String(erro)
+                : mensagemDoErro(erro)
             }`,
           );
         }
       }
-    }
-
-    if (this.gateway.provedor !== NOME_PROVEDOR_NAO_CONFIGURADO) {
       resumo.canceladas = await this.cancelarCobrancasEncerradas();
       await this.reprocessarCaixa(resumo);
     }
@@ -226,9 +221,9 @@ export class PagamentoServiceReconcile {
         canceladas++;
       } catch (erro) {
         this.logger.warn(
-          `Não foi possível marcar a cobrança da contribuição ${item.id} como cancelada: ${
-            erro instanceof Error ? erro.message : String(erro)
-          }`,
+          `Não foi possível marcar a cobrança da contribuição ${item.id} como cancelada: ${mensagemDoErro(
+            erro,
+          )}`,
         );
       }
     }
@@ -324,9 +319,9 @@ export class PagamentoServiceReconcile {
         await this.webhook.reprocessar(aviso.idEvento, aviso.payload);
       } catch (erro) {
         this.logger.warn(
-          `Nova tentativa do evento ${aviso.idEvento} falhou: ${
-            erro instanceof Error ? erro.message : String(erro)
-          }`,
+          `Nova tentativa do evento ${aviso.idEvento} falhou: ${mensagemDoErro(
+            erro,
+          )}`,
         );
       }
     }
@@ -351,7 +346,6 @@ export class PagamentoServiceReconcile {
   }
 
   private numero(chave: string, padrao: number): number {
-    const valor = Number(this.config.get<string>(chave));
-    return Number.isFinite(valor) && valor > 0 ? valor : padrao;
+    return numeroDoAmbiente(this.config, chave, padrao);
   }
 }

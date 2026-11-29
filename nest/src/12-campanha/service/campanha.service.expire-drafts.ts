@@ -2,6 +2,8 @@ import { Inject, Injectable, Logger } from '@nestjs/common';
 import { Cron } from '@nestjs/schedule';
 import { Pool } from 'pg';
 import { PG_POOL } from '../../commons/database/database.constants';
+import { rodarERegistrar } from '../../commons/agendamento/tarefa-automatica';
+import { mensagemDoErro } from '../../commons/logging/mensagem-do-erro.util';
 
 // Apaga rascunhos de campanha abandonados. A campanha nasce 'rascunho' no 1º clique de Criar e só vai para a
 // fila de aprovação pelo botão "Enviar para aprovação". Se a pessoa nunca voltar (queda de energia, aba
@@ -29,19 +31,16 @@ export class CampanhaServiceExpireDrafts {
     // Mesmo tratamento nos 3 crons do sistema, ver CampanhaServiceCloseExpired e
     // PerfilPesquisadorServiceReactivateExpired.
     try {
-      const resultado = await this.pool.query<{
-        expirar_campanhas_rascunho: number;
-      }>('SELECT public.expirar_campanhas_rascunho()');
-      const quantidade = resultado.rows[0]?.expirar_campanhas_rascunho ?? 0;
-
-      if (quantidade > 0) {
-        this.logger.log(
-          `${quantidade} campanha(s) rascunho abandonada(s) expirada(s) automaticamente.`,
-        );
-      }
+      await rodarERegistrar(
+        this.pool,
+        this.logger,
+        'expirar_campanhas_rascunho',
+        (n) =>
+          `${n} campanha(s) rascunho abandonada(s) expirada(s) automaticamente.`,
+      );
     } catch (erro) {
       this.logger.error(
-        `Falha ao expirar campanhas em rascunho: ${erro instanceof Error ? erro.message : String(erro)}`,
+        `Falha ao expirar campanhas em rascunho: ${mensagemDoErro(erro)}`,
       );
     }
   }

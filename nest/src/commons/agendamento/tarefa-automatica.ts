@@ -1,5 +1,6 @@
 import { Logger } from '@nestjs/common';
 import { Pool } from 'pg';
+import { mensagemDoErro } from '../logging/mensagem-do-erro.util';
 
 // Interruptores das tarefas automáticas: um parâmetro booleano cada (configuracoes, 07), editável em Parâmetros do
 // Sistema e nos cards da T5. Desligada, a execução AGENDADA pula a vez (pausa de operação: ex.: segurar o repasse
@@ -48,8 +49,23 @@ export async function tarefaLigada(
     return resultado.rows[0]?.ligada !== false;
   } catch (erro) {
     logger.warn(
-      `Não foi possível ler o interruptor ${chave}; a tarefa pula este ciclo: ${erro instanceof Error ? erro.message : String(erro)}`,
+      `Não foi possível ler o interruptor ${chave}; a tarefa pula este ciclo: ${mensagemDoErro(erro)}`,
     );
     return false;
   }
+}
+
+// Roda uma função SQL de tarefa agendada que devolve quantas linhas tratou e registra no log quando tratou alguma.
+// Um erro sobe para o try do job, que decide o que fazer com as etapas seguintes.
+export async function rodarERegistrar(
+  pool: Pool,
+  logger: Logger,
+  funcao: string,
+  mensagem: (quantidade: number) => string,
+): Promise<void> {
+  const resultado = await pool.query<{ quantidade: number }>(
+    `SELECT public.${funcao}() AS quantidade`,
+  );
+  const quantidade = Number(resultado.rows[0]?.quantidade ?? 0);
+  if (quantidade > 0) logger.log(mensagem(quantidade));
 }

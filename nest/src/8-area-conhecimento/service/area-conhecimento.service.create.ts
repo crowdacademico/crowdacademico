@@ -1,14 +1,9 @@
-import {
-  BadRequestException,
-  ForbiddenException,
-  Injectable,
-} from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
 import { DatabaseService } from '../../commons/database/database.service';
-import { CODIGO_PG_RLS_VIOLATION } from '../../commons/database/postgres-exception.filter';
 import { AreaConhecimentoConverter } from '../dto/converter/area-conhecimento.converter';
 import { AreaConhecimentoRequestCreate } from '../dto/request/area-conhecimento.request-create';
 import { AreaConhecimentoResponse } from '../dto/response/area-conhecimento.response';
-import { temCodigoPostgres } from '../../commons/database/codigo-postgres.util';
+import { recusaDaRlsVira403 } from '../../commons/database/codigo-postgres.util';
 
 @Injectable()
 export class AreaConhecimentoServiceCreate {
@@ -43,27 +38,23 @@ export class AreaConhecimentoServiceCreate {
       }
     }
 
-    try {
-      const linha = await db
-        .insertInto('area_conhecimento')
-        .values({
-          codigo_cnpq: dto.codigoCnpq,
-          nome: dto.nome,
-          id_pai: dto.idPai ?? null,
-          ...(dto.ativo !== undefined ? { ativo: dto.ativo } : {}),
-        })
-        .returningAll()
-        .executeTakeFirstOrThrow();
-
-      return AreaConhecimentoConverter.paraResponseDto(linha);
-    } catch (erro) {
+    const linha = await db
+      .insertInto('area_conhecimento')
+      .values({
+        codigo_cnpq: dto.codigoCnpq,
+        nome: dto.nome,
+        id_pai: dto.idPai ?? null,
+        ...(dto.ativo !== undefined ? { ativo: dto.ativo } : {}),
+      })
+      .returningAll()
+      .executeTakeFirstOrThrow()
       // Código CNPq ou nome duplicado seguem para o filtro global (mensagens-duplicidade.constants.ts).
-      if (temCodigoPostgres(erro, CODIGO_PG_RLS_VIOLATION)) {
-        throw new ForbiddenException(
+      .catch(
+        recusaDaRlsVira403(
           'Você não tem permissão para cadastrar área de conhecimento.',
-        );
-      }
-      throw erro;
-    }
+        ),
+      );
+
+    return AreaConhecimentoConverter.paraResponseDto(linha);
   }
 }

@@ -1,14 +1,9 @@
-import {
-  BadRequestException,
-  ForbiddenException,
-  Injectable,
-} from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
 import { DatabaseService } from '../../commons/database/database.service';
-import { CODIGO_PG_RLS_VIOLATION } from '../../commons/database/postgres-exception.filter';
 import { TipoLinkConverter } from '../dto/converter/tipo-link.converter';
 import { TipoLinkRequestCreate } from '../dto/request/tipo-link.request-create';
 import { TipoLinkResponse } from '../dto/response/tipo-link.response';
-import { temCodigoPostgres } from '../../commons/database/codigo-postgres.util';
+import { recusaDaRlsVira403 } from '../../commons/database/codigo-postgres.util';
 
 @Injectable()
 export class TipoLinkServiceCreate {
@@ -37,34 +32,30 @@ export class TipoLinkServiceCreate {
     }
 
     const db = this.database.getDb();
-    try {
-      const linha = await db
-        .insertInto('tipo_link')
-        .values({
-          codigo: dto.codigo,
-          nome: dto.nome,
-          ...(dto.ativo !== undefined ? { ativo: dto.ativo } : {}),
-          regex: dto.regex ?? null,
-          // Omitido = cai no DEFAULT '{}' do banco (mesma lógica de
-          // `ativo` acima) - dominio não aceita `null`, então não tem
-          // fallback `?? null` aqui.
-          ...(dto.dominio !== undefined ? { dominio: dto.dominio } : {}),
-          permite_perfil: permitePerfil,
-          permite_atualizacao: permiteAtualizacao,
-        })
-        .returningAll()
-        .executeTakeFirstOrThrow();
-
-      return TipoLinkConverter.paraResponseDto(linha);
-    } catch (erro) {
+    const linha = await db
+      .insertInto('tipo_link')
+      .values({
+        codigo: dto.codigo,
+        nome: dto.nome,
+        ...(dto.ativo !== undefined ? { ativo: dto.ativo } : {}),
+        regex: dto.regex ?? null,
+        // Omitido = cai no DEFAULT '{}' do banco (mesma lógica de
+        // `ativo` acima) - dominio não aceita `null`, então não tem
+        // fallback `?? null` aqui.
+        ...(dto.dominio !== undefined ? { dominio: dto.dominio } : {}),
+        permite_perfil: permitePerfil,
+        permite_atualizacao: permiteAtualizacao,
+      })
+      .returningAll()
+      .executeTakeFirstOrThrow()
       // Código ou nome duplicado seguem para o filtro global (mensagens-duplicidade.constants.ts).
-      if (temCodigoPostgres(erro, CODIGO_PG_RLS_VIOLATION)) {
-        throw new ForbiddenException(
+      .catch(
+        recusaDaRlsVira403(
           'Você não tem permissão para cadastrar tipo de link.',
-        );
-      }
-      throw erro;
-    }
+        ),
+      );
+
+    return TipoLinkConverter.paraResponseDto(linha);
   }
 }
 

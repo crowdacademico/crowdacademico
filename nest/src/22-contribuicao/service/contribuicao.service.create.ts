@@ -1,7 +1,6 @@
 import { randomUUID } from 'crypto';
 import {
   BadGatewayException,
-  ForbiddenException,
   HttpException,
   Inject,
   Injectable,
@@ -11,7 +10,7 @@ import {
   UnprocessableEntityException,
 } from '@nestjs/common';
 import { Pool } from 'pg';
-import { CODIGO_TERMO_PENDENTE } from '../../3-auth/guards/auth.guard.require-auth';
+import { erroTermoPendente } from '../../3-auth/guards/auth.guard.require-auth';
 import type { UsuarioAutenticado } from '../../commons/auth/usuario-autenticado.interface';
 import { PG_POOL } from '../../commons/database/database.constants';
 import { executarTransacaoCurta } from '../../commons/database/transacao-curta.util';
@@ -36,6 +35,10 @@ import {
 } from '../dto/converter/contribuicao.converter';
 import { ContribuicaoRequestCreate } from '../dto/request/contribuicao.request-create';
 import { ContribuicaoResponseCreate } from '../dto/response/contribuicao.response-create';
+import {
+  mensagemDoErro,
+  pilhaDoErro,
+} from '../../commons/logging/mensagem-do-erro.util';
 
 interface LinhaCampanha {
   titulo: string;
@@ -78,12 +81,7 @@ export class ContribuicaoServiceCreate {
     // Rota @Publico() (contribuir não exige conta, RF-077): o guard de autenticação não roda a checagem de termo
     // pendente nela. Quem ESTÁ logado e com termo pendente recebe o mesmo 403 de qualquer outra rota.
     if (usuario?.termoPendente) {
-      throw new ForbiddenException({
-        statusCode: 403,
-        codigo: CODIGO_TERMO_PENDENTE,
-        message:
-          'Há uma versão nova do Termo de Uso. Leia e aceite para continuar usando a plataforma.',
-      });
+      throw erroTermoPendente();
     }
 
     const idUsuario = usuario?.idUsuario ?? null;
@@ -195,13 +193,13 @@ export class ContribuicaoServiceCreate {
       // cobrança no gateway e deixamos o rastro no log com os dois ids, para o suporte caso o cancelamento também falhe.
       this.logger.error(
         `Cobrança criada no gateway mas não vinculada: contribuicao=${contribuicao.id_contribuicao} provedor=${this.gateway.provedor} cobranca=${cobranca.idCobranca}`,
-        erro instanceof Error ? erro.stack : String(erro),
+        pilhaDoErro(erro),
       );
       await this.gateway
         .cancelarCobranca(cobranca.idCobranca)
         .catch((falha: unknown) =>
           this.logger.error(
-            `Não foi possível cancelar a cobrança não vinculada ${cobranca.idCobranca}: ${falha instanceof Error ? falha.message : String(falha)}`,
+            `Não foi possível cancelar a cobrança não vinculada ${cobranca.idCobranca}: ${mensagemDoErro(falha)}`,
           ),
         );
       await this.marcarComoErro(contribuicao.id_contribuicao, idUsuario);
@@ -227,7 +225,7 @@ export class ContribuicaoServiceCreate {
     } catch (erro) {
       this.logger.error(
         `Não foi possível marcar a contribuição ${idContribuicao} como 'erro'; ela segue 'pendente'.`,
-        erro instanceof Error ? erro.stack : String(erro),
+        pilhaDoErro(erro),
       );
     }
   }
@@ -253,7 +251,7 @@ export class ContribuicaoServiceCreate {
     } else {
       this.logger.error(
         `Erro inesperado ao criar cobrança da contribuição ${idContribuicao}`,
-        erro instanceof Error ? erro.stack : String(erro),
+        pilhaDoErro(erro),
       );
     }
     return new BadGatewayException(MENSAGEM_COBRANCA_FALHOU);

@@ -11,13 +11,19 @@ import {
 import { PG_POOL } from '../../commons/database/database.constants';
 import { decifrarChavePix } from '../../commons/seguranca/chave-pix-cifra.util';
 import { NOME_PROVEDOR_NAO_CONFIGURADO } from '../adapters/nao-configurado/gateway-nao-configurado.adapter';
-import { GatewayPagamentoErro } from '../ports/erro-gateway-pagamento';
 import { ResultadoRepasse } from '../dto/resultado-repasse.dto';
+import {
+  comTimeout,
+  falhaDoGateway,
+  numeroDoAmbiente,
+  type FalhaGateway,
+} from '../util/pagamento.util.worker';
 import {
   REPASSE_GATEWAY,
   type RepasseGatewayPort,
   type TipoChavePix,
 } from '../ports/repasse-gateway.port';
+import { mensagemDoErro } from '../../commons/logging/mensagem-do-erro.util';
 
 interface LinhaRepasse {
   id_repasse: number;
@@ -29,15 +35,8 @@ interface LinhaRepasse {
   descricao: string;
 }
 
-interface Falha {
-  mensagem: string;
-  recuperavel: boolean;
-}
-
 const LOTE_MAXIMO_PADRAO = 20;
 const TIMEOUT_GATEWAY_MS_PADRAO = 30_000;
-
-class TimeoutGateway extends Error {}
 
 // Worker de repasse (PR-08): transfere ao pesquisador o dinheiro arrecadado. UMA transferência por repasse, e cada repasse
 // já é o lote de UMA campanha (criado no fechamento dela, ou um repasse adicional de uma contribuição que chegou
@@ -102,9 +101,7 @@ export class PagamentoServiceTransferPending {
         this.logger.log(`${tratados} repasse(s) tratado(s) neste ciclo.`);
       }
     } catch (erro) {
-      this.logger.error(
-        `Falha no worker de repasse: ${erro instanceof Error ? erro.message : String(erro)}`,
-      );
+      this.logger.error(`Falha no worker de repasse: ${mensagemDoErro(erro)}`);
     } finally {
       this.emExecucao = false;
     }
@@ -176,7 +173,7 @@ export class PagamentoServiceTransferPending {
   // Pede a transferência (ou só consulta, se já existe uma). NUNCA lança por falha do gateway: vira { falha }.
   private async pedirAoProvedor(
     item: LinhaRepasse,
-  ): Promise<{ transferencia: ResultadoRepasse } | { falha: Falha }> {
+  ): Promise<{ transferencia: ResultadoRepasse } | { falha: FalhaGateway }> {
     const valor = Number(item.valor_liquido);
     if (!item.id_transferencia_api && !(valor > 0)) {
       return {
@@ -218,48 +215,25 @@ export class PagamentoServiceTransferPending {
         ),
       };
     } catch (erro) {
-      if (erro instanceof GatewayPagamentoErro) {
-        return {
-          falha: {
-            mensagem: `${erro.codigo}: ${erro.message}`,
-            recuperavel: erro.recuperavel,
-          },
-        };
-      }
-      if (erro instanceof TimeoutGateway) {
-        return {
-          falha: {
-            mensagem: 'REDE: o provedor não respondeu a tempo.',
-            recuperavel: true,
-          },
-        };
-      }
-      this.logger.error(
-        `Erro inesperado ao repassar ${item.id_repasse}`,
-        erro instanceof Error ? erro.stack : String(erro),
-      );
       return {
-        falha: { mensagem: 'Erro inesperado ao repassar.', recuperavel: true },
+        falha: falhaDoGateway(
+          erro,
+          this.logger,
+          `Erro inesperado ao repassar ${item.id_repasse}`,
+          'Erro inesperado ao repassar.',
+        ),
       };
     }
   }
 
   private comTimeout<T>(promessa: Promise<T>): Promise<T> {
-    const ms = this.numero(
-      'REPASSE_TIMEOUT_GATEWAY_MS',
-      TIMEOUT_GATEWAY_MS_PADRAO,
-    );
-    let relogio: NodeJS.Timeout | undefined;
-    const limite = new Promise<never>((_, rejeitar) => {
-      relogio = setTimeout(() => rejeitar(new TimeoutGateway()), ms);
-    });
-    return Promise.race([promessa, limite]).finally(() =>
-      clearTimeout(relogio),
+    return comTimeout(
+      promessa,
+      this.numero('REPASSE_TIMEOUT_GATEWAY_MS', TIMEOUT_GATEWAY_MS_PADRAO),
     );
   }
 
   private numero(chave: string, padrao: number): number {
-    const valor = Number(this.config.get<string>(chave));
-    return Number.isFinite(valor) && valor > 0 ? valor : padrao;
+    return numeroDoAmbiente(this.config, chave, padrao);
   }
 }

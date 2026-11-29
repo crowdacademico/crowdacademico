@@ -14,7 +14,7 @@ export interface OpcoesRequisicao {
 // Cliente HTTP do Asaas: a ÚNICA porta de saída para a rede deste adapter. Responsabilidades:
 //   - cabeçalhos obrigatórios: `access_token` (a chave de API; o Asaas NÃO usa "Authorization: Bearer"), `User-Agent`
 //     (exigido pelo Asaas) e Content-Type;
-//   - timeout (AbortController);
+//   - timeout (AbortSignal.timeout);
 //   - traduzir TODO erro para GatewayPagamentoErro (o resto do sistema decide só por `codigo` e `recuperavel`).
 //
 // Tradução de erros (status HTTP do provedor => código do sistema):
@@ -43,11 +43,6 @@ export class AsaasHttpClient {
       if (valor !== undefined) url.searchParams.set(chave, String(valor));
     }
 
-    const controlador = new AbortController();
-    const relogio = setTimeout(
-      () => controlador.abort(),
-      opcoes.timeoutMs ?? this.config.timeoutMs,
-    );
     let resposta: Response;
     try {
       resposta = await this.fetchImpl(url, {
@@ -61,7 +56,7 @@ export class AsaasHttpClient {
         // GET/DELETE sem corpo: o Asaas responde 403 se um GET vier com body.
         body:
           opcoes.corpo === undefined ? undefined : JSON.stringify(opcoes.corpo),
-        signal: controlador.signal,
+        signal: AbortSignal.timeout(opcoes.timeoutMs ?? this.config.timeoutMs),
       });
     } catch {
       throw new GatewayPagamentoErro(
@@ -69,8 +64,6 @@ export class AsaasHttpClient {
         'Não foi possível falar com o provedor de pagamento.',
         true,
       );
-    } finally {
-      clearTimeout(relogio);
     }
 
     const texto = await resposta.text().catch(() => '');

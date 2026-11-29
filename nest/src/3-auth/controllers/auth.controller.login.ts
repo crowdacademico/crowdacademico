@@ -1,5 +1,6 @@
 import { Body, Controller, Post, Req, UseGuards } from '@nestjs/common';
 import { Throttle, ThrottlerGuard } from '@nestjs/throttler';
+import { LIMITE_ENTRADA_POR_MINUTO } from '../constants/auth.constants';
 import type { Request } from 'express';
 import { AuthRequestLogin } from '../dto/request/auth.request-login';
 import { AuthServiceLogin } from '../service/auth.service.login';
@@ -28,12 +29,7 @@ export class AuthControllerLogin {
   // (usuario.module.ts registrava um segundo, para o limite de exportar-dados, e deixou o login limitado a
   // 1/hora em silêncio). Regra: rota sensível declara o PRÓPRIO `@Throttle()`, nunca depende do default do
   // módulo (ver app.module.ts).
-  @Throttle({
-    default: {
-      limit: process.env.NODE_ENV === 'production' ? 5 : 30,
-      ttl: 60_000,
-    },
-  })
+  @Throttle(LIMITE_ENTRADA_POR_MINUTO)
   @UseGuards(ThrottlerGuard)
   @Post('login')
   @Publico()

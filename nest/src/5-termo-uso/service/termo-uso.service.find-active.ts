@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { DatabaseService } from '../../commons/database/database.service';
 import { TermoUsoResponseActive } from '../dto/response/termo-uso.response-active';
+import { TermoUsoConverter } from '../dto/converter/termo-uso.converter';
 import type { TipoTermo } from '../../commons/database/db.types';
 
 // pol_termos_select (04_rls_policies.sql) é USING(true): leitura pública de propósito, precisa ser lida até por
@@ -29,11 +30,6 @@ export class TermoUsoServiceFindActive {
       );
     }
 
-    return {
-      idTermo: termo.id_termo,
-      tipo: termo.tipo,
-      versao: termo.versao,
-      conteudo: termo.conteudo,
-    };
+    return TermoUsoConverter.paraResponseAtivo(termo);
   }
 }

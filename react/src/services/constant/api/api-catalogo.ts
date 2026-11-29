@@ -20,6 +20,8 @@ export function criarApiCatalogo<Resposta, Criar, Atualizar, Filtro extends obje
       fetch(`${API_BASE_URL}${caminho}${paraQueryString(filtro)}`)
         .then(tratarResposta<ResultadoPaginado<Resposta>>)
         .then(desembrulharPaginado(rotuloPlural)),
+
+    // Sem uso nas telas hoje; mantido para o CRUD ficar completo.
     buscar: (authFetch: AuthFetch, id: number | string): Promise<Resposta> =>
       authFetch(`${caminho}/${id}`).then(tratarResposta<Resposta>),
     criar: (authFetch: AuthFetch, dados: Criar): Promise<Resposta> =>

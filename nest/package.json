@@ -7,7 +7,7 @@
   "license": "UNLICENSED",
   "scripts": {
     "build": "nest build",
-    "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
+    "format": "prettier --write \"src/**/*.ts\"",
     "start": "nest start",
     "start:dev": "nest start --watch",
     "start:dev:teste": "node scripts/start-dev-teste.mjs",
@@ -20,7 +20,6 @@
     "test:watch": "jest --watch",
     "test:cov": "jest --coverage",
     "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
-    "test:e2e": "jest --config ./test/jest-e2e.json",
     "db:codegen": "kysely-codegen --dialect postgres --env-file .env --out-file src/commons/database/db.types.generated.ts",
     "db:migrate": "ts-node src/commons/database/aplicar-migrations.script.ts",
     "db:migrate:adotar": "ts-node src/commons/database/aplicar-migrations.script.ts --adotar"
@@ -50,11 +49,9 @@
     "sharp": "^0.35.4"
   },
   "devDependencies": {
-    "@eslint/eslintrc": "^3.2.0",
     "@eslint/js": "^9.18.0",
     "@nestjs/cli": "^11.0.0",
     "@nestjs/schematics": "^11.0.0",
-    "@nestjs/testing": "^11.0.1",
     "@ngrok/ngrok": "^1.7.0",
     "@types/bcrypt": "^6.0.0",
     "@types/express": "^5.0.0",
@@ -62,7 +59,6 @@
     "@types/node": "^24.0.0",
     "@types/nodemailer": "^8.0.2",
     "@types/pg": "^8.20.0",
-    "@types/supertest": "^7.0.0",
     "dotenv": "^17.4.2",
     "eslint": "^9.18.0",
     "eslint-config-prettier": "^10.0.1",
@@ -71,10 +67,7 @@
     "jest": "^30.0.0",
     "kysely-codegen": "^0.20.0",
     "prettier": "^3.4.2",
-    "source-map-support": "^0.5.21",
-    "supertest": "^7.0.0",
     "ts-jest": "^29.2.5",
-    "ts-loader": "^9.5.2",
     "ts-node": "^10.9.2",
     "tsconfig-paths": "^4.2.0",
     "typescript": "^5.7.3",

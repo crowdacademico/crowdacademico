@@ -1,18 +1,10 @@
 import { Controller, Get, Header, Param, ParseIntPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Publico } from '../../commons/auth/publico.decorator';
+import { escaparHtml } from '../../commons/seguranca/escapar-html.util';
 import { CampanhaServiceFindOne } from '../service/campanha.service.findone';
 
 const TAMANHO_DESCRICAO = 200;
-
-function escaparHtml(texto: string): string {
-  return texto
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-}
 
 function resumir(texto: string | null): string {
   const limpo = (texto ?? '').replace(/\s+/g, ' ').trim();

@@ -29,10 +29,3 @@ export class NotificacaoResponse {
   // Os dados do texto, sem o link com token.
   dados: Record<string, unknown>;
 }
-
-export class NotificacaoResponseSummary {
-  pendentes: number;
-  falhas: number;
-  enviadosUltimos7Dias: number;
-  cancelados: number;
-}

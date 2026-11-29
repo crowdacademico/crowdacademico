@@ -1,10 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import { sql } from 'kysely';
 import { DatabaseService } from '../../commons/database/database.service';
-import { SolicitacaoEncerramentoConverter } from '../dto/converter/solicitacao-encerramento.converter';
 import { SolicitacaoEncerramentoRequestCreate } from '../dto/request/solicitacao-encerramento.request-create';
 import { SolicitacaoEncerramentoResponse } from '../dto/response/solicitacao-encerramento.response';
-import { consultaSolicitacaoComDetalhes } from './solicitacao-encerramento.util.with-details';
+import { buscarSolicitacaoComDetalhes } from './solicitacao-encerramento.util.with-details';
 
 // Cancelar o projeto, sem administrador (RF-068): só o dono e sem Pix pendente válido; o dinheiro já pago volta para quem apoiou.
 // encerrar_campanha_sem_contribuicao() (03) grava o pedido já aprovado (sem admin) e encerra a campanha.
@@ -21,13 +20,6 @@ export class SolicitacaoEncerramentoServiceCloseDirect {
     }>`SELECT public.encerrar_campanha_sem_contribuicao(${dto.idCampanha}, ${dto.justificativa.trim()}) AS id`.execute(
       db,
     );
-    const linha = await consultaSolicitacaoComDetalhes(db)
-      .where(
-        'solicitacao_encerramento.id_solicitacao_encerramento',
-        '=',
-        resultado.rows[0].id,
-      )
-      .executeTakeFirstOrThrow();
-    return SolicitacaoEncerramentoConverter.paraResponseDto(linha);
+    return buscarSolicitacaoComDetalhes(db, resultado.rows[0].id);
   }
 }

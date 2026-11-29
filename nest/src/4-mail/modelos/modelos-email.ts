@@ -1,7 +1,7 @@
 import { TIPO_NOTIFICACAO } from '../../27-notificacao/constants/notificacao.constants';
 import {
   montarParagrafos,
-  montarTexto,
+  montarTitulo,
   primeiroNome,
 } from '../../27-notificacao/util/montar-texto-modelo';
 import type { ConteudoEmail } from './layout-email';
@@ -73,9 +73,7 @@ export function montarConteudo(
   if (botao === null) return null;
   const nome = primeiroNome(contexto.dados);
   return {
-    assunto: montarTexto(modelo.titulo, contexto.dados)
-      .replace(/\s+/g, ' ')
-      .trim(),
+    assunto: montarTitulo(modelo.titulo, contexto.dados),
     saudacao: nome ? `Olá, ${nome}!` : 'Olá!',
     paragrafos: montarParagrafos(modelo.corpo, contexto.dados),
     botao,

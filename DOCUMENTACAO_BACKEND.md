@@ -378,7 +378,17 @@ if (!linha) {
 
 📌 **`commons/database/distinguir-404-ou-403.util.ts`.** O bloco acima (UPDATE/DELETE que afetou 0 linhas: "não existe" ou "a RLS bloqueou") vive num helper, `return await distinguir404ou403(db, 'campanha', { id_campanha: id }, 'Campanha não encontrada.', 'Sem permissão para aprovar esta campanha.')`, usado em 26 services. O 3º argumento é um **objeto de filtro**: chave simples (`{ id_campanha: id }`), composta (`{ id_usuario, id_papel }`) ou chave mais condição (`{ id_usuario, deletado: false }`); todas as colunas entram com `AND`. A mensagem 403 é passada inteira (não um template), porque alguns chamadores misturam permissão com regra de negócio. Usa `sql.table`/`sql.ref` (`SELECT 1 ... LIMIT 1`) em vez do query builder tipado, cujos genéricos não resolvem com tabela abstrata. O `return` explícito é o que faz o TypeScript estreitar `linha` depois do `if`. Fica fora de propósito `campanha.service.submit` (lê `status` para escolher entre 2 mensagens 403). Os que já leem a linha antes do write (`comentario.update`, `termo-uso.ativar/excluir`) já discriminam sem SELECT extra.
 
-📌 **`excluirOu404ou403` (mesmo arquivo).** O "excluir" inteiro de um registro que nada mais referencia: DELETE pelo filtro e, se nada foi apagado, `distinguir404ou403`. Usado pelos serviços de remover de configuração, item de orçamento, marco, link de atualização, link acadêmico, papel × permissão e usuário × papel. Registro que outras tabelas podem estar usando vai por `excluirComContagemDeUso` (§5.1). "Deixar de seguir" fica de fora: responde sempre 404, de propósito.
+📌 **`excluirOu404ou403` (mesmo arquivo).** O "excluir" inteiro de um registro que nada mais referencia: DELETE pelo filtro e, se nada foi apagado, `distinguir404ou403`. Usado pelos serviços de remover de configuração, item de orçamento, marco, link acadêmico, papel × permissão e usuário × papel. Registro que outras tabelas podem estar usando vai por `excluirComContagemDeUso` (§5.1). "Deixar de seguir" fica de fora: responde sempre 404, de propósito.
+
+📌 **Outras peças comuns (29-11-2026, otimização).** Para não repetir o mesmo bloco em vários services:
+- `camposParaAtualizar` (`commons/database/campos-para-atualizar.util.ts`): os campos de um PATCH, só os que vieram (`undefined` = não muda; `null` limpa a coluna). Sem nenhum, 400 "Nenhum campo para atualizar.".
+- `recusaDaRlsVira403` (`commons/database/codigo-postgres.util.ts`): no `.catch()` de uma escrita, o 42501 da RLS vira 403 com a mensagem da tela; qualquer outro erro segue para o filtro global.
+- `mensagemDoErro` e `pilhaDoErro` (`commons/logging/mensagem-do-erro.util.ts`): o texto e a pilha de um erro qualquer, para log.
+- `rodarERegistrar` (`commons/agendamento/tarefa-automatica.ts`): a tarefa agendada que chama uma função SQL e registra no log quantas linhas ela tratou.
+- `tokensIguais` (`commons/seguranca/tokens-iguais.util.ts`): o token do webhook conferido em tempo constante (Asaas e provedor de teste).
+- `escaparHtml` (`commons/seguranca/escapar-html.util.ts`): texto que entra em HTML montado à mão (prévia do link da campanha e e-mail).
+- `prepararCpfParaGravar` (`commons/seguranca/cpf-cifra.util.ts`): o CPF normalizado, cifrado e com o índice cego, de uma vez.
+- Nos workers de dinheiro, `23-pagamento/util/pagamento.util.worker.ts` (tempo limite da chamada ao provedor, ajuste por variável de ambiente e a falha a gravar).
 
 📌 **Por que o `SELECT` extra funciona como discriminador.** Só funciona quando a policy de `SELECT` daquela tabela é mais permissiva que a de escrita - o que é o caso geral aqui (`pol_arquivo_select` é `USING (TRUE)`, `pol_campanha_select` libera por status). Onde a policy de `SELECT` for tão restritiva quanto a de escrita, esse padrão devolve 404 para um caso que na verdade é 403; nesse cenário, 404 é a resposta mais honesta mesmo (a linha, para aquele usuário, de fato não existe).
 
@@ -947,7 +957,7 @@ sharp(bytesOriginais)
 - **Em palavras simples:** quando alguém escolhe uma foto, ela é enviada na hora, antes de clicar em Salvar. Se a pessoa desiste, a foto fica "largada" no armazenamento (um arquivo órfão, sem dono). Agora uma faxina diária apaga o que ficou largado por mais de 24 horas. E o banco confere, na hora de salvar, se a foto é mesmo de quem está salvando: antes, dava para "pegar emprestado" o arquivo de outra pessoa e depois apagá-lo.
 - O upload continua sendo confirmado antes de salvar (`POST /arquivo/upload/confirmar`), e o banco cuida das duas pontas: ao salvar a foto de perfil, a trigger `trg_valida_posse_imagem_perfil` (05, `[05-G]`) exige que o arquivo esteja ativo (90022), tenha sido enviado por quem está logado (92025) e não esteja em uso em outro lugar (91029). E o job `ArquivoServiceCleanOrphans` (4h) desativa e apaga do armazenamento o arquivo que ninguém adotou em 24h.
 - **Por quê:** confirmar o arquivo na mesma operação que salva a conta tiraria a prévia instantânea da foto (ela só existe depois de processada e publicada). O prazo para adoção resolve o órfão sem mudar a tela. A trava de posse fecha um buraco real: antes, qualquer conta podia apontar a própria foto para o arquivo de outra pessoa e, pela posse que a foto de perfil dá em `pol_arquivo_update`, apagá-lo.
-- **Caso-limite:** um arquivo fica até 24h ocupando espaço (e contando na cota) antes de sumir. O admin que troca a foto de outra pessoa envia o arquivo ele mesmo, então passa na regra. Os anexos de atualização e de recompensa seguem a mesma regra de posse, e cada arquivo mora num lugar só (`fn_valida_posse_anexo`, ver `DOCUMENTACAO_BD.md` [05-G]): `POST /arquivo-atualizacao` com o arquivo de outra pessoa responde 403 (92025), e com um arquivo já usado em outro lugar, 409 (91029). Um dono novo de arquivo (tabela nova que aponte para `arquivo`) precisa entrar na função de órfãos e nas duas regras de posse.
+- **Caso-limite:** um arquivo fica até 24h ocupando espaço (e contando na cota) antes de sumir. O admin que troca a foto de outra pessoa envia o arquivo ele mesmo, então passa na regra. Os anexos de atualização e de recompensa seguem a mesma regra de posse, e cada arquivo mora num lugar só (`fn_valida_posse_anexo`, ver `DOCUMENTACAO_BD.md` [05-G]): `POST /atualizacao-campanha` com um arquivo (em `idsArquivos`) de outra pessoa responde 403 (92025), e com um arquivo já usado em outro lugar, 409 (91029). Um dono novo de arquivo (tabela nova que aponte para `arquivo`) precisa entrar na função de órfãos e nas duas regras de posse.
 
 ### 8.8 Lembretes de infraestrutura (configurados no painel, não em código)
 
@@ -1223,11 +1233,10 @@ O `bootstrap().catch()` no fim imprime a falha e chama `process.exit(1)` - 📌 
 | pub | GET | `/orcamento-campanha` · `/marco-cronograma` |
 | AUTH | POST | `/orcamento-campanha` · `/marco-cronograma` |
 | AUTH | PATCH · DELETE | `/orcamento-campanha/:id` · `/marco-cronograma/:id` |
-| pub | GET | `/atualizacao-campanha` · `/link-atualizacao` · `/arquivo-atualizacao` |
-| AUTH | POST | `/atualizacao-campanha` · `/link-atualizacao` · `/arquivo-atualizacao` |
-| AUTH | PATCH | `/atualizacao-campanha/:id` · `/link-atualizacao/:id` |
+| pub | GET | `/atualizacao-campanha` *(com os anexos: arquivos e links)* |
+| AUTH | POST | `/atualizacao-campanha` *(os anexos entram junto, na mesma transação)* |
+| AUTH | PATCH | `/atualizacao-campanha/:id` |
 | AUTH | DELETE | `/atualizacao-campanha/:id` *(excluir de vez; só a moderação, `pol_atualizacao_delete`; os anexos vão junto)* |
-| AUTH | DELETE | `/link-atualizacao/:id` |
 | AUTH | GET | `/atualizacao-campanha/moderacao` *(as atualizações de todas as campanhas, com os anexos, a mais nova primeiro; a RLS escopa: quem tem `atualizacao_moderar` vê todas, os outros as visíveis e as próprias ocultas)* |
 | pub | GET | `/comentario` *(filtro `endossado`: só os endossados, na ordem do endosso)* |
 | AUTH | GET | `/comentario/minhas` *(os comentários que a conta logada escreveu)* |
@@ -1270,7 +1279,7 @@ O `bootstrap().catch()` no fim imprime a falha e chama `process.exit(1)` - 📌 
 | pub | POST | `/pagamento/webhook/:provedor` · `/pagamento/webhook/:provedor/autorizacao-saque` *(quem chama é o provedor; a autenticidade é o token dele, conferido antes de tocar no banco; a segunda responde se uma transferência ou devolução pode sair)* |
 | AUTH | POST | `/pagamento/tarifas/sincronizar` *(o botão de Parâmetros: lê no provedor as tarifas de hoje e grava nos 4 parâmetros; exige `configuracao_gerenciar`; a tarefa diária das 5h faz o mesmo, `sincronizar_tarifas_provedor`)* |
 | AUTH | GET · POST · DELETE | `/conta-recebimento` *(a chave Pix do próprio pesquisador, conferida no provedor)* |
-| AUTH | GET | `/conta-recebimento/repasses` · `/conta-recebimento/cartao-a-liberar` |
+| AUTH | GET | `/conta-recebimento/repasses` |
 | AUTH | GET | `/pagamento-admin/revisoes` · `/pagamento-admin/reembolsos-manuais` · `/pagamento-admin/repasses/atencao` |
 | AUTH | GET | `/pagamento-admin/auditoria-financeira` *(só leitura; exige `auditoria_financeira_visualizar`)* |
 | AUTH | GET | `/pagamento-admin/repasses` *(só leitura; todos os repasses, com "aguardando chave Pix"; exige `repasse_visualizar`)* |
@@ -1282,7 +1291,7 @@ O `bootstrap().catch()` no fim imprime a falha e chama `process.exit(1)` - 📌 
 | **Painel** | | |
 | AUTH | GET | `/log-auditoria` · `/log-auditoria/minha-atividade` |
 | AUTH | GET | `/dashboard/resumo` · `/dashboard/serie` · `/dashboard/saude` *(conecta no provedor de pagamento e no de e-mail; exige `relatorio_visualizar`)* |
-| AUTH | GET | `/notificacao` · `/notificacao/resumo` *(e-mails do sistema; exige `notificacao_processar`)* |
+| AUTH | GET | `/notificacao` *(e-mails do sistema; exige `notificacao_processar`)* |
 | AUTH | POST | `/notificacao/:id/reenviar` · `/notificacao/:id/cancelar` *(RF-126; permissão e situação conferidas no banco)* |
 | AUTH | GET | `/notificacao-interna` · `/notificacao-interna/nao-lidas` *(o sino da própria conta)* |
 | AUTH | PATCH | `/notificacao-interna/:id/lida` · `/notificacao-interna/lidas` *(marca o próprio aviso, ou todos, como lido)* |
@@ -1674,7 +1683,7 @@ Testado com o backend rodando de verdade contra o Postgres real (não só compil
 | Worker | `4-mail/service/email.service.send-pending.ts` | `@Cron` a cada 1 minuto, interruptor `tarefa_envio_email_ligada` (nasce ligado nos dois bancos desde 16-11-2026; o card da T6 desliga quando precisar), lote de 20, `PG_POOL` direto |
 | Fila | `notificacao` + funções de `[05-Q]` | `reservar_proxima_notificacao`, `concluir_notificacao`, `falhar_notificacao` (espera crescente) |
 | Enfileirar pelo Nest | `27-notificacao/service/notificacao.service.enqueue.ts` | Só verificação de conta e recuperação de senha (o token só o Nest conhece) |
-| Painel | `27-notificacao` | `GET /notificacao`, `/notificacao/resumo`, `POST /notificacao/:id/reenviar`, `/cancelar` (só e-mail) |
+| Painel | `27-notificacao` | `GET /notificacao`, `POST /notificacao/:id/reenviar`, `/cancelar` (só e-mail) |
 | Sino | `27-notificacao/service/notificacao-interna.service.*` | Os avisos do canal `interna` da própria conta, com o texto montado do modelo; marcar como lido |
 | Mensagens | `27-notificacao/service/modelo-mensagem.service.*` | Lista e altera `modelo_mensagem`; recusa campo que o tipo não tem (`CAMPOS_POR_TIPO`) e marca mal fechada (`util/validar-modelo.ts`) |
 | Campo de Testes | `30-campo-testes/service/email.service.caixa.ts` | A T6 lê `notificacao` pela sessão de quem chamou (os próprios e-mails, ou todos com `notificacao_processar`, desde `teste_caixa_email_limpa_ate_id`; só o "Limpar a caixa" avança esse número), e o Consultar monta o e-mail com `4-mail/modelos/montar-mensagem.ts`, o mesmo do envio; o "Rodar agora" do card da T6 chama a tarefa `email` (`POST /campo-testes/pagamento/tarefas/:tarefa`, com `email`), que manda também o que espera uma nova tentativa (`reservar_proxima_notificacao(TRUE)`) |

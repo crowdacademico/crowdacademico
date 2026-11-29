@@ -1,5 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { DatabaseService } from '../../commons/database/database.service';
+import { TermoUsoConverter } from '../dto/converter/termo-uso.converter';
 import { TermoUsoResponse } from '../dto/response/termo-uso.response';
 
 // Buscar uma versão específica por id: a tela de Alterar precisa carregar os dados atuais antes de editar
@@ -22,13 +23,6 @@ export class TermoUsoServiceFindOne {
       );
     }
 
-    return {
-      idTermo: linha.id_termo,
-      tipo: linha.tipo,
-      versao: linha.versao,
-      conteudo: linha.conteudo,
-      ativo: linha.ativo,
-      criadoEm: linha.criado_em,
-    };
+    return TermoUsoConverter.paraResponseDto(linha);
   }
 }

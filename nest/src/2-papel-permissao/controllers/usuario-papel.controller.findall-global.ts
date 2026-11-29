@@ -1,5 +1,5 @@
 import { Controller, Get } from '@nestjs/common';
-import { UsuarioPapelServiceFindAllGlobal } from '../service/usuario-papel.service.findall-global';
+import { UsuarioPapelServiceFindAll } from '../service/usuario-papel.service.findall';
 
 // GET /usuario-papel (sem :idUsuario) não conflita com o findall filtrado (GET /usuario-papel/:idUsuario)
 // porque o Nest casa rota por número de segmentos: esta exige zero segmentos extras, a outra exige exatamente
@@ -11,7 +11,7 @@ import { UsuarioPapelServiceFindAllGlobal } from '../service/usuario-papel.servi
 // todos.
 @Controller('usuario-papel')
 export class UsuarioPapelControllerFindAllGlobal {
-  constructor(private readonly service: UsuarioPapelServiceFindAllGlobal) {}
+  constructor(private readonly service: UsuarioPapelServiceFindAll) {}
 
   @Get()
   listar() {

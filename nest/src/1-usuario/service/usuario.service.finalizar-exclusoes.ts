@@ -4,6 +4,7 @@ import { Pool } from 'pg';
 import { PG_POOL } from '../../commons/database/database.constants';
 import { ARMAZENAMENTO_SERVICE } from '../../commons/storage/storage.constants';
 import type { ArmazenamentoService } from '../../commons/storage/storage.service.interface';
+import { mensagemDoErro } from '../../commons/logging/mensagem-do-erro.util';
 
 // Prazo de carência da exclusão de conta (22-11-2026). Excluir a conta só agenda a exclusão
 // (excluir_conta_usuario, 03); 1x por dia, esta tarefa finaliza as contas que passaram do prazo
@@ -44,7 +45,7 @@ export class UsuarioServiceFinalizarExclusoes {
       }
     } catch (erro) {
       this.logger.error(
-        `Falha ao finalizar as exclusões de conta vencidas: ${erro instanceof Error ? erro.message : String(erro)}`,
+        `Falha ao finalizar as exclusões de conta vencidas: ${mensagemDoErro(erro)}`,
       );
     }
   }

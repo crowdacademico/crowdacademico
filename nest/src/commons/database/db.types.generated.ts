@@ -3,13 +3,18 @@
  * Please do not edit it manually.
  */
 
-import type { ColumnType } from "kysely";
+import type { ColumnType } from 'kysely';
 
-export type Generated<T> = T extends ColumnType<infer S, infer I, infer U>
-  ? ColumnType<S, I | undefined, U>
-  : ColumnType<T, T | undefined, T>;
+export type Generated<T> =
+  T extends ColumnType<infer S, infer I, infer U>
+    ? ColumnType<S, I | undefined, U>
+    : ColumnType<T, T | undefined, T>;
 
-export type Int8 = ColumnType<string, bigint | number | string, bigint | number | string>;
+export type Int8 = ColumnType<
+  string,
+  bigint | number | string,
+  bigint | number | string
+>;
 
 export type Json = JsonValue;
 
@@ -23,41 +28,62 @@ export type JsonPrimitive = boolean | number | string | null;
 
 export type JsonValue = JsonArray | JsonObject | JsonPrimitive;
 
-export type MeioPagamento = "boleto" | "cartao_credito" | "cartao_debito" | "pix";
+export type MeioPagamento =
+  'boleto' | 'cartao_credito' | 'cartao_debito' | 'pix';
 
-export type ModeloCampanha = "all-or-nothing" | "flexivel";
+export type ModeloCampanha = 'all-or-nothing' | 'flexivel';
 
 export type Numeric = ColumnType<string, number | string, number | string>;
 
-export type StatusCampanha = "aguardando_aprovacao" | "ativo" | "encerrado" | "encerrado_moderacao" | "nao_atingido" | "rascunho" | "rejeitado" | "sucesso";
+export type StatusCampanha =
+  | 'aguardando_aprovacao'
+  | 'ativo'
+  | 'encerrado'
+  | 'encerrado_moderacao'
+  | 'nao_atingido'
+  | 'rascunho'
+  | 'rejeitado'
+  | 'sucesso';
 
-export type StatusContestacao = "aceita" | "pendente" | "recusada";
+export type StatusContestacao = 'aceita' | 'pendente' | 'recusada';
 
-export type StatusContribuicao = "a_devolver" | "confirmado" | "devolvido" | "erro" | "expirado" | "pendente" | "reembolsado" | "reembolso_manual" | "repassado";
+export type StatusContribuicao =
+  | 'a_devolver'
+  | 'confirmado'
+  | 'devolvido'
+  | 'erro'
+  | 'expirado'
+  | 'pendente'
+  | 'reembolsado'
+  | 'reembolso_manual'
+  | 'repassado';
 
-export type StatusDenuncia = "em_analise" | "improcedente" | "pendente" | "resolvida";
+export type StatusDenuncia =
+  'em_analise' | 'improcedente' | 'pendente' | 'resolvida';
 
-export type StatusEncerramento = "aprovado" | "cancelado" | "pendente" | "rejeitado";
+export type StatusEncerramento =
+  'aprovado' | 'cancelado' | 'pendente' | 'rejeitado';
 
-export type StatusNotificacao = "cancelado" | "enviado" | "falhou" | "pendente";
+export type StatusNotificacao = 'cancelado' | 'enviado' | 'falhou' | 'pendente';
 
-export type StatusPesquisador = "ativo" | "suspenso";
+export type StatusPesquisador = 'ativo' | 'suspenso';
 
-export type StatusRepasse = "concluido" | "erro" | "pendente" | "processando";
+export type StatusRepasse = 'concluido' | 'erro' | 'pendente' | 'processando';
 
 export type Timestamp = ColumnType<Date, Date | string, Date | string>;
 
-export type TipoChavePix = "aleatoria" | "cnpj" | "cpf" | "email" | "telefone";
+export type TipoChavePix = 'aleatoria' | 'cnpj' | 'cpf' | 'email' | 'telefone';
 
-export type TipoConfiguracao = "booleano" | "decimal" | "dinheiro" | "inteiro" | "texto";
+export type TipoConfiguracao =
+  'booleano' | 'decimal' | 'dinheiro' | 'inteiro' | 'texto';
 
-export type TipoMotivoDenuncia = "campanha" | "perfil";
+export type TipoMotivoDenuncia = 'campanha' | 'perfil';
 
-export type TipoTermo = "cadastro" | "upgrade_pesquisador";
+export type TipoTermo = 'cadastro' | 'upgrade_pesquisador';
 
-export type TipoVinculo = "independente" | "institucional";
+export type TipoVinculo = 'independente' | 'institucional';
 
-export type TituloAcademico = "doutor" | "especialista" | "graduado" | "mestre";
+export type TituloAcademico = 'doutor' | 'especialista' | 'graduado' | 'mestre';
 
 export interface AceiteTermoContribuicao {
   aceito_em: Generated<Timestamp>;

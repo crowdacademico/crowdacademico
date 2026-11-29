@@ -6,6 +6,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { DatabaseService } from '../../commons/database/database.service';
+import { mensagemDoErro } from '../../commons/logging/mensagem-do-erro.util';
 import { ARMAZENAMENTO_SERVICE } from '../../commons/storage/storage.constants';
 import type { ArmazenamentoService } from '../../commons/storage/storage.service.interface';
 
@@ -46,7 +47,7 @@ export class ArquivoServiceRemove {
       // LOGADO, não engolido em silêncio: objeto órfão no bucket precisa deixar rastro do motivo.
       await this.armazenamento.excluirObjeto(linha.chave).catch((erro) => {
         this.logger.warn(
-          `Falha ao apagar objeto do bucket (arquivo=${idArquivo}, chave=${linha.chave}): ${(erro as Error).message}`,
+          `Falha ao apagar objeto do bucket (arquivo=${idArquivo}, chave=${linha.chave}): ${mensagemDoErro(erro)}`,
         );
       });
       return;

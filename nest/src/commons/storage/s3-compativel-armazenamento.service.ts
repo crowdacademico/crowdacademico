@@ -161,20 +161,17 @@ export class S3CompativelArmazenamentoService implements ArmazenamentoService {
     chave: string,
     quantidadeBytes: number,
   ): Promise<Buffer> {
-    const resposta = await this.client.send(
-      new GetObjectCommand({
-        Bucket: this.bucket,
-        Key: chave,
-        Range: `bytes=0-${quantidadeBytes - 1}`,
-      }),
-    );
-    const bytes = await resposta.Body?.transformToByteArray();
-    return Buffer.from(bytes ?? []);
+    return this.lerBytes(chave, `bytes=0-${quantidadeBytes - 1}`);
   }
 
   async lerObjetoCompleto(chave: string): Promise<Buffer> {
+    return this.lerBytes(chave);
+  }
+
+  // GET do objeto inteiro, ou só do trecho `range` ("bytes=0-15").
+  private async lerBytes(chave: string, range?: string): Promise<Buffer> {
     const resposta = await this.client.send(
-      new GetObjectCommand({ Bucket: this.bucket, Key: chave }),
+      new GetObjectCommand({ Bucket: this.bucket, Key: chave, Range: range }),
     );
     const bytes = await resposta.Body?.transformToByteArray();
     return Buffer.from(bytes ?? []);

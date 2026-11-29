@@ -1,5 +1,6 @@
 import { Body, Controller, Post, UseGuards } from '@nestjs/common';
 import { Throttle, ThrottlerGuard } from '@nestjs/throttler';
+import { LIMITE_ENTRADA_POR_MINUTO } from '../constants/auth.constants';
 import { AuthRequestForgotPassword } from '../dto/request/auth.request-forgot-password';
 import { AuthServiceForgotPassword } from '../service/auth.service.forgot-password';
 import { Publico } from '../../commons/auth/publico.decorator';
@@ -10,12 +11,7 @@ import { Publico } from '../../commons/auth/publico.decorator';
 export class AuthControllerForgotPassword {
   constructor(private readonly service: AuthServiceForgotPassword) {}
 
-  @Throttle({
-    default: {
-      limit: process.env.NODE_ENV === 'production' ? 5 : 30,
-      ttl: 60_000,
-    },
-  })
+  @Throttle(LIMITE_ENTRADA_POR_MINUTO)
   @UseGuards(ThrottlerGuard)
   @Post('esqueci-senha')
   @Publico()

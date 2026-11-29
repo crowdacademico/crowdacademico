@@ -8,8 +8,7 @@ import { createHash, randomBytes } from 'crypto';
 // auth.util.refresh-token.ts - sem tocar banco, sem ser um service Nest.
 export function gerarTokenVerificacaoEmail(): { token: string; hash: string } {
   const token = randomBytes(32).toString('hex');
-  const hash = createHash('sha256').update(token).digest('hex');
-  return { token, hash };
+  return { token, hash: hashTokenVerificacaoEmail(token) };
 }
 
 export function hashTokenVerificacaoEmail(token: string): string {

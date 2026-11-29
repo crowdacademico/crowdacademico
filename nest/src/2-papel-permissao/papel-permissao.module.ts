@@ -18,7 +18,6 @@ import { PapelServiceUpdate } from './service/papel.service.update';
 import { PermissaoServiceFindAll } from './service/permissao.service.findall';
 import { UsuarioPapelServiceCreate } from './service/usuario-papel.service.create';
 import { UsuarioPapelServiceFindAll } from './service/usuario-papel.service.findall';
-import { UsuarioPapelServiceFindAllGlobal } from './service/usuario-papel.service.findall-global';
 import { UsuarioPapelServiceRemove } from './service/usuario-papel.service.remove';
 import { UsuarioPapelServiceSuspend } from './service/usuario-papel.service.suspend';
 
@@ -55,7 +54,6 @@ import { UsuarioPapelServiceSuspend } from './service/usuario-papel.service.susp
     PapelPermissaoServiceCreate,
     PapelPermissaoServiceRemove,
     UsuarioPapelServiceFindAll,
-    UsuarioPapelServiceFindAllGlobal,
     UsuarioPapelServiceCreate,
     UsuarioPapelServiceRemove,
     UsuarioPapelServiceSuspend,

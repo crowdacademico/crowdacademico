@@ -1,5 +1,6 @@
 import { Body, Controller, Post, Req, UseGuards } from '@nestjs/common';
 import { Throttle, ThrottlerGuard } from '@nestjs/throttler';
+import { LIMITE_ENTRADA_POR_MINUTO } from '../constants/auth.constants';
 import type { Request } from 'express';
 import { AuthRequestRegister } from '../dto/request/auth.request-register';
 import { AuthServiceRegister } from '../service/auth.service.register';
@@ -16,12 +17,7 @@ export class AuthControllerRegister {
   //
   // Declara o próprio `@Throttle()`, sem depender do default do módulo (ver comentário completo em
   // auth.controller.login.ts): senão ficaria à mercê de outro `forRoot()` no processo.
-  @Throttle({
-    default: {
-      limit: process.env.NODE_ENV === 'production' ? 5 : 30,
-      ttl: 60_000,
-    },
-  })
+  @Throttle(LIMITE_ENTRADA_POR_MINUTO)
   @UseGuards(ThrottlerGuard)
   @Post('cadastro')
   @Publico()

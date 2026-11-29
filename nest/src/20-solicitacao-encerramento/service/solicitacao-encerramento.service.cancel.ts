@@ -1,9 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { DatabaseService } from '../../commons/database/database.service';
 import { distinguir404ou403 } from '../../commons/database/distinguir-404-ou-403.util';
-import { SolicitacaoEncerramentoConverter } from '../dto/converter/solicitacao-encerramento.converter';
 import { SolicitacaoEncerramentoResponse } from '../dto/response/solicitacao-encerramento.response';
-import { consultaSolicitacaoComDetalhes } from './solicitacao-encerramento.util.with-details';
+import { buscarSolicitacaoComDetalhes } from './solicitacao-encerramento.util.with-details';
 
 // O dono desiste do pedido enquanto está pendente (RF-068); a campanha segue ativa. O banco só deixa o dono ir de
 // pendente para cancelado (fn_valida_transicao_solicitacao, 05).
@@ -28,9 +27,6 @@ export class SolicitacaoEncerramentoServiceCancel {
         'Só o dono da campanha cancela o pedido.',
       );
     }
-    const atualizada = await consultaSolicitacaoComDetalhes(db)
-      .where('solicitacao_encerramento.id_solicitacao_encerramento', '=', id)
-      .executeTakeFirstOrThrow();
-    return SolicitacaoEncerramentoConverter.paraResponseDto(atualizada);
+    return buscarSolicitacaoComDetalhes(db, id);
   }
 }

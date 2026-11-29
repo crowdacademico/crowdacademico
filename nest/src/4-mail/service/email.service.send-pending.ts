@@ -16,6 +16,7 @@ import {
   ErroEnvioEmail,
   type EnvioEmailPort,
 } from '../ports/envio-email.port';
+import { mensagemDoErro } from '../../commons/logging/mensagem-do-erro.util';
 
 interface LinhaNotificacao {
   id_notificacao: number;
@@ -72,9 +73,7 @@ export class EmailServiceSendPending {
         this.logger.log(`${tratados} e-mail(s) tratado(s) neste ciclo.`);
       }
     } catch (erro) {
-      this.logger.error(
-        `Falha no worker de e-mail: ${erro instanceof Error ? erro.message : String(erro)}`,
-      );
+      this.logger.error(`Falha no worker de e-mail: ${mensagemDoErro(erro)}`);
     } finally {
       this.emExecucao = false;
     }
@@ -133,10 +132,7 @@ export class EmailServiceSendPending {
         mensagem.assunto,
         erro instanceof ErroEnvioEmail
           ? erro
-          : new ErroEnvioEmail(
-              erro instanceof Error ? erro.message : String(erro),
-              true,
-            ),
+          : new ErroEnvioEmail(mensagemDoErro(erro), true),
       );
     }
     return true;

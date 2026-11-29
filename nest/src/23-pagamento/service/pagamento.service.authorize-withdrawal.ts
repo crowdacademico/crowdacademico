@@ -9,6 +9,7 @@ import {
 import { Pool } from 'pg';
 import { PG_POOL } from '../../commons/database/database.constants';
 import { decifrarChavePix } from '../../commons/seguranca/chave-pix-cifra.util';
+import { telefoneSemCodigoDoPais } from '../util/pagamento.util.chave-pix';
 import { type AutorizacaoSaqueDto } from '../dto/autorizacao-saque.dto';
 import { type TipoChavePix } from '../ports/repasse-gateway.port';
 import {
@@ -35,12 +36,9 @@ export function chavesPixEquivalentes(
     if (tipo === 'email' || tipo === 'aleatoria') {
       return valor.trim().toLowerCase();
     }
-    const digitos = valor.replace(/\D/g, '');
-    return tipo === 'telefone' &&
-      digitos.length > 11 &&
-      digitos.startsWith('55')
-      ? digitos.slice(2)
-      : digitos;
+    return tipo === 'telefone'
+      ? telefoneSemCodigoDoPais(valor)
+      : valor.replace(/\D/g, '');
   };
   return normalizar(nossa) === normalizar(deles);
 }

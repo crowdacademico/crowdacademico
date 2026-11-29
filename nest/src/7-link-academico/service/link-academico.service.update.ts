@@ -1,4 +1,5 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
+import { camposParaAtualizar } from '../../commons/database/campos-para-atualizar.util';
 import { distinguir404ou403 } from '../../commons/database/distinguir-404-ou-403.util';
 import { DatabaseService } from '../../commons/database/database.service';
 import { LINK_ACADEMICO_COLUNAS_SELECT } from '../constants/link-academico.constants';
@@ -14,14 +15,11 @@ export class LinkAcademicoServiceUpdate {
     id: number,
     dto: LinkAcademicoRequestUpdate,
   ): Promise<LinkAcademicoResponse> {
-    const campos = {
-      ...(dto.url !== undefined ? { url: dto.url } : {}),
-      ...(dto.rotulo !== undefined ? { rotulo: dto.rotulo } : {}),
-      ...(dto.ordem !== undefined ? { ordem: dto.ordem } : {}),
-    };
-    if (Object.keys(campos).length === 0) {
-      throw new BadRequestException('Nenhum campo para atualizar.');
-    }
+    const campos = camposParaAtualizar({
+      url: dto.url,
+      rotulo: dto.rotulo,
+      ordem: dto.ordem,
+    });
 
     const linha = await this.database
       .getDb()

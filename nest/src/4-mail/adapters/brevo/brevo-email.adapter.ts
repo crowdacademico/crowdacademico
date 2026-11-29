@@ -5,6 +5,7 @@ import {
   type ResultadoEnvioEmail,
 } from '../../ports/envio-email.port';
 import type { Remetente } from '../remetente';
+import { mensagemDoErro } from '../../../commons/logging/mensagem-do-erro.util';
 
 const URL_BREVO = 'https://api.brevo.com/v3/smtp/email';
 // Saúde: os dados da conta (GET /v3/account) só leem, e provam que a chave vale.
@@ -23,23 +24,28 @@ export class BrevoEmailAdapter implements EnvioEmailPort {
     private readonly remetente: Remetente,
   ) {}
 
-  async verificarConexao(): Promise<void> {
-    const controle = new AbortController();
-    const relogio = setTimeout(() => controle.abort(), TIMEOUT_MS);
-    let resposta: Response;
+  // Sem resposta em TIMEOUT_MS (ou sem rede): falha recuperável, vale tentar de novo.
+  private async chamar(url: string, init: RequestInit): Promise<Response> {
     try {
-      resposta = await fetch(URL_CONTA_BREVO, {
-        signal: controle.signal,
-        headers: { 'api-key': this.chaveApi, accept: 'application/json' },
+      return await fetch(url, {
+        ...init,
+        signal: AbortSignal.timeout(TIMEOUT_MS),
+        headers: {
+          'api-key': this.chaveApi,
+          accept: 'application/json',
+          ...init.headers,
+        },
       });
     } catch (erro) {
       throw new ErroEnvioEmail(
-        `Sem resposta do Brevo: ${erro instanceof Error ? erro.message : String(erro)}`,
+        `Sem resposta do Brevo: ${mensagemDoErro(erro)}`,
         true,
       );
-    } finally {
-      clearTimeout(relogio);
     }
+  }
+
+  async verificarConexao(): Promise<void> {
+    const resposta = await this.chamar(URL_CONTA_BREVO, {});
     if (!resposta.ok) {
       throw new ErroEnvioEmail(
         `Brevo recusou (${resposta.status}): confira BREVO_API_KEY.`,
@@ -49,34 +55,17 @@ export class BrevoEmailAdapter implements EnvioEmailPort {
   }
 
   async enviar(mensagem: MensagemEmail): Promise<ResultadoEnvioEmail> {
-    const controle = new AbortController();
-    const relogio = setTimeout(() => controle.abort(), TIMEOUT_MS);
-    let resposta: Response;
-    try {
-      resposta = await fetch(URL_BREVO, {
-        method: 'POST',
-        signal: controle.signal,
-        headers: {
-          'api-key': this.chaveApi,
-          'content-type': 'application/json',
-          accept: 'application/json',
-        },
-        body: JSON.stringify({
-          sender: { email: this.remetente.email, name: this.remetente.nome },
-          to: [{ email: mensagem.para, name: mensagem.nomePara }],
-          subject: mensagem.assunto,
-          htmlContent: mensagem.html,
-          textContent: mensagem.texto,
-        }),
-      });
-    } catch (erro) {
-      throw new ErroEnvioEmail(
-        `Sem resposta do Brevo: ${erro instanceof Error ? erro.message : String(erro)}`,
-        true,
-      );
-    } finally {
-      clearTimeout(relogio);
-    }
+    const resposta = await this.chamar(URL_BREVO, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        sender: { email: this.remetente.email, name: this.remetente.nome },
+        to: [{ email: mensagem.para, name: mensagem.nomePara }],
+        subject: mensagem.assunto,
+        htmlContent: mensagem.html,
+        textContent: mensagem.texto,
+      }),
+    });
 
     if (resposta.ok) {
       const corpo = (await resposta.json().catch(() => ({}))) as {

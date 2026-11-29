@@ -41,6 +41,7 @@ import {
   PagamentoBancadaEstado,
   PagamentoBancadaRepasse,
 } from '../dto/pagamento-bancada.response';
+import { mensagemDoErro } from '../../commons/logging/mensagem-do-erro.util';
 
 export const TAREFAS_BANCADA = [
   'encerrar',
@@ -121,7 +122,7 @@ export class PagamentoServiceBancada implements OnModuleInit {
         )
         .catch((erro: unknown) =>
           this.logger.warn(
-            `Aviso ${payload.event} não foi processado: ${erro instanceof Error ? erro.message : String(erro)}`,
+            `Aviso ${payload.event} não foi processado: ${mensagemDoErro(erro)}`,
           ),
         );
       this.entregas.add(entrega);
@@ -199,31 +200,37 @@ export class PagamentoServiceBancada implements OnModuleInit {
         );
       }
     } catch (erro) {
-      this.logger.warn(
-        `Pagamento automático falhou: ${erro instanceof Error ? erro.message : String(erro)}`,
-      );
+      this.logger.warn(`Pagamento automático falhou: ${mensagemDoErro(erro)}`);
     }
   }
 
-  async pagar(idContribuicao: number): Promise<void> {
-    const fake = this.fake();
-    const idCobranca = await this.idCobranca(idContribuicao);
-    this.semPerderCobranca(() => fake.confirmarCobranca(idCobranca));
-    await this.esperarAvisos();
+  pagar(idContribuicao: number): Promise<void> {
+    return this.agirNaCobranca(idContribuicao, (fake, id) =>
+      fake.confirmarCobranca(id),
+    );
   }
 
-  async vencer(idContribuicao: number): Promise<void> {
-    const fake = this.fake();
-    const idCobranca = await this.idCobranca(idContribuicao);
-    this.semPerderCobranca(() => fake.expirarCobranca(idCobranca));
-    await this.esperarAvisos();
+  vencer(idContribuicao: number): Promise<void> {
+    return this.agirNaCobranca(idContribuicao, (fake, id) =>
+      fake.expirarCobranca(id),
+    );
   }
 
   // Cartão: o provedor libera o dinheiro (no Asaas, cerca de 30 dias depois do pagamento).
-  async liberar(idContribuicao: number): Promise<void> {
+  liberar(idContribuicao: number): Promise<void> {
+    return this.agirNaCobranca(idContribuicao, (fake, id) =>
+      fake.liberarCobranca(id),
+    );
+  }
+
+  // O provedor de teste age sobre a cobrança da contribuição, e a resposta espera os avisos que isso gerou.
+  private async agirNaCobranca(
+    idContribuicao: number,
+    acao: (fake: FakeGatewayAdapter, idCobranca: string) => void,
+  ): Promise<void> {
     const fake = this.fake();
     const idCobranca = await this.idCobranca(idContribuicao);
-    this.semPerderCobranca(() => fake.liberarCobranca(idCobranca));
+    this.semPerderCobranca(() => acao(fake, idCobranca));
     await this.esperarAvisos();
   }
 

@@ -1,4 +1,5 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
+import { camposParaAtualizar } from '../../commons/database/campos-para-atualizar.util';
 import { distinguir404ou403 } from '../../commons/database/distinguir-404-ou-403.util';
 import { DatabaseService } from '../../commons/database/database.service';
 import { CAMPANHA_COLUNAS_SELECT } from '../constants/campanha.constants';
@@ -20,34 +21,22 @@ export class CampanhaServiceUpdate {
       );
     }
 
-    const campos = {
-      ...(dto.titulo !== undefined ? { titulo: dto.titulo } : {}),
-      ...(dto.idAreaConhecimento !== undefined
-        ? { id_area_conhecimento: dto.idAreaConhecimento }
-        : {}),
-      ...(dto.modelo !== undefined ? { modelo: dto.modelo } : {}),
-      ...(dto.metaFinanceira !== undefined
-        ? { meta_financeira: dto.metaFinanceira.toString() }
-        : {}),
-      ...(dto.descricao !== undefined ? { descricao: dto.descricao } : {}),
-      ...(dto.dataInicio !== undefined
-        ? { data_inicio: new Date(dto.dataInicio) }
-        : {}),
-      ...(dto.dataFim !== undefined ? { data_fim: new Date(dto.dataFim) } : {}),
-      ...(dto.videoApresentacaoUrl !== undefined
-        ? { video_apresentacao_url: dto.videoApresentacaoUrl }
-        : {}),
-      ...(dto.idImagemCapa !== undefined
-        ? { id_imagem_capa: dto.idImagemCapa }
-        : {}),
-      ...(dto.capaNoBanner !== undefined
-        ? { capa_no_banner: dto.capaNoBanner }
-        : {}),
-    };
-    if (Object.keys(campos).length === 0) {
-      // `UPDATE ... SET WHERE` sem coluna é SQL inválido: 400 claro em vez do 500 do Postgres.
-      throw new BadRequestException('Nenhum campo para atualizar.');
-    }
+    const campos = camposParaAtualizar({
+      titulo: dto.titulo,
+      id_area_conhecimento: dto.idAreaConhecimento,
+      modelo: dto.modelo,
+      meta_financeira:
+        dto.metaFinanceira !== undefined
+          ? dto.metaFinanceira.toString()
+          : undefined,
+      descricao: dto.descricao,
+      data_inicio:
+        dto.dataInicio !== undefined ? new Date(dto.dataInicio) : undefined,
+      data_fim: dto.dataFim !== undefined ? new Date(dto.dataFim) : undefined,
+      video_apresentacao_url: dto.videoApresentacaoUrl,
+      id_imagem_capa: dto.idImagemCapa,
+      capa_no_banner: dto.capaNoBanner,
+    });
 
     const linha = await this.database
       .getDb()

@@ -18,17 +18,12 @@ import {
   type AsaasTransfer,
   TIPO_CHAVE_PIX_ASAAS,
 } from './asaas.types';
+import { telefoneSemCodigoDoPais } from '../../util/pagamento.util.chave-pix';
 
 // Formato da chave Pix que o Asaas espera: CPF/CNPJ só dígitos; telefone SEM +55 (DDD + número, 10 ou 11 dígitos, "Ex:
 // 4799999999"); e-mail e chave aleatória como estão. O sistema guarda o telefone como "+55DDDNUMERO".
 export function chaveParaAsaas(tipo: TipoChavePix, chave: string): string {
-  if (tipo === 'telefone') {
-    const digitos = chave.replace(/\D/g, '');
-    return digitos.length > 11 && digitos.startsWith('55')
-      ? digitos.slice(2)
-      : digitos;
-  }
-  return chave;
+  return tipo === 'telefone' ? telefoneSemCodigoDoPais(chave) : chave;
 }
 
 export function statusRepasseDeDominio(status: string): StatusRepasseGateway {

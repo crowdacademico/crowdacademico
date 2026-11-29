@@ -1,6 +1,8 @@
 import { Kysely, sql } from 'kysely';
 import { DB } from '../../commons/database/db.types';
 import { SOLICITACAO_ENCERRAMENTO_COLUNAS_SELECT } from '../constants/solicitacao-encerramento.constants';
+import { SolicitacaoEncerramentoConverter } from '../dto/converter/solicitacao-encerramento.converter';
+import { SolicitacaoEncerramentoResponse } from '../dto/response/solicitacao-encerramento.response';
 
 // O pedido com o que quem decide precisa ler junto (RF-069): campanha (título, modelo, status, arrecadado), quem
 // pediu, quem decidiu e quantas contribuições confirmadas a campanha tem. LEFT JOIN: conta ou campanha que a RLS
@@ -44,4 +46,19 @@ export function consultaSolicitacaoComDetalhes(db: Kysely<DB>) {
         'contribuicoes_confirmadas',
       ),
     );
+}
+
+// O pedido já gravado, relido com os detalhes, pronto para a resposta (criar, cancelar, decidir, encerrar direto).
+export async function buscarSolicitacaoComDetalhes(
+  db: Kysely<DB>,
+  idSolicitacao: number,
+): Promise<SolicitacaoEncerramentoResponse> {
+  const linha = await consultaSolicitacaoComDetalhes(db)
+    .where(
+      'solicitacao_encerramento.id_solicitacao_encerramento',
+      '=',
+      idSolicitacao,
+    )
+    .executeTakeFirstOrThrow();
+  return SolicitacaoEncerramentoConverter.paraResponseDto(linha);
 }

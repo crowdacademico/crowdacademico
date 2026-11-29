@@ -1,10 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { sql } from 'kysely';
-import {
-  calcularHashCpf,
-  cifrarCpf,
-  normalizarCpf,
-} from '../../commons/seguranca/cpf-cifra.util';
+import { prepararCpfParaGravar } from '../../commons/seguranca/cpf-cifra.util';
 import { DatabaseService } from '../../commons/database/database.service';
 import { PerfilPesquisadorRequestFixCpf } from '../dto/request/perfil-pesquisador.request-fix-cpf';
 
@@ -18,13 +14,11 @@ export class PerfilPesquisadorServiceFixCpf {
     idUsuario: number,
     dto: PerfilPesquisadorRequestFixCpf,
   ): Promise<void> {
-    const cpfNormalizado = normalizarCpf(dto.cpf);
-    const cpfCriptografado = cifrarCpf(cpfNormalizado);
-    const cpfHash = calcularHashCpf(cpfNormalizado);
+    const cpf = prepararCpfParaGravar(dto.cpf);
 
     const resultado = await sql<{
       corrigir_cpf_pesquisador: boolean;
-    }>`SELECT public.corrigir_cpf_pesquisador(${idUsuario}, ${cpfCriptografado}, ${cpfHash})`.execute(
+    }>`SELECT public.corrigir_cpf_pesquisador(${idUsuario}, ${cpf.criptografado}, ${cpf.hash})`.execute(
       this.database.getDb(),
     );
     if (resultado.rows[0]?.corrigir_cpf_pesquisador !== true) {

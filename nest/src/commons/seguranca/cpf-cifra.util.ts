@@ -119,3 +119,17 @@ export function calcularHashCpf(cpfNormalizado: string): string {
     .update(cpfNormalizado)
     .digest('hex');
 }
+
+// O CPF digitado pronto para gravar: normalizado (só dígitos), cifrado (cpf_criptografado) e o índice cego (cpf_hash).
+export function prepararCpfParaGravar(cpfBruto: string): {
+  normalizado: string;
+  criptografado: string;
+  hash: string;
+} {
+  const normalizado = normalizarCpf(cpfBruto);
+  return {
+    normalizado,
+    criptografado: cifrarCpf(normalizado),
+    hash: calcularHashCpf(normalizado),
+  };
+}

@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { DatabaseService } from '../../commons/database/database.service';
+import { consultarAreaComPai } from '../util/area-conhecimento.util.consulta';
 import {
   ResultadoPaginado,
   paginar,
@@ -18,22 +19,7 @@ export class AreaConhecimentoServiceFindAll {
     // pol_area_select (04_rls_policies.sql [04-C-2]) é USING(true) - catálogo
     // público, lista mesmo sem login (mesmo padrão de
     // ConfiguracoesControllerFindAll/PapelControllerFindAll).
-    let query = this.database
-      .getDb()
-      .selectFrom('area_conhecimento as area')
-      .leftJoin(
-        'area_conhecimento as pai',
-        'pai.id_area_conhecimento',
-        'area.id_pai',
-      )
-      .select([
-        'area.id_area_conhecimento',
-        'area.codigo_cnpq',
-        'area.nome',
-        'area.id_pai',
-        'area.ativo',
-        'pai.nome as nome_pai',
-      ])
+    let query = consultarAreaComPai(this.database.getDb())
       // Ordena por id (catálogos ordenam por ID, sempre). O seed insere as 9 grandes áreas primeiro (1.00-9.00,
       // viram id 1-9) e depois cada leva de filhas logo após a grande área correspondente: todas as 9 grandes
       // áreas aparecem primeiro (id 1-9), e só depois vêm todas as filhas, agrupadas por leva de inserção (as 8

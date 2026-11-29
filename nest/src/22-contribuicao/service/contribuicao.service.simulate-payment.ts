@@ -15,6 +15,7 @@ import {
   type CobrancaGatewayPort,
 } from '../../23-pagamento/ports/cobranca-gateway.port';
 import { GatewayPagamentoErro } from '../../23-pagamento/ports/erro-gateway-pagamento';
+import { pilhaDoErro } from '../../commons/logging/mensagem-do-erro.util';
 
 interface LinhaContribuicao {
   status: string;
@@ -85,7 +86,7 @@ export class ContribuicaoServiceSimulatePayment {
       } else {
         this.logger.error(
           `Erro inesperado ao simular pagamento da contribuição ${idContribuicao}`,
-          erro instanceof Error ? erro.stack : String(erro),
+          pilhaDoErro(erro),
         );
       }
       throw new BadGatewayException(

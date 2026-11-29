@@ -2,6 +2,8 @@ import { Inject, Injectable, Logger } from '@nestjs/common';
 import { Cron } from '@nestjs/schedule';
 import { Pool } from 'pg';
 import { PG_POOL } from '../../commons/database/database.constants';
+import { rodarERegistrar } from '../../commons/agendamento/tarefa-automatica';
+import { mensagemDoErro } from '../../commons/logging/mensagem-do-erro.util';
 
 // Exclui campanhas REJEITADAS cujo prazo de reenvio venceu (ciclo de rejeição e reenvio, ver REQUISITOS_V7).
 // Cada rejeição dá ao pesquisador `configuracoes.campanha_rejeitada_prazo_dias` (30 dias) para corrigir e
@@ -23,19 +25,16 @@ export class CampanhaServiceExpireRejected {
     // Node moderno derruba o processo por causa de um job de limpeza. Mesmo
     // tratamento dos outros jobs agendados do sistema.
     try {
-      const resultado = await this.pool.query<{
-        expirar_campanhas_rejeitadas: number;
-      }>('SELECT public.expirar_campanhas_rejeitadas()');
-      const quantidade = resultado.rows[0]?.expirar_campanhas_rejeitadas ?? 0;
-
-      if (quantidade > 0) {
-        this.logger.log(
-          `${quantidade} campanha(s) rejeitada(s) excluída(s) por prazo de reenvio vencido.`,
-        );
-      }
+      await rodarERegistrar(
+        this.pool,
+        this.logger,
+        'expirar_campanhas_rejeitadas',
+        (n) =>
+          `${n} campanha(s) rejeitada(s) excluída(s) por prazo de reenvio vencido.`,
+      );
     } catch (erro) {
       this.logger.error(
-        `Falha ao expirar campanhas rejeitadas: ${erro instanceof Error ? erro.message : String(erro)}`,
+        `Falha ao expirar campanhas rejeitadas: ${mensagemDoErro(erro)}`,
       );
     }
   }

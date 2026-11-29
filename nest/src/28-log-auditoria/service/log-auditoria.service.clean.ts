@@ -2,6 +2,8 @@ import { Inject, Injectable, Logger } from '@nestjs/common';
 import { Cron } from '@nestjs/schedule';
 import { Pool } from 'pg';
 import { PG_POOL } from '../../commons/database/database.constants';
+import { rodarERegistrar } from '../../commons/agendamento/tarefa-automatica';
+import { mensagemDoErro } from '../../commons/logging/mensagem-do-erro.util';
 
 // Apaga log_auditoria mais velho que `configuracoes.log_auditoria_retencao_dias`
 // (365 dias; 0 = guardar para sempre). Sem este job a tabela só cresce. A regra
@@ -34,50 +36,40 @@ export class LogAuditoriaServiceClean {
     // try/catch: sem ele, uma exceção da função SQL vira unhandledRejection e o
     // Node moderno derruba o processo por causa de um job de limpeza.
     try {
-      const resultado = await this.pool.query<{ limpar_log_auditoria: number }>(
-        'SELECT public.limpar_log_auditoria()',
+      await rodarERegistrar(
+        this.pool,
+        this.logger,
+        'limpar_log_auditoria',
+        (n) =>
+          `${n} registro(s) de log_auditoria apagado(s) por passar do prazo de retenção.`,
       );
-      const quantidade = resultado.rows[0]?.limpar_log_auditoria ?? 0;
 
-      if (quantidade > 0) {
-        this.logger.log(
-          `${quantidade} registro(s) de log_auditoria apagado(s) por passar do prazo de retenção.`,
-        );
-      }
+      await rodarERegistrar(
+        this.pool,
+        this.logger,
+        'limpar_ip_aceite_contribuicao',
+        (n) =>
+          `${n} IP(s) de aceite de contribuição apagado(s) por passar do prazo de retenção.`,
+      );
 
-      const ips = await this.pool.query<{
-        limpar_ip_aceite_contribuicao: number;
-      }>('SELECT public.limpar_ip_aceite_contribuicao()');
-      const quantidadeIps = ips.rows[0]?.limpar_ip_aceite_contribuicao ?? 0;
-      if (quantidadeIps > 0) {
-        this.logger.log(
-          `${quantidadeIps} IP(s) de aceite de contribuição apagado(s) por passar do prazo de retenção.`,
-        );
-      }
+      await rodarERegistrar(
+        this.pool,
+        this.logger,
+        'limpar_notificacoes_antigas',
+        (n) =>
+          `${n} notificação(ões) já resolvida(s) apagada(s) por passar do prazo de guarda.`,
+      );
 
-      const notificacoes = await this.pool.query<{
-        limpar_notificacoes_antigas: number;
-      }>('SELECT public.limpar_notificacoes_antigas()');
-      const quantidadeNotificacoes =
-        notificacoes.rows[0]?.limpar_notificacoes_antigas ?? 0;
-      if (quantidadeNotificacoes > 0) {
-        this.logger.log(
-          `${quantidadeNotificacoes} notificação(ões) já resolvida(s) apagada(s) por passar do prazo de guarda.`,
-        );
-      }
-
-      const sessoes = await this.pool.query<{
-        limpar_sessoes_antigas: number;
-      }>('SELECT public.limpar_sessoes_antigas()');
-      const quantidadeSessoes = sessoes.rows[0]?.limpar_sessoes_antigas ?? 0;
-      if (quantidadeSessoes > 0) {
-        this.logger.log(
-          `${quantidadeSessoes} sessão(ões) encerrada(s) apagada(s) por passar do prazo de guarda.`,
-        );
-      }
+      await rodarERegistrar(
+        this.pool,
+        this.logger,
+        'limpar_sessoes_antigas',
+        (n) =>
+          `${n} sessão(ões) encerrada(s) apagada(s) por passar do prazo de guarda.`,
+      );
     } catch (erro) {
       this.logger.error(
-        `Falha na limpeza por prazo de retenção (log de auditoria, IP de aceite, notificações ou sessões): ${erro instanceof Error ? erro.message : String(erro)}`,
+        `Falha na limpeza por prazo de retenção (log de auditoria, IP de aceite, notificações ou sessões): ${mensagemDoErro(erro)}`,
       );
     }
   }

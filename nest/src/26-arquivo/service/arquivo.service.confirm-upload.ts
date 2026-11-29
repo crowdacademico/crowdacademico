@@ -7,6 +7,10 @@ import {
 import { ConfiguracaoValorService } from '../../commons/configuracao/configuracao-valor.service';
 import { DatabaseService } from '../../commons/database/database.service';
 import {
+  bytesUsadosPelaConta,
+  erroCotaExcedida,
+} from '../util/arquivo.util.cota';
+import {
   ARMAZENAMENTO_SERVICE,
   PASTA_PENDENTE,
   PASTA_PUBLICO,
@@ -121,28 +125,14 @@ export class ArquivoServiceConfirmUpload {
     // checar depois de já ter gravado em publico/ deixaria arquivo órfão para trás se estourasse. Por isso fica
     // bem aqui: depois de processar, antes de gravar o resultado.
     const db = this.database.getDb();
-    const usoAtual = await db
-      .selectFrom('arquivo')
-      .select((eb) => eb.fn.sum<string | null>('tamanho_bytes').as('total'))
-      .where('id_usuario_upload', '=', idUsuario)
-      .where('ativo', '=', true)
-      .executeTakeFirst();
-    // SUM de coluna integer volta bigint do Postgres, e o driver `pg`
-    // devolve bigint como STRING (evita perda de precisão silenciosa) -
-    // sem o Number() aqui, "usoAtual + tamanhoFinal" concatenaria texto
-    // em vez de somar.
-    const bytesJaUsados = Number(usoAtual?.total ?? 0);
+    const bytesJaUsados = await bytesUsadosPelaConta(db, idUsuario);
     const cotaBytesPorUsuario = await this.configuracaoValor.buscarNumero(
       CHAVE_CONFIG_COTA_BYTES_POR_USUARIO,
       COTA_BYTES_POR_USUARIO_PADRAO,
     );
     if (bytesJaUsados + tamanhoFinal > cotaBytesPorUsuario) {
       await this.armazenamento.excluirObjeto(dto.chave).catch(() => undefined);
-      throw new BadRequestException(
-        `Cota de armazenamento excedida (limite de ` +
-          `${Math.round(cotaBytesPorUsuario / 1024 / 1024)}MB por conta). ` +
-          `Remova algum arquivo antes de enviar um novo.`,
-      );
+      throw erroCotaExcedida(cotaBytesPorUsuario);
     }
 
     if (ehImagem && bufferProcessado) {

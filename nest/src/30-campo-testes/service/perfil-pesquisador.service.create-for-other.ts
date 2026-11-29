@@ -1,10 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { sql } from 'kysely';
-import {
-  calcularHashCpf,
-  cifrarCpf,
-  normalizarCpf,
-} from '../../commons/seguranca/cpf-cifra.util';
+import { prepararCpfParaGravar } from '../../commons/seguranca/cpf-cifra.util';
 import { DatabaseService } from '../../commons/database/database.service';
 import { TermoUsoServiceFindActive } from '../../5-termo-uso/service/termo-uso.service.find-active';
 import { PerfilPesquisadorRequestCreateForOther } from '../dto/perfil-pesquisador.request-create-for-other';
@@ -35,9 +31,7 @@ export class PerfilPesquisadorServiceCreateForOther {
     idUsuarioAutenticado: number,
     ip: string | undefined,
   ): Promise<PerfilPesquisadorResponse> {
-    const cpfNormalizado = normalizarCpf(dto.cpf);
-    const cpfCriptografado = cifrarCpf(cpfNormalizado);
-    const cpfHash = calcularHashCpf(cpfNormalizado);
+    const cpf = prepararCpfParaGravar(dto.cpf);
     const vinculoInstitucional =
       dto.tipoVinculo === 'institucional'
         ? (dto.vinculoInstitucional ?? null)
@@ -47,8 +41,8 @@ export class PerfilPesquisadorServiceCreateForOther {
     await sql`
       SELECT public.criar_perfil_pesquisador_para_outro(
         ${idUsuarioAlvo},
-        ${cpfCriptografado},
-        ${cpfHash},
+        ${cpf.criptografado},
+        ${cpf.hash},
         ${dto.tipoVinculo}::tipo_vinculo,
         ${vinculoInstitucional},
         ${dto.tituloAcademico}::titulo_academico

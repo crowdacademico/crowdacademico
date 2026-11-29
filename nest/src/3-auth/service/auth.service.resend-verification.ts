@@ -9,9 +9,8 @@ import { AuthServiceEmailVerification } from './auth.service.email-verification'
 
 const PERMISSAO = 'verificacao_email_reenviar';
 
-// Suporte reenvia o e-mail de confirmar a conta de outra pessoa (o link sumiu, venceu, caiu no spam). O código antigo
-// não dá para reenviar (o banco guarda só o hash), então sai um link novo, e os links ainda não usados da conta deixam
-// de valer: só o último e-mail confirma. Conta já confirmada ou excluída não recebe.
+// Suporte reenvia o e-mail de confirmar a conta de outra pessoa (o link sumiu, venceu, caiu no spam): sai um link novo
+// (AuthServiceEmailVerification.reemitir). Conta já confirmada ou excluída não recebe.
 @Injectable()
 export class AuthServiceResendVerification {
   constructor(
@@ -25,8 +24,8 @@ export class AuthServiceResendVerification {
       PERMISSAO,
       'Sem permissão para reenviar o e-mail de verificação.',
     );
-    const db = this.database.getDb();
-    const usuario = await db
+    const usuario = await this.database
+      .getDb()
       .selectFrom('usuario')
       .select(['email_verificado', 'deletado'])
       .where('id_usuario', '=', idUsuario)
@@ -37,11 +36,6 @@ export class AuthServiceResendVerification {
     if (usuario.email_verificado) {
       throw new ConflictException('Este e-mail já foi confirmado.');
     }
-    await db
-      .deleteFrom('verificacao_email')
-      .where('id_usuario', '=', idUsuario)
-      .where('confirmado_em', 'is', null)
-      .execute();
-    await this.verificacaoEmail.emitir(idUsuario);
+    await this.verificacaoEmail.reemitir(idUsuario);
   }
 }

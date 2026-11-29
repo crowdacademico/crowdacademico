@@ -3,6 +3,7 @@ import { distinguir404ou403 } from '../../commons/database/distinguir-404-ou-403
 import { DatabaseService } from '../../commons/database/database.service';
 import { TermoUsoRequestUpdate } from '../dto/request/termo-uso.request-update';
 import { TermoUsoResponse } from '../dto/response/termo-uso.response';
+import { TermoUsoConverter } from '../dto/converter/termo-uso.converter';
 
 // Alterar SÓ é permitido enquanto NINGUÉM aceitou esta versão específica ainda (RF-095): editar depois do aceite
 // destruiria o valor probatório de quem já aceitou um texto que deixaria de ser esse. Quem recusa é o banco
@@ -43,13 +44,6 @@ export class TermoUsoServiceUpdate {
       );
     }
 
-    return {
-      idTermo: linha.id_termo,
-      tipo: linha.tipo,
-      versao: linha.versao,
-      conteudo: linha.conteudo,
-      ativo: linha.ativo,
-      criadoEm: linha.criado_em,
-    };
+    return TermoUsoConverter.paraResponseDto(linha);
   }
 }

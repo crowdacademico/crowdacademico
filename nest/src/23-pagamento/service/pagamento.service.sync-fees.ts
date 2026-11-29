@@ -1,14 +1,14 @@
-import { ForbiddenException, Inject, Injectable, Logger } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 import { Cron } from '@nestjs/schedule';
 import { Pool } from 'pg';
 import { PG_POOL } from '../../commons/database/database.constants';
-import { DatabaseService } from '../../commons/database/database.service';
-import { sql } from 'kysely';
+import { AutorizacaoService } from '../../commons/seguranca/autorizacao.service';
 import type { TarifasProvedor } from '../dto/tarifas-provedor.dto';
 import {
   COBRANCA_GATEWAY,
   type CobrancaGatewayPort,
 } from '../ports/cobranca-gateway.port';
+import { mensagemDoErro } from '../../commons/logging/mensagem-do-erro.util';
 
 export interface ResultadoSincronizacaoTarifas {
   provedor: string;
@@ -32,7 +32,7 @@ export class PagamentoServiceSyncFees {
   constructor(
     @Inject(PG_POOL) private readonly pool: Pool,
     @Inject(COBRANCA_GATEWAY) private readonly gateway: CobrancaGatewayPort,
-    private readonly database: DatabaseService,
+    private readonly autorizacao: AutorizacaoService,
   ) {}
 
   @Cron('0 5 * * *')
@@ -46,23 +46,17 @@ export class PagamentoServiceSyncFees {
       }
     } catch (erro) {
       this.logger.warn(
-        `Não foi possível sincronizar as tarifas com o provedor: ${erro instanceof Error ? erro.message : String(erro)}`,
+        `Não foi possível sincronizar as tarifas com o provedor: ${mensagemDoErro(erro)}`,
       );
     }
   }
 
   // O botão de Parâmetros: confere a permissão na sessão de quem clicou e sincroniza.
   async sincronizarPeloPainel(): Promise<ResultadoSincronizacaoTarifas> {
-    const pode = await sql<{
-      pode: boolean;
-    }>`SELECT public.tem_permissao('configuracao_gerenciar') AS pode`.execute(
-      this.database.getDb(),
+    await this.autorizacao.exigirPermissao(
+      'configuracao_gerenciar',
+      'Só quem gerencia os parâmetros sincroniza as tarifas.',
     );
-    if (!pode.rows[0]?.pode) {
-      throw new ForbiddenException(
-        'Só quem gerencia os parâmetros sincroniza as tarifas.',
-      );
-    }
     return this.sincronizar();
   }
 

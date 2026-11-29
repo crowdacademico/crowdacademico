@@ -63,6 +63,6 @@ import { TermoUsoServiceFindPending } from './service/termo-uso.service.find-pen
     TermoUsoServiceAccept,
     TermoUsoServiceFindPending,
   ],
-  exports: [TermoUsoServiceFindActive],
+  exports: [TermoUsoServiceFindActive, TermoUsoServiceFindPending],
 })
 export class TermoUsoModule {}

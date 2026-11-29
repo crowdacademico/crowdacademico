@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { sql } from 'kysely';
 import { DatabaseService } from '../../commons/database/database.service';
 import { TermoUsoResponse } from '../dto/response/termo-uso.response';
+import { TermoUsoConverter } from '../dto/converter/termo-uso.converter';
 
 // Todas as versões, por id crescente (mesmo padrão de ordenação de
 // configuracoes.service.findall.ts/area-conhecimento.service.findall.ts/tipo-link.service.findall.ts: por id,
@@ -24,12 +25,7 @@ export class TermoUsoServiceFindAll {
     const aceites = await this.contarAceites();
 
     return linhas.map((linha) => ({
-      idTermo: linha.id_termo,
-      tipo: linha.tipo,
-      versao: linha.versao,
-      conteudo: linha.conteudo,
-      ativo: linha.ativo,
-      criadoEm: linha.criado_em,
+      ...TermoUsoConverter.paraResponseDto(linha),
       aceites: aceites.get(linha.id_termo),
     }));
   }

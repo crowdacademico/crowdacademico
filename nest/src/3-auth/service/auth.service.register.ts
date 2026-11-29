@@ -48,25 +48,15 @@ export class AuthServiceRegister {
     // de produção (ver controller), para testar sem abrir a caixa de entrada.
     const token = await this.verificacaoEmail.emitir(usuario.idUsuario);
 
-    const { accessToken, refreshToken, aceitePendente } =
-      await this.authServiceLogin.emitirTokens(
-        usuario.idUsuario,
-        ip,
-        userAgent,
-        'login',
-      );
-    const papeis = await this.authServiceLogin.listarPapeis(usuario.idUsuario);
-    const permissoes = await this.authServiceLogin.listarPermissoes(
+    const tokens = await this.authServiceLogin.emitirTokens(
       usuario.idUsuario,
+      ip,
+      userAgent,
+      'login',
     );
 
     return {
-      accessToken,
-      refreshToken,
-      usuario,
-      papeis,
-      permissoes,
-      aceitePendente,
+      ...(await this.authServiceLogin.respostaDeSessao(usuario, tokens)),
       tokenVerificacaoEmailDev:
         process.env.NODE_ENV === 'production' ? null : token,
     };

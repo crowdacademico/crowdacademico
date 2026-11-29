@@ -65,3 +65,20 @@ export const RECUPERACAO_SENHA_MINUTOS_VALIDADE_MINIMO = 1;
 export const RECUPERACAO_SENHA_MINUTOS_VALIDADE_MAXIMO = 60;
 export const CHAVE_CONFIG_RECUPERACAO_SENHA_MINUTOS_VALIDADE =
   'recuperacao_senha_minutos_validade';
+
+// Limite por IP das rotas de entrada (login, cadastro, Google e as duas da senha): 5 por minuto em produção, 30 fora
+// dela (os testes entram muitas vezes seguidas). Cada rota declara o próprio @Throttle com ele (ver app.module.ts).
+export const LIMITE_ENTRADA_POR_MINUTO = {
+  default: {
+    limit: process.env.NODE_ENV === 'production' ? 5 : 30,
+    ttl: 60_000,
+  },
+};
+
+// O do próprio e-mail não confirmado (reenviar o link e corrigir o endereço): 3 por minuto em produção.
+export const LIMITE_MEU_EMAIL_POR_MINUTO = {
+  default: {
+    limit: process.env.NODE_ENV === 'production' ? 3 : 30,
+    ttl: 60_000,
+  },
+};

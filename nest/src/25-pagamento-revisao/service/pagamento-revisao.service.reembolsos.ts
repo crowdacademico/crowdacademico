@@ -4,18 +4,17 @@ import {
   Inject,
   Injectable,
   NotFoundException,
-  ServiceUnavailableException,
 } from '@nestjs/common';
 import { sql } from 'kysely';
 import { Pool } from 'pg';
 import { PG_POOL } from '../../commons/database/database.constants';
+import { consultarNoProvedor } from '../util/pagamento-revisao.util.consultar-provedor';
 import { DatabaseService } from '../../commons/database/database.service';
 import { executarTransacaoCurta } from '../../commons/database/transacao-curta.util';
 import {
   COBRANCA_GATEWAY,
   type CobrancaGatewayPort,
 } from '../../23-pagamento/ports/cobranca-gateway.port';
-import { GatewayPagamentoErro } from '../../23-pagamento/ports/erro-gateway-pagamento';
 import { ReembolsoManualResponse } from '../dto/response/pagamento-revisao.response';
 
 interface LinhaReembolso {
@@ -103,24 +102,12 @@ export class PagamentoRevisaoServiceReembolsos {
       );
     }
 
-    let devolvido: number;
-    try {
-      devolvido = (
-        await this.gateway.consultarCobranca(contribuicao.id_transacao_api)
-      ).valorEstornado;
-    } catch (erro) {
-      if (
-        erro instanceof GatewayPagamentoErro &&
-        erro.codigo === 'NAO_ENCONTRADO'
-      ) {
-        throw new ConflictException(
-          'O provedor de pagamento não encontra a cobrança desta contribuição. Não dá para registrar a devolução.',
-        );
-      }
-      throw new ServiceUnavailableException(
-        'Não foi possível consultar o provedor de pagamento agora. Tente de novo em instantes.',
-      );
-    }
+    const devolvido = (
+      await consultarNoProvedor(
+        this.gateway.consultarCobranca(contribuicao.id_transacao_api),
+        'O provedor de pagamento não encontra a cobrança desta contribuição. Não dá para registrar a devolução.',
+      )
+    ).valorEstornado;
     const aDevolver = Number(contribuicao.valor);
     if (devolvido + 0.005 < aDevolver) {
       throw new ConflictException(

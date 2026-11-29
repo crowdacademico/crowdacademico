@@ -4,6 +4,7 @@ import { ArquivoServiceRemove } from '../../26-arquivo/service/arquivo.service.r
 import { ArquivoServiceResolveAvatar } from '../../26-arquivo/service/arquivo.service.resolve-avatar';
 import type { UsuarioAutenticado } from '../../commons/auth/usuario-autenticado.interface';
 import { DatabaseService } from '../../commons/database/database.service';
+import { mensagemDoErro } from '../../commons/logging/mensagem-do-erro.util';
 import { distinguir404ou403 } from '../../commons/database/distinguir-404-ou-403.util';
 import { erroNoCampo } from '../../commons/validacao/erro-de-validacao';
 import {
@@ -36,18 +37,28 @@ export class UsuarioServiceUpdate {
     // Na própria conta, trocar a senha exige a senha atual (RF-008): sem isso, quem pegasse uma sessão aberta
     // tomaria a conta. Em conta de outra pessoa é o reset administrativo, que a RLS de `usuario` só deixa para
     // quem tem permissão, e aí a senha atual não é pedida.
+    if (
+      dto.novaSenha !== undefined &&
+      propriaConta &&
+      dto.senhaAtual === undefined
+    ) {
+      throw erroNoCampo(
+        'senhaAtual',
+        'Para trocar a sua senha, informe a senha atual.',
+      );
+    }
+
+    // Uma leitura só da linha como está ANTES do UPDATE: a senha (para conferir) e a foto (para limpar a antiga).
+    const atual =
+      dto.novaSenha !== undefined || dto.idImagemPerfil !== undefined
+        ? await db
+            .selectFrom('usuario')
+            .select(['senha_hash', 'id_imagem_perfil'])
+            .where('id_usuario', '=', idUsuario)
+            .executeTakeFirst()
+        : undefined;
+
     if (dto.novaSenha !== undefined) {
-      if (propriaConta && dto.senhaAtual === undefined) {
-        throw erroNoCampo(
-          'senhaAtual',
-          'Para trocar a sua senha, informe a senha atual.',
-        );
-      }
-      const atual = await db
-        .selectFrom('usuario')
-        .select('senha_hash')
-        .where('id_usuario', '=', idUsuario)
-        .executeTakeFirst();
       // Conta criada pelo Google, ainda sem senha (18-11-2026): não há senha atual para conferir. Criar a primeira
       // senha é pela recuperação de senha, que prova o dono pelo e-mail (pedir só a sessão aberta deixaria quem pegou
       // um computador logado pôr uma senha na conta).
@@ -91,20 +102,14 @@ export class UsuarioServiceUpdate {
     // permite desativar um arquivo enquanto esse vínculo de posse existe. Depois que o UPDATE trocar o vínculo
     // para a foto nova, ninguém sem a permissão 'arquivo_gerenciar' conseguiria mais desativar a antiga.
     if (dto.idImagemPerfil !== undefined) {
-      const usuarioAtual = await db
-        .selectFrom('usuario')
-        .select('id_imagem_perfil')
-        .where('id_usuario', '=', idUsuario)
-        .executeTakeFirst();
-
-      const fotoAntiga = usuarioAtual?.id_imagem_perfil ?? null;
+      const fotoAntiga = atual?.id_imagem_perfil ?? null;
       if (fotoAntiga !== null && fotoAntiga !== dto.idImagemPerfil) {
         // Best-effort: um problema aqui (corrida rara, permissão, etc.) não pode travar o resto da atualização:
         // nome/senha/foto nova continuam valendo mesmo que a limpeza da antiga não role agora. LOGADO, não
         // engolido em silêncio: best-effort não é o mesmo que invisível.
         await this.arquivoServiceRemove.executar(fotoAntiga).catch((erro) => {
           this.logger.warn(
-            `Falha ao limpar foto antiga (id_arquivo=${fotoAntiga}) do usuário ${idUsuario}: ${(erro as Error).message}`,
+            `Falha ao limpar foto antiga (id_arquivo=${fotoAntiga}) do usuário ${idUsuario}: ${mensagemDoErro(erro)}`,
           );
         });
       }

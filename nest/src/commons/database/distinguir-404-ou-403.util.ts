@@ -32,6 +32,17 @@ function condicoesDoFiltro<TB extends keyof DB>(filtro: Filtro<TB>) {
   );
 }
 
+async function existe<TB extends keyof DB>(
+  db: Kysely<DB>,
+  tabela: TB,
+  filtro: Filtro<TB>,
+): Promise<boolean> {
+  const resultado = await sql<{ existe: number }>`
+    SELECT 1 AS existe FROM ${sql.table(tabela)} WHERE ${condicoesDoFiltro(filtro)} LIMIT 1
+  `.execute(db);
+  return resultado.rows.length > 0;
+}
+
 export async function distinguir404ou403<TB extends keyof DB>(
   db: Kysely<DB>,
   tabela: TB,
@@ -39,11 +50,7 @@ export async function distinguir404ou403<TB extends keyof DB>(
   mensagemNaoEncontrado: string,
   mensagemProibido: string,
 ): Promise<never> {
-  const resultado = await sql<{ existe: number }>`
-    SELECT 1 AS existe FROM ${sql.table(tabela)} WHERE ${condicoesDoFiltro(filtro)} LIMIT 1
-  `.execute(db);
-
-  if (resultado.rows.length === 0) {
+  if (!(await existe(db, tabela, filtro))) {
     throw new NotFoundException(mensagemNaoEncontrado);
   }
   throw new ForbiddenException(mensagemProibido);
@@ -57,10 +64,7 @@ export async function exigirQueExista<TB extends keyof DB>(
   filtro: Filtro<TB>,
   mensagemNaoEncontrado: string,
 ): Promise<void> {
-  const resultado = await sql<{ existe: number }>`
-    SELECT 1 AS existe FROM ${sql.table(tabela)} WHERE ${condicoesDoFiltro(filtro)} LIMIT 1
-  `.execute(db);
-  if (resultado.rows.length === 0) {
+  if (!(await existe(db, tabela, filtro))) {
     throw new NotFoundException(mensagemNaoEncontrado);
   }
 }

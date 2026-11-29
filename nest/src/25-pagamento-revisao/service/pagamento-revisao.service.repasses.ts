@@ -3,14 +3,13 @@ import {
   ForbiddenException,
   Inject,
   Injectable,
-  ServiceUnavailableException,
 } from '@nestjs/common';
 import { sql } from 'kysely';
 import { Pool } from 'pg';
 import { PG_POOL } from '../../commons/database/database.constants';
+import { consultarNoProvedor } from '../util/pagamento-revisao.util.consultar-provedor';
 import { DatabaseService } from '../../commons/database/database.service';
 import { executarTransacaoCurta } from '../../commons/database/transacao-curta.util';
-import { GatewayPagamentoErro } from '../../23-pagamento/ports/erro-gateway-pagamento';
 import {
   REPASSE_GATEWAY,
   type RepasseGatewayPort,
@@ -114,24 +113,12 @@ export class PagamentoRevisaoServiceRepasses {
       );
     }
 
-    let situacao: StatusRepasseGateway;
-    try {
-      situacao = (
-        await this.gateway.consultarTransferencia(repasse.id_transferencia_api)
-      ).status;
-    } catch (erro) {
-      if (
-        erro instanceof GatewayPagamentoErro &&
-        erro.codigo === 'NAO_ENCONTRADO'
-      ) {
-        throw new ConflictException(
-          'O provedor de pagamento não encontra esta transferência. Não dá para marcar como pago.',
-        );
-      }
-      throw new ServiceUnavailableException(
-        'Não foi possível consultar o provedor de pagamento agora. Tente de novo em instantes.',
-      );
-    }
+    const situacao = (
+      await consultarNoProvedor(
+        this.gateway.consultarTransferencia(repasse.id_transferencia_api),
+        'O provedor de pagamento não encontra esta transferência. Não dá para marcar como pago.',
+      )
+    ).status;
     if (situacao !== 'concluido') {
       throw new ConflictException(
         `O provedor de pagamento não confirma esta transferência (situação: ${SITUACAO_NO_PROVEDOR[situacao]}). Não dá para marcar como pago.`,

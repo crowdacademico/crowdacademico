@@ -9,6 +9,10 @@ import {
 import { ConfiguracaoValorService } from '../../commons/configuracao/configuracao-valor.service';
 import { DatabaseService } from '../../commons/database/database.service';
 import {
+  bytesUsadosPelaConta,
+  erroCotaExcedida,
+} from '../util/arquivo.util.cota';
+import {
   ARMAZENAMENTO_SERVICE,
   PASTA_PENDENTE,
 } from '../../commons/storage/storage.constants';
@@ -82,20 +86,12 @@ export class ArquivoServiceStartUpload {
       CHAVE_CONFIG_COTA_BYTES_POR_USUARIO,
       COTA_BYTES_POR_USUARIO_PADRAO,
     );
-    const usoAtual = await this.database
-      .getDb()
-      .selectFrom('arquivo')
-      .select((eb) => eb.fn.sum<string | null>('tamanho_bytes').as('total'))
-      .where('id_usuario_upload', '=', idUsuario)
-      .where('ativo', '=', true)
-      .executeTakeFirst();
-    const bytesJaUsados = Number(usoAtual?.total ?? 0);
+    const bytesJaUsados = await bytesUsadosPelaConta(
+      this.database.getDb(),
+      idUsuario,
+    );
     if (bytesJaUsados >= cotaBytesPorUsuario) {
-      throw new BadRequestException(
-        `Cota de armazenamento excedida (limite de ` +
-          `${Math.round(cotaBytesPorUsuario / 1024 / 1024)}MB por conta). ` +
-          `Remova algum arquivo antes de enviar um novo.`,
-      );
+      throw erroCotaExcedida(cotaBytesPorUsuario);
     }
 
     // Rate limit de upload: dois limites complementares, configuráveis pelo Painel Admin, conferidos contra

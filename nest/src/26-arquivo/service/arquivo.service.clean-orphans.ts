@@ -4,6 +4,7 @@ import { Pool } from 'pg';
 import { PG_POOL } from '../../commons/database/database.constants';
 import { ARMAZENAMENTO_SERVICE } from '../../commons/storage/storage.constants';
 import type { ArmazenamentoService } from '../../commons/storage/storage.service.interface';
+import { mensagemDoErro } from '../../commons/logging/mensagem-do-erro.util';
 
 // Arquivo enviado que nenhum dono adotou (não virou foto de perfil nem anexo) dentro de
 // `configuracoes.arquivo_horas_para_vincular` (24h; 0 = desligado). Quem decide o que é órfão é a função SQL
@@ -34,7 +35,7 @@ export class ArquivoServiceCleanOrphans {
       for (const { id_arquivo, chave } of resultado.rows) {
         await this.armazenamento.excluirObjeto(chave).catch((erro) => {
           this.logger.warn(
-            `Falha ao apagar objeto órfão do armazenamento (arquivo=${id_arquivo}, chave=${chave}): ${(erro as Error).message}`,
+            `Falha ao apagar objeto órfão do armazenamento (arquivo=${id_arquivo}, chave=${chave}): ${mensagemDoErro(erro)}`,
           );
         });
       }
@@ -45,7 +46,7 @@ export class ArquivoServiceCleanOrphans {
       }
     } catch (erro) {
       this.logger.error(
-        `Falha ao limpar arquivos órfãos: ${erro instanceof Error ? erro.message : String(erro)}`,
+        `Falha ao limpar arquivos órfãos: ${mensagemDoErro(erro)}`,
       );
     }
   }

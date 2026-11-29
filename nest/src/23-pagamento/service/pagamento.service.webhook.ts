@@ -29,6 +29,7 @@ import {
   WEBHOOK_VERIFIER,
   type WebhookVerifierPort,
 } from '../ports/webhook-verifier.port';
+import { pilhaDoErro } from '../../commons/logging/mensagem-do-erro.util';
 
 export interface RespostaWebhook {
   recebido: true;
@@ -157,18 +158,8 @@ export class PagamentoServiceWebhook {
     try {
       alvo = await this.decidirAlvo(evento);
     } catch (erro) {
-      await this.registrarFalhaSemEsconderOErro(idEvento, erro);
-      if (erro instanceof GatewayPagamentoErro && !erro.recuperavel) {
-        // Ex.: a cobrança ainda não existe no gateway (evento fora de ordem). A reentrega resolve; responder 5xx só
-        // faria o gateway insistir agora, antes de existir algo a reconsultar.
-        this.logger.warn(
-          `Evento ${idEvento} adiado: ${erro.codigo} ao reconsultar o gateway.`,
-        );
-        return;
-      }
-      throw new ServiceUnavailableException(
-        'Não foi possível processar o evento agora.',
-      );
+      await this.adiarOuFalhar(idEvento, erro, 'o gateway');
+      return;
     }
 
     if (alvo.acao === 'adiar') {
@@ -268,16 +259,8 @@ export class PagamentoServiceWebhook {
         real.motivoFalha,
       );
     } catch (erro) {
-      await this.registrarFalhaSemEsconderOErro(idEvento, erro);
-      if (erro instanceof GatewayPagamentoErro && !erro.recuperavel) {
-        this.logger.warn(
-          `Evento ${idEvento} adiado: ${erro.codigo} ao reconsultar a transferência.`,
-        );
-        return;
-      }
-      throw new ServiceUnavailableException(
-        'Não foi possível processar o evento agora.',
-      );
+      await this.adiarOuFalhar(idEvento, erro, 'a transferência');
+      return;
     }
 
     if (resultado === 'revisao_manual') {
@@ -349,6 +332,26 @@ export class PagamentoServiceWebhook {
     };
   }
 
+  // A reconsulta no provedor falhou. Erro definitivo (ex.: a cobrança ainda não existe no gateway, evento fora de ordem):
+  // adia, e a reentrega resolve; responder 5xx só faria o gateway insistir antes de existir algo a reconsultar. Erro
+  // transitório: 503, e a reentrega do gateway é a nova tentativa.
+  private async adiarOuFalhar(
+    idEvento: number,
+    erro: unknown,
+    reconsultado: string,
+  ): Promise<void> {
+    await this.registrarFalhaSemEsconderOErro(idEvento, erro);
+    if (erro instanceof GatewayPagamentoErro && !erro.recuperavel) {
+      this.logger.warn(
+        `Evento ${idEvento} adiado: ${erro.codigo} ao reconsultar ${reconsultado}.`,
+      );
+      return;
+    }
+    throw new ServiceUnavailableException(
+      'Não foi possível processar o evento agora.',
+    );
+  }
+
   // Marcar a falha é registro auxiliar: se ele mesmo falhar (banco fora do ar), o erro que importa é o ORIGINAL.
   private async registrarFalhaSemEsconderOErro(
     idEvento: number,
@@ -363,13 +366,13 @@ export class PagamentoServiceWebhook {
     } catch (falha) {
       this.logger.error(
         `Não foi possível registrar a falha do evento ${idEvento}.`,
-        falha instanceof Error ? falha.stack : String(falha),
+        pilhaDoErro(falha),
       );
     }
     if (!(erro instanceof GatewayPagamentoErro)) {
       this.logger.error(
         `Erro inesperado no evento ${idEvento}`,
-        erro instanceof Error ? erro.stack : String(erro),
+        pilhaDoErro(erro),
       );
     }
   }

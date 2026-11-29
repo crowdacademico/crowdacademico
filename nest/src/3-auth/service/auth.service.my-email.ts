@@ -14,8 +14,8 @@ export class AuthServiceMyEmail {
   ) {}
 
   async reenviar(idUsuario: number): Promise<void> {
-    const db = this.database.getDb();
-    const usuario = await db
+    const usuario = await this.database
+      .getDb()
       .selectFrom('usuario')
       .select('email_verificado')
       .where('id_usuario', '=', idUsuario)
@@ -23,12 +23,7 @@ export class AuthServiceMyEmail {
     if (usuario?.email_verificado) {
       throw new ConflictException('Este e-mail já foi confirmado.');
     }
-    await db
-      .deleteFrom('verificacao_email')
-      .where('id_usuario', '=', idUsuario)
-      .where('confirmado_em', 'is', null)
-      .execute();
-    await this.verificacaoEmail.emitir(idUsuario);
+    await this.verificacaoEmail.reemitir(idUsuario);
   }
 
   // A função do banco confere que o e-mail ainda não foi confirmado e apaga os links antigos; o link novo vai para o

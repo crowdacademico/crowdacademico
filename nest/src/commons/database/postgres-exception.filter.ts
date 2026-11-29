@@ -121,19 +121,13 @@ export class PostgresExceptionFilter extends BaseExceptionFilter {
 
     // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
     switch (erro?.code) {
-      case CODIGO_PG_UNIQUE_VIOLATION: {
-        const conhecida = erro.constraint
-          ? DUPLICIDADE_POR_INDICE_UNICO[erro.constraint]
-          : undefined;
-        const mensagem =
-          conhecida?.mensagem ?? 'Já existe um registro com estes dados.';
-        return this.montar(
+      case CODIGO_PG_UNIQUE_VIOLATION:
+        return this.montarConhecida(
           erro,
-          mensagem,
+          DUPLICIDADE_POR_INDICE_UNICO,
+          'Já existe um registro com estes dados.',
           HttpStatus.CONFLICT,
-          conhecida?.campo ? { [conhecida.campo]: [mensagem] } : undefined,
         );
-      }
       case CODIGO_PG_FOREIGN_KEY_VIOLATION:
         // Na prática: algo escolhido numa lista foi excluído por outra pessoa enquanto a tela estava aberta.
         return this.montar(
@@ -150,20 +144,13 @@ export class PostgresExceptionFilter extends BaseExceptionFilter {
           campo ? { [campo]: ['Este campo é obrigatório.'] } : undefined,
         );
       }
-      case CODIGO_PG_CHECK_VIOLATION: {
-        const conhecida = erro.constraint
-          ? REGRA_POR_CONSTRAINT[erro.constraint]
-          : undefined;
-        const mensagem =
-          conhecida?.mensagem ??
-          'Um dos valores informados está fora do permitido. Confira os campos e tente de novo.';
-        return this.montar(
+      case CODIGO_PG_CHECK_VIOLATION:
+        return this.montarConhecida(
           erro,
-          mensagem,
+          REGRA_POR_CONSTRAINT,
+          'Um dos valores informados está fora do permitido. Confira os campos e tente de novo.',
           HttpStatus.BAD_REQUEST,
-          conhecida?.campo ? { [conhecida.campo]: [mensagem] } : undefined,
         );
-      }
       case CODIGO_PG_RLS_VIOLATION:
         return this.montar(
           erro,
@@ -208,6 +195,24 @@ export class PostgresExceptionFilter extends BaseExceptionFilter {
       corpo.dados = dados;
     }
     return new HttpException(corpo, status);
+  }
+
+  // Duplicidade (23505) e regra violada (23514): a mensagem da constraint conhecida, com o campo do formulário quando
+  // a constraint tem um; constraint sem mensagem própria cai no texto padrão.
+  private montarConhecida(
+    erro: ErroPostgres,
+    conhecidas: Partial<Record<string, { mensagem: string; campo?: string }>>,
+    padrao: string,
+    status: HttpStatus,
+  ): HttpException {
+    const conhecida = erro.constraint ? conhecidas[erro.constraint] : undefined;
+    const mensagem = conhecida?.mensagem ?? padrao;
+    return this.montar(
+      erro,
+      mensagem,
+      status,
+      conhecida?.campo ? { [conhecida.campo]: [mensagem] } : undefined,
+    );
   }
 
   private lerDetalheJson(detalhe: string | undefined): object | null {
