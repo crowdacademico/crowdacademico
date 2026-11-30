@@ -121,7 +121,7 @@ react/
 
 📌 **Rotas de verdade, nunca abas em `useState`:** link direto, botão Voltar e F5 funcionam. O item ativo do menu sai da própria URL (`NavLink`).
 
-**Redirecionamentos (`App.tsx` e `redirecionar-area-conta.tsx`):** `/minha-conta` → `/minha-conta/perfil`; `/minhas-contribuicoes` e `/painel-doador` → `/minha-conta/financeiro`; `/painel-pesquisador`, `/minhas-campanhas` e `/admin/minhas-campanhas` → Estúdio do Pesquisador; `/apoiar` → `/checkout` → `/campanha/:id?apoiar=1` (abre o modal Apoiar). A Home pública ocupa `/`; o Dashboard administrativo continua em `/admin/dashboard`.
+**Redirecionamentos (`App.tsx` e `views/publico/enderecos-antigos.tsx`):** `/minha-conta` → `/minha-conta/perfil`; `/minhas-contribuicoes` e `/painel-doador` → `/minha-conta/financeiro`; `/painel-pesquisador`, `/minhas-campanhas` e `/admin/minhas-campanhas` → Estúdio do Pesquisador; `/apoiar` → `/checkout` → `/campanha/:id?apoiar=1` (abre o modal Apoiar). A Home pública ocupa `/`; o Dashboard administrativo continua em `/admin/dashboard`.
 
 📌 **A entrada no painel é restrita a papéis de gestão.** O `AdminLayout` exige sessão e confere `podeAcessarPainelAdmin`: contas que têm somente os papéis `usuario` e/ou `pesquisador` voltam para Minha Conta. Essa verificação só controla a entrada no painel; o Nest e a RLS continuam decidindo o que cada papel pode ler ou alterar. As áreas autenticadas fora do painel têm suas próprias guardas.
 
@@ -258,7 +258,7 @@ Cada módulo tem `services/<n>-<nome>/api/<nome>.api.ts` exportando **um objeto*
 | `modal-detalhe.tsx` | modal de explicação (título, chave técnica, selo, seções) |
 | `ficha-consulta.tsx` | `SecaoFicha` e `CampoFicha`: as seções e campos dos modais de Consultar (campo de leitura, não campo desabilitado: desabilitado promete "poderia editar"); `SecaoFicha` com `colunas` 1 ou 2, e `centralizada` (uma linha de números de ponta a ponta); `FichaLadoALado`: duas seções vizinhas numa grade só, com as linhas alinhadas (Dados e Auditoria do Consultar Campanha); `CampoFicha` com `dica` põe a ⓘ logo depois do rótulo, como nos formulários (`acao` é outra coisa: um controle pequeno ao lado do valor, como a setinha de expandir). |
 | `rodape-acoes.tsx` | `RodapeAcoes`: secundário à esquerda (Cancelar, Fechar), ações à direita, com "Salvando..." enquanto `ocupado`; `perigo` usa o botão vermelho; `aparenciaIndisponivel` deixa a ação com cara de indisponível, mas clicável (`aria-disabled`); `formulario` submete um `<form>` pelo id; `cancelarDesabilitado` para o secundário que não se aplica (Desfazer sem nada alterado). Sem `largura`, ela sai pelo número de botões (dois ou três); `md` é para rótulo de ação longo. Todo par de ações do sistema passa por ele, também no fim de uma seção (Pontuação, contestação do score) |
-| `resumo-alteracoes.tsx` | a frase do rodapé dos Alterar: o que mudou e ainda não foi salvo |
+| `resumo-alteracoes.tsx` | a frase do rodapé dos Alterar: o que mudou e ainda não foi salvo. Entra pelo `RodapeAcoes` (prop `mudancas`), que a põe à esquerda dos botões |
 | `use-alteracao-nao-salva.ts` | `useFecharComAviso(sujo, aoFechar)`: o que todo modal de criar/alterar usa (aviso nativo do navegador com alteração não salva e o `fechar` que pergunta antes de sair); `confirmarSaida` e `useAvisoAlteracaoNaoSalva` soltos, para quem não é modal (Minha Conta) |
 | `badge-status-campanha.tsx` | o selo de status de uma campanha, igual em todo lugar, com "Em breve" (seção 13) |
 | `badge-status-denuncia.tsx` | o selo da situação de uma denúncia (pendente, em contestação, resolvida, improcedente) |
@@ -277,7 +277,7 @@ Cada módulo tem `services/<n>-<nome>/api/<nome>.api.ts` exportando **um objeto*
 | `estado-vazio.tsx` | lista vazia que orienta: ícone, o que apareceria ali e o próximo passo. `compacto` põe o ícone ao lado do texto, para seção pequena dentro de ficha ou modal; toda seção vazia do painel usa ele, nunca um "Nenhum ..." escrito à mão |
 | `indicador-etapas.tsx` | o indicador de passo a passo (Criar Campanha) |
 | `secao-suspensao.tsx` | a seção de moderação (suspender e revogar) usada pela conta e pelo poder de pesquisador |
-| `modal-excluir-item.tsx` e `modal-excluir-comentario.tsx` | exclusões com confirmação |
+| `modal-excluir-item.tsx` e `modal-excluir-comentario.tsx` | exclusões com confirmação. `ModalExcluirItem` serve os catálogos, a versão do Termo (`badges`) e o usuário (`bloqueado` até o e-mail digitado, com a confirmação no `extra`) |
 | `barra-progresso.tsx` | quanto da meta já foi arrecadado |
 | `bloco-log-auditoria.tsx` + `log-auditoria-painel.tsx` + `tabelas/5-tabela-historico-alteracoes.tsx` | o "Ver log" abaixo de uma listagem: paginado pelo servidor, com o mesmo rodapé (Mostrar 10/20/30/todos) das tabelas e do Registro de Chamadas, e a mesma letra monoespaçada pequena dele. Colunas iguais em toda tela: Registro, Ação, Campo alterado, De, Para, Quem e Quando; numa alteração, cada campo que mudou ocupa uma linha alinhada nas três colunas (tirado da linha inteira que o log guarda antes e depois); coluna sensível aparece como "(protegido)". O nome de cada coluna vem de `log-auditoria-nomes.constants.ts` (pelo nome da coluna, igual em toda tabela); coluna que não está lá aparece com o nome do banco. Recebe a mesma `chaveRecarga` da tabela: salvar num modal não recarrega a página, e é ela que faz o log aberto buscar de novo. Larguras fixas por coluna (não mudam ao trocar de página) e uma linha por registro: alteração de vários campos mostra o primeiro e um "+N", que expande a linha |
 | `use-linhas-vazias.ts` + `linhas-vazias.tsx` | as linhas vazias que completam a última página (só com mais de uma página e nunca em "todos"), na altura medida de uma linha de verdade, descontando a diferença de meio pixel das bordas da primeira e da última linha. Usadas pela tabela genérica, pela tabela das bancadas da área de testes e pelo "Ver log": as três ficam com a mesma altura em toda página |
@@ -326,8 +326,11 @@ Cada módulo tem `services/<n>-<nome>/api/<nome>.api.ts` exportando **um objeto*
 | `useAvisoScore` (`6-perfil-pesquisador`) | depois de uma ação que mexe na pontuação: lê a nota antes e depois e mostra "score total +N pontos" (laranja quando perde) |
 | `useFocoPreso` | foco preso na janela aberta, Esc fecha só a de cima, foco volta para quem abriu |
 | `useOpcoesDiasSuspensao` | os prazos de suspensão vindos de Parâmetros |
+| `useFecharAoClicarFora` | menu, lista ou filtro que fecha ao clicar fora; `comEsc` fecha também com a tecla Esc |
 | `useRegrasCampanha` | as regras de campanha de Parâmetros (meta mínima, prazos, prazo sugerido, mínimos de orçamento e cronograma, limite da descrição) |
 | `useDecisaoAprovacao` / `usePronta` | aprovar e rejeitar uma campanha, e se ela está pronta para aprovar (seção 13) |
+
+Utilitários comuns que valem citar (`services/constant/util/`): `validacao.util.ts` (`emailValido`, `cpfValido` e `cnpjValido`, uma conta de dígito verificador só, para o Cadastro e a chave Pix), `suspensao.util.ts` (`suspensaoVigente`: a data até quando uma suspensão da conta, do pesquisador ou de um papel vale, ou null) e, no módulo de campanha, `form-campanha.util.ts` (o formulário dos dados da campanha, igual no Criar e no Alterar).
 
 Peças de tela compartilhadas entre módulos: `views/1-usuario/modais-usuario.tsx` (`ModaisUsuario`: Alterar, Consultar e Excluir de uma conta, abertos de Usuários, Pesquisadores e da Bancada do Pesquisador) e `views/7-link-academico/links-academicos-do-usuario.tsx` (a tabela de links de um pesquisador, no Alterar Usuário e no upgrade, travada até o perfil existir).
 
@@ -337,7 +340,7 @@ Peças de tela compartilhadas entre módulos: `views/1-usuario/modais-usuario.ts
 
 1. **API (`services/N-modulo/api/`):** catálogo simples usa `criarApiCatalogo`; o resto segue o padrão da seção 6, sempre com `authFetch`. Valores fixos do banco (enum) vêm de `enums-do-banco.gerado.ts`, nunca escritos à mão.
 2. **Lista:** `GenericTable` com `colunas` tipadas, `acoes` e, se precisar, `filtrosFacetados`; o estado dos modais vem de `useCrudModais`, e a `chaveRecarga` dele vai para a tabela. A função `listar` fica num `useCallback` só com o que ela usa (sem truque de dependência). Abaixo, `BlocoLogAuditoria` com o nome físico da tabela e a mesma `chaveRecarga`.
-3. **Modais:** casca `ModalFicha`; leitura com `SecaoFicha`/`CampoFicha`; formulário com `Campo`; rodapé com `RodapeAcoes` (e `ResumoAlteracoes` no Alterar); `useFecharComAviso` para o fechar; `useEnvio` para salvar e `useErrosFormulario` para os erros embaixo dos campos.
+3. **Modais:** casca `ModalFicha`; leitura com `SecaoFicha`/`CampoFicha`; formulário com `Campo`; rodapé com `RodapeAcoes` (com `mudancas` no Alterar); `useFecharComAviso` para o fechar; `useEnvio` para salvar e `useErrosFormulario` para os erros embaixo dos campos.
 4. **Limites e textos de regra:** sempre de Parâmetros (`useConfiguracoes().obterNumero(chave, reserva)`), com a reserva igual ao valor do seed. Tamanho máximo de campo (`maxLength`) igual ao da coluna no banco.
 5. **Cores e tipografia:** só tokens e as classes da seção 11; nada de cor crua do Tailwind nem hexadecimal.
 6. **Selo de situação:** um `badge-status-*.tsx` por entidade, com rótulos e classes num arquivo de constantes do módulo.
@@ -375,7 +378,7 @@ Peças de tela compartilhadas entre módulos: `views/1-usuario/modais-usuario.ts
 
 📌 **Contraste conferido.** Texto normal pede 4,5:1 e borda de campo 3:1. Fundo verde com texto usa `--cor-fundo-marca-forte` (5,41:1), texto verde usa `--cor-texto-marca` (`#0b7a45` no claro, `#2fbf71` no escuro), e a borda dos campos usa `--cor-borda-campo`. `npm run contraste` confere os pares nos dois temas e sai com erro se algum ficar abaixo; ele só mede cor sólida, então não substitui o axe.
 
-📌 **A área pública usa o CSS da restrita** (14-11-2026, "restrita manda"): `7-publico.css` deixou de sobrescrever cores, fontes, raios e sombras dentro do `.layout-publico`. A exceção, pedida pelo Lucas, é o degradê azul-escuro das superfícies escuras da pública (`--gradiente-hero`, cianotipo e verde-petróleo), definido em `:root` no `7-publico.css`. Em `1b-tokens-prototipo.css` ficaram só os tokens de medida em uso.
+📌 **A área pública usa o CSS da restrita** (14-11-2026, "restrita manda"): `7-publico.css` deixou de sobrescrever cores, fontes, raios e sombras dentro do `.layout-publico`. A exceção, pedida pelo Lucas, é o degradê azul-escuro das superfícies escuras da pública (`--gradiente-hero`, cianotipo e verde-petróleo), definido em `:root` no `7-publico.css`. Dos tokens de medida do Projeto de Interface ficaram só os que alguma regra lê, no `3-base.css` (29-11-2026: o `1b-tokens-prototipo.css` e as classes de texto, espaço e largura que ele alimentava no `@theme` saíram sem uso).
 
 ---
 

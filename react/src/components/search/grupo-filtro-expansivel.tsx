@@ -1,5 +1,6 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { Tooltip } from '../layout/tooltip';
+import { useFecharAoClicarFora } from '../../services/constant/hook/use-fechar-ao-clicar-fora';
 
 export interface OpcaoFiltroPublico {
   value: string;
@@ -38,21 +39,7 @@ export function GrupoFiltroExpansivel({
   const estaAberto = expandido && !desabilitado;
   // A lista abre por cima da página (21-11-2026): antes ela empurrava o resto para baixo. Fecha ao clicar fora e com Esc.
   const caixaRef = useRef<HTMLElement>(null);
-  useEffect(() => {
-    if (!estaAberto) return;
-    const fecharFora = (evento: MouseEvent) => {
-      if (caixaRef.current && !caixaRef.current.contains(evento.target as Node)) setExpandido(false);
-    };
-    const fecharEsc = (evento: KeyboardEvent) => {
-      if (evento.key === 'Escape') setExpandido(false);
-    };
-    document.addEventListener('mousedown', fecharFora);
-    document.addEventListener('keydown', fecharEsc);
-    return () => {
-      document.removeEventListener('mousedown', fecharFora);
-      document.removeEventListener('keydown', fecharEsc);
-    };
-  }, [estaAberto]);
+  useFecharAoClicarFora(caixaRef, estaAberto, () => setExpandido(false), true);
   const opcoesSelecionadas = opcoes.filter((opcao) => valoresSelecionados.includes(opcao.value));
   const buscaNormalizada = normalizarTexto(busca);
   const opcoesFiltradas = buscaNormalizada

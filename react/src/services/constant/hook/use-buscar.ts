@@ -1,5 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
-import type { DependencyList } from 'react';
+import { useCallback, useEffect, useState, type DependencyList } from 'react';
 import { useErroToast } from '../../../components/layout/toast/use-erro-toast';
 
 type ErrosDaTela = Pick<ReturnType<typeof useErroToast>, 'erro' | 'reportarErro' | 'limparErro'>;

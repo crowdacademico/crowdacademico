@@ -1,5 +1,4 @@
-import { useEffect, useState } from 'react';
-import type { FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router';
 import { useToast } from '../../components/layout/toast/use-toast';
 import { ModalDenunciar } from '../19-denuncia/modal-denunciar';

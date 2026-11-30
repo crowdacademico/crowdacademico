@@ -1,8 +1,6 @@
 import { useEffect, useState } from 'react';
-import { TAMANHOS_PAGINA } from '../../../components/pagination/tamanhos-pagina.constants';
-import { TAMANHO_PAGINA_MAXIMO_API } from '../type/paginacao.type';
-import type { TamanhoPagina } from '../../../components/pagination/tamanhos-pagina.constants';
-import type { ResultadoPaginado } from '../type/paginacao.type';
+import { TAMANHOS_PAGINA, type TamanhoPagina } from '../../../components/pagination/tamanhos-pagina.constants';
+import { TAMANHO_PAGINA_MAXIMO_API, type ResultadoPaginado } from '../type/paginacao.type';
 
 // Lista paginada PELO SERVIDOR: pede só a página que aparece (?pagina=&tamanho=), para listas que podem ter milhares
 // de linhas (comentários e denúncias de uma campanha). Devolve os dados da página e as props prontas do

@@ -1,5 +1,4 @@
-import { useRef, useState } from 'react';
-import type { ChangeEvent } from 'react';
+import { useRef, useState, type ChangeEvent } from 'react';
 import { ErroHttp } from '../../services/constant/api/http.util';
 import { traduzirErro } from '../../services/constant/api/traduzir-erro.util';
 import { arquivoApi } from '../../services/26-arquivo/api/arquivo.api';

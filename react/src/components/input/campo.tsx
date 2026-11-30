@@ -1,6 +1,4 @@
-import { useId } from 'react';
-import type { ReactNode } from 'react';
-import { MarcaObrigatorio } from './marca-obrigatorio';
+import { useId, type ReactNode } from 'react';
 
 // Bloco de formulário que se repetia em toda tela: rótulo + campo + (mensagem de erro OU dica) + borda vermelha
 // + aria-invalid/aria-describedby ligando o campo à mensagem. O erro pode ser local (ex.: código com minúscula)
@@ -37,7 +35,8 @@ export function Campo({ rotulo, dica, erro, className, obrigatorio = false, chil
     <div className={className}>
       <label htmlFor={id} className="rotulo-campo">
         {rotulo}
-        {obrigatorio && <MarcaObrigatorio />}
+        {/* WCAG 3.3.2; a cor é o token de erro, igual nos dois temas. */}
+        {obrigatorio && <span className="texto-erro ml-0.5" aria-hidden="true">*</span>}
       </label>
       {children({
         atributos: {

@@ -1,5 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
-import type { FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { SecaoFicha } from '../../components/crud/ficha-consulta';
 import { CaixaAviso } from '../../components/crud/caixa-aviso';
 import { ModalFicha } from '../../components/crud/modal-ficha';

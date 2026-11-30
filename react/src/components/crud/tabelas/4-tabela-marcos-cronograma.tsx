@@ -1,5 +1,4 @@
-import { TabelaEditavel } from './tabela-editavel';
-import type { ColunaEditavel } from './tabela-editavel';
+import { TabelaEditavel, type ColunaEditavel } from './tabela-editavel';
 import { formatarData } from '../../../services/constant/util/formatacao.util';
 import type { MarcoCronogramaResponse } from '../../../services/14-marco-cronograma/type/marco-cronograma.type';
 import { dataLocal, inicioDoDia } from '../../../services/12-campanha/util/prazo-campanha.util';

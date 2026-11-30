@@ -1,9 +1,8 @@
 import { API_BASE_URL } from '../constants/api.constants';
 import { tratarResposta } from './http.util';
 import { paraQueryString } from './query-string.util';
-import { desembrulharPaginado } from '../type/paginacao.type';
+import { desembrulharPaginado, type ResultadoPaginado } from '../type/paginacao.type';
 import type { AuthFetch } from '../../3-auth/type/auth.type';
-import type { ResultadoPaginado } from '../type/paginacao.type';
 
 // As 6 chamadas de um catálogo simples do Nest (GET lista, GET lista pública, GET por id, POST, PATCH, DELETE),
 // iguais para todo catálogo: só mudam o caminho e os tipos. `listar`/`listarPublico` desembrulham a página

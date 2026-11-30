@@ -1,5 +1,4 @@
-import { useState } from 'react';
-import type { KeyboardEvent } from 'react';
+import { useState, type KeyboardEvent } from 'react';
 import { Campo } from './campo';
 import { Dica } from '../layout/tooltip';
 import { textoSeguro } from '../../services/constant/util/formatacao.util';

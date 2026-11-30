@@ -13,32 +13,17 @@ import type { TipoLinkResponse } from '../../services/9-tipo-link/type/tipo-link
 // padrão de listar-usuarios.tsx/listar-motivos-denuncia.tsx.
 export function ListarTiposLink({ auth }: PropsPagina) {
   const {
-    criando,
-    abrirCriando,
-    fecharCriando,
-    alterando,
-    consultando,
-    excluindo,
-    fecharAlterando,
-    fecharConsultando,
-    fecharExcluindo,
-    chaveRecarga,
-    recarregar,
-    acoesCompletas,
+    criando, abrirCriando, fecharCriando, alterando, consultando, excluindo, fecharAlterando, fecharConsultando,
+    fecharExcluindo, chaveRecarga, recarregar, acoesCompletas,
   } = useCrudModais<TipoLinkResponse>();
 
-  const listarTipos = useCallback(
-    () => tipoLinkApi.listar(auth.authFetch),
-    [auth.authFetch],
-  );
+  const listarTipos = useCallback(() => tipoLinkApi.listar(auth.authFetch), [auth.authFetch]);
 
   return (
     <div className="admin-content-painel">
       <GenericTable<TipoLinkResponse>
         titulo="Tipos de Link"
-        acaoTopo={
-          <BotaoCriar aoClicar={abrirCriando} />
-        }
+        acaoTopo={<BotaoCriar aoClicar={abrirCriando} />}
         // Ordem "id, nome, ...": padroniza com as outras tabelas (mesmo padrão de Áreas do Conhecimento).
         colunas={[
           { chave: 'idTipolink', rotulo: 'id', tipo: 'id' },

@@ -18,6 +18,10 @@ interface ModalExcluirItemProps {
   extra?: ReactNode;
   // Quando a exclusão pode ser desfeita (mantendo o registro), troca o "não pode ser desfeita".
   subtitulo?: string;
+  // Selos ao lado do título (o Termo mostra o tipo e se é a vigente).
+  badges?: ReactNode[];
+  // O Confirmar só destrava depois de uma condição (o Usuário pede o e-mail digitado, no `extra`).
+  bloqueado?: boolean;
   remover: () => Promise<void>;
   mensagemSucesso: string;
   detalheSucesso?: string;
@@ -25,7 +29,7 @@ interface ModalExcluirItemProps {
   aoExcluido: () => void;
 }
 
-// Excluir de item de catálogo (tipo de link, área, motivo): mostra o que será excluído, explica o que acontece e
+// Excluir de item de catálogo (tipo de link, área, motivo, versão do Termo) e de usuário: mostra o que será excluído, explica o que acontece e
 // confirma. Se o item estiver em uso, o 409 do backend (com a contagem de onde está em uso) aparece no topo.
 export function ModalExcluirItem({
   nome,
@@ -33,6 +37,8 @@ export function ModalExcluirItem({
   explicacao,
   extra,
   subtitulo = 'Esta ação não pode ser desfeita.',
+  badges,
+  bloqueado = false,
   remover,
   mensagemSucesso,
   detalheSucesso,
@@ -55,6 +61,7 @@ export function ModalExcluirItem({
     <ModalFicha
       titulo={`Excluir "${nome}"`}
       subtitulo={subtitulo}
+      badges={badges}
       aoFechar={aoFechar}
       rodape={
         <RodapeAcoes
@@ -63,6 +70,7 @@ export function ModalExcluirItem({
             rotulo: 'Confirmar exclusão',
             rotuloOcupado: 'Excluindo...',
             ocupado: excluindo,
+            desabilitado: bloqueado,
             aoClicar: () => void excluir(),
             perigo: true,
           }}

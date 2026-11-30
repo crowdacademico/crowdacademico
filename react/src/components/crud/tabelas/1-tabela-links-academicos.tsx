@@ -1,6 +1,5 @@
-import { TabelaEditavel } from './tabela-editavel';
+import { TabelaEditavel, type ColunaEditavel } from './tabela-editavel';
 import { TextoResumido } from '../texto-resumido';
-import type { ColunaEditavel } from './tabela-editavel';
 import type { TipoLinkResponse } from '../../../services/9-tipo-link/type/tipo-link.type';
 import type {
   LinkAcademicoRequestCreate,

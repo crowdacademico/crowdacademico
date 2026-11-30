@@ -1,5 +1,4 @@
-import { useEffect, useId, useState } from 'react';
-import type { ReactNode } from 'react';
+import { useEffect, useId, useState, type ReactNode } from 'react';
 import { SecaoFicha } from '../../components/crud/ficha-consulta';
 import { RodapeAcoes } from '../../components/crud/rodape-acoes';
 import { useFecharComAviso } from '../../components/crud/use-alteracao-nao-salva';
@@ -11,7 +10,9 @@ import { useErroToast } from '../../components/layout/toast/use-erro-toast';
 import { useToast } from '../../components/layout/toast/use-toast';
 import { campanhaApi } from '../../services/12-campanha/api/campanha.api';
 import { useRegrasCampanha } from '../../services/12-campanha/hook/use-regras-campanha';
-import { dataLocal, duracaoEmDias, fimDoDia, hojeISO, inicioDoDia, somarDias } from '../../services/12-campanha/util/prazo-campanha.util';
+import { duracaoEmDias, fimDoDia, hojeISO, inicioDoDia, somarDias } from '../../services/12-campanha/util/prazo-campanha.util';
+import { FORM_CAMPANHA_VAZIO, formDaCampanha, type FormCampanha } from '../../services/12-campanha/util/form-campanha.util';
+import { CampoModeloCampanha } from './campo-modelo-campanha';
 import { useAreasDaCampanha } from '../../services/8-area-conhecimento/hook/use-areas-da-campanha';
 import { formatarMoeda } from '../../services/constant/util/formatacao.util';
 import { useEnvio } from '../../services/constant/hook/use-envio';
@@ -23,9 +24,7 @@ import { AjudaEtapaCampanha } from './ajuda-etapa-campanha';
 import { EtapaRevisaoCampanha } from './etapa-revisao-campanha';
 import { SecaoRecompensasCampanha } from '../18-recompensa/secao-recompensas-campanha';
 import type { UseAuthReturn } from '../../services/3-auth/hook/use-auth';
-import type { CampanhaRequestCreate, CampanhaResponse, ModeloCampanha } from '../../services/12-campanha/type/campanha.type';
-import { EXPLICACAO_MODELO_CAMPANHA, ROTULO_MODELO_CAMPANHA } from '../../services/12-campanha/constants/status-campanha.constants';
-import { Tooltip } from '../../components/layout/tooltip';
+import type { CampanhaRequestCreate, CampanhaResponse } from '../../services/12-campanha/type/campanha.type';
 import { InputDinheiro } from '../../components/input/input-dinheiro';
 
 interface ModalCriarCampanhaProps {
@@ -50,34 +49,6 @@ interface ModalCriarCampanhaProps {
   aoMudar: () => void;
   aoFechar: () => void;
 }
-
-interface FormDadosCampanha {
-  titulo: string;
-  idAreaConhecimento: string;
-  modelo: ModeloCampanha;
-  metaFinanceira: string;
-  descricao: string;
-  dataInicio: string;
-  dataFim: string;
-  videoApresentacaoUrl: string;
-  idImagemCapa: number | null;
-  imagemCapaUrl: string | null;
-  capaNoBanner: boolean;
-}
-
-const FORM_VAZIO: FormDadosCampanha = {
-  titulo: '',
-  idAreaConhecimento: '',
-  modelo: 'all-or-nothing',
-  metaFinanceira: '',
-  descricao: '',
-  dataInicio: '',
-  dataFim: '',
-  videoApresentacaoUrl: '',
-  idImagemCapa: null,
-  imagemCapaUrl: null,
-  capaNoBanner: true,
-};
 
 type Etapa = 'dados' | 'orcamento' | 'cronograma' | 'revisao';
 
@@ -118,9 +89,9 @@ export function ModalCriarCampanha({
   const regras = useRegrasCampanha();
   const idPrazoDica = useId();
   const areas = useAreasDaCampanha(auth.authFetch);
-  const [form, setForm] = useState<FormDadosCampanha>(FORM_VAZIO);
+  const [form, setForm] = useState<FormCampanha>(FORM_CAMPANHA_VAZIO);
   // O que está gravado no banco (vazio antes de o rascunho existir): diz se a etapa Dados tem mudança não salva.
-  const [formSalvo, setFormSalvo] = useState<FormDadosCampanha>(FORM_VAZIO);
+  const [formSalvo, setFormSalvo] = useState<FormCampanha>(FORM_CAMPANHA_VAZIO);
   const [etapa, setEtapa] = useState<Etapa>('dados');
   const [idCampanha, setIdCampanha] = useState<number | null>(idRascunho ?? null);
   const [carregandoRascunho, setCarregandoRascunho] = useState(idRascunho !== undefined);
@@ -135,19 +106,7 @@ export function ModalCriarCampanha({
     campanhaApi
       .buscar(auth.authFetch, String(idRascunho))
       .then((campanha) => {
-        const salvo: FormDadosCampanha = {
-          titulo: campanha.titulo,
-          idAreaConhecimento: String(campanha.idAreaConhecimento),
-          modelo: campanha.modelo,
-          metaFinanceira: String(campanha.metaFinanceira),
-          descricao: campanha.descricao ?? '',
-          dataInicio: campanha.dataInicio ? dataLocal(campanha.dataInicio) : '',
-          dataFim: campanha.dataFim ? dataLocal(campanha.dataFim) : '',
-          videoApresentacaoUrl: campanha.videoApresentacaoUrl ?? '',
-          idImagemCapa: campanha.idImagemCapa,
-          imagemCapaUrl: campanha.imagemCapaUrl,
-          capaNoBanner: campanha.capaNoBanner,
-        };
+        const salvo = formDaCampanha(campanha);
         setForm(salvo);
         setFormSalvo(salvo);
       })
@@ -431,30 +390,7 @@ export function ModalCriarCampanha({
                   />
                 )}
               </Campo>
-              <Campo
-                rotulo={
-                  <>
-                    Modelo de financiamento <Tooltip texto={EXPLICACAO_MODELO_CAMPANHA} />
-                  </>
-                }
-                className="sm:col-span-2"
-                obrigatorio
-              >
-                {({ atributos }) => (
-                  <select
-                    {...atributos}
-                    value={form.modelo}
-                    onChange={(evento) => setForm({ ...form, modelo: evento.target.value as ModeloCampanha })}
-                    className="input-padrao"
-                  >
-                    {(Object.keys(ROTULO_MODELO_CAMPANHA) as ModeloCampanha[]).map((modelo) => (
-                      <option key={modelo} value={modelo}>
-                        {ROTULO_MODELO_CAMPANHA[modelo]}
-                      </option>
-                    ))}
-                  </select>
-                )}
-              </Campo>
+              <CampoModeloCampanha valor={form.modelo} aoMudar={(modelo) => setForm({ ...form, modelo })} />
               <Campo rotulo="Descrição (opcional)" className="sm:col-span-2" erro={erroDe('descricao')}>
                 {({ atributos, classeErro }) => (
                   <>

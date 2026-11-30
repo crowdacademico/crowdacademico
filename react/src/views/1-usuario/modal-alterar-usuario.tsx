@@ -1,15 +1,13 @@
-import { Fragment, useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { pedirConfirmacao } from '../../components/crud/confirmacao';
 import { MENSAGEM_MOTIVO_SUSPENSAO_CURTO, MENSAGEM_NOME_CURTO, MOTIVO_SUSPENSAO_MINIMO_CARACTERES, NOME_MINIMO_CARACTERES } from '../../services/constant/constants/minimos.constants';
-import type { CSSProperties, ReactNode } from 'react';
 import { FichaLadoALado, SecaoFicha } from '../../components/crud/ficha-consulta';
-import { FiltroPartes } from '../../components/crud/filtro-partes';
-import type { ParteTela } from '../../components/crud/filtro-partes';
+import { FiltroPartes, type ParteTela } from '../../components/crud/filtro-partes';
 import { CampoSomenteLeitura } from '../../components/crud/campo-somente-leitura';
 import { MensagemErro } from '../../components/crud/mensagem-erro';
 import type { EstadoSuspensao } from '../../components/crud/secao-suspensao';
+import { suspensaoVigente } from '../../services/constant/util/suspensao.util';
 import { ModalFicha } from '../../components/crud/modal-ficha';
-import { ResumoAlteracoes } from '../../components/crud/resumo-alteracoes';
 import { RodapeAcoes } from '../../components/crud/rodape-acoes';
 import { useFecharComAviso } from '../../components/crud/use-alteracao-nao-salva';
 import { Campo } from '../../components/input/campo';
@@ -262,8 +260,8 @@ export function ModalAlterarUsuario({ auth, idUsuario, aoFechar, aoAtualizado }:
     { chave: 'moderacao', rotulo: 'Moderação' },
   ];
 
-  const contaSuspensaAte = vigente(suspensaoConta);
-  const pesquisadorSuspensoAte = vigente(suspensaoPesquisador);
+  const contaSuspensaAte = suspensaoVigente(suspensaoConta);
+  const pesquisadorSuspensoAte = suspensaoVigente(suspensaoPesquisador);
   const etiquetas = usuario
     ? [
         contaSuspensaAte && (
@@ -285,9 +283,9 @@ export function ModalAlterarUsuario({ auth, idUsuario, aoFechar, aoAtualizado }:
             </span>
           )),
         ...(papeis ?? []).map((papel) => (
-          <span key={`papel-${papel.idPapel}`} className={'badge ' + (vigente(papel) ? 'badge-aviso' : 'badge-neutro')}>
+          <span key={`papel-${papel.idPapel}`} className={'badge ' + (suspensaoVigente(papel) ? 'badge-aviso' : 'badge-neutro')}>
             {papel.nomePapel}
-            {vigente(papel) && <i className="fa-solid fa-clock ml-1 icone-pequeno" aria-hidden="true"></i>}
+            {suspensaoVigente(papel) && <i className="fa-solid fa-clock ml-1 icone-pequeno" aria-hidden="true"></i>}
           </span>
         )),
       ].filter(Boolean)
@@ -304,22 +302,18 @@ export function ModalAlterarUsuario({ auth, idUsuario, aoFechar, aoAtualizado }:
       aoFechar={fechar}
       rodape={
         usuario && (
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <ResumoAlteracoes mudancas={mudancas} />
-            <div className="flex-1">
-              <RodapeAcoes
-                aoCancelar={fechar}
-                rotuloCancelar="Fechar"
-                acao={{
-                  rotulo: 'Salvar',
-                  rotuloOcupado: 'Salvando...',
-                  ocupado: salvando,
-                  desabilitado: !sujoConta && !sujoPerfil,
-                  aoClicar: () => void salvar(),
-                }}
-              />
-            </div>
-          </div>
+          <RodapeAcoes
+            mudancas={mudancas}
+            aoCancelar={fechar}
+            rotuloCancelar="Fechar"
+            acao={{
+              rotulo: 'Salvar',
+              rotuloOcupado: 'Salvando...',
+              ocupado: salvando,
+              desabilitado: !sujoConta && !sujoPerfil,
+              aoClicar: () => void salvar(),
+            }}
+          />
         )
       }
     >
@@ -608,13 +602,7 @@ export function ModalAlterarUsuario({ auth, idUsuario, aoFechar, aoAtualizado }:
   );
 }
 
-// Data até quando a suspensão vale, ou null se não há suspensão em vigor.
-function vigente(suspensao: { suspensoAte: string | null } | null): string | null {
-  return suspensao?.suspensoAte && new Date(suspensao.suspensoAte) > new Date() ? suspensao.suspensoAte : null;
-}
-
 type Parte = 'geral' | 'conta' | 'pesquisador' | 'moderacao';
-
 
 interface PapeisDoUsuarioProps {
   auth: Pick<UseAuthReturn, 'authFetch'>;
@@ -737,7 +725,7 @@ function PapeisDoUsuario({ auth, idUsuario, papeis, aoMudarPapeis, aoAtualizado,
         <div className="flex flex-wrap gap-2">
           {papeis.length === 0 && <EstadoVazio compacto icone="fa-user-tag" titulo="Nenhum papel atribuído ainda." texto="Escolha um papel no campo abaixo para atribuir." />}
           {papeis.map((papel) => {
-            const suspenso = papel.suspensoAte && new Date(papel.suspensoAte) > new Date();
+            const suspenso = suspensaoVigente(papel);
             return (
               <span key={papel.idPapel} className="inline-flex flex-col items-start gap-1">
                 <span className={'badge gap-2 ' + (suspenso ? 'badge-erro' : 'badge-neutro')}>

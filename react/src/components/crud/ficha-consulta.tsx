@@ -6,8 +6,7 @@
 // <SecaoFicha titulo="Dados da conta">
 //   <CampoFicha rotulo="..." valor={...} />
 // </SecaoFicha>
-import { Fragment } from 'react';
-import type { ReactNode } from 'react';
+import { Fragment, type ReactNode } from 'react';
 import { Tooltip } from '../layout/tooltip';
 
 // Título pequeno em maiúsculo separando cada bloco ("Dados da conta", "Acesso", "Papéis"...): grid de 2 colunas

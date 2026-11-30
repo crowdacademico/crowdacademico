@@ -47,9 +47,7 @@ export function ModalConsultarAreaConhecimento({ area, aoFechar }: ModalConsulta
         </span>,
       ]}
       aoFechar={aoFechar}
-      rodape={
-        <RodapeAcoes aoCancelar={aoFechar} rotuloCancelar="Fechar" />
-      }
+      rodape={<RodapeAcoes aoCancelar={aoFechar} rotuloCancelar="Fechar" />}
     >
       <SecaoFicha titulo="Dados">
         <CampoFicha rotulo="id" valor={area.idAreaConhecimento} />

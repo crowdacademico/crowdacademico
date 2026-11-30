@@ -40,19 +40,10 @@ const ORDEM_IMPACTO = ['alto', 'médio', 'baixo', IMPACTO_NAO_CLASSIFICADO];
 export function ListarPapeis({ auth }: PropsPagina) {
   const [ordemPapel, setOrdemPapel] = useState<string[]>([]);
   const {
-    alterando,
-    consultando,
-    fecharAlterando,
-    fecharConsultando,
-    chaveRecarga,
-    recarregar,
-    acoesCompletas,
+    alterando, consultando, fecharAlterando, fecharConsultando, chaveRecarga, recarregar, acoesCompletas,
   } = useCrudModais<PapelResponse>();
 
-  const listarPapeis = useCallback(
-    () => papelApi.listar(auth.authFetch),
-    [auth.authFetch],
-  );
+  const listarPapeis = useCallback(() => papelApi.listar(auth.authFetch), [auth.authFetch]);
   // Nome amigável + descrição: tradução 100% no frontend (ver permissao-nomes-amigaveis.constants.ts), o `nome` cru do
   // banco não muda em lugar nenhum, só ganha uma 2ª coluna "chave" para quem precisa do valor literal.
   //

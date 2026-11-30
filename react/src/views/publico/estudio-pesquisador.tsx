@@ -6,7 +6,7 @@ import { MetricasEstudio } from './metricas-estudio';
 import { LayoutAreaUsuario } from '../../components/layout/layout-area-usuario';
 import { AvisoSoPesquisador } from '../../components/crud/aviso-so-pesquisador';
 import { BotaoCriar } from '../../components/crud/botao-criar';
-import { GenericTable } from '../../components/crud/generic-table';
+import { GenericTable, type GenericTableProps } from '../../components/crud/generic-table';
 import { CampoFicha, SecaoFicha } from '../../components/crud/ficha-consulta';
 import { BadgeClicavel } from '../../components/crud/badge-clicavel';
 import { MensagemErro } from '../../components/crud/mensagem-erro';
@@ -31,10 +31,14 @@ import { useCrudModais } from '../../services/constant/hook/use-crud-modais';
 import { useEnvio } from '../../services/constant/hook/use-envio';
 import { useBuscar } from '../../services/constant/hook/use-buscar';
 import { useConfiguracoes } from '../../services/11-configuracoes/hook/use-configuracoes';
-import { formatarDataHora } from '../../services/constant/util/formatacao.util';
+import { formatarDataHora, formatarMoeda } from '../../services/constant/util/formatacao.util';
 import { comentarioApi } from '../../services/17-comentario/api/comentario.api';
 import type { ComentarioResponse } from '../../services/17-comentario/type/comentario.type';
-import { rotuloSituacaoAtualizacao } from '../../services/15-atualizacao-campanha/constants/atualizacao-campanha.constants';
+import {
+  motivoAtualizacaoNaoEditavel,
+  rotuloSituacaoAtualizacao,
+  textoMotivoModeracao,
+} from '../../services/15-atualizacao-campanha/constants/atualizacao-campanha.constants';
 import { atualizacaoCampanhaApi } from '../../services/15-atualizacao-campanha/api/atualizacao-campanha.api';
 import type { AtualizacaoCampanhaResponse } from '../../services/15-atualizacao-campanha/type/atualizacao-campanha.type';
 import { recompensaApi } from '../../services/18-recompensa/api/recompensa.api';
@@ -47,7 +51,6 @@ import type { PropsPagina } from '../../services/router/pagina.type';
 import type { CampanhaResponse } from '../../services/12-campanha/type/campanha.type';
 import { contaRecebimentoApi } from '../../services/24-conta-recebimento/api/conta-recebimento.api';
 import type { RepasseResponse } from '../../services/24-conta-recebimento/type/conta-recebimento.type';
-import { formatarMoeda } from '../../services/constant/util/formatacao.util';
 import { renderizarArrecadado, renderizarStatus, textoStatus } from '../12-campanha/colunas-campanha';
 import { ModalAlterarCampanha } from '../12-campanha/modal-alterar-campanha';
 import { ModalConsultarCampanha } from '../12-campanha/modal-consultar-campanha';
@@ -56,10 +59,6 @@ import { ModalExcluirCampanha } from '../12-campanha/modal-excluir-campanha';
 import { ModalRecompensa } from '../18-recompensa/modal-recompensa';
 import { ModalAtualizacao } from '../15-atualizacao-campanha/modal-atualizacao';
 import { ModalConsultarAtualizacao } from '../15-atualizacao-campanha/modal-consultar-atualizacao';
-import {
-  motivoAtualizacaoNaoEditavel,
-  textoMotivoModeracao,
-} from '../../services/15-atualizacao-campanha/constants/atualizacao-campanha.constants';
 import { ModalExcluirAtualizacao } from '../15-atualizacao-campanha/modal-excluir-atualizacao';
 
 type SecaoEstudio = 'campanhas' | 'recompensas' | 'atualizacoes' | 'comentarios' | 'contribuicoes';
@@ -290,33 +289,32 @@ function PainelCampanhas({
     aoMudarCampanhas();
   };
 
-  const colunaCampanha = { chave: 'titulo', rotulo: 'campanha', tipo: 'nome', umaLinha: true } as const;
-  const colunaSituacao = { chave: 'status', rotulo: 'situação', tipo: 'status', renderizar: renderizarStatus, textoExibido: textoStatus } as const;
-  const colunasDinheiro = [
-    { chave: 'valorBrutoArrecadado', rotulo: 'arrecadado', tipo: 'dinheiro', renderizar: renderizarArrecadado },
-    { chave: 'metaFinanceira', rotulo: 'meta', tipo: 'dinheiro', rotuloCentralizado: true },
-  ] as const;
+  // O que as duas tabelas (Ativas e Encerradas) têm igual.
+  const tabelaComum = {
+    nivelTitulo: 2,
+    colunas: [
+      { chave: 'titulo', rotulo: 'campanha', tipo: 'nome', umaLinha: true },
+      { chave: 'status', rotulo: 'situação', tipo: 'status', renderizar: renderizarStatus, textoExibido: textoStatus },
+      { chave: 'valorBrutoArrecadado', rotulo: 'arrecadado', tipo: 'dinheiro', renderizar: renderizarArrecadado },
+      { chave: 'metaFinanceira', rotulo: 'meta', tipo: 'dinheiro', rotuloCentralizado: true },
+    ],
+    chavePrimaria: 'idCampanha',
+    grupoAlinhamento: 'estudio-campanhas',
+    chaveRecarga,
+    acoes: acoesCompletas,
+    acaoIndisponivel: motivoAcaoCampanhaIndisponivel,
+    filtrosFacetados: [{ chave: 'status', rotulo: 'Situação', ordem: ORDEM_ROTULOS_STATUS_CAMPANHA }],
+  } satisfies Partial<GenericTableProps<CampanhaLinha>>;
 
   return (
     <>
       <GenericTable<CampanhaLinha>
+        {...tabelaComum}
         titulo="Campanhas ativas"
-        nivelTitulo={2}
         ajuda={`No ar e em captação. Rascunhos, campanhas em análise e rejeitadas aparecem aqui mais apagadas, porque ainda não estão no ar. Doadores, valor líquido, repasse e taxa retida: em Consultar.`}
         acaoTopo={podeCriar && <BotaoCriar rotulo="Nova campanha" aoClicar={abrirCriando} />}
-        colunas={[
-          colunaCampanha,
-          colunaSituacao,
-          ...colunasDinheiro,
-        ]}
-        chavePrimaria="idCampanha"
         listar={listarAtivas}
-        grupoAlinhamento="estudio-campanhas"
-        chaveRecarga={chaveRecarga}
-        acoes={acoesCompletas}
-        acaoIndisponivel={motivoAcaoCampanhaIndisponivel}
         linhaApagada={(linha) => linha.statusOriginal !== 'ativo'}
-        filtrosFacetados={[{ chave: 'status', rotulo: 'Situação', ordem: ORDEM_ROTULOS_STATUS_CAMPANHA }]}
         vazio={{
           icone: 'fa-flask',
           titulo: 'Nenhuma campanha ativa.',
@@ -327,21 +325,10 @@ function PainelCampanhas({
       />
       <div className="mt-10">
         <GenericTable<CampanhaLinha>
+          {...tabelaComum}
           titulo="Campanhas encerradas"
-          nivelTitulo={2}
           ajuda={`Campanhas que já terminaram: com sucesso, sem atingir a meta, encerradas antes do prazo ou pela moderação. Doadores, valor líquido, repasse e taxa retida: em Consultar.`}
-          colunas={[
-            colunaCampanha,
-            colunaSituacao,
-            ...colunasDinheiro,
-          ]}
-          chavePrimaria="idCampanha"
           listar={listarEncerradas}
-          grupoAlinhamento="estudio-campanhas"
-          chaveRecarga={chaveRecarga}
-          acoes={acoesCompletas}
-          acaoIndisponivel={motivoAcaoCampanhaIndisponivel}
-          filtrosFacetados={[{ chave: 'status', rotulo: 'Situação', ordem: ORDEM_ROTULOS_STATUS_CAMPANHA }]}
           vazio={{ icone: 'fa-flag-checkered', titulo: 'Nenhuma campanha encerrada ainda.' }}
         />
       </div>
@@ -728,16 +715,7 @@ function PainelComentarios({ auth, campanhas }: { auth: PropsPagina['auth']; cam
           </div>
           {/* O texto aparece como no Alterar (22-11-2026): o cartão do bloco Endosso, apagado quando não está endossado. */}
           <div className="mt-5">
-            <p className="rotulo mb-2">{consultando.endossado ? 'Prévia na página da campanha' : 'Comentário (não aparece na página da campanha)'}</p>
-            <div className={consultando.endossado ? undefined : 'opacity-60'}>
-              <CartaoEndosso
-                nome={consultando.nomePesquisador}
-                foto={consultando.fotoPesquisador}
-                idPesquisador={consultando.idPesquisador}
-                conteudo={consultando.conteudo}
-                previa
-              />
-            </div>
+            <PreviaEndosso comentario={consultando} endossado={consultando.endossado} />
           </div>
         </ModalFicha>
       )}
@@ -823,20 +801,27 @@ function ModalEndossoComentario({
             </span>
           </span>
         </label>
-        <div>
-          <p className="rotulo mb-2">{endossado ? 'Prévia na página da campanha' : 'Comentário (não aparece na página da campanha)'}</p>
-          <div className={endossado ? undefined : 'opacity-60'}>
-            <CartaoEndosso
-              nome={comentario.nomePesquisador}
-              foto={comentario.fotoPesquisador}
-              idPesquisador={comentario.idPesquisador}
-              conteudo={comentario.conteudo}
-              previa
-            />
-          </div>
-        </div>
+        <PreviaEndosso comentario={comentario} endossado={endossado} />
       </div>
     </ModalFicha>
+  );
+}
+
+// O cartão do comentário como aparece no bloco Endosso da campanha; apagado quando não está (ou não vai ficar) endossado.
+function PreviaEndosso({ comentario, endossado }: { comentario: ComentarioLinha; endossado: boolean }) {
+  return (
+    <div>
+      <p className="rotulo mb-2">{endossado ? 'Prévia na página da campanha' : 'Comentário (não aparece na página da campanha)'}</p>
+      <div className={endossado ? undefined : 'opacity-60'}>
+        <CartaoEndosso
+          nome={comentario.nomePesquisador}
+          foto={comentario.fotoPesquisador}
+          idPesquisador={comentario.idPesquisador}
+          conteudo={comentario.conteudo}
+          previa
+        />
+      </div>
+    </div>
   );
 }
 

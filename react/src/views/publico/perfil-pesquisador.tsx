@@ -17,9 +17,10 @@ import type { PropsPagina } from '../../services/router/pagina.type';
 import { ModalDenunciar } from '../19-denuncia/modal-denunciar';
 import { CartaoCampanha } from './componentes-campanhas';
 import { ListaAtualizacoes } from './lista-atualizacoes';
-import { formatarData, ordenarAtualizacoes } from './util-campanhas';
+import { formatarDataPublica, ordenarAtualizacoes } from './util-campanhas';
 import { LinkAcademicoExterno } from './links-academicos';
 import { useLinksAcademicos } from './use-links-academicos';
+import { useFecharAoClicarFora } from '../../services/constant/hook/use-fechar-ao-clicar-fora';
 
 interface DadosPagina {
   idUsuario: string;
@@ -132,21 +133,7 @@ export function PerfilPesquisador({ auth }: PropsPagina) {
   }, [auth.authFetch, auth.autenticado, auth.carregando, chaveSeguimento, id, idValido]);
 
   // Fecha o menu ao clicar fora ou apertar Esc.
-  useEffect(() => {
-    if (!menuAberto) return;
-    const fecharFora = (evento: MouseEvent) => {
-      if (menuRef.current && !menuRef.current.contains(evento.target as Node)) setMenuAberto(false);
-    };
-    const fecharEsc = (evento: KeyboardEvent) => {
-      if (evento.key === 'Escape') setMenuAberto(false);
-    };
-    document.addEventListener('mousedown', fecharFora);
-    document.addEventListener('keydown', fecharEsc);
-    return () => {
-      document.removeEventListener('mousedown', fecharFora);
-      document.removeEventListener('keydown', fecharEsc);
-    };
-  }, [menuAberto]);
+  useFecharAoClicarFora(menuRef, menuAberto, () => setMenuAberto(false), true);
 
   async function alternarSeguir(): Promise<void> {
     // Enquanto a sessão é restaurada, ainda não dá para saber se a pessoa entrou (mesmo cuidado de use-seguir-campanhas).
@@ -330,7 +317,7 @@ export function PerfilPesquisador({ auth }: PropsPagina) {
                 {perfil?.ativadoEm && (
                   <p className="paragrafo texto-fraco">
                     <i className="fa-solid fa-calendar-check mr-2" aria-hidden="true" />
-                    Pesquisador na plataforma desde {formatarData(perfil.ativadoEm)}
+                    Pesquisador na plataforma desde {formatarDataPublica(perfil.ativadoEm)}
                   </p>
                 )}
                 {links && links.length > 0 && (

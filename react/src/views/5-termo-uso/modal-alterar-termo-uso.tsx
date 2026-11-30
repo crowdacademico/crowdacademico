@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { MensagemErro } from '../../components/crud/mensagem-erro';
 import { ModalFicha } from '../../components/crud/modal-ficha';
-import { ResumoAlteracoes } from '../../components/crud/resumo-alteracoes';
 import { RodapeAcoes } from '../../components/crud/rodape-acoes';
 import { CaixaTextoLongo } from '../../components/crud/caixa-texto-longo';
 import { useFecharComAviso } from '../../components/crud/use-alteracao-nao-salva';
@@ -103,38 +102,34 @@ export function ModalAlterarTermoUso({
       badges={selecionada && etiquetasTermoUso(selecionada)}
       aoFechar={fechar}
       rodape={
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <ResumoAlteracoes mudancas={sujo ? ['texto'] : []} />
-          <div className="flex-1">
-            <RodapeAcoes
-              aoCancelar={fechar}
-              acao={[
-                ...(somenteLeitura
-                  ? []
-                  : [
-                      {
-                        rotulo: 'Salvar',
-                        rotuloOcupado: 'Salvando...',
-                        ocupado: enviando,
-                        desabilitado: ativando || carregando || !termo || !sujo || !conteudo.trim(),
-                        aoClicar: () => void aoSalvarTexto(),
-                      },
-                    ]),
-                ...(termo && !termo.ativo
-                  ? [
-                      {
-                        rotulo: 'Tornar vigente',
-                        rotuloOcupado: 'Ativando...',
-                        ocupado: ativando,
-                        desabilitado: enviando,
-                        aoClicar: () => void aoTornarVigente(),
-                      },
-                    ]
-                  : []),
-              ]}
-            />
-          </div>
-        </div>
+        <RodapeAcoes
+          mudancas={sujo ? ['texto'] : []}
+          aoCancelar={fechar}
+          acao={[
+            ...(somenteLeitura
+              ? []
+              : [
+                  {
+                    rotulo: 'Salvar',
+                    rotuloOcupado: 'Salvando...',
+                    ocupado: enviando,
+                    desabilitado: ativando || carregando || !termo || !sujo || !conteudo.trim(),
+                    aoClicar: () => void aoSalvarTexto(),
+                  },
+                ]),
+            ...(termo && !termo.ativo
+              ? [
+                  {
+                    rotulo: 'Tornar vigente',
+                    rotuloOcupado: 'Ativando...',
+                    ocupado: ativando,
+                    desabilitado: enviando,
+                    aoClicar: () => void aoTornarVigente(),
+                  },
+                ]
+              : []),
+          ]}
+        />
       }
     >
       {/* Seletor à esquerda e, na mesma linha e centrada nele, a data de criação da versão. */}

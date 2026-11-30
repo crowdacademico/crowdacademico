@@ -1,5 +1,4 @@
-import { useEffect, useRef } from 'react';
-import type { ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { criarAjusteTextoAcoes } from '../colunas/texto-acoes';
 
 // Caixa que rola a tabela de lado em tela estreita. Com nome e foco de teclado: uma tabela só de leitura (sem

@@ -9,8 +9,7 @@
 // Compõe NavegacaoPagina: o "Página X de Y / Anterior / Próxima" é o mesmo miolo que log-auditoria-painel.tsx
 // precisa (esse sem seletor de tamanho); o <select> de tamanho abaixo entra como `children`.
 import { NavegacaoPagina } from './navegacao-pagina';
-import { TAMANHOS_PAGINA } from './tamanhos-pagina.constants';
-import type { TamanhoPagina } from './tamanhos-pagina.constants';
+import { TAMANHOS_PAGINA, type TamanhoPagina } from './tamanhos-pagina.constants';
 
 interface RodapePaginacaoProps {
   total: number;

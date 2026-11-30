@@ -2,8 +2,7 @@ import { useEffect, useState } from 'react';
 import { BadgeStatusCampanha } from '../../components/crud/badge-status-campanha';
 import { ROTULO_MODELO_CAMPANHA, STATUS_PUBLICADA } from '../../services/12-campanha/constants/status-campanha.constants';
 import { CampoFicha, FichaLadoALado, SecaoFicha } from '../../components/crud/ficha-consulta';
-import { FiltroPartes } from '../../components/crud/filtro-partes';
-import type { ParteTela } from '../../components/crud/filtro-partes';
+import { FiltroPartes, type ParteTela } from '../../components/crud/filtro-partes';
 import { ModalFicha } from '../../components/crud/modal-ficha';
 import { RodapeAcoes } from '../../components/crud/rodape-acoes';
 import { campanhaApi } from '../../services/12-campanha/api/campanha.api';
@@ -83,9 +82,7 @@ export function ModalConsultarCampanha({ auth, idCampanha, comoDono = false, rep
       <ModalFicha
         titulo={`#${idCampanha}`}
         aoFechar={aoFechar}
-        rodape={
-          <RodapeAcoes aoCancelar={aoFechar} rotuloCancelar="Fechar" />
-        }
+        rodape={<RodapeAcoes aoCancelar={aoFechar} rotuloCancelar="Fechar" />}
       >
         <MensagemErro texto={erro} />
       </ModalFicha>
@@ -108,9 +105,7 @@ export function ModalConsultarCampanha({ auth, idCampanha, comoDono = false, rep
           : undefined
       }
       aoFechar={aoFechar}
-      rodape={
-        <RodapeAcoes aoCancelar={aoFechar} rotuloCancelar="Fechar" />
-      }
+      rodape={<RodapeAcoes aoCancelar={aoFechar} rotuloCancelar="Fechar" />}
     >
       {campanha && (
         <FiltroPartes

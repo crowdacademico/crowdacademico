@@ -16,7 +16,7 @@ import { contribuicaoPublicaApi } from '../../services/22-contribuicao/api/contr
 import type { MeioApoioPublico } from '../../services/22-contribuicao/type/contribuicao-publica.type';
 import type { UseAuthReturn } from '../../services/3-auth/hook/use-auth';
 import { ErroHttp } from '../../services/constant/api/http.util';
-import { formatarMoeda } from '../../services/constant/util/formatacao.util';
+import { formatarDataHora, formatarMoeda } from '../../services/constant/util/formatacao.util';
 import { guardarApoio, lerApoio, useSituacaoApoio, type ApoioEmAndamento } from './apoio-em-andamento';
 import { BotaoSimularPagamento } from './botao-simular-pagamento';
 import { PainelPix } from './painel-pix';
@@ -375,7 +375,7 @@ export function ModalApoiar({ auth, campanha, recompensa, valorInicial, aoFechar
           <CaixaAviso titulo="Você tem um Pix aguardando pagamento" tom="info" icone="fa-qrcode">
             <p>
               Pix de {formatarMoeda(pixPendente.valorCobrado)} gerado em{' '}
-              {new Date(pixPendente.criadoEm).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}.{' '}
+              {formatarDataHora(pixPendente.criadoEm, true)}.{' '}
               <button type="button" onClick={() => setApoioPix(pixPendente)} className="link-texto link-texto--cor-herdada">
                 Ver o QR e pagar
               </button>
@@ -572,7 +572,7 @@ export function ModalApoiar({ auth, campanha, recompensa, valorInicial, aoFechar
         <ModalTermo
           titulo="Termo de Uso"
           versao={termo?.versao}
-          conteudo={termo === undefined ? null : (termo?.conteudo ?? null)}
+          conteudo={termo?.conteudo ?? null}
           carregando={termo === undefined}
           aoFechar={() => setTermoAberto(false)}
           rodape={

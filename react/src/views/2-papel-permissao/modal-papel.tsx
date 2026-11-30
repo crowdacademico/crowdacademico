@@ -41,9 +41,7 @@ export function ModalConsultarPapel({ auth, papel, aoFechar }: ModalConsultarPap
       <ModalFicha
         titulo={papel.nome}
         aoFechar={aoFechar}
-        rodape={
-          <RodapeAcoes aoCancelar={aoFechar} rotuloCancelar="Fechar" />
-        }
+        rodape={<RodapeAcoes aoCancelar={aoFechar} rotuloCancelar="Fechar" />}
       >
         <SecaoFicha titulo="Dados">
           <CampoFicha rotulo="id" valor={papel.idPapel} />

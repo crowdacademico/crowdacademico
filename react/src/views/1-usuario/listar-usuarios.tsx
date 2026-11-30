@@ -33,18 +33,8 @@ interface UsuarioLinha extends UsuarioResponse {
 // generic-table.tsx).
 export function ListarUsuarios({ auth }: PropsPagina) {
   const {
-    criando,
-    abrirCriando,
-    fecharCriando,
-    alterando,
-    consultando,
-    excluindo,
-    fecharAlterando,
-    fecharConsultando,
-    fecharExcluindo,
-    chaveRecarga,
-    recarregar,
-    acoesCompletas,
+    criando, abrirCriando, fecharCriando, alterando, consultando, excluindo, fecharAlterando, fecharConsultando,
+    fecharExcluindo, chaveRecarga, recarregar, acoesCompletas,
   } = useCrudModais<UsuarioLinha>();
   const [ordemPapel, setOrdemPapel] = useState<string[]>([PAPEL_SEM_EXTRA]);
 
@@ -81,9 +71,7 @@ export function ListarUsuarios({ auth }: PropsPagina) {
     <div className="admin-content-painel">
       <GenericTable<UsuarioLinha>
         titulo="Usuários"
-        acaoTopo={
-          <BotaoCriar aoClicar={abrirCriando} />
-        }
+        acaoTopo={<BotaoCriar aoClicar={abrirCriando} />}
         colunas={[
           { chave: 'idUsuario', rotulo: 'id', tipo: 'id' },
           { chave: 'nome', rotulo: 'nome', tipo: 'nome' },

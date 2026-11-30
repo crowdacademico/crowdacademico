@@ -28,32 +28,17 @@ import type { TermoUsoResponse } from '../../services/5-termo-uso/type/termo-uso
 export function ListarTermosUso({ auth }: PropsPagina) {
   // Nomes padronizados via `useCrudModais`, o mesmo hook das outras telas de listagem.
   const {
-    criando,
-    abrirCriando,
-    fecharCriando,
-    alterando,
-    consultando,
-    excluindo,
-    fecharAlterando,
-    fecharConsultando,
-    fecharExcluindo,
-    chaveRecarga,
-    recarregar,
-    acoesCompletas,
+    criando, abrirCriando, fecharCriando, alterando, consultando, excluindo, fecharAlterando, fecharConsultando,
+    fecharExcluindo, chaveRecarga, recarregar, acoesCompletas,
   } = useCrudModais<TermoUsoResponse>();
 
-  const listarTermos = useCallback(
-    () => termoUsoApi.listar(auth.authFetch),
-    [auth.authFetch],
-  );
+  const listarTermos = useCallback(() => termoUsoApi.listar(auth.authFetch), [auth.authFetch]);
 
   return (
     <div className="admin-content-painel">
       <GenericTable<TermoUsoResponse>
         titulo="Termo de Uso"
-        acaoTopo={
-          <BotaoCriar aoClicar={abrirCriando} />
-        }
+        acaoTopo={<BotaoCriar aoClicar={abrirCriando} />}
         colunas={[
           { chave: 'idTermo', rotulo: 'id', tipo: 'id' },
           { chave: 'versao', rotulo: 'versão', tipo: 'nome' },

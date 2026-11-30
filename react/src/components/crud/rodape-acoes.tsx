@@ -8,6 +8,8 @@
 //
 // `formulario`: o botão de ação vira `type="submit"` e submete o `<form>` com esse id, mesmo que o form viva
 // fora do rodapé (o rodapé do ModalFicha fica fora do `<form>`). Sem ele, é um botão comum que chama `aoClicar`.
+import { ResumoAlteracoes } from './resumo-alteracoes';
+
 export interface AcaoRodape {
   rotulo: string;
   rotuloOcupado?: string;
@@ -37,6 +39,8 @@ interface RodapeAcoesProps {
   // Largura máxima do conjunto, alinhado à direita. Sem ela, sai pelo número de botões: 'sm' para dois, 'xl' para
   // três. 'md' para rótulo de ação longo; 'cheia' ocupa o espaço todo (rodapé de página).
   largura?: 'sm' | 'md' | 'xl' | 'cheia';
+  // Modais de Alterar: a frase do que mudou e ainda não foi salvo, à esquerda dos botões (ResumoAlteracoes).
+  mudancas?: string[];
 }
 
 const CLASSE_LARGURA = {
@@ -52,7 +56,18 @@ export function RodapeAcoes({
   cancelarDesabilitado = false,
   acao,
   largura: larguraPedida,
+  mudancas,
 }: RodapeAcoesProps) {
+  if (mudancas) {
+    return (
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <ResumoAlteracoes mudancas={mudancas} />
+        <div className="flex-1">
+          <RodapeAcoes aoCancelar={aoCancelar} rotuloCancelar={rotuloCancelar} cancelarDesabilitado={cancelarDesabilitado} acao={acao} largura={larguraPedida} />
+        </div>
+      </div>
+    );
+  }
   const acoes = Array.isArray(acao) ? acao : acao ? [acao] : [];
   const largura = larguraPedida ?? (acoes.length >= 2 ? 'xl' : 'sm');
   // Botão sozinho: mesma largura de um botão de dupla (metade direita da mesma caixa). Esticado ele ocupava o

@@ -1,5 +1,4 @@
-import { Component } from 'react';
-import type { ErrorInfo, ReactNode } from 'react';
+import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { useLocation } from 'react-router';
 
 // Limite de erro (o "ErrorBoundary" do React): um erro de renderização dentro de `children` mostra um aviso no

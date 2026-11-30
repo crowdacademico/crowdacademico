@@ -1,9 +1,7 @@
-import { useRef, useState } from 'react';
+import { useRef, useState, type ChangeEvent } from 'react';
 import { pedirConfirmacao } from '../crud/confirmacao';
-import type { ChangeEvent } from 'react';
-import { AvatarUsuario } from '../layout/avatar-usuario';
+import { AvatarUsuario, type TamanhoAvatar } from '../layout/avatar-usuario';
 import { Dica } from '../layout/tooltip';
-import type { TamanhoAvatar } from '../layout/avatar-usuario';
 import { ErroHttp } from '../../services/constant/api/http.util';
 import { traduzirErro } from '../../services/constant/api/traduzir-erro.util';
 import { arquivoApi } from '../../services/26-arquivo/api/arquivo.api';

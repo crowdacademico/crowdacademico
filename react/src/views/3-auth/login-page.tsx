@@ -1,6 +1,5 @@
-import { useId, useState } from 'react';
+import { useId, useState, type FormEvent } from 'react';
 import { MensagemErro } from '../../components/crud/mensagem-erro';
-import type { FormEvent } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router';
 import { BotaoGoogle } from '../../components/auth/botao-google';
 import { LOGIN_GOOGLE_DISPONIVEL } from '../../services/3-auth/util/google-identity.util';

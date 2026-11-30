@@ -7,7 +7,6 @@
    do Tailwind sempre ganha. */
 
 @import url('./1-cores.css');
-@import url('./1b-tokens-prototipo.css');
 @import url('./2-tipografia.css');
 @import url('./3-base.css');
 @import url('./4-componentes.css');

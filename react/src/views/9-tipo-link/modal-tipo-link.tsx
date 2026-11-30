@@ -55,9 +55,7 @@ export function ModalConsultarTipoLink({ tipo, aoFechar }: ModalConsultarTipoLin
         )),
       ]}
       aoFechar={aoFechar}
-      rodape={
-        <RodapeAcoes aoCancelar={aoFechar} rotuloCancelar="Fechar" />
-      }
+      rodape={<RodapeAcoes aoCancelar={aoFechar} rotuloCancelar="Fechar" />}
     >
       <SecaoFicha titulo="Dados">
         <CampoFicha rotulo="id" valor={tipo.idTipolink} />

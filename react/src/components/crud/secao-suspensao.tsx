@@ -8,6 +8,7 @@ import { useEnvio } from '../../services/constant/hook/use-envio';
 import { useErrosFormulario } from '../../services/constant/hook/use-erros-formulario';
 import { formatarDataHora, instanteDaquiADias } from '../../services/constant/util/formatacao.util';
 import { MensagemErro } from './mensagem-erro';
+import { suspensaoVigente } from '../../services/constant/util/suspensao.util';
 
 export interface EstadoSuspensao {
   suspensoAte: string | null;
@@ -78,8 +79,7 @@ export function SecaoSuspensao({
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(carregar, []);
 
-  const suspensoAte = suspensao?.suspensoAte ?? null;
-  const suspensoAgora = suspensoAte !== null && new Date(suspensoAte) > new Date();
+  const suspensoAte = suspensaoVigente(suspensao);
 
   const aoSuspender = async () => {
     if (!tentarEnviar()) {
@@ -109,7 +109,7 @@ export function SecaoSuspensao({
       <div className="sm:col-span-2 space-y-3">
         <MensagemErro texto={erro} className="legenda enfase texto-erro" />
 
-        {suspensoAgora ? (
+        {suspensoAte ? (
           <div className="rounded-lg border borda-forte fundo-erro p-4">
             <p className="paragrafo enfase texto-erro">
               {rotuloSuspenso} {formatarDataHora(suspensoAte)}

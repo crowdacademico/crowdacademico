@@ -1,8 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { TabelaItensOrcamento } from '../../components/crud/tabelas/3-tabela-itens-orcamento';
-import type { DadosItemOrcamento } from '../../components/crud/tabelas/3-tabela-itens-orcamento';
-import { TabelaMarcosCronograma } from '../../components/crud/tabelas/4-tabela-marcos-cronograma';
-import type { DadosMarco } from '../../components/crud/tabelas/4-tabela-marcos-cronograma';
+import { TabelaItensOrcamento, type DadosItemOrcamento } from '../../components/crud/tabelas/3-tabela-itens-orcamento';
+import { TabelaMarcosCronograma, type DadosMarco } from '../../components/crud/tabelas/4-tabela-marcos-cronograma';
 import { useErroToast } from '../../components/layout/toast/use-erro-toast';
 import { orcamentoCampanhaApi } from '../../services/13-orcamento-campanha/api/orcamento-campanha.api';
 import { marcoCronogramaApi } from '../../services/14-marco-cronograma/api/marco-cronograma.api';

@@ -1,7 +1,5 @@
-import { useCallback, useMemo, useState } from 'react';
-import type { ReactNode } from 'react';
-import { CampoTestesContext } from './campo-testes-context';
-import type { EntradaRegistroChamada, RegistroChamada } from './campo-testes-context';
+import { useCallback, useMemo, useState, type ReactNode } from 'react';
+import { CampoTestesContext, type EntradaRegistroChamada, type RegistroChamada } from './campo-testes-context';
 
 const LIMITE_REGISTRO_CHAMADAS = 200;
 

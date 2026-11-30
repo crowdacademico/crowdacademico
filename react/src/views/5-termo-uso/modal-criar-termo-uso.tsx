@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { pedirConfirmacao } from '../../components/crud/confirmacao';
 import { CaixaTextoLongo } from '../../components/crud/caixa-texto-longo';
 import { ModalFicha } from '../../components/crud/modal-ficha';
-import { ResumoAlteracoes } from '../../components/crud/resumo-alteracoes';
 import { RodapeAcoes } from '../../components/crud/rodape-acoes';
 import { useFecharComAviso } from '../../components/crud/use-alteracao-nao-salva';
 import { useErroToast } from '../../components/layout/toast/use-erro-toast';
@@ -92,20 +91,16 @@ export function ModalCriarTermoUso({ auth, tipoInicial = 'cadastro', aoFechar, a
       variasTelas
       aoFechar={fechar}
       rodape={
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <ResumoAlteracoes mudancas={mudancas} />
-          <div className="flex-1">
-            <RodapeAcoes
-              aoCancelar={fechar}
-              acao={{
-                rotulo: 'Publicar versão',
-                rotuloOcupado: 'Publicando...',
-                ocupado: enviando,
-                aoClicar: () => void aoCriar(),
-              }}
-            />
-          </div>
-        </div>
+        <RodapeAcoes
+          mudancas={mudancas}
+          aoCancelar={fechar}
+          acao={{
+            rotulo: 'Publicar versão',
+            rotuloOcupado: 'Publicando...',
+            ocupado: enviando,
+            aoClicar: () => void aoCriar(),
+          }}
+        />
       }
       erro={erro}
     >

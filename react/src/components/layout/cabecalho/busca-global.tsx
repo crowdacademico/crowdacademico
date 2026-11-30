@@ -1,5 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { useNavigate } from 'react-router';
 import { podeVerRota, ROTAS_ADMIN } from '../../../services/router/rotas.constants';
 import { usuarioApi } from '../../../services/1-usuario/api/usuario.api';

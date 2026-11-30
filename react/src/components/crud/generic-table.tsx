@@ -1,10 +1,9 @@
-import { useLayoutEffect, useMemo, useRef } from 'react';
+import { useLayoutEffect, useMemo, useRef, type ReactNode } from 'react';
 import { MensagemErro } from './mensagem-erro';
 import { TextoResumido } from './texto-resumido';
 import { LinhasVazias } from './linhas-vazias';
 import { quantasLinhasVazias, useLinhasVazias } from './use-linhas-vazias';
 import { EstadoVazio, type ConteudoEstadoVazio } from './estado-vazio';
-import type { ReactNode } from 'react';
 import { useSearchParams } from 'react-router';
 import { TIPOS_COLUNA, type NomeTipoColuna } from './colunas/tipos-coluna';
 import { DISTRIBUICAO_COLUNAS } from './colunas/distribuicao';
@@ -17,6 +16,7 @@ import { paginarClientSide } from '../../services/constant/util/paginacao.util';
 import { RodapePaginacao } from '../pagination/rodape-paginacao';
 import { TAMANHOS_PAGINA } from '../pagination/tamanhos-pagina.constants';
 import { normalizarBusca } from '../../services/constant/util/busca.util';
+import { textoSeguro } from '../../services/constant/util/formatacao.util';
 import { useBuscar } from '../../services/constant/hook/use-buscar';
 
 // `object`, não `Record<string, unknown>`: toda linha real é uma interface nomeada espelhando um DTO do Nest
@@ -96,9 +96,6 @@ const VAZIO_FILTRO: ConteudoEstadoVazio = {
   texto: 'Tente outro termo ou limpe os filtros.',
 };
 
-// Piso de largura de nome/texto pelo conteúdo: o maior valor da lista inteira em `ch` (+2 de respiro), limitado
-// por `--coluna-piso-maximo` (5-crud.css), que diminui em tela estreita para a coluna poder quebrar a linha.
-// O texto que a coluna mostra numa linha: o `textoExibido` quando a coluna desenha outra coisa, senão o valor formatado.
 // O elemento que desenha o texto de uma célula (o rótulo dentro da pílula ou do botão), para medir na fonte dele.
 function elementoDoTexto(celula: Element): Element {
   const caminhante = document.createTreeWalker(celula, NodeFilter.SHOW_TEXT, {
@@ -107,16 +104,22 @@ function elementoDoTexto(celula: Element): Element {
   return caminhante.nextNode()?.parentElement ?? celula;
 }
 
+// O texto que a coluna mostra numa linha: o `textoExibido` quando a coluna desenha outra coisa, senão o valor formatado.
 function textoDaColuna<T extends Linha>(coluna: Coluna<T>, linha: T): string {
   return coluna.textoExibido ? coluna.textoExibido(linha) : TIPOS_COLUNA[coluna.tipo].texto(linha[coluna.chave]);
 }
 
+// Em letras: o maior entre o título da coluna e o texto de cada linha (o piso das colunas nome e texto, em `pisos`).
 function maiorTexto<T extends Linha>(coluna: Coluna<T>, linhas: T[]): number {
-  let maior = coluna.rotulo.length;
-  linhas.forEach((linha) => {
-    maior = Math.max(maior, textoDaColuna(coluna, linha).length);
-  });
-  return maior;
+  return linhas.reduce((maior, linha) => Math.max(maior, textoDaColuna(coluna, linha).length), coluna.rotulo.length);
+}
+
+// Os valores de uma célula de faceta: vários separados por ", " (a coluna "papel" de ListarUsuarios) ou um só.
+function valoresDaCelula(valor: unknown): string[] {
+  return textoSeguro(valor)
+    .split(',')
+    .map((parte) => parte.trim())
+    .filter(Boolean);
 }
 
 // Tabela genérica de LISTAGEM (leitura, filtro, ordenação, paginação) usada pelo painel admin: cada módulo novo
@@ -219,14 +222,13 @@ export function GenericTable<T extends Linha>({
   );
   // Seleção de cada faceta, independente: { [chave]: string[] }. Faceta
   // sem entrada aqui (ou array vazio) = "Todos" pra ela.
-  const selecoesPorFaceta = useMemo(() => {
-    const resultado: Record<string, string[]> = {};
-    (filtrosFacetados ?? []).forEach((faceta) => {
-      const valor = searchParams.get(faceta.chave);
-      resultado[faceta.chave] = valor ? valor.split(',').filter(Boolean) : [];
-    });
-    return resultado;
-  }, [searchParams, filtrosFacetados]);
+  const selecoesPorFaceta = useMemo(
+    (): Record<string, string[]> =>
+      Object.fromEntries(
+        (filtrosFacetados ?? []).map((faceta) => [faceta.chave, (searchParams.get(faceta.chave) ?? '').split(',').filter(Boolean)]),
+      ),
+    [searchParams, filtrosFacetados],
+  );
 
   // Opções de CADA dropdown de faceta - derivadas dos dados que já
   // chegaram (não da lista FILTRADA, senão as opções desapareceriam/
@@ -235,32 +237,18 @@ export function GenericTable<T extends Linha>({
   // `ordem` na faceta, respeita essa ordem (ex.: papel do menor pro maior
   // poder, impacto de baixo pro alto); sem isso, alfabético (pt-BR).
   // `{ [chave]: string[] }`, uma entrada por faceta.
-  const opcoesPorFaceta = useMemo(() => {
-    const resultado: Record<string, string[]> = {};
-    (filtrosFacetados ?? []).forEach((faceta) => {
-      const valores = new Set<string>();
-      linhas.forEach((linha) => {
-        String(linha[faceta.chave] ?? '')
-          .split(',')
-          .map((valor) => valor.trim())
-          .filter(Boolean)
-          .forEach((valor) => valores.add(valor));
-      });
-      const lista = [...valores];
-      const ordem = faceta.ordem;
-      if (ordem) {
-        const posicao = (valor: string): number => {
-          const indice = ordem.indexOf(valor);
-          return indice === -1 ? ordem.length : indice;
-        };
-        lista.sort((a, b) => posicao(a) - posicao(b) || a.localeCompare(b, 'pt-BR'));
-      } else {
-        lista.sort((a, b) => a.localeCompare(b, 'pt-BR'));
-      }
-      resultado[faceta.chave] = lista;
-    });
-    return resultado;
-  }, [linhas, filtrosFacetados]);
+  const opcoesPorFaceta = useMemo(
+    (): Record<string, string[]> =>
+      Object.fromEntries(
+        (filtrosFacetados ?? []).map(({ chave, ordem = [] }) => {
+          // Fora de `ordem` (ou sem `ordem`): tudo empata na mesma posição e decide o alfabético.
+          const posicao = (valor: string) => (ordem.includes(valor) ? ordem.indexOf(valor) : ordem.length);
+          const valores = [...new Set(linhas.flatMap((linha) => valoresDaCelula(linha[chave])))];
+          return [chave, valores.sort((a, b) => posicao(a) - posicao(b) || a.localeCompare(b, 'pt-BR'))];
+        }),
+      ),
+    [linhas, filtrosFacetados],
+  );
 
   // Faceta com pelo menos 1 seleção marcada (as com array vazio/ausente
   // contam como "Todos", não filtram nada) - usado tanto no filtro quanto
@@ -283,12 +271,7 @@ export function GenericTable<T extends Linha>({
     (filtrosFacetados ?? []).forEach((faceta) => {
       const selecionados = selecoesPorFaceta[faceta.chave];
       if (selecionados.length > 0) {
-        base = base.filter((linha) => {
-          const valoresDaLinha = String(linha[faceta.chave] ?? '')
-            .split(',')
-            .map((valor) => valor.trim());
-          return valoresDaLinha.some((valor) => selecionados.includes(valor));
-        });
+        base = base.filter((linha) => valoresDaCelula(linha[faceta.chave]).some((valor) => selecionados.includes(valor)));
       }
     });
 

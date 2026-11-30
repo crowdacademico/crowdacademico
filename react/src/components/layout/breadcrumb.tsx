@@ -1,6 +1,5 @@
 import { Link, matchPath, useLocation } from 'react-router';
-import { ROTAS, ROTAS_ADMIN, ROTAS_CONTA } from '../../services/router/rotas.constants';
-import type { Rota } from '../../services/router/rotas.constants';
+import { ROTAS, ROTAS_ADMIN, ROTAS_CONTA, type Rota } from '../../services/router/rotas.constants';
 
 // Rótulos vêm de services/router/rotas.constants.ts (ROTAS + ROTAS_CONTA + ROTAS_ADMIN)
 // - mesma fonte que App.tsx usa pras rotas e admin-menu.constants.ts usa

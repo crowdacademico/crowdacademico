@@ -1,5 +1,4 @@
-import { useId, useRef } from 'react';
-import type { ReactNode } from 'react';
+import { useId, useRef, type ReactNode } from 'react';
 import { useFocoPreso } from '../../services/constant/hook/use-foco-preso';
 
 // Modal genérico de "detalhe explicado": nasceu para explicar uma permissão (o quê, por que existe, quem tem

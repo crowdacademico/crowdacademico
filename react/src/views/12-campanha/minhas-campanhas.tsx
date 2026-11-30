@@ -32,18 +32,8 @@ export function MinhasCampanhas({ auth }: PropsPagina) {
   const idUsuario = auth.usuario?.idUsuario ?? null;
   const statusPesquisador = useSituacaoPesquisador(auth.authFetch, auth.usuario);
   const {
-    criando,
-    abrirCriando,
-    fecharCriando,
-    alterando,
-    consultando,
-    excluindo,
-    fecharAlterando,
-    fecharConsultando,
-    fecharExcluindo,
-    chaveRecarga,
-    recarregar,
-    acoesCompletas,
+    criando, abrirCriando, fecharCriando, alterando, consultando, excluindo, fecharAlterando, fecharConsultando,
+    fecharExcluindo, chaveRecarga, recarregar, acoesCompletas,
   } = useCrudModais<MinhaCampanhaLinha>();
 
   const listar = useCallback(async (): Promise<MinhaCampanhaLinha[]> => {

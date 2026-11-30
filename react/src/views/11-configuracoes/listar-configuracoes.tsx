@@ -27,13 +27,7 @@ type LinhaParametro = ConfiguracoesResponse & { assunto: string };
 
 export function ListarConfiguracoes({ auth }: PropsPagina) {
   const {
-    alterando,
-    consultando,
-    fecharAlterando,
-    fecharConsultando,
-    chaveRecarga,
-    recarregar,
-    acoesCompletas,
+    alterando, consultando, fecharAlterando, fecharConsultando, chaveRecarga, recarregar, acoesCompletas,
   } = useCrudModais<LinhaParametro>();
 
   // Sincronizar as tarifas com o provedor (16-11-2026): as 4 de pagamento passam a ser as que o provedor cobra hoje (com o

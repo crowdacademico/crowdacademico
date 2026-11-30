@@ -62,6 +62,13 @@
   --largura-texto-curto: 28rem; /* parágrafo curto centralizado: aviso de espaço reservado */
   --largura-coluna-rodape: 20rem; /* colunas de texto do rodapé do site, em tela larga */
   --largura-legenda-foto: 10rem; /* aviso embaixo da foto de perfil, na largura dela */
+  --largura-coluna-apoio: 25rem; /* coluna do Apoiar na página da campanha, em tela larga */
+  --largura-vitrine: 120rem; /* seções de campanhas da página inicial (Projetos e Em breve) */
+  /* Espaço e número grande das telas públicas (vindos do Projeto de Interface; só os que alguma regra lê). */
+  --espaco-6: 1.5rem;
+  --espaco-8: 2rem;
+  --font-size-numero-kpi: 1.75rem;
+  --font-size-numero-destaque: 2.5rem;
 
   --transition-normal: all 0.2s ease;
 

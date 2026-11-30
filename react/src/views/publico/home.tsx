@@ -1,5 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { RefObject } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { Link } from 'react-router';
 import { MensagemErro } from '../../components/crud/mensagem-erro';
 import { Carregando } from '../../components/layout/carregando';
@@ -8,14 +7,15 @@ import { emBreve } from '../../services/12-campanha/constants/status-campanha.co
 import { areaConhecimentoApi } from '../../services/8-area-conhecimento/api/area-conhecimento.api';
 import type { CampanhaResponse } from '../../services/12-campanha/type/campanha.type';
 import { useBuscar } from '../../services/constant/hook/use-buscar';
+import { normalizarBusca } from '../../services/constant/util/busca.util';
 import type { PropsPagina } from '../../services/router/pagina.type';
-import { CartaoCampanha, EstadoVazio } from './componentes-campanhas';
-import { campanhaVisivelNoCatalogo, formatarNumeroCompacto, percentualArrecadado } from './util-campanhas';
+import { CartaoCampanha, CaixaVaziaPublica } from './componentes-campanhas';
+import { campanhaVisivelNoCatalogo, formatarNumeroVitrine, percentualArrecadado } from './util-campanhas';
 import { useDuvidasFrequentes } from './use-duvidas-frequentes';
 import { useSeguirCampanhas } from './use-seguir-campanhas';
 
 function iconeDaArea(nome: string) {
-  const area = nome.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('pt-BR');
+  const area = normalizarBusca(nome);
   if (area.includes('biologic')) return 'fa-dna';
   if (area.includes('saude')) return 'fa-heart-pulse';
   if (area.includes('human')) return 'fa-people-group';
@@ -46,6 +46,8 @@ const CARROSSEL_SETA = 'carrossel:seta';
 // Velocidade do giro contínuo, em pixels por segundo (um cartão de 20rem leva uns 11 segundos para passar).
 const VELOCIDADE_CARROSSEL = 30;
 const COPIAS_CARROSSEL = 2;
+// Quantas campanhas cada vitrine (Em Alta, Em Breve) mostra; o resto fica no Explorar.
+const CAMPANHAS_POR_VITRINE = 8;
 
 // Largura de uma volta: do primeiro cartão até o primeiro cartão da primeira cópia. 0 = não gira.
 function voltaDoTrilho(trilho: HTMLElement): number {
@@ -293,7 +295,7 @@ function BlocoCampanhas({
 
   if (carregando) return <Carregando />;
   if (erro) return <MensagemErro texto={erro} />;
-  if (campanhas.length === 0) return <EstadoVazio>{vazio}</EstadoVazio>;
+  if (campanhas.length === 0) return <CaixaVaziaPublica>{vazio}</CaixaVaziaPublica>;
 
   const cartao = (campanha: CampanhaResponse) => (
     <CartaoCampanha
@@ -368,7 +370,7 @@ export function Home({ auth }: PropsPagina) {
     )),
     [campanhas],
   );
-  const projetosDestaque = captacao.slice(0, 8);
+  const projetosDestaque = captacao.slice(0, CAMPANHAS_POR_VITRINE);
   const futuras = useMemo(
     () => (campanhas ?? []).filter(emBreve).sort(
       (a, b) => Date.parse(a.dataInicio ?? '') - Date.parse(b.dataInicio ?? ''),
@@ -463,7 +465,7 @@ export function Home({ auth }: PropsPagina) {
         )}
       </section>
 
-      <section id="projetos" className="max-w-[1920px] mx-auto px-6 sm:px-10 lg:px-16 xl:px-20 py-20">
+      <section id="projetos" className="max-w-(--largura-vitrine) mx-auto px-6 sm:px-10 lg:px-16 xl:px-20 py-20">
         <div className="mb-16">
           {/* Mesmo cabeçalho do Em Breve (23-11-2026): título e controles na mesma linha também no celular. Antes era
               flex-col abaixo de 640px e os controles caíam pra linha de baixo; a contagem "N projetos" saiu. */}
@@ -500,7 +502,7 @@ export function Home({ auth }: PropsPagina) {
         </div>
       </section>
 
-      <section id="home-secao-em-breve" className="max-w-[1920px] mx-auto px-6 sm:px-10 lg:px-16 xl:px-20 pb-20">
+      <section id="home-secao-em-breve" className="max-w-(--largura-vitrine) mx-auto px-6 sm:px-10 lg:px-16 xl:px-20 pb-20">
         <div className="flex justify-between items-center mb-8 gap-4">
           <h2 className="titulo-secao texto-forte">Em Breve</h2>
           <ControlesCarrossel
@@ -513,7 +515,7 @@ export function Home({ auth }: PropsPagina) {
           />
         </div>
         <BlocoCampanhas
-          campanhas={futuras.slice(0, 8)}
+          campanhas={futuras.slice(0, CAMPANHAS_POR_VITRINE)}
           carregando={carregando}
           erro={erro}
           vazio="Sem campanhas em breve no momento."
@@ -530,16 +532,16 @@ export function Home({ auth }: PropsPagina) {
         <div className="absolute inset-0 grade-medicao" aria-hidden="true" />
         <div className="largura-site w-full grid grid-cols-1 md:grid-cols-3 gap-8 relative z-10">
           <article className="home-stat">
-            <div className="home-stat__valor">{valorEstatistica(formatarNumeroCompacto(campanhas?.length ?? 0))}</div>
+            <div className="home-stat__valor">{valorEstatistica(formatarNumeroVitrine(campanhas?.length ?? 0))}</div>
             <div className="rotulo">Campanhas públicas</div>
           </article>
           <article className="home-stat">
-            <div className="home-stat__valor">{valorEstatistica(formatarNumeroCompacto(numeroPesquisadores))}</div>
+            <div className="home-stat__valor">{valorEstatistica(formatarNumeroVitrine(numeroPesquisadores))}</div>
             <div className="rotulo">Pesquisadores</div>
           </article>
           <article className="home-stat">
             <div className="home-stat__valor">
-              {valorEstatistica(formatarNumeroCompacto(totalArrecadado, true))}
+              {valorEstatistica(formatarNumeroVitrine(totalArrecadado, true))}
             </div>
             <div className="rotulo">Arrecadado nas campanhas</div>
           </article>

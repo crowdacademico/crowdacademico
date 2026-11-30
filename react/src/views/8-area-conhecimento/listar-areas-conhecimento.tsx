@@ -17,18 +17,8 @@ import type { AreaConhecimentoResponse } from '../../services/8-area-conheciment
 // em modal, mesmo padrão de listar-usuarios.tsx/listar-motivos-denuncia.tsx.
 export function ListarAreasConhecimento({ auth }: PropsPagina) {
   const {
-    criando,
-    abrirCriando,
-    fecharCriando,
-    alterando,
-    consultando,
-    excluindo,
-    fecharAlterando,
-    fecharConsultando,
-    fecharExcluindo,
-    chaveRecarga,
-    recarregar,
-    acoesCompletas,
+    criando, abrirCriando, fecharCriando, alterando, consultando, excluindo, fecharAlterando, fecharConsultando,
+    fecharExcluindo, chaveRecarga, recarregar, acoesCompletas,
   } = useCrudModais<AreaConhecimentoResponse>();
 
   // `nomePai` vem vazio para as 9 grandes áreas de verdade (topo da hierarquia CNPq, sem pai nenhum): "Base" no
@@ -57,9 +47,7 @@ export function ListarAreasConhecimento({ auth }: PropsPagina) {
     <div className="admin-content-painel">
       <GenericTable<AreaConhecimentoResponse>
         titulo="Áreas do Conhecimento"
-        acaoTopo={
-          <BotaoCriar aoClicar={abrirCriando} />
-        }
+        acaoTopo={<BotaoCriar aoClicar={abrirCriando} />}
         // Ordem "id, nome, ...": padroniza com as outras tabelas (Usuários/Pesquisadores/Campanhas colocam
         // "nome" logo depois de "id").
         colunas={[

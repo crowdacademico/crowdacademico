@@ -1,8 +1,7 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { MensagemErro } from './mensagem-erro';
 import { Carregando } from '../layout/carregando';
 import { Tooltip } from '../layout/tooltip';
-import type { ReactNode } from 'react';
 import { useFocoPreso } from '../../services/constant/hook/use-foco-preso';
 
 interface ModalFichaProps {

@@ -1,7 +1,5 @@
-import { useCallback, useRef, useState } from 'react';
-import type { ReactNode } from 'react';
-import { ToastContext } from './toast-context';
-import type { TipoToast } from './toast-context';
+import { useCallback, useRef, useState, type ReactNode } from 'react';
+import { ToastContext, type TipoToast } from './toast-context';
 
 // Os dois somem sozinhos (decisão do Lucas: o erro preso na tela, até alguém fechar, atrapalhava). O erro fica mais
 // tempo, porque costuma ter mais o que ler; o X fecha antes, e o próximo aviso toma o lugar dele. Com o mouse em

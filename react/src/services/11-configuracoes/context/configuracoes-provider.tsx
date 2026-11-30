@@ -1,8 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
-import type { ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { configuracoesApi } from '../api/configuracoes.api';
-import { ConfiguracoesContext } from './configuracoes-context';
-import type { ValorConfiguracao } from './configuracoes-context';
+import { ConfiguracoesContext, type ValorConfiguracao } from './configuracoes-context';
 import type { ConfiguracoesResponse } from '../type/configuracoes.type';
 
 // Converte o `valor` (sempre string ou null na coluna) pro tipo real,

@@ -52,14 +52,8 @@ export function BancadaCampanha({ auth }: PropsPagina) {
 
   const [perfisPesquisador, setPerfisPesquisador] = useState<PerfilPesquisadorResponse[]>([]);
   const {
-    criando: criandoCampanha,
-    abrirCriando,
-    fecharCriando,
-    alterando: campanhaEditando,
-    setAlterando: setCampanhaEditando,
-    excluindo: campanhaExcluindo,
-    setExcluindo: setCampanhaExcluindo,
-    chaveRecarga,
+    criando: criandoCampanha, abrirCriando, fecharCriando, alterando: campanhaEditando,
+    setAlterando: setCampanhaEditando, excluindo: campanhaExcluindo, setExcluindo: setCampanhaExcluindo, chaveRecarga,
     recarregar: carregarCampanhas,
   } = useCrudModais<CampanhaLinha>();
   const [confirmacaoExclusao, setConfirmacaoExclusao] = useState('');

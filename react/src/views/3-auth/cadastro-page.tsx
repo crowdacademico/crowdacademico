@@ -1,11 +1,10 @@
-import { useId, useState } from 'react';
+import { useId, useState, type FormEvent } from 'react';
 import { BotaoGoogle } from '../../components/auth/botao-google';
 import { LOGIN_GOOGLE_DISPONIVEL } from '../../services/3-auth/util/google-identity.util';
 import { MENSAGEM_NOME_CURTO, NOME_MINIMO_CARACTERES } from '../../services/constant/constants/minimos.constants';
 import { MensagemErro } from '../../components/crud/mensagem-erro';
 import { RodapeAcoes } from '../../components/crud/rodape-acoes';
 import { ModalTermo } from '../../components/crud/modal-termo';
-import type { FormEvent } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router';
 import { Campo } from '../../components/input/campo';
 import { CampoCpf } from '../../components/input/campo-cpf';
@@ -22,7 +21,7 @@ import { ErroHttp } from '../../services/constant/api/http.util';
 import type { PropsPagina } from '../../services/router/pagina.type';
 import type { TermoUsoResponseActive } from '../../services/5-termo-uso/type/termo-uso.type';
 import { useErrosFormulario } from '../../services/constant/hook/use-erros-formulario';
-import { emailValido } from '../../services/constant/util/validacao.util';
+import { cpfValido, emailValido } from '../../services/constant/util/validacao.util';
 import { SENHA_MINIMO_CARACTERES } from '../../services/3-auth/constants/senha.constants';
 import { perfilPesquisadorApi } from '../../services/6-perfil-pesquisador/api/perfil-pesquisador.api';
 import type { TipoVinculo, TituloAcademico } from '../../services/6-perfil-pesquisador/constants/status-pesquisador.constants';
@@ -46,18 +45,50 @@ const TIPOS_CONTA: { chave: TipoConta; titulo: string; descricao: string; icone:
   },
 ];
 
-function cpfValido(cpf: string): boolean {
-  const digitos = cpf.replace(/\D/g, '');
-  if (digitos.length !== 11 || /^(\d)\1{10}$/.test(digitos)) return false;
-  const calcularDigito = (base: string, pesoInicial: number) => {
-    const soma = [...base].reduce((total, digito, indice) => (
-      total + Number(digito) * (pesoInicial - indice)
-    ), 0);
-    const resto = (soma * 10) % 11;
-    return resto === 10 ? 0 : resto;
-  };
-  return calcularDigito(digitos.slice(0, 9), 10) === Number(digitos[9]) &&
-    calcularDigito(digitos.slice(0, 10), 11) === Number(digitos[10]);
+const NADA_TOCADO: Record<CampoTocado, boolean> = { nome: false, email: false, senha: false, confirmar: false };
+
+const erroPerfilNaoConcluido = (erroPerfil: unknown, complemento: string) =>
+  new Error(
+    `A conta foi criada, mas não foi possível concluir o perfil de pesquisador. ${complemento}: ${
+      erroPerfil instanceof Error ? erroPerfil.message : 'erro desconhecido'
+    }`,
+  );
+
+// A caixa "Li e aceito os <Termo>", com o nome do termo abrindo o texto, e o erro embaixo quando falta o aceite.
+function AceiteTermo({ nome, aceito, aoMudar, aoAbrir, erro }: {
+  nome: string;
+  aceito: boolean;
+  aoMudar: (aceito: boolean) => void;
+  aoAbrir: () => void;
+  erro: string | undefined;
+}) {
+  const idErro = useId();
+  return (
+    <>
+      <label className="paragrafo flex items-start gap-2.5 texto-padrao">
+        <input
+          type="checkbox"
+          checked={aceito}
+          onChange={(evento) => aoMudar(evento.target.checked)}
+          aria-invalid={Boolean(erro)}
+          aria-describedby={erro ? idErro : undefined}
+          className="mt-0.5"
+        />
+        <span>
+          Li e aceito os{' '}
+          <button type="button" onClick={aoAbrir} className="link-texto">
+            {nome}
+          </button>
+          .
+        </span>
+      </label>
+      {erro && (
+        <p id={idErro} className="legenda enfase erro-campo">
+          {erro}
+        </p>
+      )}
+    </>
+  );
 }
 
 export function CadastroPage({ auth }: PropsPagina) {
@@ -81,12 +112,7 @@ export function CadastroPage({ auth }: PropsPagina) {
 
   // "Tocado" (blur), não a cada tecla: validar enquanto a pessoa ainda está digitando o e-mail acusa erro antes
   // de ela terminar de escrever.
-  const [tocado, setTocado] = useState<Record<CampoTocado, boolean>>({
-    nome: false,
-    email: false,
-    senha: false,
-    confirmar: false,
-  });
+  const [tocado, setTocado] = useState(NADA_TOCADO);
   const marcarTocado = (campo: CampoTocado) => setTocado((atual) => ({ ...atual, [campo]: true }));
 
   const [erroEmailDuplicado, setErroEmailDuplicado] = useState(false);
@@ -96,8 +122,6 @@ export function CadastroPage({ auth }: PropsPagina) {
   const [perfilPesquisadorPendente, setPerfilPesquisadorPendente] = useState(false);
   const [tokenVerificacaoEmailDev, setTokenVerificacaoEmailDev] = useState<string | null>(null);
   const [termos, setTermos] = useState<Partial<Record<TipoTermoCadastro, TermoUsoResponseActive>>>({});
-  const idErroTermos = useId();
-  const idErroTermosPesquisador = useId();
   const [carregandoTermo, setCarregandoTermo] = useState(false);
   // A sessão abre no meio do cadastro (antes do perfil de pesquisador e da chave Pix): quem se cadastrou AQUI continua
   // na tela; quem já chegou logado é levado embora (abaixo, antes do return).
@@ -169,7 +193,7 @@ export function CadastroPage({ auth }: PropsPagina) {
     setPasso(1);
     setErroTipoConta('');
     esquecerTentativa();
-    setTocado({ nome: false, email: false, senha: false, confirmar: false });
+    setTocado(NADA_TOCADO);
     setErroEmailDuplicado(false);
     limparErro();
   };
@@ -194,11 +218,7 @@ export function CadastroPage({ auth }: PropsPagina) {
         await salvarChavePix();
         concluirCadastro(tokenVerificacaoEmailDev);
       } catch (erroPerfil) {
-        reportarErro(new Error(
-          `A conta foi criada, mas não foi possível concluir o perfil de pesquisador. Tente novamente: ${
-            erroPerfil instanceof Error ? erroPerfil.message : 'erro desconhecido'
-          }`,
-        ));
+        reportarErro(erroPerfilNaoConcluido(erroPerfil, 'Tente novamente'));
       } finally {
         setEnviando(false);
       }
@@ -224,15 +244,11 @@ export function CadastroPage({ auth }: PropsPagina) {
           await criarPerfilPesquisador();
         } catch (erroPerfil) {
           setPerfilPesquisadorPendente(true);
-          reportarErro(new Error(
-            `A conta foi criada, mas não foi possível concluir o perfil de pesquisador. Tente novamente nesta tela: ${
-              erroPerfil instanceof Error ? erroPerfil.message : 'erro desconhecido'
-            }`,
-          ));
+          reportarErro(erroPerfilNaoConcluido(erroPerfil, 'Tente novamente nesta tela'));
           return;
         }
+        await salvarChavePix();
       }
-      if (tipoConta === 'pesquisador') await salvarChavePix();
       concluirCadastro(resultado.tokenVerificacaoEmailDev);
     } catch (erroRequisicao) {
       if (erroRequisicao instanceof ErroHttp && erroRequisicao.status === 409) {
@@ -501,61 +517,21 @@ export function CadastroPage({ auth }: PropsPagina) {
           </Campo>
 
           <div className="space-y-2">
-            <label className="paragrafo flex items-start gap-2.5 texto-padrao">
-              <input
-                type="checkbox"
-                checked={aceiteTermos}
-                onChange={(evento) => setAceiteTermos(evento.target.checked)}
-                aria-invalid={Boolean(erroDe('termos'))}
-                aria-describedby={erroDe('termos') ? idErroTermos : undefined}
-                className="mt-0.5"
-              />
-              <span>
-                Li e aceito os{' '}
-                <button
-                  type="button"
-                  onClick={() => abrirTermos('cadastro')}
-                  className="link-texto"
-                >
-                  Termos de Uso
-                </button>
-                .
-              </span>
-            </label>
-            {erroDe('termos') && (
-              <p id={idErroTermos} className="legenda enfase erro-campo">
-                {erroDe('termos')}
-              </p>
-            )}
+            <AceiteTermo
+              nome="Termos de Uso"
+              aceito={aceiteTermos}
+              aoMudar={setAceiteTermos}
+              aoAbrir={() => abrirTermos('cadastro')}
+              erro={erroDe('termos')}
+            />
             {tipoConta === 'pesquisador' && (
-              <>
-                <label className="paragrafo flex items-start gap-2.5 texto-padrao">
-                  <input
-                    type="checkbox"
-                    checked={aceiteTermosPesquisador}
-                    onChange={(evento) => setAceiteTermosPesquisador(evento.target.checked)}
-                    aria-invalid={Boolean(erroDe('termosPesquisador'))}
-                    aria-describedby={erroDe('termosPesquisador') ? idErroTermosPesquisador : undefined}
-                    className="mt-0.5"
-                  />
-                  <span>
-                    Li e aceito os{' '}
-                    <button
-                      type="button"
-                      onClick={() => abrirTermos('upgrade_pesquisador')}
-                      className="link-texto"
-                    >
-                      Termos de Uso do Pesquisador
-                    </button>
-                    .
-                  </span>
-                </label>
-                {erroDe('termosPesquisador') && (
-                  <p id={idErroTermosPesquisador} className="legenda enfase erro-campo">
-                    {erroDe('termosPesquisador')}
-                  </p>
-                )}
-              </>
+              <AceiteTermo
+                nome="Termos de Uso do Pesquisador"
+                aceito={aceiteTermosPesquisador}
+                aoMudar={setAceiteTermosPesquisador}
+                aoAbrir={() => abrirTermos('upgrade_pesquisador')}
+                erro={erroDe('termosPesquisador')}
+              />
             )}
           </div>
             </>

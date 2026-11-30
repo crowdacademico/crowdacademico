@@ -1,6 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react';
 import { esquecerEscolhaGoogle } from '../util/google-identity.util';
-import type { Dispatch, SetStateAction } from 'react';
 import { API_BASE_URL } from '../../constant/constants/api.constants';
 import * as authApi from '../api/auth.api';
 import type {
@@ -9,6 +8,8 @@ import type {
   AuthResponseLogin,
   AuthResponseRegister,
 } from '../type/auth.type';
+import type { UsuarioResponse } from '../../1-usuario/type/usuario.type';
+import { acompanharRequisicao } from '../../../components/layout/barra-carregamento/atividade-rede';
 
 // Prazo de carência da exclusão de conta (22-11-2026): a senha (ou o Google) conferiu, mas a própria pessoa tinha
 // excluído a conta e ainda está no prazo. Não abre sessão: a tela de login pega este erro e mostra o modal com a data
@@ -30,14 +31,12 @@ function sessaoOuExclusaoAgendada(resultado: AuthResponseLogin | AuthResponseExc
   }
   return resultado;
 }
-import type { UsuarioResponse } from '../../1-usuario/type/usuario.type';
-import { acompanharRequisicao } from '../../../components/layout/barra-carregamento/atividade-rede';
 
 const CHAVE_REFRESH_TOKEN = 'crowdacademico.refreshToken';
 
 // "Manter conectado neste computador" (18-11-2026). A chave de renovação mora em uma de duas gavetas do navegador:
 //   - marcado: localStorage, que sobrevive a fechar o navegador e desligar o computador (como era sempre);
-//   - desmarcado (o padrão): sessionStorage, que o navegador apaga ao fechar. No computador da escola, quem senta
+//   - desmarcado: sessionStorage, que o navegador apaga ao fechar. No computador da escola, quem senta
 //     depois não entra na conta de ninguém. Uma aba aberta à mão (não por um link do site) pede o login de novo.
 // A escolha vale até o Sair: a renovação continua gravando na mesma gaveta. O acesso ao storage fica em try/catch:
 // navegador com os dados do site bloqueados não pode derrubar o login (a sessão vale enquanto a página estiver aberta).
@@ -269,8 +268,7 @@ export function useAuth(): UseAuthReturn {
     esquecerEscolhaGoogle();
     if (tokenAtual) {
       await authApi.logout(tokenAtual).catch(() => {
-        // Já limpamos localmente - sessão do lado do backend pode ficar
-        // pendente até expirar sozinha (30 dias), não é crítico pra um devtool.
+        // A sessão daqui já foi limpa; se o servidor não respondeu, a sessão de lá expira sozinha (30 dias).
       });
     }
   }, [limparSessao]);

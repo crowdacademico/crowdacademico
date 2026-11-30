@@ -1,26 +1,23 @@
-import { useId, useState } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 import { BadgeStatusCampanha } from '../../components/crud/badge-status-campanha';
 import {
-  EXPLICACAO_MODELO_CAMPANHA,
   ROTULO_MODELO_CAMPANHA,
   STATUS_ACEITA_ATUALIZACAO,
   STATUS_MODELO_EDITAVEL,
   STATUS_PUBLICADA,
 } from '../../services/12-campanha/constants/status-campanha.constants';
-import { Tooltip } from '../../components/layout/tooltip';
-import type { ReactNode } from 'react';
 import { CampoFicha, SecaoFicha } from '../../components/crud/ficha-consulta';
 import { ModalFicha } from '../../components/crud/modal-ficha';
 import { CaixaAviso } from '../../components/crud/caixa-aviso';
-import { FiltroPartes } from '../../components/crud/filtro-partes';
-import type { ParteTela } from '../../components/crud/filtro-partes';
+import { FiltroPartes, type ParteTela } from '../../components/crud/filtro-partes';
 import { RodapeAcoes } from '../../components/crud/rodape-acoes';
 import { useErroToast } from '../../components/layout/toast/use-erro-toast';
 import { useToast } from '../../components/layout/toast/use-toast';
 import { Campo } from '../../components/input/campo';
 import { SeletorImagemCapaCampanha } from '../../components/input/seletor-imagem-capa-campanha';
 import { campanhaApi } from '../../services/12-campanha/api/campanha.api';
-
+import { formDaCampanha, type FormCampanha } from '../../services/12-campanha/util/form-campanha.util';
+import { CampoModeloCampanha } from './campo-modelo-campanha';
 import { useRegrasCampanha } from '../../services/12-campanha/hook/use-regras-campanha';
 import { ContadorCaracteres } from '../../components/input/contador-caracteres';
 import { InputDinheiro } from '../../components/input/input-dinheiro';
@@ -39,7 +36,6 @@ import type {
   CampanhaRequestUpdate,
   CampanhaResponse,
   HistoricoRejeicaoResponse,
-  ModeloCampanha,
 } from '../../services/12-campanha/type/campanha.type';
 import type { OrcamentoCampanhaResponse } from '../../services/13-orcamento-campanha/type/orcamento-campanha.type';
 import type { MarcoCronogramaResponse } from '../../services/14-marco-cronograma/type/marco-cronograma.type';
@@ -67,20 +63,6 @@ interface ModalAlterarCampanhaProps {
   aoFechar: () => void;
 }
 
-interface FormCampanha {
-  titulo: string;
-  idAreaConhecimento: string;
-  modelo: ModeloCampanha;
-  metaFinanceira: string;
-  descricao: string;
-  dataInicio: string;
-  dataFim: string;
-  videoApresentacaoUrl: string;
-  idImagemCapa: number | null;
-  imagemCapaUrl: string | null;
-  capaNoBanner: boolean;
-}
-
 type CampoTextoCampanha = Exclude<keyof FormCampanha, 'idImagemCapa' | 'imagemCapaUrl' | 'capaNoBanner'>;
 
 const ROTULO_CAMPO_BLOQUEADO: Record<string, string> = {
@@ -99,20 +81,6 @@ const ROTULO_CAMPO_BLOQUEADO: Record<string, string> = {
 // Orçamento e cronograma editáveis só no rascunho e na rejeitada: aguardando aprovação trava (91063, 21-11-2026) e,
 // depois, o congelamento (fn_congela_*, 05). A completude é conferida de novo na aprovação, não só no envio.
 const STATUS_EDITAVEIS = new Set(['rascunho', 'rejeitado']);
-
-const paraForm = (campanha: CampanhaResponse): FormCampanha => ({
-  titulo: campanha.titulo,
-  idAreaConhecimento: String(campanha.idAreaConhecimento),
-  modelo: campanha.modelo,
-  metaFinanceira: String(campanha.metaFinanceira),
-  descricao: campanha.descricao ?? '',
-  dataInicio: campanha.dataInicio ? dataLocal(campanha.dataInicio) : '',
-  dataFim: campanha.dataFim ? dataLocal(campanha.dataFim) : '',
-  videoApresentacaoUrl: campanha.videoApresentacaoUrl ?? '',
-  idImagemCapa: campanha.idImagemCapa,
-  imagemCapaUrl: campanha.imagemCapaUrl,
-  capaNoBanner: campanha.capaNoBanner,
-});
 
 // Alterar campanha (dono, ou o admin pela Bancada da Campanha). Os campos que o banco trava agora
 // (fn_campanha_campos_bloqueados, via GET /campanha/:id) aparecem como texto de leitura, não como campo
@@ -170,14 +138,14 @@ export function ModalAlterarCampanha({
       return { campanha: campanhaBuscada, historico: historicoBuscado, resumoContribuicoes: resumoBuscado };
     },
     [idCampanha],
-    { aoChegar: ({ campanha: dados }) => setForm(paraForm(dados)), erros: errosDaTela },
+    { aoChegar: ({ campanha: dados }) => setForm(formDaCampanha(dados)), erros: errosDaTela },
   );
   const campanha: CampanhaResponse | null = dado?.campanha ?? null;
   const historico = dado?.historico ?? [];
   const resumoContribuicoes = dado?.resumoContribuicoes ?? null;
 
-  const rejeitadaSomenteLeitura = campanha?.status === 'rejeitado' && campanha.somenteLeitura;
-  const edicaoTravada = rejeitadaSomenteLeitura;
+  // Rejeitada sem reenvios: tudo vira leitura.
+  const edicaoTravada = campanha?.status === 'rejeitado' && campanha.somenteLeitura;
   const camposBloqueados = new Set(campanha?.camposBloqueados ?? []);
   const travado = (campo: string) => edicaoTravada || camposBloqueados.has(campo);
   const descreveBloqueio = (campo: string) => (camposBloqueados.has(campo) ? idAvisoBloqueio : undefined);
@@ -400,7 +368,7 @@ export function ModalAlterarCampanha({
             </CaixaAviso>
           )}
 
-          {camposBloqueados.size > 0 && !rejeitadaSomenteLeitura && (
+          {camposBloqueados.size > 0 && !edicaoTravada && (
             <p id={idAvisoBloqueio} className={'paragrafo flex items-start gap-2 texto-fraco' + ve('dados')}>
               <i className="fa-solid fa-shield-halved mt-0.5 texto-marca" aria-hidden="true"></i>
               <span>
@@ -444,30 +412,7 @@ export function ModalAlterarCampanha({
                   {campoTexto('dataFim', 'Fim (previsto)', '', 'date', true)}
                   {/* O modelo só vira campo antes do envio e depois de uma rejeição; nos outros casos fica só o selo do topo. */}
                   {modeloEditavel && (
-                    <Campo
-                      rotulo={
-                        <>
-                          Modelo de financiamento <Tooltip texto={EXPLICACAO_MODELO_CAMPANHA} />
-                        </>
-                      }
-                      className="sm:col-span-2"
-                      obrigatorio
-                    >
-                      {({ atributos }) => (
-                        <select
-                          {...atributos}
-                          value={form.modelo}
-                          onChange={(evento) => setForm({ ...form, modelo: evento.target.value as ModeloCampanha })}
-                          className="input-padrao"
-                        >
-                          {(Object.keys(ROTULO_MODELO_CAMPANHA) as ModeloCampanha[]).map((modelo) => (
-                            <option key={modelo} value={modelo}>
-                              {ROTULO_MODELO_CAMPANHA[modelo]}
-                            </option>
-                          ))}
-                        </select>
-                      )}
-                    </Campo>
+                    <CampoModeloCampanha valor={form.modelo} aoMudar={(modelo) => setForm({ ...form, modelo })} />
                   )}
                   {travado('descricao') ? (
                     <CampoFicha rotulo="Descrição" valor={form.descricao} largura="cheia" />

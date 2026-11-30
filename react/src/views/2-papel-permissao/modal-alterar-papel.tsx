@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { CampoSomenteLeitura } from '../../components/crud/campo-somente-leitura';
 import { ModalFicha } from '../../components/crud/modal-ficha';
 import { useFecharComAviso } from '../../components/crud/use-alteracao-nao-salva';
-import { ResumoAlteracoes } from '../../components/crud/resumo-alteracoes';
 import { RodapeAcoes } from '../../components/crud/rodape-acoes';
 import { useErroToast } from '../../components/layout/toast/use-erro-toast';
 import { useToast } from '../../components/layout/toast/use-toast';
@@ -88,21 +87,17 @@ export function ModalAlterarPapel({ auth, papel, aoFechar, aoAtualizado }: Modal
       }
       aoFechar={fechar}
       rodape={
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <ResumoAlteracoes mudancas={mudancas} />
-          <div className="flex-1">
-            <RodapeAcoes
-              aoCancelar={fechar}
-              acao={{
-                rotulo: 'Salvar',
-                rotuloOcupado: 'Salvando...',
-                ocupado: enviando,
-                desabilitado: !sujo,
-                aoClicar: () => void aoSalvar(),
-              }}
-            />
-          </div>
-        </div>
+        <RodapeAcoes
+          mudancas={mudancas}
+          aoCancelar={fechar}
+          acao={{
+            rotulo: 'Salvar',
+            rotuloOcupado: 'Salvando...',
+            ocupado: enviando,
+            desabilitado: !sujo,
+            aoClicar: () => void aoSalvar(),
+          }}
+        />
       }
       erro={erro}
     >

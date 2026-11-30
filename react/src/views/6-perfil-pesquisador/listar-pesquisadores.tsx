@@ -27,14 +27,7 @@ interface PesquisadorLinha extends Omit<PerfilPesquisadorResponse, 'tituloAcadem
 // por isso não precisou de nenhum endpoint novo.
 export function ListarPesquisadores({ auth }: PropsPagina) {
   const {
-    alterando,
-    consultando,
-    excluindo,
-    fecharAlterando,
-    fecharConsultando,
-    fecharExcluindo,
-    chaveRecarga,
-    recarregar,
+    alterando, consultando, excluindo, fecharAlterando, fecharConsultando, fecharExcluindo, chaveRecarga, recarregar,
     acoesCompletas,
   } = useCrudModais<PesquisadorLinha>();
 

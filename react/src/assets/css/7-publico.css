@@ -1423,6 +1423,11 @@
       color: var(--cor-sobre-escuro-corpo);
     }
 
+    /* O topo da página da campanha é liso (sem o degradê): atrás dele fica a capa escurecida. */
+    .superficie-escura.campanha-detalhe__hero {
+      background: var(--cor-cianotipo-800);
+    }
+
     .layout-publico .texto-sobre-escuro {
       color: var(--cor-sobre-escuro-corpo);
     }
@@ -1469,7 +1474,7 @@
     }
 
     .cartao--grande {
-      padding: var(--espaco-cartao-grande);
+      padding: var(--espaco-8);
       border-radius: var(--radius-2xl);
     }
 

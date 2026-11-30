@@ -14,14 +14,13 @@ import {
   ROTULO_MODELO_CAMPANHA,
   STATUS_VISIVEL_PUBLICAMENTE,
 } from '../../services/12-campanha/constants/status-campanha.constants';
-import { ROTULO_TITULO_ACADEMICO } from '../../services/6-perfil-pesquisador/constants/status-pesquisador.constants';
-import type { TituloAcademico } from '../../services/6-perfil-pesquisador/constants/status-pesquisador.constants';
-import type { ModeloCampanha } from '../../services/12-campanha/type/campanha.type';
-import type { CampanhaResponse } from '../../services/12-campanha/type/campanha.type';
-import type { PerfilPesquisadorResponse } from '../../services/6-perfil-pesquisador/type/perfil-pesquisador.type';
+import { ROTULO_TITULO_ACADEMICO, type TituloAcademico } from '../../services/6-perfil-pesquisador/constants/status-pesquisador.constants';
+import type { CampanhaResponse, ModeloCampanha } from '../../services/12-campanha/type/campanha.type';
 import { useBuscar } from '../../services/constant/hook/use-buscar';
+import { normalizarBusca } from '../../services/constant/util/busca.util';
+import { paginarClientSide } from '../../services/constant/util/paginacao.util';
 import type { PropsPagina } from '../../services/router/pagina.type';
-import { CartaoCampanha, EstadoVazio } from './componentes-campanhas';
+import { CartaoCampanha, CaixaVaziaPublica } from './componentes-campanhas';
 import { CartaoPesquisador } from './componentes-pesquisadores';
 import { campanhaVisivelNoCatalogo, percentualArrecadado } from './util-campanhas';
 import { useSeguirCampanhas } from './use-seguir-campanhas';
@@ -35,9 +34,7 @@ const ABAS_EXPLORAR = [
   { chave: 'pesquisadores', rotulo: 'Pesquisadores', icone: 'fa-user-graduate' },
 ] as const;
 
-function normalizar(texto: string) {
-  return texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('pt-BR');
-}
+const CAMPANHAS_POR_PAGINA = 12;
 
 // Status (RF do Explorar: filtro por status da campanha). "Todos" é o que está no ar, como na Home
 // (campanhaVisivelNoCatalogo); as que já terminaram só aparecem pelos filtros delas (29-11-2026): antes o catálogo
@@ -49,6 +46,29 @@ function filtrarStatus(campanha: CampanhaResponse, filtro: FiltroStatus) {
   if (filtro === 'captacao') return campanha.status === 'ativo' && !emBreve(campanha);
   if (filtro === 'em-breve') return emBreve(campanha);
   return true;
+}
+
+// Um filtro de escolha única em pílulas (Status, Modelo): rádios escondidos, a pílula marcada fica realçada.
+function GrupoChips<V extends string>({ titulo, nome, opcoes, valor, aoMudar }: {
+  titulo: string;
+  nome: string;
+  opcoes: [V, string][];
+  valor: V;
+  aoMudar: (valor: V) => void;
+}) {
+  return (
+    <fieldset className="cartao fundo-cartao border borda-padrao rounded-xl p-4">
+      <legend className="rotulo mb-3">{titulo}</legend>
+      <div className="flex flex-wrap gap-2">
+        {opcoes.map(([opcao, rotulo]) => (
+          <label className={`filtro-chip ${valor === opcao ? 'fundo-realce' : ''}`} key={opcao}>
+            <input className="sr-only" checked={valor === opcao} name={nome} onChange={() => aoMudar(opcao)} type="radio" value={opcao} />
+            {rotulo}
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
 }
 
 export function Explorar({ auth }: PropsPagina) {
@@ -68,11 +88,8 @@ export function Explorar({ auth }: PropsPagina) {
     async () => {
       if (!pesquisadoresSolicitados) return [];
       const perfis = await perfilPesquisadorApi.listar(auth.authFetch, { statusPesquisador: 'ativo' });
-      const perfisOrdenados = [...perfis].sort(
-        (a, b) => Date.parse(b.ativadoEm ?? '') - Date.parse(a.ativadoEm ?? ''),
-      );
       // Nome e foto já vêm no perfil (uma consulta só; GET /usuario/:id exige login e permissão).
-      return perfisOrdenados.map((perfil): { perfil: PerfilPesquisadorResponse } => ({ perfil }));
+      return [...perfis].sort((a, b) => Date.parse(b.ativadoEm ?? '') - Date.parse(a.ativadoEm ?? ''));
     },
     [auth.authFetch, pesquisadoresSolicitados],
   );
@@ -110,9 +127,9 @@ export function Explorar({ auth }: PropsPagina) {
     return [...contagem.entries()].sort(([a], [b]) => a.localeCompare(b, 'pt-BR')).map(([nome, quantidade]) => ({ nome, quantidade }));
   }, [campanhas, status]);
   const resultados = useMemo(() => {
-    const termo = normalizar(busca.trim());
+    const termo = normalizarBusca(busca.trim());
     const filtradas = (campanhas ?? []).filter((campanha) => {
-      const texto = normalizar([campanha.titulo, campanha.descricao ?? '', campanha.nomePesquisador ?? '', campanha.nomeArea ?? ''].join(' '));
+      const texto = normalizarBusca([campanha.titulo, campanha.descricao ?? '', campanha.nomePesquisador ?? '', campanha.nomeArea ?? ''].join(' '));
       return (
         (!termo || texto.includes(termo)) &&
         (idAreaBase === null ||
@@ -133,27 +150,24 @@ export function Explorar({ auth }: PropsPagina) {
       return Date.parse(b.criadoEm) - Date.parse(a.criadoEm);
     });
   }, [areasConhecimento, areasSelecionadas, busca, campanhas, idAreaBase, modelo, ordenacao, status]);
-  const tamanhoPagina = 12;
-  const totalPaginas = Math.max(1, Math.ceil(resultados.length / tamanhoPagina));
-  const paginaAtual = Math.min(pagina, totalPaginas);
-  const resultadosPagina = resultados.slice((paginaAtual - 1) * tamanhoPagina, paginaAtual * tamanhoPagina);
+  const { totalPaginas, paginaAtual, itensPagina: resultadosPagina } = paginarClientSide(resultados, pagina, CAMPANHAS_POR_PAGINA);
   const instituicoes = useMemo(
     () =>
       [
         ...new Set(
           (pesquisadoresRecebidos ?? [])
-            .map(({ perfil }) => perfil.vinculoInstitucional?.trim())
+            .map((perfil) => perfil.vinculoInstitucional?.trim())
             .filter((instituicao): instituicao is string => Boolean(instituicao)),
         ),
       ].sort((a, b) => a.localeCompare(b, 'pt-BR')),
     [pesquisadoresRecebidos],
   );
   const pesquisadoresFiltrados = useMemo(() => {
-    const termo = normalizar(buscaPesquisador.trim());
+    const termo = normalizarBusca(buscaPesquisador.trim());
 
-    return (pesquisadoresRecebidos ?? []).filter(({ perfil }) => {
+    return (pesquisadoresRecebidos ?? []).filter((perfil) => {
       return (
-        (!termo || normalizar(perfil.nome ?? '').includes(termo)) &&
+        (!termo || normalizarBusca(perfil.nome ?? '').includes(termo)) &&
         (!instituicaoPesquisador || perfil.vinculoInstitucional?.trim() === instituicaoPesquisador) &&
         (nivelAcademico === 'todos' || perfil.tituloAcademico === nivelAcademico)
       );
@@ -268,52 +282,30 @@ export function Explorar({ auth }: PropsPagina) {
               desabilitado={areas.length === 0}
               mensagemDesabilitado="As áreas do conhecimento serão exibidas quando houver campanhas públicas disponíveis."
             />
-            <fieldset className="cartao fundo-cartao border borda-padrao rounded-xl p-4">
-              <legend className="rotulo mb-3">Status</legend>
-              <div className="flex flex-wrap gap-2">
-                {([
-                  ['todos', 'Todos'],
-                  ['captacao', 'Em captação'],
-                  ['em-breve', 'Em breve'],
-                  ['financiados', 'Financiados'],
-                  ['encerrados', 'Encerrados'],
-                ] as const).map(([valor, rotulo]) => (
-                  <label className={`filtro-chip ${status === valor ? 'fundo-realce' : ''}`} key={valor}>
-                    <input
-                      className="sr-only"
-                      checked={status === valor}
-                      name="explorar-status"
-                      onChange={() => setStatus(valor)}
-                      type="radio"
-                      value={valor}
-                    />
-                    {rotulo}
-                  </label>
-                ))}
-              </div>
-            </fieldset>
-            <fieldset className="cartao fundo-cartao border borda-padrao rounded-xl p-4">
-              <legend className="rotulo mb-3">Modelo de financiamento</legend>
-              <div className="flex flex-wrap gap-2">
-                {([
-                  ['todos', 'Todos'],
-                  ['all-or-nothing', ROTULO_MODELO_CAMPANHA['all-or-nothing']],
-                  ['flexivel', ROTULO_MODELO_CAMPANHA.flexivel],
-                ] as const).map(([valor, rotulo]) => (
-                  <label className={`filtro-chip ${modelo === valor ? 'fundo-realce' : ''}`} key={valor}>
-                    <input
-                      className="sr-only"
-                      checked={modelo === valor}
-                      name="explorar-modelo"
-                      onChange={() => setModelo(valor)}
-                      type="radio"
-                      value={valor}
-                    />
-                    {rotulo}
-                  </label>
-                ))}
-              </div>
-            </fieldset>
+            <GrupoChips
+              titulo="Status"
+              nome="explorar-status"
+              opcoes={[
+                ['todos', 'Todos'],
+                ['captacao', 'Em captação'],
+                ['em-breve', 'Em breve'],
+                ['financiados', 'Financiados'],
+                ['encerrados', 'Encerrados'],
+              ]}
+              valor={status}
+              aoMudar={setStatus}
+            />
+            <GrupoChips
+              titulo="Modelo de financiamento"
+              nome="explorar-modelo"
+              opcoes={[
+                ['todos', 'Todos'],
+                ['all-or-nothing', ROTULO_MODELO_CAMPANHA['all-or-nothing']],
+                ['flexivel', ROTULO_MODELO_CAMPANHA.flexivel],
+              ]}
+              valor={modelo}
+              aoMudar={setModelo}
+            />
           </div>
 
           <div className="flex justify-end">
@@ -326,7 +318,7 @@ export function Explorar({ auth }: PropsPagina) {
         {carregandoConsulta && <Carregando />}
         {!carregandoConsulta && erroConsulta && <MensagemErro texto={erroConsulta} />}
         {!carregandoConsulta && !erroConsulta && resultados.length === 0 && (
-          <EstadoVazio
+          <CaixaVaziaPublica
             acao={
               campanhas?.length ? (
                 <button type="button" className="btn btn-secondary" onClick={limparFiltros}>
@@ -338,7 +330,7 @@ export function Explorar({ auth }: PropsPagina) {
             {campanhas?.length
               ? 'Nenhuma campanha corresponde aos filtros selecionados.'
               : 'Nenhuma campanha está disponível nesta consulta.'}
-          </EstadoVazio>
+          </CaixaVaziaPublica>
         )}
         {!carregandoConsulta && !erroConsulta && resultados.length > 0 && (
           <div
@@ -358,7 +350,7 @@ export function Explorar({ auth }: PropsPagina) {
             ))}
           </div>
         )}
-        {!carregandoConsulta && !erroConsulta && resultados.length > tamanhoPagina && (
+        {!carregandoConsulta && !erroConsulta && resultados.length > CAMPANHAS_POR_PAGINA && (
           <nav id="explorar-paginacao" aria-label="Paginação das campanhas" className="mt-10 flex items-center justify-center gap-4">
             <button
               className="btn"
@@ -448,12 +440,12 @@ export function Explorar({ auth }: PropsPagina) {
             <MensagemErro texto={erroPesquisadores} />
           ) : pesquisadoresFiltrados.length ? (
             <div className="grade-pesquisadores">
-              {pesquisadoresFiltrados.map(({ perfil }) => (
+              {pesquisadoresFiltrados.map((perfil) => (
                 <CartaoPesquisador key={perfil.idUsuario} perfil={perfil} />
               ))}
             </div>
           ) : (
-            <EstadoVazio
+            <CaixaVaziaPublica
               acao={
                 pesquisadoresRecebidos?.length ? (
                   <button type="button" className="btn btn-secondary" onClick={limparFiltrosPesquisadores}>
@@ -465,7 +457,7 @@ export function Explorar({ auth }: PropsPagina) {
               {pesquisadoresRecebidos?.length
                 ? 'Nenhum pesquisador corresponde aos filtros selecionados.'
                 : 'Nenhum pesquisador ativo está disponível no momento.'}
-            </EstadoVazio>
+            </CaixaVaziaPublica>
           )}
         </section>
         )}
