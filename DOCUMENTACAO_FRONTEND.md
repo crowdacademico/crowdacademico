@@ -378,7 +378,7 @@ Peças de tela compartilhadas entre módulos: `views/1-usuario/modais-usuario.ts
 
 📌 **Contraste conferido.** Texto normal pede 4,5:1 e borda de campo 3:1. Fundo verde com texto usa `--cor-fundo-marca-forte` (5,41:1), texto verde usa `--cor-texto-marca` (`#0b7a45` no claro, `#2fbf71` no escuro), e a borda dos campos usa `--cor-borda-campo`. `npm run contraste` confere os pares nos dois temas e sai com erro se algum ficar abaixo; ele só mede cor sólida, então não substitui o axe.
 
-📌 **A área pública usa o CSS da restrita** (14-11-2026, "restrita manda"): `7-publico.css` deixou de sobrescrever cores, fontes, raios e sombras dentro do `.layout-publico`. A exceção, pedida pelo Lucas, é o degradê azul-escuro das superfícies escuras da pública (`--gradiente-hero`, cianotipo e verde-petróleo), definido em `:root` no `7-publico.css`. Dos tokens de medida do Projeto de Interface ficaram só os que alguma regra lê, no `3-base.css` (29-11-2026: o `1b-tokens-prototipo.css` e as classes de texto, espaço e largura que ele alimentava no `@theme` saíram sem uso).
+📌 **A área pública usa o CSS da restrita** (14-11-2026, "restrita manda"): `7-publico.css` deixou de sobrescrever cores, fontes, raios e sombras dentro do `.layout-publico`. A exceção, pedida pelo Lucas, é o degradê azul-escuro das superfícies escuras da pública (`--gradiente-hero`, cianotipo e verde-petróleo), definido em `:root` no `7-publico.css`. Dos tokens de medida do Projeto de Interface ficaram só os que alguma regra lê, no `3-base.css` (29-11-2026: o arquivo de tokens do protótipo e as classes de texto, espaço e largura que ele alimentava no `@theme` saíram sem uso).
 
 ---
 
