@@ -7,13 +7,8 @@ import { exigirAguardandoAprovacao } from '../util/campanha.util.require-pending
 import { CampanhaRequestReject } from '../dto/request/campanha.request-reject';
 import { CampanhaResponse } from '../dto/response/campanha.response';
 
-// Dois writes (UPDATE campanha + INSERT historico_rejeicao) na mesma
-// transação por requisição (GlobalDbInterceptor, ver commons/database) -
-// nenhum dos dois precisa de `db.transaction()` manual aqui. campanha não
-// tem coluna de motivo de rejeição; o texto mora só em historico_rejeicao
-// (01_extensoes_enums_tabelas.sql, [01-E]), por isso os dois writes.
-// Mesma proteção de aprovar.ts: trg_campanha_valida_transicao (05) só
-// deixa a mudança de status passar pra quem tem campanha_rejeitar.
+// campanha não tem coluna de motivo: o texto vai para historico_rejeicao (DOCUMENTACAO_BD.md [01-E]), na mesma
+// transação da requisição. trg_campanha_valida_transicao só deixa passar quem tem campanha_rejeitar.
 @Injectable()
 export class CampanhaServiceReject {
   constructor(private readonly database: DatabaseService) {}

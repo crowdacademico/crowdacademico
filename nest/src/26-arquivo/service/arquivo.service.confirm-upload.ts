@@ -77,13 +77,8 @@ export class ArquivoServiceConfirmUpload {
       );
     }
 
-    // Imagem passa por sharp (redimensiona pro teto do contexto, converte
-    // pra WebP, remove EXIF de brinde - ver arquivo.processamento-imagem.
-    // util.ts); PDF nunca é tocado, sharp não lida com esse formato.
-    // Decide ANTES de gravar em publico/, porque o tamanho final (o que
-    // entra na checagem de cota abaixo) só existe depois do processamento
-    // pra imagem, mas é o mesmo tamanho declarado pra PDF.
-    // PDF nunca passa pelo sharp (não é imagem).
+    // Imagem passa pelo sharp (teto do contexto, WebP, sem EXIF); PDF não. Decide antes da cota, porque o tamanho
+    // final da imagem só existe depois do processamento.
     const ehImagem = TIPOS_IMAGEM_PERMITIDOS.includes(dto.tipoMime);
 
     let tipoMimeFinal: string = dto.tipoMime;

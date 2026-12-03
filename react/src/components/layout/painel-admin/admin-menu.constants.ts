@@ -36,14 +36,8 @@ function itensDoGrupo(grupoMenu: string | null): ItemMenuAdminReal[] {
   }));
 }
 
-// Grupos do menu lateral: mesma ideia do `adminMenuGroups` do Projeto de Interface.
-// CADASTROS vem direto de ROTAS_ADMIN (rotas.constants.ts): não é uma lista própria (duas listas descrevendo as
-// mesmas abas correriam o risco de desalinhar). MODERAÇÃO tem placeholders escritos à mão para os itens que
-// ainda não têm rota: são só o desenho do painel completo, sem fingir que uma tela que não existe funciona.
-//
-// O 1º grupo (Dashboard) não tem `titulo`: é navegação de outro nível, não um cadastro, então não ganha um
-// cabeçalho "CADASTROS"-like acima dele; `divisorApos` desenha só a linha fina que separa ele do resto (ver
-// admin-sidebar.tsx).
+// Os itens vêm de ROTAS_ADMIN (rotas.constants.ts), não de uma lista à parte. O primeiro grupo (Dashboard) não
+// tem título, só o divisor depois dele.
 export const GRUPOS_MENU_ADMIN: GrupoMenuAdmin[] = [
   {
     titulo: null,
@@ -51,11 +45,7 @@ export const GRUPOS_MENU_ADMIN: GrupoMenuAdmin[] = [
     itens: itensDoGrupo(null),
   },
   {
-    // GESTÃO DO USUÁRIO: cadastro em torno de quem é o usuário e o que ele pode fazer/publicar: Usuários,
-    // Pesquisadores (um pesquisador é um usuário com um perfil a mais, não entidade separada), Papéis &
-    // Permissões, e Áreas do Conhecimento e Tipos de Link (catálogos usados pelo perfil de
-    // pesquisador/campanha). `grupoMenu: 'CADASTROS'` em rotas.constants.ts continua com o nome antigo de
-    // propósito: é só a CHAVE interna que liga rota↔grupo, não aparece na tela; só o rótulo visível muda.
+    // Cadastros em torno do usuário e do que ele publica. A chave interna continua 'CADASTROS'; só o rótulo muda.
     titulo: 'GESTÃO DO USUÁRIO',
     itens: itensDoGrupo('CADASTROS'),
   },
@@ -94,22 +84,12 @@ export const GRUPOS_MENU_ADMIN: GrupoMenuAdmin[] = [
     titulo: 'PAGAMENTOS',
     itens: itensDoGrupo('PAGAMENTOS'),
   },
-  // ESTE BLOCO EXISTE SOLENEMENTE PARA O CAMPO DE TESTES. NÃO ESTÁ NOS REQUISITOS FUNCIONAIS E NEM ESTARÁ.
-  //
-  // `import.meta.env.DEV` envolve o objeto inteiro, não só `itens`: se só os ITENS estivessem protegidos por
-  // DEV (em rotas.constants.ts), o GRUPO em si (título "CAMPO DE TESTES" + tooltip explicando o que é)
-  // continuaria aparecendo no build de produção, vazio mas visível, o que já vazaria a existência da ferramenta
-  // para o usuário final (a string "CAMPO DE TESTES" aparecia no bundle final). Com o objeto inteiro no
-  // ternário, o grupo desaparece do array em produção: nem o título é gerado.
+  // Só para o Campo de Testes. O DEV envolve o grupo inteiro, para nem o título ir para o build de produção.
   ...(import.meta.env.DEV
     ? [
         {
-          // Ferramentas para testar pela interface (não só por Thunder Client): criar dados em nome de outros, simular
-          // o provedor de pagamento, ver a caixa de e-mails. Nasceram antes da área pública; continuam úteis para testar
-          // rápido o que, no site, exigiria várias contas e telas.
-          // O que for criado aqui nunca aparece pro usuário final, é só ferramenta de teste interna.
-          // `dica` (só este grupo tem) vira um Tooltip do lado direito do título em vez do ícone
-          // normal de item (ver admin-sidebar.tsx).
+          // Ferramentas para testar pela interface: criar em nome de outros, simular o provedor de pagamento, ver os
+          // e-mails. A dica vira um Tooltip ao lado do título (admin-sidebar.tsx).
           titulo: 'CAMPO DE TESTES',
           dica: 'Ferramentas de desenvolvimento e de teste: criar dados em nome de outras contas, simular o provedor de pagamento, a caixa de e-mails e o Guia de Estilo. Nada daqui aparece para o usuário final.',
           itens: itensDoGrupo('CAMPO_TESTES'),
@@ -118,7 +98,7 @@ export const GRUPOS_MENU_ADMIN: GrupoMenuAdmin[] = [
     : []),
 ];
 
-// O menu desta conta (17-11-2026): só as telas que as permissões dela liberam, e só os grupos que sobram com alguma
+// O menu desta conta: só as telas que as permissões dela liberam, e só os grupos que sobram com alguma
 // tela. Quem protege os dados continua sendo o banco; aqui é só para não oferecer a tela que viria vazia.
 export function gruposMenuDaConta(permissoesDaConta: readonly string[]): GrupoMenuAdmin[] {
   return GRUPOS_MENU_ADMIN.map((grupo) => ({

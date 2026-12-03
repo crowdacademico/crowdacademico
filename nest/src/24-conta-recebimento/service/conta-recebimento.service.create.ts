@@ -33,15 +33,9 @@ import {
   normalizarChavePix,
 } from '../util/chave-pix.util';
 
-// POST /conta-recebimento: cadastra (ou troca) a chave Pix onde o pesquisador recebe o repasse. Ordem:
-//   1. normaliza e valida a chave pelo tipo;
-//   2. lê o CPF do perfil de pesquisador (transação curta); sem perfil, 403;
-//   3. consulta a chave no diretório do Banco Central (DICT) pelo provedor, FORA de qualquer transação (por isso a rota é
-//      @SemTransacaoGlobal e este service usa PG_POOL: a consulta é uma espera externa);
-//   4. decide a titularidade: o documento do titular da chave PRECISA bater com o CPF (senão 422: ninguém cadastra a chave
-//      de outra pessoa para desviar repasse); se o provedor não informou o documento, a chave é guardada SEM titularidade
-//      verificada e o worker de repasse não a usa;
-//   5. grava tipo, chave CIFRADA e chave_pix_verificada_em (só no caso verificado) no perfil, numa transação curta.
+// Cadastra ou troca a chave Pix do repasse: lê o CPF do perfil (sem perfil, 403), consulta o DICT fora de transação
+// e exige que o titular seja esse CPF (senão 422). Se o provedor não informa o documento, a chave fica não
+// verificada e o repasse não a usa. A chave é gravada cifrada.
 @Injectable()
 export class ContaRecebimentoServiceCreate {
   constructor(

@@ -1,11 +1,8 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 
-// Texto que pode ser longo dentro de uma tabela (alvo, título, relato, comentário): ocupa uma linha só e, quando não
-// cabe, ganha um "ler tudo" que expande a própria linha ("ler menos" recolhe). O corte é medido na tela, não por
-// número de letras, então acompanha a largura da coluna e do aparelho. `semEspaco`: texto sem espaço (link, e-mail)
-// pode quebrar em qualquer ponto; sem isso ele não quebra, vaza da coluna e o "ler tudo" nunca aparece.
-// `link`: o texto vira link (ex.: título da campanha), sem perder o "ler tudo".
+// Texto longo numa célula: uma linha, com "ler tudo" quando não cabe (medido na tela). semEspaco deixa link e
+// e-mail quebrarem em qualquer ponto; link transforma o texto em link.
 export function TextoResumido({ texto, semEspaco, link }: { texto: string | null; semEspaco?: boolean; link?: string }) {
   const ref = useRef<HTMLSpanElement>(null);
   const [cortado, setCortado] = useState(false);

@@ -12,19 +12,8 @@ import { ROTULO_TIPO_TERMO, TIPOS_TERMO } from '../../services/5-termo-uso/const
 import type { PropsPagina } from '../../services/router/pagina.type';
 import type { TermoUsoResponse } from '../../services/5-termo-uso/type/termo-uso.type';
 
-// Criar/Listar/Consultar/Alterar/Excluir EM MODAL, mesmo padrão de Usuário/Pesquisadores. `conteudo` não vira
-// coluna (texto integral, longo demais para tabela): Consultar, Alterar e Criar mostram o texto numa caixa que
-// estica até o fim do modal, com "Tela cheia". Alterar e Criar são os mesmos que o card de Regras do Negócio usa.
-//
-// Ordem das colunas: "versão" é o identificador visível (mesmo papel de "nome" nas outras tabelas), então vem
-// logo depois do id, igual ao padrão (id, nome, ..., Ações) de todo o resto do painel.
-// "tipo"/"ativo"/"publicado em" ficam centralizados (cabeçalho e célula juntos).
-//
-// Excluir: só rascunho nunca vigente e nunca aceito por ninguém (TermoUsoServiceRemove bloqueia o resto com
-// 409/403).
-//
-// Filtro por tipo: "Todos" marcado por padrão (mesmo padrão do facet de Papel em Usuários), com rótulo amigável
-// no dropdown.
+// Tudo em modal. O texto não vira coluna; os modais o mostram numa caixa com "Tela cheia". Versão vem logo
+// depois do id. Excluir só vale para rascunho nunca aceito.
 export function ListarTermosUso({ auth }: PropsPagina) {
   // Nomes padronizados via `useCrudModais`, o mesmo hook das outras telas de listagem.
   const {

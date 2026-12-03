@@ -38,7 +38,7 @@ export function SecaoCampanhaDaContribuicao({ campanha, status, criadoEm, dicaPe
     <SecaoFicha titulo="Campanha">
       <CampoFicha rotulo="Campanha" largura="cheia" valor={`#${campanha.idCampanha} ${campanha.titulo}`} />
       <CampoFicha rotulo="Meta" valor={formatarMoeda(campanha.metaFinanceira)} />
-      {/* A mesma célula da coluna "arrecadado" das tabelas (DS-105): a barra fina colada embaixo do número. */}
+      {/* A mesma célula da coluna "arrecadado" das tabelas: a barra fina colada embaixo do número. */}
       <CampoFicha rotulo="Arrecadado até agora" valor={celulaArrecadado(campanha.valorBrutoArrecadado, campanha.metaFinanceira)} />
       <CampoFicha
         rotulo="Situação da contribuição"
@@ -109,7 +109,7 @@ export function ModalConsultarContribuicao({ authFetch, contribuicao, rotuloMeio
         <CampoFicha rotulo="Meio de pagamento" valor={rotuloMeio} />
         <CampoFicha rotulo="Repasse" valor={contribuicao.idRepasse === null ? 'Ainda não' : `#${contribuicao.idRepasse}`} />
       </SecaoFicha>
-      {/* RF-086 (16-11-2026): o aceite que o banco gravou ao apoiar (aceite_termo_contribuicao). */}
+      {/* RF-086: o aceite que o banco gravou ao apoiar (aceite_termo_contribuicao). */}
       <SecaoFicha titulo="Termo de Uso aceito">
         <CampoFicha
           rotulo="Versão"

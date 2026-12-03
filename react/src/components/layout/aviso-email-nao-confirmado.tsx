@@ -9,7 +9,7 @@ interface AvisoEmailNaoConfirmadoProps {
   auth: UseAuthReturn;
 }
 
-// Bloqueio parcial do e-mail não confirmado (22-11-2026): quem não confirmou entra e navega, mas não pede o perfil de
+// Bloqueio parcial do e-mail não confirmado: quem não confirmou entra e navega, mas não pede o perfil de
 // pesquisador, não envia campanha para análise e não comenta (o Nest recusa, ver email-confirmado.util.ts). Este aviso
 // fica abaixo do cabeçalho, em toda página, até a confirmação: reenviar o link ali mesmo resolve quem perdeu o e-mail,
 // sem precisar do Suporte, e "corrigir o e-mail" leva a Minha Conta para quem digitou errado no cadastro.

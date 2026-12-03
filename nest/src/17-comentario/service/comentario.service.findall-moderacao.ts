@@ -4,7 +4,7 @@ import { COMENTARIO_COLUNAS_SELECT } from '../constants/comentario.constants';
 import { ComentarioConverter } from '../dto/converter/comentario.converter';
 import { ComentarioModeracaoResponse } from '../dto/response/comentario.response';
 
-// Os comentários de todas as campanhas, o mais novo primeiro: a tela Comentários da moderação (18-11-2026). Não é um
+// Os comentários de todas as campanhas, o mais novo primeiro: a tela Comentários da moderação. Não é um
 // mural: o comentário é de pesquisador para pesquisador e só o endossado fica público. A tela existe para o caso
 // excepcional (um comentário perigoso) que ninguém denunciou. Como a lista de atualizações, sem 403:
 // pol_comentario_select (04) mostra tudo a quem tem comentario_moderar e, aos outros, só o que já veriam.

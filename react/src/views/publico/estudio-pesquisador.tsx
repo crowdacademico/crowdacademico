@@ -111,13 +111,13 @@ function ConteudoEstudio({ auth, secao }: PropsPagina & { secao: SecaoEstudio })
     { mostraTexto: true },
   );
   const statusPesquisador = useSituacaoPesquisador(auth.authFetch, auth.usuario);
-  // Sem chave Pix confirmada, o repasse espera calado (16-11-2026): o Estúdio avisa quem já tem campanha.
+  // Sem chave Pix confirmada, o repasse espera calado: o Estúdio avisa quem já tem campanha.
   const { dado: contaPix, carregando: carregandoPix, erro: erroPix } = useBuscar(
     () => contaRecebimentoApi.buscar(auth.authFetch),
     [auth.authFetch],
   );
   const faltaChavePix = (campanhas?.length ?? 0) > 0 && !carregandoPix && !erroPix && !contaPix?.titularidadeVerificada;
-  // Sem nenhum link acadêmico (21-11-2026): os links contam na pontuação (o banco recalcula o score quando um link
+  // Sem nenhum link acadêmico: os links contam na pontuação (o banco recalcula o score quando um link
   // muda) e dão credibilidade ao perfil. Aviso fixo no topo, e não uma dica escondida num ⓘ: quem não sabe que deveria
   // cadastrar não passaria o mouse. Some sozinho quando o primeiro link entra.
   const { dado: links } = useBuscar(
@@ -214,7 +214,7 @@ interface CampanhaLinha extends Omit<CampanhaResponse, 'status'> {
 // Campanha que já terminou (bloco "Campanhas encerradas" do Estúdio).
 const STATUS_ENCERRADA: ReadonlySet<CampanhaResponse['status']> = new Set(['sucesso', 'nao_atingido', 'encerrado', 'encerrado_moderacao']);
 
-// Alterar e Excluir que não se aplicam à campanha (21-11-2026): o ícone fica apagado, com o motivo na dica.
+// Alterar e Excluir que não se aplicam à campanha: o ícone fica apagado, com o motivo na dica.
 // Excluir só no rascunho (o banco também só aceita esse). Alterar não vale enquanto a curadoria analisa nem depois
 // de encerrada. Na campanha ativa o Alterar continua: é onde o dono pede o encerramento antecipado.
 function motivoAcaoCampanhaIndisponivel(linha: CampanhaLinha, acao: string): string | undefined {
@@ -270,9 +270,9 @@ function PainelCampanhas({
     criando, abrirCriando, fecharCriando, alterando, consultando, excluindo,
     fecharAlterando, fecharConsultando, fecharExcluindo, chaveRecarga, recarregar, acoesCompletas,
   } = useCrudModais<CampanhaLinha>();
-  // Dois blocos (Lucas e Alexia, 14-11-2026): Ativas e Encerradas. Rascunho, em análise e rejeitada ficam nas
+  // Dois blocos: Ativas e Encerradas. Rascunho, em análise e rejeitada ficam nas
   // Ativas "por enquanto", apagadas (ainda não estão no ar). Colunas enxutas: id, vídeo, lançamento, meta e modalidade
-  // saíram (estão no Consultar); a meta já aparece no % e na barra do arrecadado.
+  // ficam no Consultar; a meta já aparece no % e na barra do arrecadado.
   const campanhasAtivas = useMemo(() => campanhas.filter((campanha) => !STATUS_ENCERRADA.has(campanha.status)), [campanhas]);
   const campanhasEncerradas = useMemo(() => campanhas.filter((campanha) => STATUS_ENCERRADA.has(campanha.status)), [campanhas]);
   const listarAtivas = useCallback(
@@ -362,7 +362,7 @@ interface RecompensaLinha extends RecompensaResponse {
   situacao: string;
 }
 
-// A aba Recompensas do Estúdio: o Mural dos apoiadores de cada campanha (22-11-2026, RF-103 a RF-105). Uma recompensa por
+// A aba Recompensas do Estúdio: o Mural dos apoiadores de cada campanha (RF-103 a RF-105). Uma recompensa por
 // campanha; "Nova recompensa" oferece o mural numa campanha que ainda não tem.
 function PainelRecompensas({ auth, campanhas }: { auth: PropsPagina['auth']; campanhas: CampanhaResponse[] }) {
   const [chaveRecarga, setChaveRecarga] = useState(0);
@@ -528,7 +528,7 @@ function PainelAtualizacoes({ auth, campanhas }: { auth: PropsPagina['auth']; ca
             tipo: 'status',
             renderizar: (linha) => (
               <div className="inline-flex flex-wrap items-center gap-2">
-                {/* Excluída pela moderação: a pílula abre o motivo (21-11-2026). */}
+                {/* Excluída pela moderação: a pílula abre o motivo. */}
                 {linha.ocultadaModeracao ? (
                   <BadgeClicavel classe="badge-erro" rotulo={linha.situacao} dica="Ver por que foi excluída" aoClicar={() => setVendoMotivo(linha)} />
                 ) : (
@@ -561,7 +561,7 @@ function PainelAtualizacoes({ auth, campanhas }: { auth: PropsPagina['auth']; ca
           excluir: (linha) => setExcluindo(linha),
         }}
         acaoIndisponivel={(linha, acao) => {
-          // Excluída pela moderação ou campanha encerrada: nem Alterar (21-11-2026; o banco recusa com 91064).
+          // Excluída pela moderação ou campanha encerrada: nem Alterar (o banco recusa com 91064).
           if (acao === 'alterar') {
             const motivo = motivoAtualizacaoNaoEditavel(linha, linha.campanhaAceita);
             if (motivo) return motivo;
@@ -713,7 +713,7 @@ function PainelComentarios({ auth, campanhas }: { auth: PropsPagina['auth']; cam
             <CampoFicha rotulo="Enviado em" valor={formatarDataHora(consultando.criadoEm)} />
             <CampoFicha rotulo="Endosso" valor={consultando.endosso} />
           </div>
-          {/* O texto aparece como no Alterar (22-11-2026): o cartão do bloco Endosso, apagado quando não está endossado. */}
+          {/* O texto aparece como no Alterar: o cartão do bloco Endosso, apagado quando não está endossado. */}
           <div className="mt-5">
             <PreviaEndosso comentario={consultando} endossado={consultando.endossado} />
           </div>
@@ -825,7 +825,7 @@ function PreviaEndosso({ comentario, endossado }: { comentario: ComentarioLinha;
   );
 }
 
-// Só as pagas (21-11-2026): as que entram no arrecadado, a mesma regra de resumo_contribuicoes_campanha (05).
+// Só as pagas: as que entram no arrecadado, a mesma regra de resumo_contribuicoes_campanha (05).
 // Aguardando pagamento, vencida e devolvida não são apoio recebido; devolvida sai da lista e da contagem.
 const STATUS_CONTRIBUICAO_PAGA: ReadonlySet<ContribuicaoRecebida['status']> = new Set(['confirmado', 'repassado']);
 
@@ -880,7 +880,7 @@ function PainelContribuicoes({ auth, campanhas }: { auth: PropsPagina['auth']; c
           titulo: campanhas.length ? 'Nenhuma contribuição recebida.' : 'Cadastre uma campanha para receber contribuições.',
         }}
       />
-      {/* O Consultar é da contribuição (21-11-2026), não da campanha: quem apoiou, quanto, onde e como. */}
+      {/* O Consultar é da contribuição, não da campanha: quem apoiou, quanto, onde e como. */}
       {consultando && (
         <ModalFicha
           titulo={`Contribuição de ${consultando.apoiador}`}

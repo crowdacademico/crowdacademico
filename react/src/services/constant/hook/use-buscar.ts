@@ -13,13 +13,8 @@ interface OpcoesBuscar<T> {
   mostraTexto?: boolean;
 }
 
-// Único lugar do "buscar dado quando algo muda": mostra Carregando, guarda o resultado, reporta o erro (texto +
-// toast). Usado pela GenericTable (listagem), pelo LogAuditoriaPainel, pelo Dashboard e pelas telas que buscam o
-// dado e depois deixam editar (`aoChegar`). `recarregar()` busca de novo com as mesmas dependências.
-//
-// Resposta atrasada: se `dependencias` mudam de novo antes da busca anterior voltar (trocou de página 2 vezes
-// rápido, fechou o modal no meio), a resposta velha é descartada, nunca sobrescreve a nova nem mexe em estado de
-// componente já desmontado. Em caso de erro, `dado` continua com o último valor bom.
+// Buscar quando as dependências mudam: Carregando, resultado e erro (texto + aviso). Resposta atrasada é
+// descartada, e no erro o dado fica com o último valor bom. recarregar() busca de novo.
 export function useBuscar<T>(buscar: () => Promise<T>, dependencias: DependencyList, opcoes: OpcoesBuscar<T> = {}) {
   const errosProprios = useErroToast({ mostraTexto: opcoes.mostraTexto });
   const { erro, reportarErro, limparErro } = opcoes.erros ?? errosProprios;

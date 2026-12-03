@@ -1,11 +1,7 @@
 import { useState } from 'react';
 
-// Erro por campo, no lugar do botão desabilitado sem explicação (heurísticas de Nielsen 1 e 9: mostrar o estado e
-// ajudar a corrigir). O botão fica sempre clicável; `tentarEnviar()` marca a tentativa e diz se pode seguir. Depois da
-// primeira tentativa, cada campo mostra o próprio erro (via `erroDe`, que vai na prop `erro` do <Campo>) e o erro some
-// sozinho quando a pessoa corrige, porque `validar` roda a cada render. O foco vai para o primeiro campo com erro.
-//
-// `validar` devolve só os campos com problema: { titulo: 'Informe o título.' }. Campo sem erro fica de fora (ou vazio).
+// Botão sempre clicável e erro por campo depois da primeira tentativa (tentarEnviar), que some quando a pessoa
+// corrige; o foco vai ao primeiro com erro. validar devolve só os campos com problema.
 export function useErrosFormulario<Campo extends string>(validar: () => Partial<Record<Campo, string | false>>) {
   const [tentou, setTentou] = useState(false);
   const erros = validar();

@@ -18,7 +18,7 @@ interface ComentarioLinha extends ComentarioModeracaoResponse {
 
 // Quem vê o comentário hoje: endossado é público; o não endossado só o dono da campanha (e o autor) veem; o oculto
 // ninguém vê fora daqui (o autor ocultou, o dono da campanha bloqueou, uma denúncia procedente ou esta tela).
-// Oculto e bloqueado (21-11-2026): o dono da campanha excluiu e bloqueou o autor, que não comenta mais nela.
+// Oculto e bloqueado: o dono da campanha excluiu e bloqueou o autor, que não comenta mais nela.
 const SITUACOES = ['Público (endossado)', 'Só o dono da campanha vê', 'Oculto', 'Oculto e autor bloqueado'];
 
 function paraLinha(comentario: ComentarioModeracaoResponse): ComentarioLinha {
@@ -36,7 +36,7 @@ function paraLinha(comentario: ComentarioModeracaoResponse): ComentarioLinha {
   };
 }
 
-// Comentários (18-11-2026): os comentários de todas as campanhas, o mais novo primeiro. Não é um mural: só pesquisador
+// Comentários: os comentários de todas as campanhas, o mais novo primeiro. Não é um mural: só pesquisador
 // comenta campanha de outro pesquisador, e só o endossado pelo dono fica público. Esta tela é para o caso excepcional,
 // um comentário perigoso que ninguém denunciou: Ocultar tira do ar (e do endosso) e só a moderação desfaz. Quem ocultou
 // e quando fica no log de auditoria. O caminho normal continua sendo a denúncia (tela Denúncias).

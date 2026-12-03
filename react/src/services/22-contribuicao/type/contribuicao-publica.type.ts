@@ -53,7 +53,7 @@ export interface ContribuicaoPublicaRequest {
   idCampanha: number;
   valor: number;
   meioPagamento: MeioApoioPublico;
-  // RF-086: a caixa "Li e aceito os Termos de Uso". A API recusa sem ela (16-11-2026).
+  // RF-086: a caixa "Li e aceito os Termos de Uso". A API recusa sem ela.
   aceiteTermos: true;
   // RF-041: obrigatório (true) em campanha flexível; o Nest recusa sem ele e grava a data da ciência.
   cienteModeloFlexivel?: boolean;

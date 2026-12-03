@@ -2,9 +2,7 @@
 // sistema, direto dos tokens de src/assets/css/1-cores.css, nos dois temas.
 // Uso: `npm run contraste`. Sai com código 1 se algum par medido ficar abaixo.
 //
-// Criado em 24-09-2026, depois de o Playwright medir 3,59:1 no botão verde e
-// uma varredura achar mais 7 pares reprovados que ninguém tinha medido. Serve
-// de guarda contra regressão: se alguém trocar um token e o par piorar, isto
+// Guarda contra regressão: se alguém trocar um token e o par piorar, isto
 // avisa em segundos, sem abrir navegador.
 //
 // Limites: só mede par de cor SÓLIDA (hex, rgb/rgba sobre o cartão, var()).

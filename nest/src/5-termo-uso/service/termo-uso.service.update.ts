@@ -30,11 +30,7 @@ export class TermoUsoServiceUpdate {
       .executeTakeFirst();
 
     if (!linha) {
-      // pol_termos_select é USING(true) - uma 2ª consulta aqui sempre
-      // enxerga a linha se ela existir de verdade, então distingue "não
-      // existe" (404) de "existe, mas pol_termos_update bloqueou por
-      // falta de 'termos_uso_gerenciar'" (403) - mesmo padrão de
-      // campanha.service.reject.ts.
+      // pol_termos_select é aberta, então a segunda consulta separa "não existe" (404) de "sem permissão" (403).
       return await distinguir404ou403(
         this.database.getDb(),
         'termos_de_uso',

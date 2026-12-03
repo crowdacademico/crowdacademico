@@ -89,7 +89,7 @@ export function PainelPix({ pix, linkPagamento }: PainelPixProps) {
           <i className="fa-brands fa-pix text-5xl texto-marca opacity-40" aria-hidden="true" />
         )}
       </div>
-      {/* Passos numerados, como nos guias dos bancos e nos checkouts com Pix (16-11-2026): os dois caminhos ("QR Code" e
+      {/* Passos numerados, como nos guias dos bancos e nos checkouts com Pix: os dois caminhos ("QR Code" e
           "Pix Copia e Cola", nomes obrigatórios do Banco Central) no mesmo passo, e a conferência antes de confirmar. */}
       <ol className="paragrafo texto-padrao text-left list-decimal pl-5 space-y-1">
         <li>Abra o app do seu banco e entre na área Pix.</li>

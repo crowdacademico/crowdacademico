@@ -5,17 +5,8 @@ import { PG_POOL } from '../../commons/database/database.constants';
 import { rodarERegistrar } from '../../commons/agendamento/tarefa-automatica';
 import { mensagemDoErro } from '../../commons/logging/mensagem-do-erro.util';
 
-// Mesmo padrão de CampanhaServiceCloseExpired (12-campanha): reativar_pesquisadores_vencidos()
-// (05_regras_negocio.sql) precisa de alguém chamando periodicamente, senão a suspensão do PODER de pesquisador
-// (suspender_pesquisador(), 03) nunca expiraria sozinha mesmo com o prazo já vencido.
-//
-// `PG_POOL` direto, NUNCA `DatabaseService.getDb()`: mesmo motivo de CampanhaServiceCloseExpired (job
-// agendado roda fora do pipeline HTTP, sem GlobalDbInterceptor por trás). A função é SECURITY DEFINER, não
-// precisa de `app.id_usuario_atual` setado.
-//
-// Mesma limitação conhecida e aceita de CampanhaServiceCloseExpired (DOCUMENTACAO_BACKEND.md §7.4): só
-// dispara enquanto o processo do Nest estiver de pé; hospedagem gratuita que "dorme" sem tráfego atrasa a
-// reativação até o servidor acordar de novo, nunca perde ela para sempre.
+// Chama reativar_pesquisadores_vencidos() (05) de tempos em tempos, para a suspensão de pesquisador expirar no prazo.
+// Mesmo padrão, mesmo PG_POOL direto e mesma limitação de CampanhaServiceCloseExpired (DOCUMENTACAO_BACKEND.md §7.4).
 @Injectable()
 export class PerfilPesquisadorServiceReactivateExpired {
   private readonly logger = new Logger(

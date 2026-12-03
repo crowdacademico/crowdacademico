@@ -17,13 +17,8 @@ export class UsuarioServiceRemove {
       .where('id_usuario', '=', idUsuario)
       .executeTakeFirst();
 
-    // Não existe DELETE de verdade em `usuario` - nem GRANT, nem policy (soft delete de propósito, ver
-    // DOCUMENTACAO_BD.md, [03-O]). O único caminho é a função excluir_conta_usuario(), que exige
-    // p_id_usuario = id_usuario_atual() OU a permissão 'usuario_excluir'.
-    //
-    // Prazo de carência (22-11-2026): a função só AGENDA a exclusão. A foto continua no armazenamento até a
-    // exclusão definitiva, que apaga os bytes (UsuarioServiceFinalizarExclusoes); antes disso, a pessoa pode
-    // reativar a conta entrando de novo.
+    // `usuario` não tem DELETE (soft delete, DOCUMENTACAO_BD.md [03-O]): excluir_conta_usuario() só agenda a exclusão,
+    // e a foto continua até a exclusão definitiva (UsuarioServiceFinalizarExclusoes).
     await sql`SELECT public.excluir_conta_usuario(${idUsuario})`.execute(db);
     // Depois da função (que já recusou quem não tem permissão): conta que não existe, ou já excluída, é 404.
     if (!usuarioAntes) {

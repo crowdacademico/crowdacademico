@@ -66,12 +66,9 @@ INSERT INTO score_rotulo (rotulo, descricao, score_minimo, score_maximo) VALUES
 ('Referência',    'Pesquisador com excelente reputação e alto engajamento',      75, 100);
 
 -- [07-B-1] papel: por que estes 7 papéis e por que os IDs não são fixados (ver DOCUMENTACAO_BD.md)
--- `codigo` (01, [01-B]) é seedado igual ao `nome` de cada papel, de propósito: o texto que as 3 triggers
--- procuram continua o mesmo, agora numa coluna que o rename de `nome` não afeta.
--- Ordem = maior poder -> menor poder (mesma de ORDEM_PAPEIS_POR_PODER no React) só para os IDs saírem
--- bonitinhos (1=admin... 7=usuario) num banco novo. Não referenciado por número em nenhum lugar
--- (papel_permissao e usuario_papel, abaixo, buscam papel por `nome`), então reordenar aqui é seguro e não
--- quebra nada além do id_papel gerado.
+-- `codigo` (01, [01-B]) igual ao `nome` de cada papel. Ordem do maior para o menor poder (a mesma de
+-- ORDEM_PAPEIS_POR_PODER no React); nada referencia papel por número (as ligações buscam por `nome`), então
+-- reordenar é seguro.
 INSERT INTO papel (nome, codigo, descricao, ordem_exibicao) VALUES
 ('admin', 'admin', 'Acesso total ao painel: usuários, papéis e permissões, parâmetros, catálogos, Termo de Uso, aprovação de campanhas, moderação e log.', 1),
 ('moderador', 'moderador', 'Cuida do conteúdo: julga denúncias, decide contestações de denúncias julgadas por outra pessoa, modera comentários e atualizações e pode encerrar uma campanha por moderação.', 2),
@@ -97,8 +94,7 @@ INSERT INTO permissao (nome) VALUES
 ('tipolink_gerenciar'),
 ('area_conhecimento_gerenciar'),
 ('motivo_denuncia_gerenciar'),
--- Ver nota em link_academico_gerenciar (grupo F): as duas fecham a remoção de eh_admin() de 100% das RLS
--- policies.
+-- Permissão própria em vez de eh_admin() na policy (ver link_academico_gerenciar, grupo F).
 ('arquivo_gerenciar'),
 -- D - USUÁRIO (Contas, Perfis, Autenticação, Termos e Sessões)
 -- Gate do "Criar usuário" do painel (POST /usuario, checado no Nest). Não é policy: pol_usuario_insert é WITH
@@ -152,8 +148,7 @@ INSERT INTO permissao (nome) VALUES
 ('atualizacao_moderar'),
 ('repasse_visualizar'),
 -- F - LINK (Vinculação de URLs Externas)
--- Junto com arquivo_gerenciar (grupo C): as duas fecham a remoção de eh_admin() de 100% das RLS policies (ver
--- RBAC-pontos-discutidos.md).
+-- Como arquivo_gerenciar (grupo C): a policy checa esta permissão, nunca eh_admin().
 ('link_academico_gerenciar'),
 -- H - CONTRIBUIÇÃO (Apoios, Auditoria e Termos Financeiros)
 ('contribuicao_visualizar_sensivel'),
@@ -235,7 +230,7 @@ WHERE (p.nome, perm.nome) IN (
     ('revisor', 'relatorio_visualizar'),
     ('revisor', 'auditoria_financeira_visualizar'),
     ('revisor', 'log_visualizar'),
-    -- Quem audita o dinheiro vê os repasses (18-11-2026). Só leitura: o repasse sai sozinho, pela tarefa agendada.
+    -- Quem audita o dinheiro vê os repasses. Só leitura: o repasse sai sozinho, pela tarefa agendada.
     ('revisor', 'repasse_visualizar'),
     -- suporte: atendimento de conta, sem acesso a dados sensíveis ou financeiros.
     ('suporte', 'verificacao_email_reenviar'),
@@ -246,7 +241,7 @@ WHERE (p.nome, perm.nome) IN (
     ('suporte', 'usuario_desbloquear'),
     -- Sem ver a conta, o Suporte não chega aos botões acima (ficam no Alterar Usuário).
     ('suporte', 'usuario_visualizar_atendimento'),
-    -- "Não recebi o e-mail" é o atendimento mais comum (18-11-2026): o Suporte vê na tela Notificações se o e-mail saiu
+    -- "Não recebi o e-mail" é o atendimento mais comum: o Suporte vê na tela Notificações se o e-mail saiu
     -- ou falhou, e reenvia ou cancela o que falhou. Nunca vê o link com token (a resposta não o traz e ele é apagado ao enviar).
     ('suporte', 'notificacao_processar'),
     -- curador: aprova e rejeita campanhas (a curadoria) e cuida dos catálogos que classificam o conteúdo.
@@ -258,7 +253,7 @@ WHERE (p.nome, perm.nome) IN (
     ('curador', 'tipolink_gerenciar'),
     ('curador', 'area_conhecimento_gerenciar'),
     ('curador', 'motivo_denuncia_gerenciar'),
-    -- Quem aprova precisa conhecer quem pede (17-11-2026, decisão do Lucas): a tela Pesquisadores e a ficha da conta,
+    -- Quem aprova precisa conhecer quem pede: a tela Pesquisadores e a ficha da conta,
     -- a mesma leitura do Suporte, com o CPF mascarado (***.456.789-**). Só leitura. O CPF inteiro
     -- (perfil_pesquisador_visualizar_sensivel) é só do admin, e a usuario_visualizar_sensivel fica de fora de propósito:
     -- ela abre a fila de e-mails, com os links de nova senha.
@@ -277,7 +272,7 @@ INSERT INTO tipo_link (codigo, nome, ativo, regex, dominio, permite_perfil, perm
 ('RESEARCHGATE',       'ResearchGate',         TRUE,  '^https?://(www\.)?researchgate\.net/profile/[\w\-]+$', '{researchgate.net}', TRUE, FALSE),
 ('LINKEDIN',           'LinkedIn',             TRUE,  '^https?://(www\.)?linkedin\.com/in/[\w\-]+/?$',        '{linkedin.com}',     TRUE, FALSE),
 ('GITHUB',             'GitHub',               TRUE,  '^https?://(www\.|gist\.)?github\.com/[\w.\-]+(/.*)?$', '{github.com}',       TRUE, TRUE),
--- Só para a atualização (22-11-2026): vídeo, artigo e pasta de arquivos vêm de uma lista fechada de sites, em vez de
+-- Só para a atualização: vídeo, artigo e pasta de arquivos vêm de uma lista fechada de sites, em vez de
 -- qualquer endereço (evita link esquisito ou malicioso). O admin cria outros na tela Tipos de Link, sem código.
 ('YOUTUBE',            'YouTube',              TRUE,  '^https?://((www\.|m\.)?youtube\.com/(watch\?v=|shorts/|embed/|live/)|youtu\.be/)[\w\-]+', '{youtube.com,youtu.be}', FALSE, TRUE),
 ('VIMEO',              'Vimeo',                TRUE,  '^https?://(www\.|player\.)?vimeo\.com/(video/)?\d+',         '{vimeo.com}',        FALSE, TRUE),
@@ -430,8 +425,7 @@ FROM (VALUES
 ) AS v(codigo, nome);
 
 -- Nível 2 - filhas de "Multidisciplinar" (id 9) - 5 áreas. Conferidas com a Tabela de Áreas do Conhecimento da Capes,
--- atualizada em 2022 (a fonte citada no TCC), em 22-11-2026: antes os códigos estavam trocados e havia "Biodiversidade",
--- que não existe na tabela, no lugar de "Interdisciplinar". O total continua 81 áreas (RF-050).
+-- atualizada em 2022 (a fonte citada no TCC). O total é 81 áreas (RF-050).
 INSERT INTO area_conhecimento (codigo_cnpq, nome, id_pai, ativo)
 SELECT v.codigo, v.nome, (SELECT id_area_conhecimento FROM area_conhecimento WHERE codigo_cnpq = '9.00.00.00'), TRUE
 FROM (VALUES
@@ -476,8 +470,7 @@ INSERT INTO motivo_denuncia (descricao, tipo) VALUES
 -- v2 da conta: em relação à v1, o item 5.9 diz que o IP de onde a contribuição foi feita é registrado (inclusive na
 -- anônima) e guardado por 5 anos (configuracoes.ip_aceite_contribuicao_retencao_dias). Versão nova, não edição da
 -- v1: versão já aceita não se altera, e toda conta aceita a v2 no próximo login.
--- Revista em 28-11-2026 contra o TCC entregue à banca (decisão do Lucas, que recria o banco do zero; não vai para o
--- ATUALIZAR): situação atual da plataforma, projeto acadêmico e pagamentos em ambiente de testes (1.2); e-mail não
+-- Conferida contra o TCC: situação atual da plataforma, projeto acadêmico e pagamentos em ambiente de testes (1.2); e-mail não
 -- confirmado (2.2, RF-003 e RF-008); meios de pagamento (5.2, RF-079 e RF-080); limitações da contribuição sem conta
 -- (5.7, RF-014); consentimento para os e-mails (6, RF-014); comentários sem exibição pública (7.2); LGPD com
 -- responsável, dados, o que é público, compartilhamento e armazenamento no navegador (9, art. 9 da LGPD); exclusão
@@ -551,11 +544,9 @@ ON CONFLICT (tipo, versao) DO NOTHING;
 
 -- v2 do pesquisador: em relação à v1, a seção 4 explica como a pontuação é calculada (as quatro dimensões, as
 -- denúncias procedentes contra o perfil e contra as campanhas, o encerramento direto fora do histórico) e o pedido
--- de revisão (LGPD, art. 20). Versão nova, não edição da v1: versão já aceita não se altera. Em 18-11-2026 (decisão
--- do Lucas, que recria o banco do zero) a seção 3 ganhou o prazo de análise das campanhas (3.2, os 5 dias úteis da
--- Seção 2.4.3 do TCC) e a responsabilidade pela chave Pix (3.3, RF-026).
--- Revista em 28-11-2026 contra o TCC entregue à banca (mesma decisão, sem ATUALIZAR): o título passou a "Termo de
--- Pesquisador", o nome do TCC; CPF e links (2, RF-022, RF-024, RF-025); prestação de contas pelas atualizações (3.2);
+-- de revisão (LGPD, art. 20). Versão nova, não edição da v1: versão já aceita não se altera. A seção 3 traz o
+-- prazo de análise das campanhas (3.2, os 5 dias úteis da Seção 2.4.3 do TCC) e a responsabilidade pela chave Pix
+-- (3.3, RF-026). Conferida contra o TCC: o título é "Termo de Pesquisador", o nome do TCC; CPF e links (2, RF-022, RF-024, RF-025); prestação de contas pelas atualizações (3.2);
 -- regras das campanhas: limite, congelamento, encerramento antecipado, comentários, Mural e suspensão (4, RF-051,
 -- RF-060, RF-068, RF-098, RF-104, RF-122 e RF-125); a pontuação como no RF-031 (5.3) e a contestação no lugar do
 -- "pedido de revisão pelo suporte" (5.6, RF-034).
@@ -627,7 +618,7 @@ INSERT INTO configuracoes (id_usuario, chave, valor, tipo, descricao, ativo, pub
 (NULL, 'refresh_token_dias_validade', '30',   'inteiro',  'Por quantos dias a sessão continua válida (refresh token) antes de precisar logar de novo', TRUE, FALSE),
 (NULL, 'sessao_painel_horas_validade', '12', 'inteiro',  'Contas com acesso ao painel (admin, curador, moderador, suporte, revisor): por quantas horas sem uso a sessão continua válida, mesmo com "Manter conectado" (0 = vale o prazo comum de refresh_token_dias_validade)', TRUE, FALSE),
 (NULL, 'verificacao_email_horas_validade', '24', 'inteiro', 'Validade do token de verificação de e-mail, em horas', TRUE, FALSE),
--- Prazo de carência da exclusão de conta (22-11-2026), lido por conta_exclusao_agendada, reativar_conta_usuario e
+-- Prazo de carência da exclusão de conta, lido por conta_exclusao_agendada, reativar_conta_usuario e
 -- finalizar_exclusoes_vencidas (03, [03-O]).
 (NULL, 'conta_exclusao_carencia_dias', '30', 'inteiro', 'Dias entre o pedido de exclusão da conta e a exclusão definitiva; nesse prazo, quem excluiu a própria conta pode reativá-la entrando de novo', TRUE, FALSE),
 (NULL, 'recuperacao_senha_minutos_validade', '30', 'inteiro', 'Validade do link de "Esqueci minha senha", em minutos (de 1 a 60: o RF-007 limita a 1 hora)', TRUE, FALSE),
@@ -687,10 +678,9 @@ INSERT INTO configuracoes (id_usuario, chave, valor, tipo, descricao, ativo, pub
 -- Prazo do RASCUNHO de campanha: gate de expirar_campanhas_rascunho() (05, [05-K-2]). A campanha nasce
 -- 'rascunho' e só vai para a fila de aprovação por envio explícito do pesquisador. Se a pessoa nunca voltar
 -- (queda de energia, aba fechada, desistência), o rascunho some sozinho depois deste prazo, contado da CRIAÇÃO e
--- não da última edição (ver REQUISITOS_V7). 336h = 14 dias: prazos curtos (como 48h) contradizem a própria
--- justificativa do sistema ("cadastrar aos poucos"): quem preenchia na segunda e voltava na quarta perdia tudo.
+-- não da última edição. 336h = 14 dias, para quem cadastra a campanha aos poucos.
 (NULL, 'campanha_rascunho_ttl_horas',              '336',  'inteiro', 'Horas até uma campanha em rascunho ser apagada automaticamente (contadas da criação)', TRUE, TRUE),
--- Regra de rejeição e reenvio (ver REQUISITOS_V7). Máximo de reenvios após a 1ª rejeição: 3 reenvios = até 4
+-- Regra de rejeição e reenvio ([05-K-2-B]). Máximo de reenvios após a 1ª rejeição: 3 reenvios = até 4
 -- rejeições no total (a 4ª esgota). Prazo, em dias, que a campanha rejeitada continua disponível ao
 -- pesquisador, contado da ÚLTIMA rejeição; sem reenvio nesse prazo, a campanha é excluída por
 -- expirar_campanhas_rejeitadas() (05).
@@ -703,8 +693,8 @@ INSERT INTO configuracoes (id_usuario, chave, valor, tipo, descricao, ativo, pub
 (NULL, 'meta_minima_campanha',       '500.00', 'dinheiro',  'Valor mínimo de meta financeira aceito para uma campanha, em R$',            TRUE, TRUE),
 -- F
 (NULL, 'limite_links_academicos_perfil', '5', 'inteiro',  'Nº máximo de links acadêmicos por pesquisador', TRUE, TRUE),
--- Grafia de instituição digitada à mão só vira sugestão do campo Instituição quando este número de perfis a usa
--- (28-11-2026): um erro de digitação fica só no perfil de quem errou. Interna: só listar_instituicoes_sugeridas() (05) lê.
+-- Grafia digitada à mão só vira sugestão do campo Instituição com este número de perfis usando: um erro de
+-- digitação fica só no perfil de quem errou. Só listar_instituicoes_sugeridas() (05) lê.
 (NULL, 'instituicao_minimo_usos_sugestao', '2', 'inteiro', 'Nº mínimo de pesquisadores usando a mesma grafia para a instituição virar sugestão do campo', TRUE, FALSE),
 -- H
 -- valor_minimo_contribuicao (RF-088): mesmo padrão de meta_minima_campanha, acima. R$5,00 não é piso do gateway
@@ -765,7 +755,7 @@ INSERT INTO configuracoes (id_usuario, chave, valor, tipo, descricao, ativo, pub
 -- bloqueio.
 (NULL, 'score_minimo_campanha',      '25.00', 'decimal',  'Score mínimo para criar campanha (sinal de revisão manual, nunca bloqueio automático)', TRUE, FALSE);
 -- Chaves que NÃO existem, de propósito: 'permitir_campanha_anonima' (campanha.id_usuario é NOT NULL, toda
--- campanha tem um pesquisador identificado, o que a curadoria RF-106/106 exige; contribuição anônima já existe
+-- campanha tem um pesquisador identificado, o que a curadoria (RF-106) exige; contribuição anônima já existe
 -- via contribuicao.token_sessao) e 'limite_denuncias_suspensao' (nenhuma trigger suspende perfil
 -- automaticamente por denúncias procedentes: suspensão é decisão do Admin via curadoria manual; se um dia isso
 -- mudar, a chave volta junto com a trigger que a usa).
@@ -914,8 +904,7 @@ ON CONFLICT (tipo_evento, canal) DO NOTHING;
 -- rode este arquivo só até a linha acima deste bloco.
 -- ============================================================================
 
--- O envio de e-mail nasce LIGADO também no banco de demonstração (16-11-2026, Lucas; antes nascia desligado para
--- conferir na T6 antes de sair, e virou a pegadinha de "configurei o Gmail e nada chegou"). Fora de produção, a trava
+-- O envio de e-mail nasce LIGADO também no banco de demonstração. Fora de produção, a trava
 -- EMAIL_REDIRECIONAR_PARA (Nest) manda todo e-mail para quem está testando, e o provedor de teste não manda nada; o
 -- card "Enviar os e-mails" da T6 continua desligando quando precisar.
 
@@ -930,9 +919,8 @@ INSERT INTO permissao (nome) VALUES
 ('campanha_excluir_forcado')
 ON CONFLICT (nome) DO NOTHING;
 
--- [07-C-4] arquivo: as capas das campanhas e as fotos das atualizações (22-11-2026) entram mais abaixo, em
--- [07-E-1c] e [07-E-3], apontando para as imagens de informacoes/Imagens/imagens-seed, que sobem para o bucket com
--- `npm run seed:imagens` (nest). Ninguém nasce com foto de perfil.
+-- [07-C-4] arquivo: as capas das campanhas e as fotos das atualizações entram mais abaixo, em
+-- [07-E-1c] e [07-E-3], com chaves do bucket (seed/capas/ e seed/atualizacoes/). Ninguém nasce com foto de perfil.
 
 -- [07-D-1] usuario
 -- senha_hash: hash bcrypt de verdade (custo 10, igual CUSTO_BCRYPT_SENHA em usuario.constants.ts), o MESMO para
@@ -1108,7 +1096,7 @@ INSERT INTO configuracoes (id_usuario, chave, valor, tipo, descricao, ativo, pub
 -- atualizacao_campanha, denuncia).
 -- cpf_criptografado: CPFs FALSOS de verdade (dígito verificador válido, nenhum de dígito repetido), cifrados com
 -- commons/seguranca/cpf-cifra.util.ts (AES-256-GCM, formato "v1:iv:tag:ciphertext") usando as chaves
--- CPF_ENCRYPTION_KEY/CPF_INDEX_KEY do .env de desenvolvimento (ver DOCUMENTACAO_BD.md); cpf_hash é o índice cego
+-- CPF_ENCRYPTION_KEY/CPF_INDEX_KEY do .env de desenvolvimento (ver DOCUMENTACAO_BD.md [01-D]); cpf_hash é o índice cego
 -- correspondente (HMAC-SHA256). A chave Pix (chave_pix_criptografada) é cifrada do mesmo jeito
 -- (chave-pix-cifra.util.ts) e também é fictícia. Se CPF_ENCRYPTION_KEY/CPF_INDEX_KEY forem trocadas, estas linhas
 -- passam a ser indecifráveis: para um banco de dev/seed, basta rodar o seed de novo com uma chave nova.
@@ -1213,7 +1201,7 @@ JOIN tipo_link tl ON tl.codigo = v.tipolink_codigo;
 --                              atualizações e Mural dos apoiadores
 --   22 Pesquisador Sistema flexível  "Em breve": aprovada, começa daqui a 10 dias ("Campanha de Teste 2: Em Breve")
 --   23 Pesquisador Sistema flexível  sucesso: bateu a meta; o repasse espera ("Campanha de Teste 3: Encerrada com
---                              Sucesso"; seed mais rico para quem entra como ele, 22-11-2026). As do Pesquisador Sistema
+--                              Sucesso"). As do Pesquisador Sistema
 --                              têm nomes objetivos de teste, não de demonstração.
 --   24 Eduardo   tudo-ou-nada  "Em breve": aprovada, começa daqui a 14 dias, com capa
 --   25 Patrícia  tudo-ou-nada  ativa, com apoios, comentários e atualização com foto
@@ -1284,9 +1272,8 @@ BEGIN
 END;
 $$;
 
--- [07-E-1c] capas e vídeos das campanhas (22-11-2026)
--- As capas são arquivos de verdade no bucket: as imagens estão em informacoes/Imagens/imagens-seed (créditos em
--- CREDITOS.md) e sobem com `npm run seed:imagens` (nest), depois de recriar o banco, nas mesmas chaves gravadas aqui.
+-- [07-E-1c] capas e vídeos das campanhas
+-- As capas são arquivos de verdade no bucket, nas chaves gravadas aqui.
 -- Sem esse envio, a linha existe mas a imagem não abre. Vídeo só em campanha sem capa
 -- (CK_CAMPANHA_VIDEO_OU_IMAGEM_CAPA). trg_congela_regras_campanha fica desligada só aqui: as campanhas já nascem
 -- aprovadas, e capa e vídeo travam depois da aprovação.
@@ -1315,13 +1302,13 @@ FROM (VALUES
 JOIN arquivo a ON a.chave = v.chave
 WHERE c.id_campanha = v.n;
 -- Vídeos de apresentação: vídeos públicos do YouTube, incorporados (o vídeo continua no canal de origem, que fica com a
--- visualização). Conferidos pelo oEmbed do YouTube em 28-11-2026, com o canal de cada um:
+-- visualização). Conferidos pelo oEmbed do YouTube, com o canal de cada um:
 --   5 (dengue)            "Dengue - A Pesquisa na Fiocruz Bahia", canal Fiocruz Bahia (youtube.com/@FiocruzBahiaIGM)
 --   6 (prótese 3D)        "#BCC132 - Próteses humanas feitas com impressora 3D: Brasil dá aula na Alemanha", canal Brasil
 --                         com Ciência (youtube.com/@BrasilcomCiência)
 --   9 (espécies invasoras) "Espécies Exóticas Invasoras: Impactos Ambientais e Noções de Manejo", canal Bora Aprender:
 --                         Meio Ambiente (youtube.com/@BoraAprenderAmbiente)
--- Conferidos pelo oEmbed em 29-11-2026 (as campanhas sem capa que aparecem na Home e no Explorar):
+-- Também conferidos pelo oEmbed (as campanhas sem capa que aparecem na Home e no Explorar):
 --   15 (probióticos UTI)  "Manuseio mínimo do recém-nascido - Dr. Guilherme Mendes Sant'anna", canal Portal de Boas
 --                         Práticas IFF/Fiocruz (youtube.com/@portaldeboaspraticas)
 --   16 (reforço escolar)  "PROGRAMA RECOMPOSIÇÃO DE APRENDIZAGENS - MATEMÁTICA", canal Setor de Tecnologias
@@ -1453,7 +1440,7 @@ FROM (VALUES
     (10, 'Nascentes mapeadas', 'Identificamos 14 nascentes; a coleta das amostras começa na próxima semana.', -30),
     (3,  'Fotos de pacientes sem autorização', 'Seguem algumas fotos dos exames feitos ontem na unidade de saúde.', -8),
     (5,  'Agenda de visitas (versão antiga)', 'Esta agenda foi substituída pela publicação seguinte.', -45),
-    -- 22-11-2026: atualizações no estilo blog, várias com foto (o vínculo com a imagem vem logo abaixo).
+    -- Atualizações no estilo blog, várias com foto (o vínculo com a imagem vem logo abaixo).
     (1,  'Bastidores: a ressonância do hospital parceiro', E'Hoje a equipe acompanhou um dia inteiro de exames no hospital parceiro.\n\nCada exame de ressonância gera centenas de imagens do cérebro. Nossa parte é organizar, anonimizar e marcar essas imagens para que o algoritmo aprenda a reconhecer os primeiros sinais da doença.\n\nObrigado a quem apoiou: o servidor com GPU comprado com a campanha já está processando o primeiro lote.', -205),
     (3,  'Visita ao laboratório de análise das imagens', E'Passamos a tarde com as oftalmologistas que revisam as fotos de fundo de olho.\n\nElas marcam, uma a uma, os sinais de retinopatia. São essas marcações que ensinam o modelo. Já são 1.200 fotos revisadas, e a meta é chegar a 3.000 até o fim da campanha.', -9),
     (4,  'Primeiras colônias isoladas', E'As primeiras colônias de fungos da Caatinga cresceram nas placas de cultura!\n\nAgora cada colônia é separada e testada contra bactérias resistentes. Vamos contar aqui quais delas mostrarem atividade.', -125),
@@ -1472,7 +1459,7 @@ FROM (VALUES
     (26, 'Conversas com os medalhistas', E'Começamos as entrevistas com estudantes que já participaram das olimpíadas de matemática.\n\nMuitos contam que foi a primeira vez que se imaginaram cientistas.', -4)
 ) AS v(n, titulo, conteudo, dias);
 
--- Fotos das atualizações (22-11-2026): arquivos de verdade no bucket, como as capas de [07-E-1c] (sobem com
+-- Fotos das atualizações: arquivos de verdade no bucket, como as capas de [07-E-1c] (sobem com
 -- `npm run seed:imagens`). Cada imagem mora numa atualização só.
 INSERT INTO arquivo (chave, nome_original, tipo_mime, tamanho_bytes, id_usuario_upload, criado_em)
 SELECT 'seed/atualizacoes/' || v.nome || '.webp', v.nome || '.webp', 'image/webp', v.tamanho, c.id_usuario, a.publicado_em
@@ -1569,8 +1556,7 @@ FROM (VALUES
 -- confere que quem endossa é o dono e calcula a posição do endosso na ordem em que eles acontecem.
 -- Endosso é sinal de validação entre pares (TCC, Seção 2.3 e glossário): só se endossa comentário que afirma algo
 -- a favor da pesquisa, nunca uma pergunta ou uma crítica, que ficariam na página sem resposta (o sistema não tem
--- resposta pública a comentário). Em 28-11-2026 a campanha 3 passou a endossar o 12 no lugar do 11 (uma pergunta), e o
--- comentário do 8 na campanha 4 virou afirmação. Pergunta e crítica continuam no seed, sem endosso: são o retorno
+-- resposta pública a comentário). Pergunta e crítica continuam no seed, sem endosso: são o retorno
 -- privado que o pesquisador recebe no painel.
 DO $$
 DECLARE
@@ -1682,7 +1668,7 @@ INSERT INTO seed_contribuicao VALUES
     (62, 16, 18,    600.00, 'pix',            FALSE, -38,  TRUE),
     (63, 16, 20,    400.00, 'pix',            FALSE, -36,  TRUE),
     (64, 16, 19,    200.00, 'cartao_credito', FALSE, -30,  TRUE),
-    -- 22-11-2026: a 23 (do Pesquisador Sistema) bate a meta e fecha com sucesso; a 21, a 25 e a 26 ganham apoios.
+    -- A 23 (do Pesquisador Sistema) bate a meta e fecha com sucesso; a 21, a 25 e a 26 ganham apoios.
     (65, 23, 18,   2000.00, 'pix',            FALSE, -62,  TRUE),
     (66, 23, 19,   1500.00, 'pix',            FALSE, -58,  TRUE),
     (67, 23, 20,   1200.00, 'pix',            FALSE, -52,  TRUE),
@@ -2142,9 +2128,9 @@ END;
 $$;
 
 -- [07-E-8] recompensa
--- O Mural dos apoiadores (RF-103 a RF-105, 22-11-2026): uma recompensa por campanha, com o valor mínimo e uma mensagem
+-- O Mural dos apoiadores (RF-103 a RF-105): uma recompensa por campanha, com o valor mínimo e uma mensagem
 -- de agradecimento. Quem entra é calculado na hora (mural_apoiadores, 05). A campanha 4 fica sem mural, para mostrar
--- a campanha que não oferece recompensa. 21, 23, 25 e 26: murais com gente (22-11-2026).
+-- a campanha que não oferece recompensa. 21, 23, 25 e 26: murais com gente.
 INSERT INTO recompensa (id_campanha, descricao, valor_minimo, criado_em)
 SELECT v.id_campanha, v.descricao, v.valor_minimo, c.criado_em + INTERVAL '1 day'
 FROM (VALUES
@@ -2206,12 +2192,10 @@ SELECT u.id_usuario, u.email, 'pesquisador_suspenso',
 FROM usuario u
 WHERE u.id_usuario = 16;
 
--- [07-H-4] termos_de_uso: rascunhos da próxima versão (v3, id 5 e 6), feitos a partir da vigente com uma seção nova.
--- Desde 28-11-2026, a seção nova de cada rascunho é uma decisão ainda em aberto no PENDENCIAS (grupo 2): a devolução
--- que não pode ser concluída (opção C, 120 dias) e o ressarcimento depois do repasse (sem multa nem juros). As seções
--- antigas dos rascunhos (comunicações e contestação) entraram nas versões vigentes.
--- Ainda não publicados (ativo = FALSE) e sem aceite: a tela mostra "Rascunho" e deixa editar e excluir. Entram
--- depois de todos os aceites porque um rascunho não muda a versão que valia em cada data. A quebra de linha da
+-- [07-H-4] termos_de_uso: rascunhos da próxima versão (v3, id 5 e 6), a partir da vigente, cada um com uma seção
+-- nova sobre um ponto ainda em aberto: a devolução que não pode ser concluída (120 dias) e o ressarcimento depois
+-- do repasse (sem multa nem juros). Sem aceite e ativo = FALSE: a tela mostra "Rascunho" e deixa editar e excluir.
+-- Entram depois dos aceites, porque um rascunho não muda a versão que valia em cada data. A quebra de linha da
 -- seção nova (\1) é a do próprio texto: o arquivo pode estar salvo com quebra do Windows ou do Linux.
 INSERT INTO termos_de_uso (tipo, versao, conteudo, ativo, criado_em)
 SELECT tipo, 'v3-rascunho', regexp_replace(conteudo, '12\. FORO(\r?\n)', '12. DEVOLUÇÃO QUE NÃO PODE SER CONCLUÍDA\1Quando uma devolução não puder ser concluída pelo mesmo meio de pagamento, o apoiador é avisado por e-mail e tem 120 (cento e vinte) dias, contados da primeira tentativa, para informar uma chave Pix pelo suporte. Passado o prazo sem resposta, a devolução é encerrada como não reclamada, com registro na auditoria.\1\113. FORO\1'), FALSE, NOW()

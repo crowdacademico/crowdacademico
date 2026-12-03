@@ -32,15 +32,9 @@ import type { PerfilPesquisadorResponse } from '../../services/6-perfil-pesquisa
 // O painel de orçamento/cronograma e o passo a passo de criação vivem em views/12-campanha (compartilhados com
 // Minhas Campanhas).
 
-// T2, Bancada da Campanha. Toda chamada usa a sessão REAL do painel (`auth`), de qualquer papel: a RLS e as
-// permissões decidem o que cada um vê e faz. O admin vê tudo (relatorio_visualizar) e escreve em qualquer campanha
-// (`campanha_editar`/`campanha_aprovar`/`campanha_rejeitar`, 04_rls_policies.sql, pol_campanha_update); o
-// pesquisador vê as publicadas e as próprias, e só mexe nas próprias. Criar para outro pesquisador usa o endpoint de
-// suporte/admin (POST /campanha/:idUsuario), porque a RLS exige id_usuario = id_usuario_atual() e não dá para
-// "criar em nome de" alguém sem personificação; para a própria conta, a rota normal.
-//
-// Colunas, consultar, comentar, seguir e denunciar vêm de use-campanhas-campo-testes (os mesmos da T4); aqui fica
-// o que é só do T2: criar, alterar (com Aprovar/Rejeitar) e excluir.
+// Bancada da Campanha, com a sessão real do painel: a RLS decide o que cada papel vê e faz. Criar para outro
+// pesquisador usa POST /campanha/:idUsuario; para a própria conta, a rota normal. O comum às bancadas vem de
+// use-campanhas-campo-testes; aqui fica criar, alterar (com Aprovar/Rejeitar) e excluir.
 export function BancadaCampanha({ auth }: PropsPagina) {
   const chamarERegistrar = useChamadaRegistrada(auth);
   const { mostrar } = useToast();
@@ -59,11 +53,7 @@ export function BancadaCampanha({ auth }: PropsPagina) {
   const [confirmacaoExclusao, setConfirmacaoExclusao] = useState('');
   const [confirmacaoExclusaoForcada, setConfirmacaoExclusaoForcada] = useState('');
 
-  // Combobox de pesquisador (digitar "24" ou "marina", aparece até 5): não é um <select> (a lista de TODOS os
-  // usuários seria enorme e sem indicar quem já é pesquisador de verdade). Busca por id OU pedaço do nome, até
-  // 5 resultados; cada resultado mostra se dá para escolher (pesquisador ativo) ou não (sem perfil / suspenso),
-  // com o motivo explícito: nunca deixa escolher quem não pode (o backend também recusaria, mas é melhor a
-  // pessoa nunca tentar).
+  // Combobox (id ou pedaço do nome, até 5): cada resultado diz se pode ser escolhido e, se não, por quê.
   const [pesquisadorEscolhido, setPesquisadorEscolhido] = useState<UsuarioResponse | null>(null);
   const [buscaPesquisador, setBuscaPesquisador] = useState('');
 
@@ -95,15 +85,8 @@ export function BancadaCampanha({ auth }: PropsPagina) {
       .slice(0, LIMITE_SUGESTOES_COMBOBOX);
   })();
 
-  // Só permitido em 'rascunho' (RLS: pol_campanha_delete, ver 04_rls_policies.sql): uma campanha rejeitada e
-  // reenviada volta para 'aguardando_aprovacao' já com linha em historico_rejeicao, cuja FK não tem ON DELETE
-  // CASCADE, então o DELETE travaria em violação de FK. Cascateia
-  // orçamento/cronograma/atualizações/seguidores/comentários (ON DELETE CASCADE,
-  // 01_extensoes_enums_tabelas.sql), sem risco: nada disso existe ainda para uma campanha que nunca saiu do
-  // rascunho.
-  //
-  // Exclusão de campanha é DELETE de verdade (não lógica, como usuário): merece a mesma barreira de Excluir
-  // Usuário (confirmação explícita no modal), ou mais.
+  // Exclusão normal só em rascunho (pol_campanha_delete); é DELETE de verdade, com orçamento, cronograma e o resto
+  // em cascata, por isso pede confirmação no modal.
   const excluirCampanha = async () => {
     if (!campanhaExcluindo) return;
     await executarExcluindo(async () => {
@@ -197,13 +180,8 @@ export function BancadaCampanha({ auth }: PropsPagina) {
       })()}
 
       {campanhaExcluindo && (() => {
-        // Excluir SEMPRE abre o modal (nunca fica um botão cinza/inerte na tabela): quando a campanha não pode
-        // ser excluída normalmente, o motivo aparece bem visível dentro do próprio modal, em vez de um tooltip
-        // em cima de um botão desabilitado. Status que já passou de rascunho ganha a opção de exclusão FORÇADA (POST
-        // /campanha/:id/forcar-exclusao), que ignora status de propósito, gateada por permissão própria.
-        // Só 'rascunho' é excluível normalmente (acompanha pol_campanha_delete, 04): senão a tela diria "pode
-        // excluir" numa campanha que o banco recusa, e "não pode" justamente nos rascunhos, que são os únicos
-        // excluíveis.
+        // Excluir sempre abre o modal, e o motivo de não poder aparece lá dentro. Fora de rascunho, oferece a exclusão
+        // forçada (POST /campanha/:id/forcar-exclusao, com permissão própria).
         const statusNaoElegivel = campanhaExcluindo.status !== 'rascunho';
         const fecharModal = () => {
           setCampanhaExcluindo(null);

@@ -35,7 +35,7 @@ export function CartaoCampanha({
   seguirDesabilitado?: boolean;
   aoAlternarSeguir?: (idCampanha: number, titulo: string) => void;
 }) {
-  // Capa, ou o quadro parado do vídeo quando a campanha tem vídeo (28-11-2026); sem nenhum, o frasco.
+  // Capa, ou o quadro parado do vídeo quando a campanha tem vídeo; sem nenhum, o frasco.
   const imagem = useImagemCampanha(campanha);
   const percentual = percentualArrecadado(campanha);
   const aguardandoInicio = emBreve(campanha);

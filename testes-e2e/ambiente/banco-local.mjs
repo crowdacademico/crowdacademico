@@ -1,5 +1,5 @@
 // Banco descartável dos testes de ponta a ponta: um Postgres de verdade (embedded-postgres), na porta 5434, montado do
-// zero a cada rodada com os arquivos 01 a 08 de arquivos_banco_dados (o mesmo banco que a Alexia recria, com o seed).
+// zero a cada rodada com os arquivos 01 a 08 de arquivos_banco_dados (o mesmo banco recriado do zero, com o seed).
 // Nunca toca no Supabase. O app_nestjs entra com a senha "x", e as regras de RLS e de privilégio valem como no Supabase.
 //
 // Porta 5498 (HTTP, só na máquina):

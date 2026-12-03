@@ -16,11 +16,8 @@ interface NavegacaoPaginaProps {
 
 type ItemPagina = number | 'reticencias-inicio' | 'reticencias-fim';
 
-// Paginação truncada (padrão de GOV.UK, Material UI e Ant Design): a primeira e a última página aparecem sempre
-// (é o "ir para o começo/fim", sem botões "Primeira"/"Última"), mais a atual e uma vizinha de cada lado; o resto
-// vira "…". Sempre 7 posições (ex.: 1 … 6 [7] 8 … 20; perto das pontas, 1 2 3 4 5 … 20), para os botões não
-// pularem de lugar ao trocar de página. Com até 7 páginas, aparecem todas. Mesmo cálculo do Material UI (uma
-// página fixa em cada ponta, uma vizinha de cada lado).
+// Paginação truncada, como no Material UI: primeira, última, a atual e uma vizinha de cada lado, sempre 7
+// posições, para os botões não pularem.
 function itensDaPaginacao(paginaAtual: number, totalPaginas: number): ItemPagina[] {
   if (totalPaginas <= 7) {
     return Array.from({ length: totalPaginas }, (_, indice) => indice + 1);

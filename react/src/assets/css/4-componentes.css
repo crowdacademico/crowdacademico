@@ -206,11 +206,8 @@
     min-height: calc(1em * var(--campo-altura-linha) + 2 * var(--campo-espaco-vertical) + 2 * var(--campo-borda));
   }
 
-  /* Lista ABERTA do select com a cara da plataforma (14-11-2026, decisão do Lucas). Antes, quem desenhava a lista era o
-     sistema operacional (destaque cinza do Windows, cantos retos, sem marcar a escolhida). `appearance: base-select` é o
-     select personalizável do navegador: continua sendo um <select> de verdade (teclado, leitor de tela, celular), e o
-     CSS passa a alcançar a lista (::picker) e as opções. Só nos navegadores que suportam (Chrome/Edge recentes); nos
-     outros, @supports deixa a lista padrão do navegador, sem quebrar nada. Vale para todos os select.input-padrao. */
+  /* Lista aberta do select.input-padrao com a cara da plataforma: `appearance: base-select` deixa o CSS alcançar a lista
+     (::picker) sem deixar de ser um <select> de verdade. Onde o navegador não suporta, @supports mantém a lista padrão. */
   @supports (appearance: base-select) {
     select.input-padrao,
     select.input-padrao::picker(select) {
@@ -1076,8 +1073,8 @@
   }
 
   /* Largura do site: cabeçalho, faixa do "Início >" e rodapé na mesma caixa, então o logo de cima e o de baixo
-     ficam sempre alinhados. Desde 22-11-2026 é também o trilho de toda a área pública, de Minha Conta e do Estúdio
-     (DSP-34). 72rem = 1152 px (era 80rem, 1280 px): com 1280, a linha de texto ficava longa demais e cansava. */
+     ficam sempre alinhados. É também o trilho de toda a área pública, de Minha Conta e do Estúdio.
+     72rem = 1152 px (era 80rem, 1280 px): com 1280, a linha de texto ficava longa demais e cansava. */
   .largura-site {
     max-width: 72rem;
     margin-inline: auto;
@@ -1261,7 +1258,7 @@
     padding-inline: 0.75rem;
   }
 
-  /* Exemplo pronto das etapas Orçamento e Cronograma do Criar Campanha (ajuda-etapa-campanha.tsx, 21-11-2026):
+  /* Exemplo pronto das etapas Orçamento e Cronograma do Criar Campanha (ajuda-etapa-campanha.tsx):
      caixa tracejada (é exemplo, não dado de verdade) com uma tabela pequena. */
   .exemplo-etapa {
     margin-inline: 0;

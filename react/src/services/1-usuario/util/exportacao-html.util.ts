@@ -10,11 +10,10 @@ import { ROTULO_TIPO_TERMO } from '../../5-termo-uso/constants/termo-uso-tipos.c
 import { formatarData, formatarDataHora, formatarMoeda } from '../../constant/util/formatacao.util';
 import type { ExportacaoDados } from '../type/exportacao-dados.type';
 
-// Exportar meus dados em HTML (21-11-2026, LGPD art. 19: "declaração clara e completa"). O JSON continua para a
+// Exportar meus dados em HTML (LGPD art. 19: "declaração clara e completa"). O JSON continua para a
 // portabilidade (art. 18, V); esta é a versão para a pessoa LER: uma página só, que abre em qualquer navegador, sem
 // depender do site (o estilo vai dentro do arquivo). Gerada aqui no navegador a partir do mesmo pacote do JSON: uma
-// chamada só à API (o limite de uma exportação por hora não muda) e nenhuma biblioteca nova. PDF fica para depois
-// (ACHADOS_PARA_DISCUTIR.md).
+// chamada só à API (o limite de uma exportação por hora não muda) e nenhuma biblioteca nova.
 
 // Tudo que vem do banco passa por aqui antes de entrar no HTML: texto de usuário nunca vira marcação.
 function esc(valor: string | number | null | undefined): string {
@@ -181,7 +180,7 @@ export function gerarHtmlExportacao(dados: ExportacaoDados): string {
     'Nenhum aceite registrado.',
   )}`);
 
-  // Prazo de guarda (21-11-2026): só os logins que a limpeza diária ainda não apagou.
+  // Prazo de guarda: só os logins que a limpeza diária ainda não apagou.
   const prazoAcessos =
     dados.sessoesRetencaoDias > 0
       ? `<p class="sub">Os logins ficam guardados por ${dados.sessoesRetencaoDias} dias (o prazo de registro de acesso do Marco Civil da Internet); os mais antigos são apagados automaticamente.</p>`

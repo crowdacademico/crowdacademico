@@ -11,14 +11,8 @@ import { ArquivoServiceCleanOrphans } from './service/arquivo.service.clean-orph
 import { ArquivoServiceRemove } from './service/arquivo.service.remove';
 import { ArquivoServiceResolveAvatar } from './service/arquivo.service.resolve-avatar';
 
-// StorageModule NÃO é importado aqui de propósito: é @Global() (ver commons/storage/storage.module.ts),
-// registrado uma vez em app.module.ts, mesmo padrão de DatabaseModule/DatabaseService usado nos outros módulos.
-//
-// ArquivoServiceResolveAvatar e ArquivoServiceRemove saem em `exports`: ArquivoServiceResolveAvatar para
-// 1-usuario (ou outro módulo) injetar direto e incluir a URL do avatar já resolvida na própria resposta, sem
-// duplicar a regra de fallback; ArquivoServiceRemove para UsuarioServiceUpdate poder desativar a foto ANTERIOR
-// quando a pessoa troca de foto (sem isso, cada troca deixaria a foto antiga órfã: ativa no banco, ocupando
-// espaço no bucket para sempre).
+// StorageModule é @Global(). Os exportados servem 1-usuario: ResolveAvatar monta a URL do avatar, e Remove
+// desativa a foto anterior na troca.
 @Module({
   controllers: [
     ArquivoControllerStartUpload,

@@ -21,7 +21,7 @@ interface Numeros {
 const contar = <T,>(promessa: Promise<T[]>, filtro?: (item: T) => boolean) =>
   promessa.then((lista) => (filtro ? lista.filter(filtro) : lista).length).catch(() => null);
 
-// Capa da Minha Conta (14-11-2026, "personalidade" pedida pelo Lucas e pela Alexia, mistura de duas referências):
+// Capa da Minha Conta (mistura de duas referências):
 // faixa no degradê da área pública (sem a grade, como o topo do pesquisador) com a foto sobreposta à borda (perfil de
 // rede social) e uma fileira de números REAIS da própria conta (painel de cursos). Fica no topo de todas as seções.
 export function CapaMinhaConta({ auth }: CapaMinhaContaProps) {
@@ -61,8 +61,8 @@ export function CapaMinhaConta({ auth }: CapaMinhaContaProps) {
       {/* Só o degradê, sem a grade quadriculada: o mesmo topo da página do pesquisador. */}
       <div className="h-28 sm:h-32 rounded-t-2xl superficie-escura" aria-hidden="true" />
       <div className="px-6 sm:px-8 pb-6">
-        {/* Só o avatar sobe sobre o degradê; nome e e-mail ficam abaixo dele, no fundo claro (antes a linha inteira subia
-            e o nome, escuro, caía em cima do degradê escuro). */}
+        {/* Só o avatar sobe sobre o degradê; nome e e-mail ficam abaixo dele, no fundo claro (o nome, escuro, não pode
+            cair em cima do degradê escuro). */}
         <div className="flex flex-col sm:flex-row sm:items-start gap-4">
           <div className="p-1 rounded-full fundo-cartao shadow-lg w-fit shrink-0 relative -mt-12 sm:-mt-14">
             <AvatarUsuario nome={usuario.nome} foto={usuario.avatarUrl} tamanho="xxl" forma="circulo" />

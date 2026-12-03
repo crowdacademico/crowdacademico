@@ -59,17 +59,9 @@ const ETAPAS = [
   { chave: 'revisao', rotulo: 'Revisão' },
 ] as const;
 
-// Criar campanha em 4 etapas do MESMO modal: Dados, Orçamento, Cronograma e Revisão, com o indicador de etapas no
-// topo. Os itens de orçamento e os marcos só existem depois de a campanha ter um id (FK), por isso o botão da etapa
-// Dados se chama "Salvar rascunho": ele cria a campanha como rascunho e avança; voltando para Dados e avançando de novo, ela é ALTERADA (PATCH),
-// nunca criada outra vez. O mínimo de itens e de marcos só é exigido no envio: dá para fechar e continuar depois,
-// e o rascunho reabre neste mesmo passo a passo (idRascunho).
-//
-// O selo no topo ("Rascunho salvo") fica à vista em todas as etapas: o aviso flutuante some, e a pessoa
-// precisa saber que a campanha já está guardada. Na Revisão, "Salvar rascunho" fecha o modal (tudo já está
-// gravado) e "Enviar para aprovação" parece indisponível enquanto o checklist tiver item vermelho, mas continua
-// clicável: quem cobra orçamento, soma, cronograma e prazo é o banco (trg_campanha_valida_completude), e o erro
-// chega traduzido. Se falhar, o modal continua aberto e a campanha continua rascunho: nada se perde.
+// Quatro etapas no mesmo modal. "Salvar rascunho" cria a campanha (os itens precisam do id) e, depois, só
+// altera. Mínimos só no envio, e o rascunho reabre aqui. O selo "Rascunho salvo" fica à vista. Enviar continua
+// clicável com o checklist vermelho: o banco cobra e o erro chega traduzido, sem perder nada.
 export function ModalCriarCampanha({
   auth,
   idRascunho,

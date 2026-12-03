@@ -14,7 +14,7 @@ interface ConfirmacaoDigitadaProps {
 // Campo da confirmação por digitação antes de uma ação sem volta (regra em confirmacao-confere.ts).
 export function ConfirmacaoDigitada({ oQue, esperado, valor, aoMudar, classeRotulo }: ConfirmacaoDigitadaProps) {
   return (
-    // overflow-wrap: anywhere: um e-mail longo é uma "palavra" só e vazava da caixa no celular (Alexia, 16-11-2026).
+    // overflow-wrap: anywhere: um e-mail longo é uma "palavra" só e vazaria da caixa no celular.
     // O valor a digitar sai em caixa normal (o rótulo é em maiúsculas, e um e-mail em maiúsculas parece outro e-mail).
     <Campo
       rotulo={

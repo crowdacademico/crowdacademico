@@ -9,15 +9,8 @@ import { LogoMarca } from './logo-marca';
 import type { UseAuthReturn } from '../../services/3-auth/hook/use-auth';
 import { useFocoPreso } from '../../services/constant/hook/use-foco-preso';
 
-// Cabeçalho ÚNICO do sistema (16-11-2026, pergunta da Alexia "vai unir os header?"): antes eram dois, um da área
-// pública (header-publico.tsx) e um do painel, cada um com a sua marca e o seu jeito, e iam se afastando. Como o rodapé
-// (footer.tsx, unificado em 14-11-2026), agora é um componente só, com o que é comum igual nos dois lugares: a marca
-// oficial (LogoMarca, a mesma do rodapé), fonte, tema, sino e o menu da conta.
-//
-// `variante`:
-// - 'publico' (layout-publico.tsx: o site, as campanhas, o Estúdio, a Minha Conta): também os links de navegação, o
-//   "Submeter pesquisa" e, no celular, a gaveta de menu;
-// - 'painel' (layout.tsx: o painel /admin): sem esses links, porque o painel navega pelo menu lateral.
+// Cabeçalho único: publico também tem os links do site, o "Submeter pesquisa" e a gaveta no celular; painel não,
+// porque navega pelo menu lateral.
 interface HeaderProps {
   auth: UseAuthReturn;
   variante?: 'publico' | 'painel';
@@ -46,8 +39,7 @@ export function Header({ auth, variante = 'painel' }: HeaderProps) {
       data-topo-fixo
       className={(publico ? 'header-publico ' : '') + 'fundo-cartao border-b borda-padrao sticky top-0 z-50 shadow-sm relative'}
     >
-      {/* Entre 1024 e 1055 px (22-11-2026) os links e o botão mal cabem: o "Submeter pesquisa" encolhia e quebrava o texto,
-          desmontando o cabeçalho. O botão não quebra mais, e os espaços entre os itens ficam menores até o xl (1280 px). */}
+      {/* Entre 1024 e 1280 px os itens mal cabem: espaços menores até o xl, e o "Submeter pesquisa" não quebra. */}
       <div className="largura-site h-16 flex items-center justify-between gap-3 xl:gap-4">
         {/* A mesma marca e a mesma caixa (.largura-site) do rodapé: as duas ficam na mesma linha vertical. */}
         <Link to="/" className="flex items-center gap-3 shrink-0" aria-label="CrowdAcadêmico, página inicial">

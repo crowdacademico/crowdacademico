@@ -1,7 +1,7 @@
 import { useConfiguracoes } from '../../services/11-configuracoes/hook/use-configuracoes';
 import { diasDeEspera } from '../../services/constant/util/formatacao.util';
 
-// Tempo de espera numa fila ("há 3 dias"). A classe diz o nível, e o CSS pinta a célula inteira (DS-102): verde até
+// Tempo de espera numa fila ("há 3 dias"). A classe diz o nível, e o CSS pinta a célula inteira: verde até
 // espera_atencao_dias, laranja até espera_critica_dias e vermelho acima disso (Parâmetros do Sistema, grupo Moderação).
 export function TempoEspera({ desde }: { desde: string | null }) {
   const { obterNumero } = useConfiguracoes();

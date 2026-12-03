@@ -49,7 +49,7 @@
     display: none;
   }
 
-  /* Altura da linha (DS-100): toda linha de uma linha só mede o mesmo, qualquer que seja a peça dentro dela. A célula
+  /* Altura da linha: toda linha de uma linha só mede o mesmo, qualquer que seja a peça dentro dela. A célula
      tem altura fixa e o conteúdo fica centralizado; o respiro vertical é pequeno, então pílula, botão de dica e botão
      pequeno cabem sem empurrar a linha e sem serem encolhidos. `height` em célula é piso: conteúdo de verdade maior
      (linha aberta pelo "ler tudo") ainda cresce. */
@@ -81,7 +81,7 @@
   }
 
   /* O vão entre colunas (--padding-celula) encolhe com a largura da seção (cqi), de 1.1rem até 0.6rem: cede antes
-     de a tabela precisar rolar de lado. O vertical não encolhe: 0.85rem no cabeçalho, o respiro de DS-100 no corpo. */
+     de a tabela precisar rolar de lado. O vertical não encolhe: 0.85rem no cabeçalho, o respiro da linha no corpo. */
   .crud-tabela th,
   .crud-tabela td {
     padding: 0.85rem var(--padding-celula);
@@ -182,7 +182,7 @@
      nem o cabeçalho: a largura é a do maior valor, e as do mesmo tipo na mesma tabela ficam iguais. Ações ocupa
      só a largura dos botões (`width: 1%` + nowrap), então nunca engole o espaço que sobra numa tela larga.
      Ao diminuir a tela: primeiro some o espaço extra (as colunas se juntam) e depois a tabela rola de lado
-     dentro do cartão; nome e texto não quebram a linha (DS-100). */
+     dentro do cartão; nome e texto não quebram a linha. */
 
   /* Texto (e-mail, código, pesquisador) tem piso menor que o nome: é ele que quebra a linha primeiro quando a
      tela aperta, o nome continua com o espaço principal. */
@@ -253,7 +253,7 @@
     min-width: 100%;
   }
 
-  /* DS-102: a célula da coluna "esperando" fica com a cor de quanto o item já esperou (TempoEspera). Os mesmos
+  /* A célula da coluna "esperando" fica com a cor de quanto o item já esperou (TempoEspera). Os mesmos
      pares de texto e fundo das pílulas de status, conferidos pelo npm run contraste. */
   .crud-tabela td:has(> .tempo-espera--ok) {
     background-color: var(--cor-fundo-sucesso);
@@ -292,7 +292,7 @@
     text-overflow: ellipsis;
   }
 
-  /* Nome e texto numa linha só (DS-100): a coluna fica do tamanho do conteúdo e, se a tabela não couber, ela rola de
+  /* Nome e texto numa linha só: a coluna fica do tamanho do conteúdo e, se a tabela não couber, ela rola de
      lado. Texto longo de propósito usa o TextoResumido ("ler tudo"), que corta em linhas e por isso volta ao normal. */
   .crud-tabela .crud-tabela__col--nome,
   .crud-tabela .crud-tabela__col--texto {
@@ -458,8 +458,8 @@
   }
 
   /* Primeiro passo quando a seção aperta: a tabela inteira desce um tamanho de fonte, antes de precisar quebrar a
-     linha. Todas as colunas juntas (21-11-2026): só o texto secundário diminuindo deixava a linha com dois tamanhos,
-     e no teste com usuários isso pareceu erro. */
+     linha. Todas as colunas juntas: só o texto secundário diminuindo deixaria a linha com dois tamanhos, o que parece
+     erro. */
   @container (max-width: 1000px) {
     .crud-tabela td {
       font-size: var(--font-size-xs);
@@ -570,11 +570,11 @@
     background-color: transparent;
   }
 
-  /* DS-121. A tabela vira lista de cartões no celular (16-11-2026, RNF-01 e CT-15 do TCC). Abaixo de 640 px de JANELA
+  /* A tabela vira lista de cartões no celular (RNF-01 e CT-15 do TCC). Abaixo de 640 px de JANELA
      (o mesmo corte do celular desta folha; @media e não @container, para não mexer nas tabelas estreitas do computador),
      cada linha vira um cartão e cada célula, uma linha do cartão com o nome da coluna à esquerda (data-rotulo, posto
      pela GenericTable) e o valor à direita. As ações continuam as mesmas, no pé do cartão. Sem rolagem lateral: as
-     larguras medidas pela tabela (DS-104, estilo em linha) e as colunas presas deixam de valer. O cabeçalho some da
+     larguras medidas pela tabela (estilo em linha) e as colunas presas deixam de valer. O cabeçalho some da
      tela; ordenar continua pela barra de filtros e pela tela larga. */
   @media (max-width: 640px) {
     .crud-tabela__wrapper {
@@ -644,7 +644,7 @@
       color: var(--cor-texto-fraco);
     }
 
-    /* Nome e texto de uma linha só (DS-100) podem quebrar dentro do cartão: aqui a largura é a do celular. */
+    /* Nome e texto de uma linha só podem quebrar dentro do cartão: aqui a largura é a do celular. */
     .crud-tabela td .crud-tabela__nome,
     .crud-tabela td .crud-tabela__nome * {
       white-space: normal;

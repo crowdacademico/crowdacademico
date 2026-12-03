@@ -57,11 +57,8 @@ function Linha({ rotulo, emUso, children }: { rotulo: string; emUso?: ReactNode;
   );
 }
 
-// Aba "Saúde": um cartão só, com os três serviços de que o sistema depende, conferidos na hora (16-11-2026). O banco vem da
-// mesma checagem da Visão Geral (GET /health); o provedor de pagamento e o de e-mail vêm de GET /dashboard/saude, que fala
-// com cada um sem cobrar nem enviar nada. Os avisos (webhooks) do provedor saíram (Lucas): o que pede ação já está em
-// "Precisa da sua atenção" (eventos de pagamento em revisão). Não mostra "última migration aplicada": o projeto
-// não tem tabela de controle de migration, e um dado fabricado seria pior que nada.
+// Banco, provedor de pagamento e e-mail, conferidos na hora (GET /health e GET /dashboard/saude), sem cobrar nem
+// enviar nada.
 export function DashboardSaude({ auth, bancoConectado, resumo }: DashboardSaudeProps) {
   const { dado: saude, carregando, erro, recarregar } = useBuscar(() => dashboardApi.verificarServicos(auth.authFetch), [], {
     mostraTexto: true,

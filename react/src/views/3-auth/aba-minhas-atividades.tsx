@@ -194,7 +194,7 @@ export function AbaMinhasAtividades({ auth }: AbaMinhasAtividadesProps) {
             chave: 'situacao',
             rotulo: 'situação',
             tipo: 'status',
-            // A pílula abre o desfecho (21-11-2026).
+            // A pílula abre o desfecho.
             renderizar: (linha) => (
               <BadgeClicavel classe={linha.classeSituacao} rotulo={linha.situacao} dica="Ver o que aconteceu" aoClicar={() => setVendoDenuncia(linha)} />
             ),
@@ -210,7 +210,7 @@ export function AbaMinhasAtividades({ auth }: AbaMinhasAtividadesProps) {
         <ModalMinhaDenuncia denuncia={vendoDenuncia} alvo={vendoDenuncia.alvo} aoFechar={() => setVendoDenuncia(null)} />
       )}
 
-      {/* Denúncias recebidas (decisão de 14-11-2026): junto das enviadas, aqui em Minhas atividades, não mais em Segurança. */}
+      {/* Denúncias recebidas: junto das enviadas, aqui em Minhas atividades. */}
       {auth.usuario?.ehPesquisador && <SecaoContestacaoScore authFetch={auth.authFetch} />}
 
       {auth.usuario?.ehPesquisador && (

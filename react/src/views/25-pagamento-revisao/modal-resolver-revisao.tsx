@@ -27,11 +27,8 @@ interface ModalResolverRevisaoProps {
   somenteLeitura?: boolean;
 }
 
-// Dar baixa num evento de pagamento ainda não processado. Em revisão manual, o provedor diz que o dinheiro se moveu e o
-// sistema não aplicou de propósito; em "tentar de novo", a pessoa conferiu no provedor e não quer esperar o prazo da
-// revisão automática. Ela decide e age FORA do sistema (ex.: devolve o pagamento no painel do provedor) e só então
-// registra aqui o que fez. Dar baixa NÃO muda a contribuição nem o repasse e não move dinheiro:
-// marca o evento como tratado e grava, na auditoria financeira, a observação e quem a escreveu.
+// Dar baixa num evento ainda não processado, depois de agir no provedor. Não muda contribuição nem repasse:
+// marca o evento como tratado e grava a observação na auditoria financeira.
 export function ModalResolverRevisao({ authFetch, revisao, aoFechar, aoResolvido, somenteLeitura = false }: ModalResolverRevisaoProps) {
   const [observacao, setObservacao] = useState('');
   const [confirmando, setConfirmando] = useState(false);

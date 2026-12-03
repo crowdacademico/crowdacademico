@@ -2,13 +2,8 @@ import { useEffect, useState } from 'react';
 import { formatarMoeda } from '../../services/constant/util/formatacao.util';
 import type { OrcamentoCampanhaResponse } from '../../services/13-orcamento-campanha/type/orcamento-campanha.type';
 
-// RF-047: o orçamento da campanha como rosca de progresso segmentada (18-11-2026, ideia do Lucas). Cada fatia é uma
-// categoria, da mais barata para a mais cara, com as 8 cores fixas da paleta de séries (--serie-1 a --serie-8,
-// validadas para daltonismo nos dois temas). A rosca inteira fica apagada, e o arrecadado "acende" as fatias a partir
-// do topo, no sentido horário: fatia toda percorrida = item coberto; a fatia onde o arrecadado parou acende até ali.
-// Uma bolinha marca a ponta. Ao abrir, a ponta corre de 0 até o valor (sem animação com "reduzir movimento").
-// A cor nunca fica sozinha: a legenda ESCREVE nome, valor, percentual acumulado e a situação (coberto, quanto falta).
-// Passando de 8 categorias, as mais baratas se juntam em "Outras", no fim.
+// RF-047: rosca do orçamento, uma fatia por categoria (--serie-1 a 8), acesa pelo arrecadado a partir do topo.
+// A legenda escreve tudo, para a cor não ficar sozinha. Acima de 8, as mais baratas viram "Outras".
 const MAX_FATIAS = 8;
 const RAIO = 42;
 const CIRCUNFERENCIA = 2 * Math.PI * RAIO;

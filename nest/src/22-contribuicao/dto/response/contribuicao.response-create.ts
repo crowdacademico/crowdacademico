@@ -36,7 +36,7 @@ export class ContribuicaoResponseCreate {
   // O que a cobrança pede: valor + taxaPagamento.
   valorCobrado: number;
   meioPagamento: string;
-  // Sempre 'pendente' na criação: quem confirma é o webhook do gateway (PR-05).
+  // Sempre 'pendente' na criação: quem confirma é o webhook do gateway.
   status: string;
   criadoEm: Date;
   // Pix e cartão: a página de pagamento do provedor. O "Apoiar" da área pública manda quem apoia para lá.

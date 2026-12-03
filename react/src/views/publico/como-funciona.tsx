@@ -4,7 +4,7 @@ import { CabecalhoPagina } from '../../components/layout/cabecalho-pagina';
 import { useConfiguracoes } from '../../services/11-configuracoes/hook/use-configuracoes';
 import { formatarMoeda } from '../../services/constant/util/formatacao.util';
 
-// Como funciona (15-11-2026): explica a PLATAFORMA (ciclo da campanha, apoio, pesquisador, curadoria, modelos).
+// Como funciona: explica a PLATAFORMA (ciclo da campanha, apoio, pesquisador, curadoria, modelos).
 // "Sobre" ficou com a identidade do projeto; "Taxas e transparência" com os números e o simulador. Prazos, limites e
 // valores vêm das configurações públicas (as mesmas que o banco usa); os números abaixo só valem enquanto elas carregam.
 // A seção dos três perfis (PERFIS) é a original, sem alteração.
@@ -313,7 +313,7 @@ export function ComoFunciona() {
                 key={perfil.chave}
                 className={`perfil-vitrine ${indice % 2 === 1 ? 'perfil-vitrine--invertido' : ''}`}
               >
-                {/* Ilustração de cada perfil (14-11-2026): WebP 1200x675, ~55 KB; originais em informacoes/Imagens. */}
+                {/* Ilustração de cada perfil: WebP 1200x675, ~55 KB. */}
                 <div className="perfil-vitrine__painel">
                   <img
                     src={perfil.imagem}

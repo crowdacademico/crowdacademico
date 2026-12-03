@@ -31,11 +31,7 @@ export function useAuthFetchRegistrado(auth: Pick<UseAuthReturn, 'authFetch'>): 
         caminho,
         status: respostaFetch.status,
         ms,
-        // `opcoes.body` é tipado como BodyInit (Blob/FormData/etc. também são válidos ali, mesmo esta app
-        // SEMPRE mandando `JSON.stringify(...)`, nunca um desses outros formatos): `String()` num Blob/FormData
-        // não dá o JSON de volta, dá "[object Blob]" (`no-base-to-string`). Só tenta interpretar quando já é
-        // string de verdade; outro formato de corpo vira `null` aqui (nunca aconteceu até hoje, mas ser honesto
-        // é melhor que dado enganoso no registro).
+        // O corpo é sempre JSON.stringify, mas o tipo aceita Blob/FormData; o que não for string vira null.
         corpoEnviado: typeof opcoes.body === 'string' ? JSON.parse(opcoes.body) : null,
         corpoRecebido,
         ok: respostaFetch.ok,

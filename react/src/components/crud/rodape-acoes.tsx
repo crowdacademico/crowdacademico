@@ -1,13 +1,6 @@
-// Rodapé de modal e de formulário: botão secundário (Cancelar, Voltar, Fechar) + ações (Salvar, Criar, Confirmar
-// exclusão...). Enquanto `ocupado`, a ação fica desabilitada e mostra `rotuloOcupado` ("Salvando..."). Sem
-// `acao`, sobra só o botão secundário, à direita, com a largura de um botão de dupla (rodapé "Fechar" do Consultar). Mais de uma ação (ex.:
-// Salvar e Enviar para aprovação): passe uma lista; ficam na ordem dada, depois do secundário.
-//
-// Todo par de ações do sistema (cancelar ou desfazer + confirmar) passa por aqui, no rodapé do modal ou no fim de
-// uma seção: é o que garante a mesma largura em toda tela.
-//
-// `formulario`: o botão de ação vira `type="submit"` e submete o `<form>` com esse id, mesmo que o form viva
-// fora do rodapé (o rodapé do ModalFicha fica fora do `<form>`). Sem ele, é um botão comum que chama `aoClicar`.
+// Rodapé de modal e formulário: secundário (Cancelar, Voltar, Fechar) + ações, todas com a mesma largura no
+// sistema. ocupado desabilita e mostra rotuloOcupado. Sem acao, só o secundário. formulario: a ação vira submit
+// do <form> com esse id, mesmo fora dele (o rodapé do ModalFicha fica fora do form).
 import { ResumoAlteracoes } from './resumo-alteracoes';
 
 export interface AcaoRodape {

@@ -4,13 +4,8 @@ import { DatabaseService } from '../../commons/database/database.service';
 import { AutorizacaoService } from '../../commons/seguranca/autorizacao.service';
 import { SuspensaoResponseDto } from '../../commons/moderacao/dto/suspensao.response.dto';
 
-// suspender_pesquisador() (03_funcoes_seguranca.sql, [03-P]): dá ao Admin poder completo sobre o pesquisador na
-// Bancada. Idempotente por design (a própria função devolve FALSE sem fazer nada se já estava suspenso): nenhum
-// erro é levantado nesse caso, só as recusas (sem permissão 92014 = 403, motivo vazio 90020 = 400), traduzidas
-// pelo filtro global.
-//
-// Aceita ate/motivo (mesmo padrão de UsuarioServiceSuspend) e tem buscarSuspensao(), espelhando
-// UsuarioServiceSuspend.buscarSuspensao.
+// suspender_pesquisador() (DOCUMENTACAO_BD.md [03-P]) é idempotente: já suspenso não dá erro. Recusas: sem
+// permissão (92014, 403) e motivo vazio (90020, 400).
 @Injectable()
 export class PerfilPesquisadorServiceSuspend {
   constructor(

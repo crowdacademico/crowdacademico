@@ -9,11 +9,7 @@ interface MenuUsuarioProps {
   auth: Pick<UseAuthReturn, 'carregando' | 'autenticado' | 'usuario' | 'podeAcessarPainelAdmin' | 'permissoes' | 'logout'>;
 }
 
-// Dropdown do cabeçalho: avatar NÃO substitui os controles soltos (fonte, tema, sino), só guarda
-// identidade/conta, mesmo padrão GitHub/Linear/Notion.
-//
-// "Minha Conta" linka para /minha-conta: a seção "Preferências" de lá cobre o que seria um item "Configurações"
-// à parte, por isso ele não existe aqui.
+// Menu da conta: só identidade e conta. Fonte, tema e sino ficam soltos no cabeçalho, guardados por dispositivo.
 export function MenuUsuario({ auth }: MenuUsuarioProps) {
   const localizacao = useLocation();
   const [aberto, setAberto] = useState(false);

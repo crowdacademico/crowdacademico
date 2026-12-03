@@ -15,7 +15,7 @@ import { EstadoVazio } from '../../components/crud/estado-vazio';
 interface SecaoComentariosRecebidosProps {
   auth: Pick<UseAuthReturn, 'authFetch'>;
   idCampanha: number;
-  // Campanha que já foi ao ar: a seção aparece mesmo sem comentário ("nenhum ainda"). Antes disso, só aparece se
+  // Campanha que já foi ao ar: a seção aparece mesmo sem comentário ("nenhum ainda"). Antes de ir ao ar, só aparece se
   // houver algum (RF-102: comentário de campanha que nunca foi publicada fica visível só para o dono).
   publicada: boolean;
 }

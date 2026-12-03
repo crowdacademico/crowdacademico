@@ -6,13 +6,8 @@ import {
 } from '@nestjs/common';
 import { DatabaseService } from '../../commons/database/database.service';
 
-// Excluir: como Criar não ativa mais sozinho (ver TermoUsoServiceCreate), um rascunho com muito erro de
-// português pode simplesmente ser apagado em vez de corrigido, sem sujar o banco.
-//
-// - `ativo = TRUE` bloqueia sempre (não dá para apagar a versão vigente: quebraria a garantia de "sempre existe 1
-// termo vigente por tipo" de que Cadastro/Contribuição/Upgrade dependem).
-// - Versão já aceita (cadastro, upgrade ou contribuição) não pode ser excluída, RF-095: quem recusa é o banco
-// (fn_protege_termo_aceito, 91032 -> 409), porque o aceite é a prova do que a pessoa aceitou.
+// Só rascunho: a versão vigente não se apaga, e a já aceita o banco recusa (RF-095, fn_protege_termo_aceito, 409),
+// porque o aceite é a prova do que a pessoa aceitou.
 @Injectable()
 export class TermoUsoServiceRemove {
   constructor(private readonly database: DatabaseService) {}

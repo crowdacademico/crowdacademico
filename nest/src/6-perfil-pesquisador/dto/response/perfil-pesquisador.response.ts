@@ -4,11 +4,7 @@ import {
   TituloAcademico,
 } from '../../../commons/database/db.types';
 
-// `cpf` é `null` quando quem pediu não tem a permissão
-// `perfil_pesquisador_visualizar_sensivel` - nunca omitido do tipo (pra não
-// esconder do front que o campo existe), só nunca populado com o valor real
-// sem a permissão. Nunca inclui cpf_hash (não é dado de exibição nenhuma,
-// é só chave de busca interna do backend).
+// cpf é null sem permissão (o campo continua no tipo). cpf_hash nunca sai: é só chave de busca interna.
 export class PerfilPesquisadorResponse {
   idUsuario: number;
   cpf: string | null;

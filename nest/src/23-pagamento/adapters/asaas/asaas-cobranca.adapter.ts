@@ -105,18 +105,10 @@ function marcador(chaveIdempotencia: string): string {
   return `ref:${chaveIdempotencia}`;
 }
 
-// Cobrança no Asaas (Pix, cartão de crédito ou boleto). O que é comum mora aqui; o que é de cada meio, em
-// asaas-cobranca-pix.ts, asaas-cobranca-cartao.ts e asaas-cobranca-boleto.ts. Fluxo de criarCobranca:
-//   1. IDEMPOTÊNCIA: o Asaas NÃO tem chave de idempotência. A chave do sistema vai em `externalReference` e, antes de criar,
-//      procura-se uma cobrança com essa referência (GET /payments?externalReference=...). Existindo, reaproveita (é o que
-//      acontece num retry depois de um timeout). Sem isso, um retry criaria cobrança duplicada.
-//   2. cria a cobrança (POST /payments) para o cliente genérico ASAAS_CUSTOMER_ID, na forma pedida (PIX, CREDIT_CARD ou BOLETO);
-//   3. TARIFA REAL: o Asaas já informa na criação quanto vai cair na conta (`netValue`). Se não cobrir a contribuição
-//      certinho, o valor da cobrança é corrigido ANTES de a pessoa ver o Pix ou a página do cartão: quem apoia paga a
-//      tarifa de verdade, nem a mais nem a menos (ajustarAoLiquido);
-//   4. o que é do meio: QR do Pix e a página de pagamento do Asaas (Pix e cartão), ou o boleto com a linha digitável.
-// Se algo falhar depois de a cobrança existir, ela é CANCELADA antes de devolver o erro: sem isso ficaria aberta e pagável
-// sem nenhuma contribuição ligada a ela. `split` não é usado: se vier, recusa (nunca ignora dinheiro que seria dividido).
+// Cobrança no Asaas; o específico de cada meio fica em asaas-cobranca-pix/cartao/boleto.ts. O Asaas não tem
+// idempotência: a chave vai em externalReference, e uma cobrança que já existe é reaproveitada. Se o netValue não
+// cobre a contribuição, o valor é corrigido antes de a pessoa ver (ajustarAoLiquido). Se algo falha depois de criar,
+// a cobrança é cancelada.
 export class AsaasCobrancaAdapter implements CobrancaGatewayPort {
   readonly provedor = NOME_PROVEDOR;
   private readonly logger = new Logger(AsaasCobrancaAdapter.name);
@@ -276,14 +268,8 @@ export class AsaasCobrancaAdapter implements CobrancaGatewayPort {
     return this.paraResultado(await this.obter(idCobranca));
   }
 
-  // Estorno de Pix: POST /payments/{id}/refund, total ou PARCIAL (vários parciais são permitidos desde que a soma não passe
-  // do valor). Cuidados:
-  //   - `valor` omitido = o que ainda resta; informado = EXATAMENTE esse valor (é assim que o tudo-ou-nada devolve o valor e deixa a tarifa paga por cima);
-  //   - IDEMPOTÊNCIA: o Asaas não tem chave de idempotência em estorno. A chave do sistema vai na descrição do estorno
-  //     ("ref:<chave>") e, antes de estornar, procura-se um estorno da cobrança com esse marcador. Existindo, devolve o
-  //     resultado dele sem estornar de novo (um retry do worker nunca devolve o dinheiro duas vezes);
-  //   - as taxas da cobrança não são devolvidas pelo Asaas: estornar logo depois de receber pode dar "saldo insuficiente"
-  //     (HTTP 400), que vira SALDO_INSUFICIENTE (recuperável: o worker tenta de novo depois de o saldo ser reposto).
+  // Estorno total (valor omitido) ou parcial. Idempotência pela descrição ("ref:<chave>"): um retry nunca devolve
+  // duas vezes. "Saldo insuficiente" vira SALDO_INSUFICIENTE, recuperável.
   async estornar(
     idCobranca: string,
     valor?: number,

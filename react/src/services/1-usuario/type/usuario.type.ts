@@ -1,12 +1,7 @@
 import type { TipoTermo } from '../../5-termo-uso/type/termo-uso.type';
 
-// Espelha nest/src/1-usuario/dto/response/*.ts, um a um, com o mesmo nome de arquivo, para a divergência ficar
-// visível se um lado mudar e o outro não (fraqueza conhecida deste desenho, ver DOCUMENTACAO_FRONTEND.md: nada
-// AVISA se os dois lados desalinharem, é espelho manual, sem import cruzado entre os repositórios).
-//
-// Datas: o Nest declara `Date`, mas o que atravessa a rede em JSON é sempre uma STRING ISO 8601 (o `Date` do
-// Nest só existe no lado de lá), por isso todo campo de data aqui é `string`, não `Date`, refletindo o formato
-// real da resposta HTTP.
+// Espelha nest/src/1-usuario/dto/response/*.ts, arquivo por arquivo; nada avisa se os dois desalinharem. Datas
+// são string: no JSON, o Date do Nest chega como ISO 8601.
 
 // Espelha usuario.response.ts (UsuarioResponse).
 export interface UsuarioResponse {

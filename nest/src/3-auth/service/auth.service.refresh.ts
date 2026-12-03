@@ -29,14 +29,8 @@ export class AuthServiceRefresh {
     }
 
     const db = this.database.getDb();
-    // sessao tem policy USING(true): qualquer requisição enxerga qualquer linha; a segurança de verdade é o
-    // bcrypt.compare abaixo, não a RLS.
-    //
-    // .forUpdate(): sem isso, duas renovações concorrentes com o MESMO refresh token (várias abas, ou uma tela que
-    // dispara N buscas de uma vez com o token já vencido) leriam revogado_em = NULL AO MESMO TEMPO e as duas
-    // fariam a rotação a partir do mesmo token. Cada requisição já roda dentro da própria transação
-    // (GlobalDbInterceptor): FOR UPDATE trava esta linha até a 1ª transação terminar; a 2ª só lê DEPOIS, já vendo
-    // a sessão trocada, e cai no intervalo de reuso abaixo.
+    // sessao é USING(true): a segurança é o bcrypt.compare. forUpdate(): duas renovações com o mesmo token (várias
+    // abas) não giram as duas; a segunda espera e cai no intervalo de reuso.
     const sessao = await db
       .selectFrom('sessao')
       .select([
@@ -121,16 +115,9 @@ export class AuthServiceRefresh {
     return this.authServiceLogin.respostaDeSessao(usuario, tokens);
   }
 
-  // Intervalo de reuso (28-11-2026, o "reuse interval" do Auth0). Um token trocado há menos de
-  // PRAZO_CORRIDA_REUSO_MS volta a valer para uma renovação, em vez do 401, quando o sucessor que a troca criou
-  // (sessao.id_sessao_sucessora) ainda está ativo. Cobre:
-  //   - duas abas abertas juntas com o mesmo token guardado no navegador: a 1ª troca, a 2ª renova aqui;
-  //   - a resposta da renovação que se perdeu porque a pessoa recarregou ou mudou de página no meio: o navegador
-  //     ficou com o token velho e nenhuma aba tem o novo.
-  // Antes, os dois casos deslogavam a pessoa (conferido com o Playwright em 28-11-2026).
-  //
-  // Exige o sucessor ATIVO: logout, "encerrar sessões", suspensão e exclusão revogam o sucessor, e aí o token velho
-  // continua recusado, sem ressuscitar sessão encerrada de propósito. Só vale para sessão revogada pela rotação.
+  // Intervalo de reuso (o "reuse interval" do Auth0): um token trocado há menos de PRAZO_CORRIDA_REUSO_MS ainda renova
+  // se a sucessora (sessao.id_sessao_sucessora) estiver ativa. Cobre duas abas juntas e a resposta perdida num F5;
+  // logout, suspensão e exclusão revogam a sucessora, e o token velho continua recusado.
   private async dentroDoIntervaloDeReuso(sessao: {
     revogado_em: Date | null;
     revogado_por_rotacao: boolean;
@@ -155,17 +142,8 @@ export class AuthServiceRefresh {
     return Boolean(sucessor);
   }
 
-  // Detecção de reuso (padrão OWASP/Auth0 para rotação de refresh token). Um token já trocado por um novo só
-  // volta a aparecer, FORA do intervalo de reuso, se alguém o copiou: ou o ladrão usou antes da pessoa, ou a
-  // pessoa usou antes do ladrão. Não dá para saber qual dos dois é o ladrão, então TODAS as sessões da conta caem;
-  // para voltar, precisa da senha.
-  //
-  // Só vale para sessão revogada pela rotação (`revogado_por_rotacao`): token de logout, de "encerrar sessão" ou
-  // de suspensão que volta é aba antiga, não roubo. E só depois de PRAZO_CORRIDA_REUSO_MS: dentro dele, o token
-  // velho com o sucessor encerrado de propósito (logout) é recusado, mas não derruba as outras sessões.
-  //
-  // Conexão própria do pool, fora da transação da requisição: o 401 que vem logo depois faz o GlobalDbInterceptor
-  // dar ROLLBACK, o que desfaria a revogação (mesmo padrão do registrar_falha_login, auth.service.login.ts).
+  // Detecção de reuso (OWASP): token já girado que volta fora do intervalo foi copiado, e todas as sessões da conta
+  // caem. Só vale para revogação por rotação. Conexão própria, para o ROLLBACK do 401 não desfazer a revogação.
   private async detectarReuso(sessao: {
     id_usuario: number;
     revogado_em: Date | null;

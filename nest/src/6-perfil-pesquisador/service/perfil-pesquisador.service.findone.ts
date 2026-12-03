@@ -18,14 +18,7 @@ export class PerfilPesquisadorServiceFindOne {
     private readonly armazenamento: ArmazenamentoService,
   ) {}
 
-  // `idUsuarioAutenticado` vem de request.user.idUsuario - usado só pra
-  // decidir se quem pediu é o próprio dono (dono sempre vê o próprio CPF,
-  // sem precisar da permissão de sensível, mesma lógica de "ver o próprio
-  // e-mail"). pol_perfil_select (04) usa public.usuario_visivel(), não
-  // filtra por dono - QUALQUER sessão pode consultar o perfil de QUALQUER
-  // pesquisador (perfil de pesquisador é público de propósito, é o que
-  // aparece na página de campanha/perfil). O que muda por dono/permissão é
-  // só se o CPF cifrado é decifrado na resposta ou vira `null`.
+  // Perfil é público; o login só decide o CPF: o dono sempre vê o próprio, e os outros conforme a permissão.
   async executar(
     idUsuarioAlvo: number,
     idUsuarioAutenticado: number | null,

@@ -24,12 +24,7 @@ export class UsuarioRequestCreate {
   @IsEmail({}, { message: 'E-mail inválido.' })
   email: string;
 
-  // senha em texto puro só nesta borda de entrada - o service faz o hash
-  // (bcrypt) antes de qualquer INSERT. Nunca chega perto de vira senha_hash
-  // sem passar por bcrypt.hash(). 8 é um piso de formato/segurança, não uma
-  // regra de negócio configurável (diferente de valor_minimo_contribuicao
-  // etc., que vivem em `configuracoes`) - por isso é uma constante aqui,
-  // não uma consulta ao banco.
+  // Senha em texto puro só nesta entrada; o service faz o hash (bcrypt). O mínimo de 8 é piso de segurança fixo.
   @IsString()
   @MinLength(SENHA_MINIMO_CARACTERES, { message: MENSAGEM_SENHA_CURTA })
   senha: string;

@@ -3,7 +3,7 @@ import { sql } from 'kysely';
 import { DatabaseService } from '../../commons/database/database.service';
 import { AuthServiceEmailVerification } from './auth.service.email-verification';
 
-// Bloqueio parcial do e-mail não confirmado (22-11-2026): o que a própria pessoa faz com o próprio e-mail enquanto não
+// Bloqueio parcial do e-mail não confirmado: o que a própria pessoa faz com o próprio e-mail enquanto não
 // confirma. Reenviar o link (o aviso do topo da página) e corrigir o endereço (Minha Conta). O reenvio do painel,
 // para outra conta, continua em AuthServiceResendVerification, com permissão.
 @Injectable()

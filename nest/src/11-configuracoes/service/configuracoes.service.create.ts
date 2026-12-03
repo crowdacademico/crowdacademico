@@ -13,13 +13,7 @@ export class ConfiguracoesServiceCreate {
     dto: ConfiguracoesRequestCreate,
     idUsuarioAutenticado: number,
   ): Promise<ConfiguracoesResponse> {
-    // id_usuario decidido aqui, nunca aceito do corpo da requisição - pol_
-    // config_insert (04) exige, pra linha global (id_usuario NULL),
-    // tem_permissao('configuracao_gerenciar'); pra linha pessoal, exige
-    // id_usuario = id_usuario_atual() exatamente. Se o cliente pudesse
-    // mandar id_usuario direto, dava pra tentar criar "preferência pessoal"
-    // em nome de outro usuário (a RLS bloquearia, mas nem deveria chegar
-    // nesse ponto).
+    // id_usuario decidido aqui, nunca vindo do corpo (pol_config_insert, 04).
     const idUsuario = dto.global ? null : idUsuarioAutenticado;
 
     const linha = await this.database

@@ -5,11 +5,8 @@ export interface ParteTela<T extends string> {
   rotulo: string;
 }
 
-// Filtro fixo no topo do corpo do modal, com cara de aba: "Geral" mostra tudo; cada outra opção mostra só aquela
-// parte. As outras ficam escondidas (classe `hidden`), não desmontadas: a troca é instantânea e nada do que está sendo
-// editado se perde. Trocar volta a rolagem para o topo, para a parte escolhida aparecer inteira.
-// Uma linha só, com rolagem lateral quando não cabe (celular): quebrar em várias linhas deixava as abas tortas e
-// comia a altura do modal. A aba clicada rola para ficar visível.
+// Abas no topo do modal: as partes escondidas ficam montadas (hidden), para nada do que se edita se perder.
+// Uma linha só, com rolagem lateral no celular.
 export function FiltroPartes<T extends string>({
   partes,
   atual,

@@ -2,11 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { DatabaseService } from '../../commons/database/database.service';
 import { UsuarioResponseAcceptedTerm } from '../dto/response/usuario.response-accepted-term';
 
-// "Onde fica registrado" o aceite do Termo de Uso, para Consultar Usuário: join simples de usuario_termo com
-// termos_de_uso (para mostrar versão/tipo, não só o id_termo cru).
-//
-// SÓ usuario_termo aqui (cadastro E upgrade de perfil de pesquisador, os 2 termos). aceite_termo_contribuicao
-// (o termo aceito de novo a cada contribuição) fica de fora de propósito: é por contribuição, não por usuário.
+// Aceites do Termo de Uso da conta (usuario_termo + termos_de_uso). Os aceites por contribuição ficam de fora.
 @Injectable()
 export class UsuarioServiceFindAllAcceptedTerms {
   constructor(private readonly database: DatabaseService) {}

@@ -10,8 +10,7 @@ import { ArquivoServiceResolveAvatar } from '../service/arquivo.service.resolve-
 import { Publico } from '../../commons/auth/publico.decorator';
 
 // Pública (@Publico()) de propósito - foto de perfil é conteúdo
-// público por natureza (ver doc de arquitetura: "nenhum arquivo de vocês
-// é secreto"), um visitante anônimo olhando o perfil de um pesquisador ou
+// público por natureza (nenhum arquivo do sistema é secreto, §8.1), um visitante anônimo olhando o perfil de um pesquisador ou
 // os comentários de uma campanha precisa conseguir ver o avatar sem estar
 // logado.
 @Controller('arquivo/avatar')

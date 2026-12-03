@@ -51,16 +51,8 @@ import { LinksAcademicosDoUsuario } from '../7-link-academico/links-academicos-d
 import { CamposVinculoPerfil } from '../6-perfil-pesquisador/campos-vinculo-perfil';
 import { AbaMinhasAtividades } from './aba-minhas-atividades';
 
-// Minha Conta: não é um formulário só, é uma área com seções independentes, cada uma salva por conta própria.
-//
-// SEM seção "Preferências" de propósito: preferência pessoal (tema/fonte) por conta exigiria uma tabela própria
-// para guardar isso direito (o projeto já tem tabelas demais). Tema/fonte são ajustáveis só pelos botões do
-// cabeçalho (ControleTema/ControleFonte), preferência de DISPOSITIVO via localStorage, sem ligação nenhuma com
-// a conta logada.
-//
-// Estrutura (14-11-2026): o esqueleto comum da área do usuário (LayoutAreaUsuario, o mesmo do Estúdio): as seções no
-// menu lateral, a capa (CapaMinhaConta: foto, saudação, números) no topo do conteúdo, cada seção uma rota
-// (/minha-conta/:aba), e o conteúdo num cartão à direita.
+// Seções independentes no LayoutAreaUsuario, cada uma uma rota (/minha-conta/:aba). Tema e fonte não ficam
+// aqui: são do cabeçalho, por dispositivo.
 const ABAS_MINHA_CONTA = [
   { chave: 'perfil', rotulo: 'Perfil', icone: 'fa-user' },
   { chave: 'seguranca', rotulo: 'Segurança', icone: 'fa-shield-halved' },
@@ -253,7 +245,7 @@ interface ModalEditarPerfilProps {
 function ModalEditarPerfil({ auth, perfil, aoFechar, aoAtualizar }: ModalEditarPerfilProps) {
   const usuario = auth.usuario;
   const [nome, setNome] = useState(usuario?.nome ?? '');
-  // Só quem ainda não confirmou o e-mail troca o endereço aqui (22-11-2026): digitou errado no cadastro e o link nunca
+  // Só quem ainda não confirmou o e-mail troca o endereço aqui: digitou errado no cadastro e o link nunca
   // chega. E-mail confirmado continua só leitura.
   const podeTrocarEmail = usuario?.emailVerificado === false;
   const [email, setEmail] = useState(usuario?.email ?? '');
@@ -674,11 +666,8 @@ function AbaSeguranca({ auth }: AbaSegurancaProps) {
   );
 }
 
-// 5. PRIVACIDADE - última aba de propósito (ação destrutiva nunca na
-// primeira). Exportar dados (LGPD Art. 18) baixa o pacote de GET
-// /usuario/eu/exportar-dados como arquivo JSON; excluir conta reaproveita
-// excluir_conta_usuario() (03_funcoes_seguranca.sql, [03-O]), que já
-// valida que só o próprio dono (ou quem tem usuario_excluir) pode chamar.
+// Privacidade por último. Exportar dados (LGPD) baixa o JSON; excluir conta usa excluir_conta_usuario()
+// (DOCUMENTACAO_BD.md [03-O]).
 interface AbaPrivacidadeProps {
   auth: Pick<UseAuthReturn, 'usuario' | 'authFetch' | 'logout'>;
 }
@@ -694,7 +683,7 @@ function AbaPrivacidade({ auth }: AbaPrivacidadeProps) {
   const { erro: erroExportar, reportarErro: reportarErroExportar } = useErroToast({ mostraTexto: true });
   const { ocupado: exportando, executar: executarExportando } = useEnvio(reportarErroExportar);
 
-  // Exportar em HTML (para ler, o padrão) ou JSON (para levar a outro serviço), 21-11-2026. O pacote fica guardado
+  // Exportar em HTML (para ler, o padrão) ou JSON (para levar a outro serviço). O pacote fica guardado
   // na tela depois da primeira busca: o segundo formato reaproveita, sem esbarrar no limite de uma exportação por hora.
   const [pacoteExportado, setPacoteExportado] = useState<ExportacaoDados | null>(null);
   const aoExportar = async (formato: 'html' | 'json') => {

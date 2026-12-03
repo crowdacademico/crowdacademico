@@ -1,4 +1,6 @@
-import { useId, useState, type FormEvent } from 'react';
+import { useEffect, useEffectEvent, useId, useRef, useState, type FormEvent } from 'react';
+import * as authApi from '../../services/3-auth/api/auth.api';
+import { usuarioApi } from '../../services/1-usuario/api/usuario.api';
 import { BotaoGoogle } from '../../components/auth/botao-google';
 import { LOGIN_GOOGLE_DISPONIVEL } from '../../services/3-auth/util/google-identity.util';
 import { MENSAGEM_NOME_CURTO, NOME_MINIMO_CARACTERES } from '../../services/constant/constants/minimos.constants';
@@ -159,7 +161,7 @@ export function CadastroPage({ auth }: PropsPagina) {
       'É preciso aceitar o Termo de Uso do pesquisador.',
   }));
 
-  // A chave Pix é opcional aqui (16-11-2026, pedido da Alexia): salva logo depois do perfil, que dá o CPF para conferir
+  // A chave Pix é opcional aqui: salva logo depois do perfil, que dá o CPF para conferir
   // a titularidade. Se falhar, a conta e o perfil continuam criados (salvarChavePixDoNovoPesquisador só avisa).
   const [tipoChavePix, setTipoChavePix] = useState<TipoChavePix>('cpf');
   const [chavePix, setChavePix] = useState('');
@@ -175,6 +177,82 @@ export function CadastroPage({ auth }: PropsPagina) {
     });
   };
 
+  // RF-003: sem o e-mail confirmado o Nest recusa o perfil de pesquisador. A conta nasce, a tela espera a confirmação
+  // (conferida a cada 5 s e ao voltar para a aba) e então cria o perfil com os dados já digitados.
+  const [aguardandoConfirmacao, setAguardandoConfirmacao] = useState(false);
+  const [aindaNaoConfirmado, setAindaNaoConfirmado] = useState(false);
+  const [reenvio, setReenvio] = useState<'nada' | 'enviando' | 'feito'>('nada');
+  const conferindoRef = useRef(false);
+
+  const concluirPerfilPesquisador = async () => {
+    setEnviando(true);
+    limparErro();
+    try {
+      await criarPerfilPesquisador();
+      await auth.renovarSessaoAgora().catch(() => {
+        auth.atualizarUsuarioLocal((atual) => (atual ? { ...atual, emailVerificado: true, ehPesquisador: true } : atual));
+      });
+      await salvarChavePix();
+      mostrarAviso('Conta de pesquisador criada!', 'O e-mail está confirmado e o perfil de pesquisador já está ativo.', 'sucesso');
+      void navigate('/');
+    } catch (erroPerfil) {
+      setAguardandoConfirmacao(false);
+      setPerfilPesquisadorPendente(true);
+      reportarErro(erroPerfilNaoConcluido(erroPerfil, 'Tente novamente'));
+    } finally {
+      setEnviando(false);
+    }
+  };
+
+  const conferirConfirmacao = async (avisarSeAinda: boolean) => {
+    const idUsuario = auth.usuario?.idUsuario;
+    if (!idUsuario || conferindoRef.current) return;
+    conferindoRef.current = true;
+    try {
+      const usuario = await usuarioApi.buscar(auth.authFetch, idUsuario);
+      if (usuario.emailVerificado) {
+        await concluirPerfilPesquisador();
+      } else if (avisarSeAinda) {
+        setAindaNaoConfirmado(true);
+      }
+    } catch (erroConsulta) {
+      if (avisarSeAinda) reportarErro(erroConsulta);
+    } finally {
+      conferindoRef.current = false;
+    }
+  };
+  const conferirEmSegundoPlano = useEffectEvent(() => void conferirConfirmacao(false));
+
+  useEffect(() => {
+    if (!aguardandoConfirmacao) return;
+    const conferir = () => conferirEmSegundoPlano();
+    const intervalo = window.setInterval(conferir, 5000);
+    window.addEventListener('focus', conferir);
+    return () => {
+      window.clearInterval(intervalo);
+      window.removeEventListener('focus', conferir);
+    };
+  }, [aguardandoConfirmacao]);
+
+  const reenviarConfirmacao = async () => {
+    setReenvio('enviando');
+    try {
+      await authApi.reenviarMinhaVerificacao(auth.authFetch);
+      setReenvio('feito');
+    } catch (erroReenvio) {
+      setReenvio('nada');
+      reportarErro(erroReenvio);
+    }
+  };
+
+  const concluirDepois = () => {
+    mostrarAviso(
+      'Conta criada como apoiador.',
+      'Depois de confirmar o e-mail, conclua o perfil em Minha Conta, "Tornar-me pesquisador".',
+    );
+    void navigate('/');
+  };
+
   const concluirCadastro = (tokenDev: string | null) => {
     if (tokenDev) {
       window.alert(
@@ -182,13 +260,12 @@ export function CadastroPage({ auth }: PropsPagina) {
           `${window.location.origin}/verificar-email?token=${tokenDev}`,
       );
     }
-    // Antes a pessoa caía na Home sem aviso nenhum (16-11-2026).
     mostrarAviso('Conta criada!', `Enviamos um link de confirmação para ${email}. Abra o e-mail para confirmar o endereço.`, 'sucesso');
     void navigate('/');
   };
 
   // Voltar ao passo 1 (para trocar entre apoiador e pesquisador) esquece a tentativa de envio: o que foi digitado fica,
-  // mas o vermelho dos campos só volta numa tentativa nova (16-11-2026: os erros ficavam pintados ao voltar).
+  // mas o vermelho dos campos só volta numa tentativa nova.
   const retornarAoPassoUm = () => {
     setPasso(1);
     setErroTipoConta('');
@@ -211,17 +288,7 @@ export function CadastroPage({ auth }: PropsPagina) {
     }
 
     if (perfilPesquisadorPendente) {
-      setEnviando(true);
-      limparErro();
-      try {
-        await criarPerfilPesquisador();
-        await salvarChavePix();
-        concluirCadastro(tokenVerificacaoEmailDev);
-      } catch (erroPerfil) {
-        reportarErro(erroPerfilNaoConcluido(erroPerfil, 'Tente novamente'));
-      } finally {
-        setEnviando(false);
-      }
+      await concluirPerfilPesquisador();
       return;
     }
 
@@ -240,14 +307,8 @@ export function CadastroPage({ auth }: PropsPagina) {
       const resultado = await auth.cadastrar(nome, email, senha, aceiteTermos);
       setTokenVerificacaoEmailDev(resultado.tokenVerificacaoEmailDev);
       if (tipoConta === 'pesquisador') {
-        try {
-          await criarPerfilPesquisador();
-        } catch (erroPerfil) {
-          setPerfilPesquisadorPendente(true);
-          reportarErro(erroPerfilNaoConcluido(erroPerfil, 'Tente novamente nesta tela'));
-          return;
-        }
-        await salvarChavePix();
+        setAguardandoConfirmacao(true);
+        return;
       }
       concluirCadastro(resultado.tokenVerificacaoEmailDev);
     } catch (erroRequisicao) {
@@ -260,7 +321,7 @@ export function CadastroPage({ auth }: PropsPagina) {
     }
   };
 
-  // O Google entregou o ID token (18-11-2026): a conta é criada (ou, se o e-mail já tem conta, a pessoa entra nela) e
+  // O Google entregou o ID token: a conta é criada (ou, se o e-mail já tem conta, a pessoa entra nela) e
   // a tela do aceite do Termo de Uso aparece na página inicial antes de qualquer outra coisa.
   const aoCadastrarComGoogle = (credential: string) => {
     limparErro();
@@ -276,7 +337,7 @@ export function CadastroPage({ auth }: PropsPagina) {
       .finally(() => setEnviando(false));
   };
 
-  // Quem já chega com a sessão aberta não cria outra conta por cima da sua (16-11-2026): vai para a página inicial.
+  // Quem já chega com a sessão aberta não cria outra conta por cima da sua: vai para a página inicial.
   if (!auth.carregando && auth.usuario && !cadastrouAqui) {
     return <Navigate to="/" replace />;
   }
@@ -301,6 +362,66 @@ export function CadastroPage({ auth }: PropsPagina) {
           </div>
         </header>
 
+        {aguardandoConfirmacao ? (
+          <>
+            <div className="px-8 pb-4 space-y-4" role="status" aria-live="polite">
+              <div className="w-14 h-14 fundo-sutil rounded-2xl flex items-center justify-center texto-marca icone-destaque">
+                <i className="fa-solid fa-envelope-circle-check" aria-hidden="true"></i>
+              </div>
+              <h2 className="subtitulo texto-forte">Confirme seu e-mail para concluir o perfil de pesquisador</h2>
+              <p className="paragrafo texto-fraco">
+                A conta foi criada. Enviamos um link de confirmação para <strong>{email}</strong>. Abra o link e volte
+                para esta tela: o perfil de pesquisador é concluído sozinho, com os dados que você já informou.
+              </p>
+              {aindaNaoConfirmado && (
+                <p className="legenda enfase texto-aviso">
+                  Ainda não recebemos a confirmação. Abra o link do e-mail e tente de novo.
+                </p>
+              )}
+              {tokenVerificacaoEmailDev && (
+                <p className="legenda texto-fraco">
+                  [SÓ EM DEV]{' '}
+                  <a
+                    href={`/verificar-email?token=${tokenVerificacaoEmailDev}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="link-texto"
+                  >
+                    Abrir o link de confirmação
+                  </a>
+                </p>
+              )}
+              <p className="legenda texto-fraco">
+                Se sair agora, a conta continua criada como apoiador. Depois de confirmar o e-mail, conclua o perfil em
+                Minha Conta, "Tornar-me pesquisador".
+              </p>
+            </div>
+            <footer className="p-8 pt-4 flex flex-wrap items-center justify-between gap-3">
+              <button type="button" onClick={concluirDepois} className="btn btn-secondary" disabled={enviando}>
+                Concluir depois
+              </button>
+              <div className="flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => void reenviarConfirmacao()}
+                  className="btn btn-secondary"
+                  disabled={enviando || reenvio !== 'nada'}
+                >
+                  {reenvio === 'enviando' ? 'Enviando...' : reenvio === 'feito' ? 'Link reenviado' : 'Reenviar e-mail'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void conferirConfirmacao(true)}
+                  className="btn btn-primary"
+                  disabled={enviando}
+                >
+                  {enviando ? 'Concluindo perfil...' : 'Já confirmei'}
+                </button>
+              </div>
+            </footer>
+          </>
+        ) : (
+          <>
         <form id="form-cadastro" onSubmit={aoCadastrar} noValidate className="px-8 pb-4 space-y-5">
           <MensagemErro texto={erro || (perfilPesquisadorPendente
             ? 'A conta foi criada, mas o perfil de pesquisador ainda não foi concluído. Tente novamente.'
@@ -358,7 +479,7 @@ export function CadastroPage({ auth }: PropsPagina) {
               </div>
               {erroTipoConta && <p className="legenda enfase erro-campo mt-3" role="alert">{erroTipoConta}</p>}
 
-              {/* Cadastro com Google (18-11-2026): cria a conta de apoiador com o e-mail já confirmado pelo Google, sem
+              {/* Cadastro com Google: cria a conta de apoiador com o e-mail já confirmado pelo Google, sem
                   senha. Antes de usar o sistema, a pessoa aceita o Termo de Uso (RF-015). Ser pesquisador continua pelo
                   caminho normal (CPF, Termo de Pesquisador), em Minha Conta > "Tornar-me pesquisador". */}
               {LOGIN_GOOGLE_DISPONIVEL && (
@@ -432,9 +553,8 @@ export function CadastroPage({ auth }: PropsPagina) {
           </Campo>
 
           {tipoConta === 'pesquisador' && (
-            // Duas colunas em tela larga (21-11-2026, teste com usuários: o cadastro de pesquisador era longo demais, com
-            // o CPF ocupando a largura toda sem precisar). Pares: CPF e tipo de vínculo, instituição e título, tipo e
-            // chave Pix. O lugar da instituição fica reservado, para os campos não trocarem de coluna ao mudar o vínculo.
+            // Duas colunas em tela larga. O lugar da instituição fica reservado, para os campos não trocarem de coluna ao
+            // mudar o vínculo.
             <section className="grid grid-cols-1 gap-x-4 gap-y-5 sm:grid-cols-2">
               <h2 className="titulo-bloco titulo-bloco--linha sm:col-span-2">Dados do perfil de pesquisador</h2>
               <CampoCpf
@@ -560,6 +680,8 @@ export function CadastroPage({ auth }: PropsPagina) {
               : passo === 1 ? 'Continuar' : perfilPesquisadorPendente ? 'Concluir perfil de pesquisador' : 'Criar conta'}
           </button>
         </footer>
+          </>
+        )}
 
       {modalTermoAberto && (
         <ModalTermo

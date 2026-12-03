@@ -78,7 +78,7 @@ Nenhuma faixa colide com os SQLSTATE nativos do Postgres já tratados em `postgr
 | 90041 | `fn_denuncia_comentario_preenche` | `denuncia` | Denúncia de um comentário cujo autor não tem mais conta
 | 90042 | `entrar_com_google` | `usuario` | O ID token do Google veio sem o identificador (sub) ou sem o e-mail
 | 90043 | `fn_valida_faixa_configuracoes` | `configuracoes` | Parâmetro fora da faixa fixada por requisito: hoje, `recuperacao_senha_minutos_validade` só aceita inteiro de 1 a 60 (RF-007, link de redefinição de no máximo 1 hora). Leva `dados` no corpo: `chave`, `minimo`, `maximo` |
-| 90044 | `fn_atualizacao_ocultacao` | `atualizacao_campanha` | A moderação excluiu uma atualização (mantendo o registro) sem escrever o motivo. O pesquisador vê o motivo no Estúdio (Grupo DH, 21-11-2026) |
+| 90044 | `fn_atualizacao_ocultacao` | `atualizacao_campanha` | A moderação excluiu uma atualização (mantendo o registro) sem escrever o motivo. O pesquisador vê o motivo no Estúdio |
 
 ## 91xxx - Conflito de estado/regra de negócio (409)
 
@@ -137,16 +137,16 @@ Nenhuma faixa colide com os SQLSTATE nativos do Postgres já tratados em `postgr
 | 91054 | `reenviar_notificacao`, `cancelar_notificacao` | `notificacao` | Só um e-mail que falhou pode ser reenviado; só um na fila ou que falhou pode ser cancelado |
 | 91055 | `reenviar_notificacao` | `notificacao` | A conta do e-mail foi excluída: não há para onde reenviar |
 | 91056 | `fn_valida_contestacao_pendente` | `denuncia` | Decidida a contestação, a situação da denúncia não muda mais (RF-115) |
-| 91058 | `fn_congela_regras_campanha` (via `fn_campanha_erro_congelamento`) | `campanha` | Imagem de capa alterada numa campanha **rejeitada sem reenvios** (só leitura). Desde 14-11-2026 (Grupo CQ) a capa não congela na aprovação, então o código só aparece nesse caso; a mensagem continua na tabela de `fn_campanha_erro_congelamento` |
+| 91058 | `fn_congela_regras_campanha` (via `fn_campanha_erro_congelamento`) | `campanha` | Imagem de capa alterada numa campanha **rejeitada sem reenvios** (só leitura). A capa não congela na aprovação, então o código só aparece nesse caso; a mensagem continua na tabela de `fn_campanha_erro_congelamento` |
 | 91059 | `desistir_contribuicao` | `contribuicao` | Desistir de uma contribuição que não está paga (pendente, vencida, já devolvida ou repassada)
 | 91060 | `desistir_contribuicao` | `contribuicao` | Desistir depois do prazo (`desistencia_prazo_dias`, 7 por padrão, contados da contribuição)
 | 91061 | `desistir_contribuicao` | `contribuicao` | Desistir quando o repasse da campanha já saiu de `pendente` (transferência em andamento ou feita)
 | 91062 | `entrar_com_google` | `usuario` | Login com Google com um e-mail que já está ligado a outra conta Google
-| 91063 | `fn_congela_regras_campanha`, `fn_congela_orcamento_campanha`, `fn_congela_marco_cronograma` | `campanha`, `orcamento_campanha`, `marco_cronograma` | Campanha aguardando aprovação: conteúdo, orçamento e cronograma não mudam enquanto a curadoria analisa (Grupo DG, 21-11-2026)
-| 91064 | `fn_atualizacao_trava_edicao` | `atualizacao_campanha`, `link_atualizacao`, `arquivo_atualizacao` | Alterar o conteúdo ou os anexos de uma atualização excluída pela moderação, ou de campanha fora de ativa, sucesso ou não atingida (Grupo DI, 21-11-2026) |
-| 91065 | `fn_comentario_bloqueio` | `comentario` | Autor bloqueado pelo dono da campanha tentando comentar de novo nela (Grupo DJ, 21-11-2026) |
-| 91067 | `fn_recompensa_trava` | `recompensa` | Mudar o valor mínimo, desativar ou excluir a recompensa com alguém no Mural dos apoiadores (22-11-2026) |
-| 91066 | `alterar_email_nao_confirmado` | `usuario` | Trocar pela própria conta um e-mail que já foi confirmado (Grupo DN, 22-11-2026) |
+| 91063 | `fn_congela_regras_campanha`, `fn_congela_orcamento_campanha`, `fn_congela_marco_cronograma` | `campanha`, `orcamento_campanha`, `marco_cronograma` | Campanha aguardando aprovação: conteúdo, orçamento e cronograma não mudam enquanto a curadoria analisa
+| 91064 | `fn_atualizacao_trava_edicao` | `atualizacao_campanha`, `link_atualizacao`, `arquivo_atualizacao` | Alterar o conteúdo ou os anexos de uma atualização excluída pela moderação, ou de campanha fora de ativa, sucesso ou não atingida |
+| 91065 | `fn_comentario_bloqueio` | `comentario` | Autor bloqueado pelo dono da campanha tentando comentar de novo nela |
+| 91067 | `fn_recompensa_trava` | `recompensa` | Mudar o valor mínimo, desativar ou excluir a recompensa com alguém no Mural dos apoiadores |
+| 91066 | `alterar_email_nao_confirmado` | `usuario` | Trocar pela própria conta um e-mail que já foi confirmado |
 
 ## 92xxx - Autorização negada / conflito de interesse (403)
 
@@ -195,7 +195,7 @@ Nenhuma faixa colide com os SQLSTATE nativos do Postgres já tratados em `postgr
 | 92042 | `desistir_contribuicao` | `contribuicao` | Desistir de um apoio sem sessão, ou de uma contribuição que não é de quem pede (a mensagem diz "não encontrada")
 | 92044 | `fn_valida_transicao_campanha` | `campanha` | Aprovar a própria campanha: quem tem a permissão de aprovar não aprova uma campanha da qual é dono (conflito de interesse, CT-11) |
 | 92045 | `decidir_solicitacao_encerramento` | `solicitacao_encerramento` | Decidir o pedido de encerramento antecipado da própria campanha (conflito de interesse) |
-| 92046 | `fn_comentario_bloqueio` | `comentario` | Bloquear ou desbloquear o autor de um comentário sem ser o dono da campanha nem a moderação (Grupo DJ, 21-11-2026) |
+| 92046 | `fn_comentario_bloqueio` | `comentario` | Bloquear ou desbloquear o autor de um comentário sem ser o dono da campanha nem a moderação |
 
 ## 93xxx - Limite de taxa (429)
 

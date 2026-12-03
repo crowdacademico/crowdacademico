@@ -3,8 +3,8 @@ import { CONTAS, emailUnico, entrarPelaApi, entrarPelaTela, ipNovo, sql, URL_API
 
 // Roteiros de interface: o navegador repete os passos de uma pessoa nas telas que o Quadro 15 do TCC lista (página
 // inicial, busca, campanha, apoio com Pix pelo provedor de teste, login, cadastro, recuperação de senha, Minha Conta,
-// Estúdio e o painel administrativo), e nas funções conferidas em 16-11-2026 (RF-015, RF-027, RF-028, RF-047, RF-057 e
-// RF-061). Cada teste também falha se a página jogar erro de JavaScript.
+// Estúdio e o painel administrativo), e nas funções RF-015, RF-027, RF-028, RF-047, RF-057 e
+// RF-061. Cada teste também falha se a página jogar erro de JavaScript.
 
 const errosDaPagina = new WeakMap<Page, string[]>();
 test.beforeEach(async ({ page }) => {
@@ -55,7 +55,7 @@ test.describe('Área pública', () => {
 
   test('pesquisador sem link acadêmico: nenhum link aparece na campanha (RF-027)', async ({ page }) => {
     const [{ n }] = await sql<{ n: number }>('select count(*)::int n from link_academico where id_usuario = 7');
-    test.skip(n > 0, 'o seed passou a dar link ao pesquisador 7');
+    test.skip(n > 0, 'o seed dá link ao pesquisador 7');
     await page.goto('/campanha/21');
     const cartao = page.locator('section', { has: page.getByRole('heading', { name: 'Pesquisador Responsável' }) });
     await expect(cartao).toBeVisible();
@@ -73,7 +73,7 @@ test.describe('Área pública', () => {
   });
 
   test('vídeo do YouTube incorporado na página (RF-057)', async ({ page }) => {
-    // Campanha 26: pública e sem capa, com o vídeo da TV Brasil no seed desde 29-11-2026 (o banco não deixa ter capa e
+    // Campanha 26: pública e sem capa, com o vídeo da TV Brasil no seed (o banco não deixa ter capa e
     // vídeo juntos, CK_CAMPANHA_VIDEO_OU_IMAGEM_CAPA).
     await page.goto('/campanha/26');
     const video = page.locator('iframe[title^="Vídeo de apresentação"]');
@@ -115,7 +115,7 @@ test.describe('Área pública', () => {
     await modal.getByRole('group', { name: 'Valores sugeridos' }).getByRole('button').first().click();
     await modal.getByText('Entendi que o valor vai para o pesquisador mesmo sem a meta.').click();
     await modal.locator('label', { hasText: /Termos de Uso/ }).locator('input[type="checkbox"]').check();
-    // O número da contribuição vem da resposta do POST /contribuicao (29-11-2026): ele não aparece mais na tela do Pix
+    // O número da contribuição vem da resposta do POST /contribuicao: ele não aparece mais na tela do Pix
     // (o id não fica na área pública durante o pagamento).
     const criada = page.waitForResponse((resposta) => resposta.request().method() === 'POST' && new URL(resposta.url()).pathname === '/contribuicao');
     await modal.getByRole('button', { name: /Gerar Pix/ }).click();
@@ -165,7 +165,7 @@ test.describe('Conta', () => {
     expect((await sql(`select 1 from usuario where email = '${email}'`)).length).toBe(1);
   });
 
-  test('quem já está logado não abre o Criar conta nem o Login (bug de 16-11-2026)', async ({ page }) => {
+  test('quem já está logado não abre o Criar conta nem o Login', async ({ page }) => {
     await entrarPelaTela(page, CONTAS.fernanda);
     await page.goto('/cadastro');
     await expect(page).toHaveURL(/\/$/);
@@ -174,7 +174,7 @@ test.describe('Conta', () => {
     await expect(page).not.toHaveURL(/\/login/);
   });
 
-  test('cadastro: o vermelho dos campos não fica ao voltar e trocar o tipo de conta (bug de 16-11-2026)', async ({ page }) => {
+  test('cadastro: o vermelho dos campos não fica ao voltar e trocar o tipo de conta', async ({ page }) => {
     await page.goto('/cadastro');
     await page.getByRole('button', { name: /Quero apoiar/ }).click();
     await page.getByRole('button', { name: 'Continuar' }).click();

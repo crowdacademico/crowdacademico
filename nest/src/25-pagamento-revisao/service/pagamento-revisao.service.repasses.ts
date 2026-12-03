@@ -70,11 +70,8 @@ export class PagamentoRevisaoServiceRepasses {
     `.execute(this.database.getDb());
   }
 
-  // erro -> concluido quando o provedor confirma que a transferência foi concluída depois de o sistema marcar erro (o
-  // aviso chegou atrasado). Só com a confirmação do provedor, consultado na hora: todo repasse passa pelo processador
-  // de pagamento, e nenhum pagamento por fora é registrado. O banco marca as contribuições como repassadas, dá baixa
-  // nos avisos em revisão do repasse e audita. Rota sem a transação global (@SemTransacaoGlobal): o banco é lido e
-  // gravado em transações curtas, e a consulta ao provedor fica fora delas.
+  // Repasse em erro que o provedor confirma como concluído (aviso atrasado, DOCUMENTACAO_FINANCEIRO.md §8.2): só com
+  // a consulta ao provedor na hora, nunca pagamento por fora. A consulta fica fora das transações curtas.
   async marcarPago(
     idRepasse: number,
     observacao: string,

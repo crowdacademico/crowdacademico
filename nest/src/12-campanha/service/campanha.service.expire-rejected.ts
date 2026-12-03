@@ -5,13 +5,8 @@ import { PG_POOL } from '../../commons/database/database.constants';
 import { rodarERegistrar } from '../../commons/agendamento/tarefa-automatica';
 import { mensagemDoErro } from '../../commons/logging/mensagem-do-erro.util';
 
-// Exclui campanhas REJEITADAS cujo prazo de reenvio venceu (ciclo de rejeição e reenvio, ver REQUISITOS_V7).
-// Cada rejeição dá ao pesquisador `configuracoes.campanha_rejeitada_prazo_dias` (30 dias) para corrigir e
-// reenviar, contados da ÚLTIMA rejeição. Sem reenvio nesse prazo, a campanha some, e o histórico de rejeições
-// dela permanece (não tem FK para campanha).
-//
-// Mesmo molde de CampanhaServiceExpireDrafts (mesma pasta): `PG_POOL` direto porque o job roda fora do
-// pipeline HTTP, função SECURITY DEFINER.
+// Exclui a campanha rejeitada que passou do prazo de reenvio (campanha_rejeitada_prazo_dias); o histórico de rejeições
+// fica. Mesmo padrão de CampanhaServiceExpireDrafts.
 @Injectable()
 export class CampanhaServiceExpireRejected {
   private readonly logger = new Logger(CampanhaServiceExpireRejected.name);

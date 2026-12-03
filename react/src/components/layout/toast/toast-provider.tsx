@@ -1,7 +1,7 @@
 import { useCallback, useRef, useState, type ReactNode } from 'react';
 import { ToastContext, type TipoToast } from './toast-context';
 
-// Os dois somem sozinhos (decisão do Lucas: o erro preso na tela, até alguém fechar, atrapalhava). O erro fica mais
+// Os dois somem sozinhos (o erro preso na tela, até alguém fechar, atrapalha). O erro fica mais
 // tempo, porque costuma ter mais o que ler; o X fecha antes, e o próximo aviso toma o lugar dele. Com o mouse em
 // cima, ou o foco do teclado dentro, o tempo para e volta de onde estava ao sair (WCAG 2.2.1, tempo ajustável).
 const DURACAO_SUCESSO_MS = 6000;
@@ -11,18 +11,8 @@ const MAXIMO_NA_TELA = 3;
 // duas vezes), não a pessoa repetindo a ação: o tempo recomeça, mas sem a pulsada.
 const JANELA_SEM_PULSO_MS = 500;
 
-// Sucesso e erro têm a MESMA estrutura: cartão branco + barra colorida de 4px na esquerda + ícone. A cor é
-// ACENTO (a barra/ícone), não fundo; texto sempre escuro (nunca branco sobre colorido), o que resolve a
-// legibilidade em monitor não calibrado.
-//
-// A barra é `border-left` do próprio cartão, não uma <div> quadrada separada dentro de um pai com
-// `overflow-hidden` + `rounded-xl`: contar com o clipping para arredondar um retângulo reto exatamente no raio
-// do cantinho deixa uma frestinha sub-pixel em alguns browsers/zoom ("parte colorida no cantinho e parte branca
-// atrás"); uma borda SEMPRE acompanha o border-radius do elemento dela, sem costura, e não depende de overflow
-// cortar nada.
-// `corBorda` usa os tokens `.borda-erro`/`.borda-sucesso` (camada `--cor-*`), não
-// `border-emerald-500`/`border-red-500` crus do Tailwind: o toast aparece em toda ação do painel e precisa
-// responder ao tema escuro.
+// Cartão claro com barra colorida (border-left, que acompanha o arredondamento sem fresta) e texto escuro. As
+// cores são tokens (.borda-erro, .borda-sucesso), para o tema escuro.
 const CONFIG_TIPO: Record<TipoToast, { corBorda: string; corIcone: string; icone: string }> = {
   sucesso: {
     corBorda: 'borda-sucesso',
@@ -57,13 +47,7 @@ interface ToastProviderProps {
   children: ReactNode;
 }
 
-// Confirmação visual reaproveitável (criar/alterar/consultar/excluir e qualquer módulo futuro): qualquer
-// componente chama `useToast().mostrar(titulo, descricao, tipo)` (ver use-toast), não precisa saber onde o
-// toast é desenhado nem gerenciar timeout sozinho.
-//
-// Duas linhas de propósito: "Usuário 18 alterado com sucesso." de uma vez só não deixa claro nem A AÇÃO nem O
-// ID; título grande e curto ("Usuário alterado com sucesso.") e uma descrição menor embaixo com o dado
-// específico ("ID: 18 foi alterado").
+// useToast().mostrar(titulo, descricao, tipo): título curto com a ação e descrição com o dado específico.
 export function ToastProvider({ children }: ToastProviderProps) {
   const [toasts, setToasts] = useState<Toast[]>([]);
   // Cópia síncrona da lista: `mostrar` decide (repetido? passou do máximo?) e agenda o tempo na mesma chamada, sem

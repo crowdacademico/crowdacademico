@@ -16,14 +16,8 @@ interface ModalFichaProps {
   rodape?: ReactNode;
   // Texto de erro (o `erro` de useErroToast): aparece no topo do corpo, antes de `children`.
   erro?: string;
-  // `carregando`: sem esta prop, cada modal (ModalConsultarUsuario/ModalAlterarUsuario/Alterar Campanha)
-  // reescreveria `titulo={dado?.campo ?? `#${id}`}` + `avatar={dado && (...)}`, e por uma fração de segundo
-  // (entre abrir o modal e a requisição voltar) piscaria um "#id" cru e o "?" do AvatarUsuario sem nome (que
-  // cairia numa cor de fundo vermelha por coincidência de hash, parecendo erro). Com `carregando={true}`, este
-  // componente já mostra "Carregando..." e esconde avatar/subtítulo/badges sozinho: o chamador só passa a flag.
-  // NÃO mexe em `rodape`/`children` de propósito: cada modal continua livre para decidir o que mostrar no corpo
-  // enquanto carrega (alguns querem mostrar um erro ali em vez de "Carregando...") e se o rodapé fica visível
-  // ou não nesse meio-tempo.
+  // carregando: mostra "Carregando..." e esconde avatar, subtítulo e badges, em vez de piscar um "#id" cru.
+  // Rodapé e corpo ficam a cargo de quem chama.
   carregando?: boolean;
   aoFechar: () => void;
   children?: ReactNode;
@@ -55,18 +49,8 @@ export function PilulaCarregandoModal() {
 const ESPERA_TAMANHO_PARADO_MS = 200;
 const LIMITE_PARA_APARECER_MS = 1500;
 
-// Mesma moldura de ModalDetalhe (backdrop + cartão + botão fechar), só que largo (--largura-ficha) e recebendo children livre em vez de uma lista fixa de `secoes`: pensado para
-// Consultar/Alterar que já usam <SecaoFicha>/<CampoFicha> (os MESMOS blocos da página real), só que dentro de
-// um modal (a Bancada do Pesquisador replica a aparência exata de Consultar/Alterar Usuário, sem reinventar o
-// layout).
-//
-// NOTA: os 3 caminhos de fechar (botão de fechar, clique no fundo escurecido, desligável via
-// `fecharAoClicarFora={false}`, e a tecla Esc, sempre ligada, mesmo com `fecharAoClicarFora={false}`: Esc é uma
-// ação deliberada, igual clicar no X, não um acidente como o clique fora) passam todos pela MESMA prop
-// `aoFechar`, de propósito: é o que permite `ModalAlterarUsuario` embrulhar `aoFechar` com uma guarda de
-// "alteração não salva" numa linha só, sem esta casca precisar saber nada sobre isso. Qualquer caminho de
-// fechar novo que alguém adicionar aqui TEM que continuar chamando `aoFechar`, nunca fechar "por conta
-// própria": senão vira um caminho extra que escapa de qualquer guarda que um chamador tenha embrulhado em cima.
+// Moldura larga de modal para Consultar e Alterar. Todo jeito de fechar (X, clique fora, Esc) passa por aoFechar,
+// para a guarda de "alteração não salva" de quem chama valer sempre.
 export function ModalFicha({
   titulo,
   subtitulo,

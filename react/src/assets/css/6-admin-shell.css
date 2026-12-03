@@ -1,7 +1,7 @@
 /* ========= PAINEL ADMIN: MENU LATERAL + CONTEÚDO =========
    O menu é uma coluna quadrada que encosta no cabeçalho, na parede esquerda e no rodapé (grid de 2 colunas). Na
    coluna fixa, fica parado logo abaixo do topo preso (sticky em --altura-topo-fixo) e rola sozinho; a rodinha
-   sobre ele nunca passa para a página (overscroll-contain, também na gaveta). DS-109.
+   sobre ele nunca passa para a página (overscroll-contain, também na gaveta).
    Ver components/layout/painel-admin/admin-sidebar.tsx e admin-layout.tsx.
 
    .admin-pagina e .admin-shell ocupam a largura toda, sem max-width: o menu encosta na borda real da tela. Quem

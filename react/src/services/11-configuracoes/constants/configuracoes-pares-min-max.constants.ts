@@ -1,8 +1,5 @@
-// Espelha, só pra AVISAR na tela, os pares que o banco confere em
-// fn_valida_pares_min_max_configuracoes() (05_regras_negocio.sql): o mínimo
-// nunca pode passar do máximo. A regra de verdade mora no banco (erro 90019);
-// esta lista não valida nada, só explica ANTES de a pessoa salvar. Se um par
-// novo entrar no banco, entra aqui também.
+// Os pares mínimo/máximo que fn_valida_pares_min_max_configuracoes() confere (erro 90019), só para avisar antes
+// de salvar. Par novo no banco entra aqui também.
 export interface ParMinMax {
   papel: 'minimo' | 'maximo';
   outras: string[];

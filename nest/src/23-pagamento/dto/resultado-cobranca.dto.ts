@@ -1,8 +1,5 @@
-// Resultado de domínio de uma cobrança. NÃO é o JSON do gateway: cada adapter traduz o formato do provedor para
-// este, e o resto do sistema nunca vê o original.
-//
-// Valores em REAIS, como `number` com 2 casas (mesma unidade de contribuicao.valor). O Kysely devolve DECIMAL como
-// string: quem lê do banco converte na fronteira (Number(...)), nunca soma string com número.
+// Resultado de domínio de uma cobrança; cada adapter traduz o JSON do provedor para este. Valores em reais (number,
+// 2 casas): o DECIMAL do banco vem como string e é convertido na fronteira.
 
 export type MeioPagamentoGateway = 'pix' | 'cartao_credito' | 'boleto';
 

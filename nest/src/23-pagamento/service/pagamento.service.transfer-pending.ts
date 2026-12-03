@@ -38,28 +38,10 @@ interface LinhaRepasse {
 const LOTE_MAXIMO_PADRAO = 20;
 const TIMEOUT_GATEWAY_MS_PADRAO = 30_000;
 
-// Worker de repasse (PR-08): transfere ao pesquisador o dinheiro arrecadado. UMA transferência por repasse, e cada repasse
-// já é o lote de UMA campanha (criado no fechamento dela, ou um repasse adicional de uma contribuição que chegou
-// tarde): nunca uma transferência por contribuição (custo de tarifa). O valor é o líquido (a taxa da plataforma já
-// foi descontada; as contribuições do repasse apontam para ele em contribuicao.id_repasse).
-//
-// Diferente do worker de estorno, NÃO segura transação aberta durante a chamada ao gateway: reservar_proximo_repasse() muda
-// o repasse para 'processando' e grava um prazo (lease) numa transação curta; a chamada ao gateway acontece solta; e o
-// resultado é gravado em outra transação curta. Se o processo morrer no meio, o lease vence e outro ciclo retoma:
-//   - sem id de transferência guardado: pede a transferência de novo com a MESMA chave de idempotência
-//     (repasse.chave_idempotencia), que o provedor devolve em vez de duplicar;
-//   - com id: só CONSULTA o provedor, nunca pede outra transferência.
-// Isto também é a "reconciliação" natural de uma transferência que o provedor demora a concluir.
-//
-// Resultado da transferência:
-//   concluida     => concluir_repasse(): repasse 'concluido' e contribuições 'repassado', tudo atômico;
-//   processando   => registrar_transferencia_repasse(): guarda o id e espera o webhook (ou o próximo lease);
-//   erro          => falhar_repasse() não recuperável (repasse 'erro': alguém precisa olhar);
-//   GatewayPagamentoErro recuperável (rede) => falhar_repasse() com espera crescente, até o limite de tentativas.
-// Sem conta de recebimento verificada do pesquisador, o repasse nem é reservado: espera na fila, sem gastar tentativa.
-//
-// `PG_POOL` direto, nunca DatabaseService.getDb(): job agendado roda fora do pipeline HTTP (mesma explicação dos outros
-// crons). A chave Pix só é decifrada no instante de pedir a transferência e nunca vai para log.
+// Repasse ao pesquisador (DOCUMENTACAO_FINANCEIRO.md §6): uma transferência por repasse, do valor líquido. Sem
+// transação aberta durante o gateway: reservar_proximo_repasse grava um lease; se o processo cair, outro ciclo
+// retoma (sem id, pede de novo com a mesma chave; com id, só consulta). Sem conta verificada, espera sem gastar
+// tentativa. A chave Pix só é decifrada na hora e nunca vai para log.
 @Injectable()
 export class PagamentoServiceTransferPending {
   private readonly logger = new Logger(PagamentoServiceTransferPending.name);

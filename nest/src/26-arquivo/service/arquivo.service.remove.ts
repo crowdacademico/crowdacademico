@@ -20,18 +20,8 @@ export class ArquivoServiceRemove {
     private readonly armazenamento: ArmazenamentoService,
   ) {}
 
-  // Soft delete no BANCO (ativo=false), nunca DELETE de verdade na linha: 06_grants.sql só concede
-  // INSERT/UPDATE em `arquivo` (sem DELETE), e faz sentido: um arquivo referenciado por
-  // arquivo_atualizacao/usuario.id_imagem_perfil não pode simplesmente sumir do banco
-  // (quebraria FK). A linha fica, só marcada inativa; por isso ArquivoServiceResolveAvatar e qualquer outro
-  // lugar que exibe arquivo já filtram por `ativo=true` antes de mostrar.
-  //
-  // Também apaga o objeto de verdade no bucket (armazenamento.excluirObjeto): sem isso o arquivo ficaria
-  // esquecido lá para sempre, ocupando espaço sem nenhuma referência ativa. É seguro fazer aqui porque ninguém
-  // serve o arquivo pela CHAVE direto do bucket sem passar antes pela checagem de `ativo` no banco: uma vez
-  // `ativo=false`, o dado parou de aparecer em qualquer lugar do sistema. Falha ao apagar do bucket NÃO desfaz
-  // o soft delete (a linha já ficou inativa, que é o que importa para a correção do sistema): só vira um objeto
-  // órfão no bucket, mesma categoria de baixo risco/baixa prioridade dos uploads abandonados em pendente/.
+  // Soft delete (ativo=false): não há GRANT DELETE em arquivo, e a linha pode estar referenciada por FK. Depois apaga
+  // o objeto no bucket; se isso falhar, só sobra um objeto órfão, porque nada serve arquivo inativo.
   async executar(idArquivo: number): Promise<void> {
     const db = this.database.getDb();
 

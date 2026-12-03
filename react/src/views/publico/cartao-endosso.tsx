@@ -10,9 +10,8 @@ interface CartaoEndossoProps {
   previa?: boolean;
 }
 
-// O cartão de um comentário endossado, igual na página da campanha (bloco Endosso) e na prévia do Alterar do Estúdio
-// (14-11-2026): o que o pesquisador vê na prévia é exatamente o que vai ao ar. O avatar não encolhe (shrink-0): numa
-// linha flexível com texto longo, o círculo era espremido e virava uma oval.
+// Cartão de um comentário endossado, o mesmo na página da campanha e na prévia do Estúdio. O avatar tem shrink-0
+// para não virar oval ao lado de texto longo.
 export function CartaoEndosso({ nome, foto, idPesquisador, conteudo, previa = false }: CartaoEndossoProps) {
   const rotulo = nome ?? 'Pesquisador';
   return (

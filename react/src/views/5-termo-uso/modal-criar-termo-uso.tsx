@@ -28,11 +28,8 @@ interface ModalCriarTermoUsoProps {
   aoCriado: () => void;
 }
 
-// Publicar versão NOVA: nasce como rascunho (`ativo = false`); um administrador revisa e só depois a torna vigente
-// (botão "Tornar vigente" do Alterar). `tipo` não muda depois de criado (ver TermoUsoRequestUpdate).
-//
-// "Começar da vigente" copia o texto da versão vigente do tipo: uma versão nova quase sempre é a anterior
-// corrigida. As versões já usadas aparecem na dica e a repetida é barrada aqui, antes do banco recusar.
+// Versão nova nasce rascunho; vira vigente pelo Alterar. "Começar da vigente" copia o texto atual. Versão
+// repetida é barrada aqui.
 export function ModalCriarTermoUso({ auth, tipoInicial = 'cadastro', aoFechar, aoCriado }: ModalCriarTermoUsoProps) {
   const { mostrar } = useToast();
   const { erro, reportarErro, limparErro, errosCampo, limparErroCampo } = useErroToast({ mostraTexto: true });

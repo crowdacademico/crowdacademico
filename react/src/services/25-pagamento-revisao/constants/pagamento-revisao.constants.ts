@@ -33,5 +33,4 @@ export const CLASSE_BADGE_SITUACAO_REVISAO: Record<SituacaoRevisao, string> = {
   processado: 'badge-sucesso',
 };
 
-// O nome do evento vai para a tela como o provedor manda, sem tradução. A decisão e o dicionário que existia:
-// DOCUMENTACAO_FRONTEND.md, seção 13, "Pagamentos", "Nome do evento: como o provedor manda".
+// O nome do evento vai para a tela como o provedor manda, sem tradução (DOCUMENTACAO_FRONTEND.md §13, "Pagamentos").

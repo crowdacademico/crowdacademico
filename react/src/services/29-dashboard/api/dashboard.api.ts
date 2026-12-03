@@ -8,12 +8,7 @@ import type {
   HealthResponse,
 } from '../type/dashboard.type';
 
-// GET /dashboard/resumo devolve TUDO que os cards/faixa de saúde/prévia de
-// log precisam numa resposta só (nest/src/29-dashboard) - de propósito,
-// pra dashboard.tsx não fazer 6 requisições soltas pra montar a tela.
-// GET /health é chamado separado (já existia antes do dashboard, serve
-// outro propósito: saúde de infra, não métrica de negócio) - reaproveitado
-// aqui, não duplicado.
+// GET /dashboard/resumo traz tudo numa resposta; GET /health é a saúde da infraestrutura.
 export const dashboardApi = {
   buscarResumo: (authFetch: AuthFetch): Promise<DashboardResponseSummary> =>
     authFetch('/dashboard/resumo').then(tratarResposta<DashboardResponseSummary>),

@@ -27,11 +27,7 @@ interface CamposVinculoPerfilProps {
   marcarObrigatorios?: boolean;
 }
 
-// Os 3 campos abaixo (tipo de vínculo, vínculo institucional condicional, título acadêmico) são idênticos em 3
-// lugares (edição e criação dentro do modal de Usuário, e ModalUpgradePesquisador, o formulário de upgrade de
-// perfil na Bancada do Pesquisador): só o objeto de estado por trás muda. O rótulo do campo condicional é o único texto que varia
-// entre os consumidores ("Vínculo institucional" na edição admin, "Instituição" na criação admin/upgrade de
-// perfil), por isso vem como prop, preservando o texto exato de cada lugar.
+// Vínculo, instituição e título, iguais no modal de Usuário e no upgrade; só o rótulo da instituição vem por prop.
 export function CamposVinculoPerfil({
   tipoVinculo,
   vinculoInstitucional,
@@ -45,7 +41,7 @@ export function CamposVinculoPerfil({
   marcarObrigatorios = false,
 }: CamposVinculoPerfilProps) {
   const institucional = tipoVinculo === 'institucional';
-  // Sugestões da Instituição (21-11-2026): as já usadas por outros pesquisadores e uma lista inicial fixa, num <datalist>
+  // Sugestões da Instituição: as já usadas por outros pesquisadores e uma lista inicial fixa, num <datalist>
   // nativo, que sugere enquanto a pessoa digita e continua aceitando texto livre.
   const idSugestoes = useId();
   const [sugestoes, setSugestoes] = useState<string[]>([]);
@@ -91,7 +87,7 @@ export function CamposVinculoPerfil({
                 autoComplete="off"
                 placeholder="Comece a digitar para ver sugestões"
                 value={vinculoInstitucional}
-                // Em maiúsculas enquanto digita (21-11-2026), como a lista do CAFe: mesmo o que for digitado à mão segue o
+                // Em maiúsculas enquanto digita, como a lista do CAFe: mesmo o que for digitado à mão segue o
                 // padrão das sugestões.
                 onChange={(evento) => aoAlterarVinculoInstitucional(evento.target.value.toLocaleUpperCase('pt-BR'))}
                 className={'input-padrao' + classeErro}

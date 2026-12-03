@@ -2,19 +2,8 @@ import { Injectable, Logger, NestMiddleware } from '@nestjs/common';
 import type { NextFunction, Request, Response } from 'express';
 import { ClsService } from 'nestjs-cls';
 
-// Request ID por requisição nos logs: um erro relatado como "deu erro às 14:32" vira "achei os 8 logs daquela
-// requisição específica".
-//
-// Por que MIDDLEWARE, não interceptor: o status HTTP final (`res.statusCode`) só fica definitivo depois que o
-// Nest termina de serializar a resposta (sucesso) ou que um exception filter decide o código de erro; um
-// interceptor comum roda ANTES disso acontecer de verdade no ciclo de vida do Express por baixo. O evento
-// nativo `res.on('finish')` do Express garante que a resposta já foi enviada por completo ao cliente, com o
-// status code já certo, sem depender de adivinhar em que ponto do pipeline do Nest o valor já está definitivo.
-//
-// O id em si não é gerado aqui: vem do próprio nestjs-cls (`ClsModule.forRoot({ middleware: { generateId: true,
-// idGenerator: ... } })`, ver database.module.ts), que já roda ANTES deste middleware (é registrado pelo
-// próprio DatabaseModule, importado antes de qualquer outra coisa em AppModule). Este arquivo só LÊ o id já
-// pronto (`cls.getId()`) e decide o que logar com ele.
+// Uma linha por requisição com o id dela (DOCUMENTACAO_BACKEND.md §2.8). Middleware, porque só no
+// res.on('finish') o status é o final. O id vem do nestjs-cls (database.module.ts); aqui só é lido.
 @Injectable()
 export class RequestLoggerMiddleware implements NestMiddleware {
   private readonly logger = new Logger('Requisicao');

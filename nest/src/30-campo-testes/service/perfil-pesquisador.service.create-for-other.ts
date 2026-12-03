@@ -7,16 +7,8 @@ import { PerfilPesquisadorRequestCreateForOther } from '../dto/perfil-pesquisado
 import { PerfilPesquisadorResponse } from '../../6-perfil-pesquisador/dto/response/perfil-pesquisador.response';
 import { PerfilPesquisadorServiceFindOne } from '../../6-perfil-pesquisador/service/perfil-pesquisador.service.findone';
 
-// criar_perfil_pesquisador_para_outro() (03_funcoes_seguranca.sql, [03-P-2]): o self-service
-// (PerfilPesquisadorServiceCreate) sempre cria em nome de quem está logado (pol_perfil_insert, 04, exige
-// id_usuario = id_usuario_atual()), então Admin tentando criar perfil para OUTRA pessoa sempre colidiria com o
-// PRÓPRIO perfil do Admin (já existe), sem nunca criar nada de verdade para ninguém. Endpoint separado, gateado
-// por permissão própria ('perfil_pesquisador_criar_para_outro'); o self-service não o usa.
-//
-// Aceite do Termo de Uso: o Upgrade do T1 (Bancada do Pesquisador) mostra o Termo vigente antes do formulário
-// para QUALQUER conta, mesmo a de outra pessoa; o aceite é gravado em nome do ALVO (`registrar_aceite_termo` é
-// SECURITY DEFINER, então grava por qualquer id_usuario passado, não só o da sessão atual). Só grava quando
-// `dto.aceiteTermos` vem `true`.
+// criar_perfil_pesquisador_para_outro() (DOCUMENTACAO_BD.md [03-P-2]): pol_perfil_insert só deixa criar o próprio
+// perfil, então criar para outra conta é só por esta função. O aceite do Termo, se vier, é gravado em nome do alvo.
 @Injectable()
 export class PerfilPesquisadorServiceCreateForOther {
   constructor(

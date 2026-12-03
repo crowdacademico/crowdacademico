@@ -28,11 +28,7 @@ export function formatarDataEixo(iso: string, mensal: boolean): string {
     : data.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
 }
 
-// Só a MECÂNICA de formatar mora aqui: sempre 'pt-BR', sempre a mesma chamada de `Intl`. Qual das três
-// granularidades usar em qual tela continua decisão de cada view (varia de propósito: auditoria quer hora
-// exata, "membro desde" quer só mês/ano): cada call site escolhe a função certa para o próprio contexto.
-// Data sem hora ("2026-10-01", coluna DATE) vira meia-noite LOCAL. `new Date('2026-10-01')` leria como
-// meia-noite em UTC, que no Brasil ainda é o dia anterior: a tela mostraria 30/09.
+// Data sem hora vira meia-noite local: new Date('2026-10-01') leria UTC, que no Brasil ainda é o dia anterior.
 function paraData(iso: string): Date {
   const soData = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
   return soData ? new Date(Number(soData[1]), Number(soData[2]) - 1, Number(soData[3])) : new Date(iso);
@@ -106,12 +102,7 @@ export function formatarCpf(valor: string | null | undefined): string {
   return resultado;
 }
 
-// `formatarCpfExibicao`: para EXIBIR um CPF que já chegou COMPLETO da API (Consultar/Bancada), nunca para
-// digitar. Proposital não reaproveitar `formatarCpf` (acima): aquela existe para tratar entrada PARCIAL
-// enquanto a pessoa digita; são responsabilidades diferentes, com motivo de mudar no futuro diferente (mexer na
-// máscara de digitação não devia arriscar mudar uma tela de exibição, e vice-versa), mesmo o resultado batendo
-// hoje para um CPF completo. Quem chama decide o que mostrar se `cpf` vier vazio (mensagem, string vazia etc.):
-// não é responsabilidade desta função.
+// Para exibir um CPF que chegou completo; formatarCpf é a máscara de digitação.
 export function formatarCpfExibicao(cpf: string): string {
   return cpf.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4');
 }
@@ -122,11 +113,7 @@ export function formatarCpfOuMotivoOculto(cpf: string | null | undefined): strin
   return cpf ? formatarCpfExibicao(cpf) : 'Não visível (sem permissão sensível ou não é o dono)';
 }
 
-// Converte um valor de tipo desconhecido para texto exibível sem nunca cair em "[object Object]"
-// (`@typescript-eslint/no-base-to-string`): usado pelos componentes genéricos que mostram valor de campo sem
-// saber o tipo real de antemão (`CampoSomenteLeitura`, a célula padrão de `GenericTable`, o log de auditoria).
-// Nenhum chamador conhecido passa objeto de verdade por aqui: é rede de segurança, não deveria aparecer na
-// prática.
+// Texto exibível de um valor de tipo desconhecido, nunca "[object Object]".
 export function textoSeguro(valor: unknown): string {
   if (valor === null || valor === undefined) {
     return '';
@@ -134,10 +121,7 @@ export function textoSeguro(valor: unknown): string {
   if (typeof valor === 'string' || typeof valor === 'number' || typeof valor === 'boolean' || typeof valor === 'bigint') {
     return String(valor);
   }
-  // object/função/símbolo: `JSON.stringify` devolve `undefined` para função/símbolo puro (nunca acontece na
-  // prática, é só a rede de segurança do tipo cobrindo o caso todo). O tipo embutido do TS para
-  // `JSON.stringify` afirma `string` sempre: é o próprio lib.d.ts que mente aqui, não um DTO nosso
-  // (`no-unnecessary-condition`), mantido de propósito.
+  // O tipo de JSON.stringify diz string, mas função e símbolo dão undefined.
   // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
   return JSON.stringify(valor) ?? '(valor não representável)';
 }

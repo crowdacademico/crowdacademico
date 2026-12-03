@@ -14,13 +14,8 @@ interface CamposChavePixProps {
   opcional?: boolean;
 }
 
-// Os campos da chave Pix (tipo e chave), os mesmos em todo lugar que pede a chave (16-11-2026, pedido da Alexia): a
-// seção Recebimento da Minha Conta, o Cadastro como pesquisador e o "Quero ser pesquisador". A chave precisa estar no CPF
-// do pesquisador: o sistema confere no diretório Pix ao salvar.
-//
-// Máscara pelo tipo (chave-pix.util.ts): no CPF só entram números, no máximo 11, já como 000.000.000-00; o mesmo para
-// CNPJ, telefone e chave aleatória. Trocar o tipo apaga a chave, que não serviria no tipo novo. O erro (CPF com dígito
-// errado, telefone sem DDD) aparece quando a pessoa sai do campo.
+// Tipo e chave Pix, iguais em todo lugar que pede a chave; ela precisa estar no CPF do pesquisador (conferido no
+// DICT ao salvar). Máscara pelo tipo; trocar o tipo apaga a chave; o erro aparece ao sair do campo.
 export function CamposChavePix({ tipoChave, aoAlterarTipo, chave, aoAlterarChave, opcional = false }: CamposChavePixProps) {
   const [saiuDoCampo, setSaiuDoCampo] = useState(false);
   const entrada = ENTRADA_CHAVE_PIX[tipoChave];
@@ -49,7 +44,7 @@ export function CamposChavePix({ tipoChave, aoAlterarTipo, chave, aoAlterarChave
         )}
       </Campo>
       <Campo
-        // A explicação mora no ⓘ (21-11-2026): o (opcional) do rótulo já diz que dá para deixar para depois; o que a pessoa
+        // A explicação mora no ⓘ: o (opcional) do rótulo já diz que dá para deixar para depois; o que a pessoa
         // não adivinha é que a chave precisa estar no CPF dela (a titularidade é conferida e a chave de outra pessoa não passa).
         rotulo={
           opcional ? (

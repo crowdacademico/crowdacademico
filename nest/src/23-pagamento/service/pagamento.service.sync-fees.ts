@@ -19,12 +19,9 @@ export interface ResultadoSincronizacaoTarifas {
   tarifas: TarifasProvedor | null;
 }
 
-// Sincroniza as tarifas com o provedor (16-11-2026). O VALOR COBRADO sempre bate (a cobrança é corrigida pelo líquido que
-// o provedor informa, asaas-cobranca.adapter.ts); o que ficava velho era o valor MOSTRADO antes de pagar (modal Apoiar,
-// Transparência), que sai dos parâmetros de configuracoes. No cartão (percentual + fixa) nenhuma cobrança revela as duas
-// partes, e todo desconto do provedor vence um dia (no sandbox, em 17-01-2027). Roda todo dia às 5h e no botão
-// "Sincronizar com o provedor" de Parâmetros (POST /pagamento/tarifas/sincronizar, permissão configuracao_gerenciar). Quem
-// grava é sincronizar_tarifas_provedor (05): só o que mudou, e a troca fica no log de auditoria.
+// Traz para configuracoes as tarifas atuais do provedor, que são o valor MOSTRADO antes de pagar (modal Apoiar,
+// Transparência); o valor cobrado já se corrige sozinho (asaas-cobranca.adapter.ts). Roda todo dia às 5h e no botão
+// "Sincronizar com o provedor" de Parâmetros. Quem grava é sincronizar_tarifas_provedor (05), só o que mudou.
 @Injectable()
 export class PagamentoServiceSyncFees {
   private readonly logger = new Logger(PagamentoServiceSyncFees.name);

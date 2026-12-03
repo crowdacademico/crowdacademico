@@ -8,13 +8,9 @@ import type { Remetente } from './adapters/remetente';
 import { SmtpEmailAdapter } from './adapters/smtp/smtp-email.adapter';
 import type { EnvioEmailPort } from './ports/envio-email.port';
 
-// Escolhe o provedor pela variável EMAIL_PROVIDER ('fake' | 'brevo' | 'smtp'). Mesmas regras de PAYMENT_PROVIDER:
-//  - ausente em desenvolvimento => 'fake' (subir o projeto sem configurar nada continua funcionando);
-//  - ausente em PRODUÇÃO => o sistema sobe, com erro no log, e os e-mails esperam na fila;
-//  - 'fake' em PRODUÇÃO => o boot FALHA (diria "enviado" para e-mail que ninguém recebeu);
-//  - 'brevo' ou 'smtp' FORA de produção => exige EMAIL_REDIRECIONAR_PARA, ou o boot falha: o seed tem endereços com
-//    domínio real, e um teste no computador não pode escrever para eles.
-// Configuração incompleta de um provedor escolhido faz o boot falhar com a lista do que falta (.Tutorial-email.md).
+// Provedor por EMAIL_PROVIDER, com as regras de PAYMENT_PROVIDER: ausente em desenvolvimento = fake; ausente em
+// produção = sobe e os e-mails esperam na fila; fake em produção = o boot falha. brevo ou smtp fora de produção
+// exigem EMAIL_REDIRECIONAR_PARA, para um teste local não escrever aos endereços reais do seed.
 export function criarAdapterEmail(
   config: Pick<ConfigService, 'get'>,
   logger: Pick<Logger, 'error'> = new Logger('EmailModule'),

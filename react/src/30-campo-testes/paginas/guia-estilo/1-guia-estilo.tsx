@@ -1,22 +1,6 @@
-// ============================================================================
-// Guia de Estilo: página só de DESENVOLVIMENTO. Mostra os tokens e classes
-// REAIS do sistema (cores nos dois temas com contraste medido, tipografia,
-// componentes), sem copiar valor: se um token muda em 1-cores.css, a página
-// muda junto. Não chama a API e não grava nada.
-//
-// Arquivos desta pasta: 2 cores, 3 componentes globais, 4 painéis de tema,
-// 5 utilitário de contraste, 6 peças do painel e atalhos de cor.
-//
-// Fora da pasta:
-//   - rota: src/30-campo-testes/plugin.ts (só em desenvolvimento, nada daqui
-//     entra no build de produção)
-//   - menu: grupo CAMPO DE TESTES, components/layout/painel-admin/admin-menu.constants.ts
-//   - CSS: 2 linhas de seletor [data-tema-local] em assets/css/1-cores.css
-//
-// A lista de pares de contraste é do sistema (assets/css/pares-contraste.json,
-// lida também pelo `npm run contraste`); o guia só a mostra.
-// Detalhes: DOCUMENTACAO_FRONTEND.md, seção 13 (Campo de Testes).
-// ============================================================================
+// Guia de Estilo: mostra os tokens e classes reais do sistema (cores nos dois temas, contraste, tipografia,
+// componentes), sem copiar valor. Não chama a API. Rota em plugin.ts (só em desenvolvimento); pares de contraste
+// em assets/css/pares-contraste.json (também do npm run contraste). DOCUMENTACAO_FRONTEND.md §13.
 
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { CoresDoSistema } from './2-guia-estilo-cores';
@@ -27,7 +11,7 @@ import { PilulaCarregandoModal } from '../../../components/crud/modal-ficha';
 import { ModalConfirmacao } from '../../../components/crud/modal-confirmacao';
 import { RodapeAcoes } from '../../../components/crud/rodape-acoes';
 
-// Todas as classes de texto do sistema (2-tipografia.css), na ordem da escala, com o papel de cada uma (DS-10).
+// Todas as classes de texto do sistema (2-tipografia.css), na ordem da escala, com o papel de cada uma.
 const CLASSES_TIPOGRAFICAS = [
   { classe: 'titulo-pagina', papel: 'título da página e dos cartões soltos', exemplo: 'Título de página' },
   { classe: 'titulo-secao', papel: 'título de lista e de modal; nome da marca', exemplo: 'Título de seção' },

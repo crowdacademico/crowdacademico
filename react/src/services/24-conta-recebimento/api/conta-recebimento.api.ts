@@ -8,9 +8,8 @@ import type { ContaRecebimentoResponse, RepasseResponse } from '../type/conta-re
 const BASE = '/conta-recebimento';
 
 export const contaRecebimentoApi = {
-  // null = ainda sem chave.
-  // Sem chave, o Nest devolve null, que o Express manda como corpo VAZIO, e tratarResposta lê como undefined. Sem o `?? null`,
-  // a seção Recebimento achava que ainda estava carregando e sumia: só quem já tinha chave via onde cadastrar (16-11-2026).
+  // null = ainda sem chave. O Express manda o null do Nest como corpo vazio, que tratarResposta lê como undefined; o
+  // `?? null` evita que a tela confunda "sem chave" com "carregando".
   buscar: (authFetch: AuthFetch): Promise<ContaRecebimentoResponse | null> =>
     authFetch(BASE).then(tratarResposta<ContaRecebimentoResponse | null>).then((conta) => conta ?? null),
   cadastrar: (authFetch: AuthFetch, tipoChave: TipoChavePix, chave: string): Promise<ContaRecebimentoResponse | null> =>

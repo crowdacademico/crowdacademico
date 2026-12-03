@@ -1,0 +1,15 @@
+{
+  "name": "testes-banco-crowdacademico",
+  "private": true,
+  "type": "module",
+  "description": "Suite de testes das regras do banco, rodando o Postgres em memória (PGlite) a partir dos arquivos 01 a 08.",
+  "scripts": {
+    "test": "node executar.mjs",
+    "test:gravar-snapshots": "node executar.mjs --gravar",
+    "gerar-tipos": "node gerar-tipos-banco.mjs"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "0.5.8",
+    "@electric-sql/pglite-socket": "0.2.11"
+  }
+}

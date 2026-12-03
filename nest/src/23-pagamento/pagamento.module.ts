@@ -27,24 +27,9 @@ import {
   WebhookVerifierPort,
 } from './ports/webhook-verifier.port';
 
-// Escolhe o adapter pela variável PAYMENT_PROVIDER ('fake' | 'asaas'). Regras:
-//  - Ausente em desenvolvimento/teste => 'fake' (subir o projeto sem configurar nada continua funcionando).
-//  - Ausente em PRODUÇÃO => o sistema SOBE, com um erro no log, e todas as operações de pagamento recusam com
-//    GatewayPagamentoErro('NAO_CONFIGURADO') (a rota de contribuição responde 503). Derrubar o boot tiraria do ar
-//    login, campanhas e tudo o mais por causa de uma feature que só importa na hora de contribuir; e continua
-//    impossível aceitar pagamento de mentira, porque o fake segue proibido em produção (próxima regra).
-//  - 'fake' em PRODUÇÃO => o boot FALHA: é escolha EXPLÍCITA e errada (aceitaria pagamentos que nunca existiram), e
-//    falhar alto é melhor que descobrir em campanha real.
-//  - 'asaas' => adapter real do Asaas (PR-10). Lê e valida as variáveis ASAAS_* (ver adapters/asaas/asaas.config.ts, que
-//    explica o que preencher em cada uma); configuração incompleta ou de ambiente trocado FAZ O BOOT FALHAR com a lista do
-//    que corrigir (escolha explícita + dinheiro: falhar alto é melhor que descobrir na primeira contribuição).
-//
-// TROCAR DE GATEWAY: criar a classe nova implementando as três portas e adicionar um case em `criarAdapter`.
-// Nenhum consumidor muda, porque todos dependem só dos tokens (COBRANCA_GATEWAY, REPASSE_GATEWAY,
-// WEBHOOK_VERIFIER), nunca da classe do adapter. Mesmo padrão de StorageModule (commons/storage).
-//
-// O adapter é UMA instância compartilhada pelos três tokens (`useExisting`): no Fake, cobrança, repasse e webhook
-// precisam enxergar o mesmo estado em memória.
+// Adapter por PAYMENT_PROVIDER (DOCUMENTACAO_FINANCEIRO.md §2.1): ausente em desenvolvimento = fake; ausente em
+// produção = sobe com NAO_CONFIGURADO; fake em produção ou asaas mal configurado = o boot falha. Outro gateway é
+// uma classe nova com as três portas e um case em criarAdapter. Uma instância só para os três tokens (useExisting).
 export const ADAPTER_PAGAMENTO = 'ADAPTER_PAGAMENTO';
 
 export type AdapterPagamento = CobrancaGatewayPort &

@@ -270,8 +270,7 @@
     color: var(--cor-texto-marca);
   }
 
-  /* A pílula inteira é clicável (22-11-2026): o espaçamento mora na pergunta (summary), não na caixa; antes, a borda de
-     1rem em volta do texto não abria nada. */
+  /* A pílula inteira é clicável: o espaçamento fica na pergunta (summary), não na caixa. */
   .pagina-publica__faq {
     border: 1px solid var(--cor-borda);
     border-radius: var(--radius-lg);
@@ -445,14 +444,14 @@
       scroll-snap-align: start;
     }
 
-    /* Giro contínuo da Home (22-11-2026): enquanto a fileira desliza sozinha, sem encaixe nos cartões e sem a rolagem
+    /* Giro contínuo da Home: enquanto a fileira desliza sozinha, sem encaixe nos cartões e sem a rolagem
        suave do CSS, que brigariam com o movimento quadro a quadro. */
     .carrossel-cartoes__trilho--deslizando {
       scroll-snap-type: none;
       scroll-behavior: auto;
     }
 
-    /* Cada cartão mora numa caixa (o original e as cópias do giro sem fim, 22-11-2026): o cartão ocupa a caixa inteira. */
+    /* Cada cartão mora numa caixa (o original e as cópias do giro sem fim): o cartão ocupa a caixa inteira. */
     /* min-width: 0: sem isso a caixa cresce até a largura natural da imagem de capa (1200 px) e ignora os 20rem. */
     .carrossel-cartoes__item {
       display: flex;
@@ -570,7 +569,7 @@
       opacity: 0.6;
     }
 
-    /* Compartilhar: botões redondos só com o ícone (16-11-2026). No hover, a cor de cada rede. */
+    /* Compartilhar: botões redondos só com o ícone. No hover, a cor de cada rede. */
     .botao-compartilhar {
       display: inline-flex;
       width: 2.5rem;
@@ -604,7 +603,7 @@
       .botao-compartilhar:hover { transform: none; }
     }
 
-    /* "Seguir" é sempre o sino (16-11-2026: antes era coração nos cartões e sino na campanha). Animação leve, só CSS: o
+    /* "Seguir" é sempre o sino, nos cartões e na campanha. Animação leve, só CSS: o
        sino balança ao passar o mouse ou focar, e uma vez quando a pessoa passa a seguir (aria-pressed vira true). Quem
        pediu "menos movimento" no sistema não vê animação nenhuma. */
     @keyframes sino-balanco {
@@ -625,7 +624,7 @@
       animation: sino-balanco 0.7s ease-in-out;
     }
 
-    /* Baú de tesouro do Mural dos apoiadores (29-11-2026): brilha na cor do aviso (âmbar) ao passar o mouse. */
+    /* Baú de tesouro do Mural dos apoiadores: brilha na cor do aviso (âmbar) ao passar o mouse. */
     .icone-tesouro {
       transition: filter 0.3s ease;
     }
@@ -707,8 +706,8 @@
     .cartao-campanha__status {
       top: auto;
       bottom: 0.75rem;
-      /* 21-11-2026: no tema escuro o fundo das pílulas é translúcido (16-18%) e, por cima da foto, a imagem clara
-         aparecia através e a pílula ficava apagada ("Sucesso"). Escurecer o que está atrás deixa o tom igual ao das
+      /* No tema escuro o fundo das pílulas é translúcido (16-18%) e, por cima da foto, a imagem clara apareceria
+         através e apagaria a pílula ("Sucesso"). Escurecer o que está atrás deixa o tom igual ao das
          tabelas. No tema claro o fundo da pílula é opaco, então isto não aparece. */
       backdrop-filter: blur(0.5rem) brightness(0.3);
     }
@@ -1015,11 +1014,11 @@
     .orcamento-rosca__serie-7 { stroke: var(--serie-7); background: var(--serie-7); }
     .orcamento-rosca__serie-8 { stroke: var(--serie-8); background: var(--serie-8); }
 
-    /* Cronograma da campanha (RF-047), no padrão do Experiment.com (28-11-2026): uma bolinha pequena por marco,
+    /* Cronograma da campanha (RF-047), no padrão do Experiment.com: uma bolinha pequena por marco,
        centrada na linha da data, e um traço que desce até a bolinha seguinte. Bolinha e traço têm a mesma cor: a
        da marca quando a data já chegou, cinza quando ainda não (--futuro). O traço de um marco leva a cor dele, então
        o trecho entre o último marco alcançado e o primeiro futuro ainda é verde, como no Experiment.
-       Medidas da peça, uma vez só (DS-01): --marco-bolinha é o diâmetro; --marco-linha-data é a altura da linha da
+       Medidas da peça, uma vez só: --marco-bolinha é o diâmetro; --marco-linha-data é a altura da linha da
        data (o .rotulo-leitura, no line-height do corpo, 1.5), e o topo da bolinha centra nela. */
     .linha-do-tempo {
       --marco-bolinha: 0.625rem;
@@ -1346,15 +1345,14 @@
       }
     }
 
-    /* "Restrita manda" (14-11-2026): a área pública usa as MESMAS cores, fontes, raios e sombras da restrita
-       (1-cores.css, tailwind-theme.css). Antes, este bloco trocava esses tokens pelos do protótipo (texto, borda,
-       fundo, marca, Georgia no lugar da DM Serif Display...). Desde 14-11-2026 também as peças só da pública
-       (hero escuro, véus, pílulas) usam os tokens da restrita: nenhuma paleta própria. */
+    /* "Restrita manda": a área pública usa as MESMAS cores, fontes, raios e sombras da restrita
+       (1-cores.css, tailwind-theme.css). Também as peças só da pública (hero escuro, véus, pílulas) usam os tokens da
+       restrita: nenhuma paleta própria. */
     .layout-publico {
       min-height: 100vh;
     }
 
-    /* Exceção à "restrita manda", pedida pelo Lucas (14-11-2026): o degradê azul-escuro do protótipo (cianotipo,
+    /* Exceção à "restrita manda": o degradê azul-escuro do protótipo (cianotipo,
        terminando num verde-petróleo) é a identidade das superfícies escuras da área pública (topos, painel do login,
        cards de perfil, vitrine de pesquisadores). Definido UMA vez, em :root, para valer também fora de .layout-publico. */
     :root {
@@ -1496,7 +1494,7 @@
     }
 
     /* Modal Apoiar: cada forma de pagamento é um cartão clicável (o rádio de verdade fica escondido, para o teclado e o
-       leitor de tela). A escolhida tem borda e fundo da marca; a indisponível fica apagada, com o motivo (16-11-2026). */
+       leitor de tela). A escolhida tem borda e fundo da marca; a indisponível fica apagada, com o motivo. */
     .opcao-pagamento {
       display: flex;
       align-items: center;

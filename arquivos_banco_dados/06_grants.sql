@@ -48,13 +48,9 @@ GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO app_nestjs;
 
 -- ============================================================================
 --  [06-B] RBAC
---  permissao continua só-leitura (GRANT SELECT ON ALL TABLES já cobre): criar uma permissão nova é via
---  seed/migração direta, de propósito. papel_permissao tem INSERT/DELETE (ver [04-B-1] em 04_rls_policies.sql):
---  o admin concede ou revoga uma permissão de um papel já existente pelo Painel Admin (matriz Papel × Permissão).
---  papel tem UPDATE só nas colunas `nome` e `descricao` (ver [04-B-1b] em 04_rls_policies.sql): renomear um papel é seguro
---  porque as 3 triggers de RBAC que reconhecem papel especial leem `codigo` (01_extensoes_enums_tabelas.sql
---  [01-B]), que não tem GRANT nenhum aqui; só `nome` (o rótulo) é coluna que a API pode escrever. CRIAR um
---  papel novo do zero continua fora de escopo.
+--  permissao é só leitura (o GRANT SELECT geral cobre): permissão nova entra pelo seed. papel_permissao tem
+--  INSERT/DELETE ([04-B-1]): o admin concede e revoga pela matriz Papel × Permissão. papel tem UPDATE só em
+--  `nome` e `descricao` ([04-B-1b]): renomear é seguro porque as regras leem `codigo` ([01-B]), que não tem GRANT.
 -- ============================================================================
 GRANT INSERT, DELETE ON papel_permissao TO app_nestjs;
 GRANT UPDATE (nome, descricao) ON papel TO app_nestjs;
@@ -67,7 +63,7 @@ GRANT EXECUTE ON FUNCTION public.listar_permissoes_usuario(INT) TO app_nestjs;
 -- ============================================================================
 --  [06-C] CONFIG
 -- ============================================================================
--- DELETE só vale para configuração pessoal: pol_config_delete (04) não deixa apagar chave global (ver [06-C] no DOCUMENTACAO_BD.md).
+-- DELETE só vale para configuração pessoal: pol_config_delete (04) não deixa apagar chave global (ver DOCUMENTACAO_BD.md [06-C]).
 GRANT INSERT, UPDATE, DELETE ON configuracoes TO app_nestjs;
 GRANT INSERT, UPDATE ON arquivo TO app_nestjs;
 
@@ -80,7 +76,7 @@ GRANT INSERT, UPDATE, DELETE ON area_conhecimento, motivo_denuncia, tipo_link TO
 -- ============================================================================
 --  [06-D] USUÁRIO
 -- ============================================================================
--- [06-D-1] usuario / perfil_pesquisador: por que o SELECT geral foi revogado (ver DOCUMENTACAO_BD.md)
+-- [06-D-1] usuario / perfil_pesquisador: por que não há SELECT geral (ver DOCUMENTACAO_BD.md)
 REVOKE SELECT ON public.usuario FROM app_nestjs;
 REVOKE SELECT ON public.perfil_pesquisador FROM app_nestjs;
 
@@ -117,8 +113,8 @@ GRANT SELECT (
     tipo_chave_pix, chave_pix_criptografada, chave_pix_verificada_em
 ) ON public.perfil_pesquisador TO app_nestjs;
 
--- Sem DELETE em usuario, perfil_pesquisador e usuario_termo (não há policy de DELETE; ver [06-D] no
--- DOCUMENTACAO_BD.md). O DELETE de termos_de_uso está logo abaixo.
+-- Sem DELETE em usuario, perfil_pesquisador e usuario_termo (não há policy de DELETE; ver
+-- DOCUMENTACAO_BD.md [06-D]). O DELETE de termos_de_uso está logo abaixo.
 GRANT INSERT ON perfil_pesquisador, termos_de_uso TO app_nestjs;
 -- [06-D-10] usuario: INSERT só nas 4 colunas que o cadastro envia; o resto (email_verificado, deletado, bloqueio, suspensão, id) nasce do DEFAULT.
 GRANT INSERT (nome, email, senha_hash, id_imagem_perfil) ON public.usuario TO app_nestjs;
@@ -167,12 +163,12 @@ REVOKE EXECUTE ON FUNCTION public.liberar_bloqueio_login(INT)             FROM P
 REVOKE EXECUTE ON FUNCTION public.registrar_login_sucesso(INT, TEXT)      FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.entrar_com_google(TEXT, TEXT, TEXT)    FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.excluir_conta_usuario(INT)              FROM PUBLIC;
--- Prazo de carência da exclusão (22-11-2026), ver [03-O]: o login acha e reativa a conta sem sessão ainda existindo,
+-- Prazo de carência da exclusão, ver [03-O]: o login acha e reativa a conta sem sessão ainda existindo,
 -- e o @Cron diário finaliza as vencidas.
 REVOKE EXECUTE ON FUNCTION public.conta_exclusao_agendada(TEXT, TEXT)     FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.reativar_conta_usuario(INT)             FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.finalizar_exclusoes_vencidas()          FROM PUBLIC;
--- alterar_email_nao_confirmado(TEXT): ver [03-O] (bloqueio parcial do e-mail não confirmado, 22-11-2026).
+-- alterar_email_nao_confirmado(TEXT): ver [03-O] (bloqueio parcial do e-mail não confirmado).
 REVOKE EXECUTE ON FUNCTION public.alterar_email_nao_confirmado(TEXT)      FROM PUBLIC;
 -- registrar_aceite_termo(INT, INT, TEXT) - ver [03-D-1], usada pelo cadastro
 -- público (POST /auth/cadastro, 3-auth) pra gravar o aceite de termo no
@@ -240,7 +236,7 @@ GRANT INSERT ON usuario_termo TO app_nestjs;
 -- (não há policy de UPDATE).
 GRANT INSERT, DELETE ON usuario_papel, seguir_pesquisador TO app_nestjs;
 
--- [06-D-3] notificacao: por que precisou de GRANT de INSERT (ver DOCUMENTACAO_BD.md). UPDATE só de lida_em (o sino);
+-- [06-D-3] notificacao: por que precisa de GRANT de INSERT (ver DOCUMENTACAO_BD.md). UPDATE só de lida_em (o sino);
 -- o resto da fila muda pelas funções de [05-Q]. O REVOKE limpa o GRANT de tabela inteira de antes.
 GRANT INSERT ON notificacao TO app_nestjs;
 REVOKE UPDATE ON notificacao FROM app_nestjs;
@@ -251,30 +247,24 @@ GRANT UPDATE (lida_em) ON notificacao TO app_nestjs;
 GRANT UPDATE (titulo, corpo, ativo, atualizado_em) ON modelo_mensagem TO app_nestjs;
 
 -- [06-D-4] verificacao_email / recuperacao_senha / sessao: por que têm GRANT próprio (ver DOCUMENTACAO_BD.md)
--- DELETE: mesmo com a policy das 3 sendo FOR ALL, o GRANT precisa dele. Sem ele, um token de recuperação de
--- senha expirado nunca sai da tabela, e o índice parcial uq_recuperacao_senha_ativo_por_usuario (02) só permite 1
--- token não usado por vez: quem pede recuperação, não usa o link e pede de novo travaria com erro de unicidade,
--- sem nenhum jeito de o app limpar o token velho antes. Dois usos previstos: (1) apagar o token de recuperação
--- anterior no ato, quando um novo é pedido (não marcar usado_em à força: a coluna mentiria sobre o que de fato
--- aconteceu); (2) expurgo periódico por retenção (RNF-003: dado pessoal só pelo tempo necessário; sessao guarda
--- IP/user-agent). Como as policies são USING (true), o DELETE vale para qualquer linha de qualquer usuário: o
--- expurgo do NestJS precisa ser sempre uma consulta fixa com WHERE explícito em data (nunca um filtro
--- dinâmico). Janela sugerida: verificacao_email/recuperacao_senha, 30 dias após confirmado/usado/expirado;
--- sessao, 90 dias após revogado/expirado (margem para investigar incidente de segurança).
+-- DELETE é necessário: o índice uq_recuperacao_senha_ativo_por_usuario (02) só aceita um token não usado por vez,
+-- então o token anterior é apagado quando a pessoa pede outro (marcar usado_em mentiria). As policies são
+-- USING (true): todo DELETE do Nest precisa de WHERE fixo. A retenção da sessão é sessao_retencao_dias
+-- (limpar_sessoes_antigas, 05).
 GRANT SELECT, INSERT, UPDATE, DELETE ON verificacao_email, recuperacao_senha, sessao TO app_nestjs;
 
 -- ============================================================================
 --  [06-E] CAMPANHA
 -- ============================================================================
--- Só seguir_campanha, comentario e atualizacao_campanha têm policy de DELETE nesse bloco; as demais não têm DELETE concedido (ver [06-E] no
--- DOCUMENTACAO_BD.md). repasse não tem UPDATE aqui nem policy de UPDATE (04): é dinheiro saindo (mesmo raciocínio
+-- Só seguir_campanha, comentario e atualizacao_campanha têm policy de DELETE nesse bloco; as demais não têm DELETE concedido (ver DOCUMENTACAO_BD.md [06-E]).
+-- repasse não tem UPDATE aqui nem policy de UPDATE (04): é dinheiro saindo (mesmo raciocínio
 -- de contribuicao, [06-H]); status/repassado_em só mudam via atualizar_status_repasse() (05, SECURITY DEFINER, [05-K-2]).
 GRANT INSERT, UPDATE ON
     atualizacao_campanha,
     comentario,
     recompensa
 TO app_nestjs;
--- recompensa tem DELETE (14-11-2026): pol_recompensa_delete (04) restringe ao dono; com alguém no mural, fn_recompensa_trava (05) recusa.
+-- recompensa tem DELETE: pol_recompensa_delete (04) restringe ao dono; com alguém no mural, fn_recompensa_trava (05) recusa.
 GRANT DELETE ON recompensa TO app_nestjs;
 -- solicitacao_encerramento: o dono cria o pedido só com a campanha e a justificativa, e só muda o status (para
 -- cancelar, fn_valida_transicao_solicitacao, 05). Aprovar, rejeitar e o encerramento direto são funções (03).
@@ -331,16 +321,16 @@ GRANT INSERT, UPDATE, DELETE ON orcamento_campanha, marco_cronograma TO app_nest
 
 REVOKE EXECUTE ON FUNCTION public.atualizar_status_repasse(INT, status_repasse, TIMESTAMPTZ, TEXT, INT) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.atualizar_status_repasse(INT, status_repasse, TIMESTAMPTZ, TEXT, INT) TO app_nestjs;
--- Worker de repasse (PR-08): job de fundo sem sessão; todas SECURITY DEFINER (o app_nestjs não lê repasse nem a conta de
+-- Worker de repasse: job de fundo sem sessão; todas SECURITY DEFINER (o app_nestjs não lê repasse nem a conta de
 -- recebimento de ninguém por conta própria).
--- Reconciliação (PR-11) e leitura da caixa de webhooks pendentes: jobs de fundo, SECURITY DEFINER.
+-- Reconciliação e leitura da caixa de webhooks pendentes: jobs de fundo, SECURITY DEFINER.
 REVOKE EXECUTE ON FUNCTION public.reservar_contribuicoes_para_reconciliar(VARCHAR, INT) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.reservar_contribuicoes_para_reconciliar(VARCHAR, INT) TO app_nestjs;
 REVOKE EXECUTE ON FUNCTION public.reservar_cobrancas_para_cancelar(VARCHAR, INT) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.reservar_cobrancas_para_cancelar(VARCHAR, INT) TO app_nestjs;
 REVOKE EXECUTE ON FUNCTION public.marcar_cobranca_cancelada(INT) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.marcar_cobranca_cancelada(INT) TO app_nestjs;
--- Autorização de saque por webhook (PR-10): chamada pelo endpoint que o provedor consulta antes de executar uma transferência.
+-- Autorização de saque por webhook: chamada pelo endpoint que o provedor consulta antes de executar uma transferência.
 REVOKE EXECUTE ON FUNCTION public.dados_autorizacao_estorno(VARCHAR, TEXT) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.dados_autorizacao_estorno(VARCHAR, TEXT) TO app_nestjs;
 REVOKE EXECUTE ON FUNCTION public.dados_autorizacao_repasse(VARCHAR, TEXT, TEXT) FROM PUBLIC;
@@ -449,7 +439,7 @@ TO app_nestjs;
 -- ============================================================================
 --  [06-G] ARQUIVO
 -- ============================================================================
--- Nenhuma das duas tem policy de DELETE (ver [06-G] no DOCUMENTACAO_BD.md).
+-- Nenhuma das duas tem policy de DELETE (ver DOCUMENTACAO_BD.md [06-G]).
 GRANT INSERT, UPDATE ON
     arquivo_atualizacao
 TO app_nestjs;
@@ -457,7 +447,7 @@ TO app_nestjs;
 -- ============================================================================
 --  [06-H] CONTRIBUIÇÃO
 -- ============================================================================
--- Nenhuma das quatro tem policy de DELETE (ver [06-H] no DOCUMENTACAO_BD.md). contribuicao não tem UPDATE aqui nem
+-- Nenhuma das quatro tem policy de DELETE (ver DOCUMENTACAO_BD.md [06-H]). contribuicao não tem UPDATE aqui nem
 -- policy de UPDATE (04): com UPDATE direto, qualquer usuário confirmaria a própria doação (ou a de qualquer um), e a
 -- página pública exibiria arrecadação sem pagamento real. status/id_transacao_api só mudam via
 -- atualizar_status_contribuicao() (05, SECURITY DEFINER, [05-K-2]); ver GRANT EXECUTE mais abaixo.
@@ -469,7 +459,7 @@ GRANT EXECUTE ON FUNCTION public.atualizar_status_contribuicao(INT, status_contr
 GRANT SELECT ON evento_pagamento TO app_nestjs;
 REVOKE EXECUTE ON FUNCTION public.registrar_evento_pagamento(VARCHAR, VARCHAR, VARCHAR, JSONB) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.registrar_evento_pagamento(VARCHAR, VARCHAR, VARCHAR, JSONB) TO app_nestjs;
--- Processamento do webhook (PR-05): o webhook não tem usuário, então estas funções SECURITY DEFINER são o único caminho
+-- Processamento do webhook: o webhook não tem usuário, então estas funções SECURITY DEFINER são o único caminho
 -- de escrita em evento_pagamento e de leitura de contribuicao a partir dele.
 REVOKE EXECUTE ON FUNCTION public.aplicar_evento_pagamento(INT, VARCHAR, VARCHAR, status_contribuicao, DECIMAL, BOOLEAN) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.aplicar_evento_pagamento(INT, VARCHAR, VARCHAR, status_contribuicao, DECIMAL, BOOLEAN) TO app_nestjs;
@@ -489,7 +479,7 @@ REVOKE EXECUTE ON FUNCTION public.mandar_evento_para_revisao(INT, TEXT) FROM PUB
 GRANT EXECUTE ON FUNCTION public.mandar_evento_para_revisao(INT, TEXT) TO app_nestjs;
 REVOKE EXECUTE ON FUNCTION public.registrar_contestacao_pagamento(INT, VARCHAR, VARCHAR, TEXT) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.registrar_contestacao_pagamento(INT, VARCHAR, VARCHAR, TEXT) TO app_nestjs;
--- Worker de estorno (PR-07): job de fundo sem sessão; as três funções são SECURITY DEFINER e o app_nestjs não lê contribuicao.
+-- Worker de estorno: job de fundo sem sessão; as três funções são SECURITY DEFINER e o app_nestjs não lê contribuicao.
 REVOKE EXECUTE ON FUNCTION public.proximo_estorno_pendente(VARCHAR) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.proximo_estorno_pendente(VARCHAR) TO app_nestjs;
 REVOKE EXECUTE ON FUNCTION public.concluir_estorno(INT, DECIMAL) FROM PUBLIC;
@@ -503,7 +493,7 @@ GRANT INSERT ON aceite_termo_contribuicao TO app_nestjs;
 -- ============================================================================
 --  [06-I] SCORE
 -- ============================================================================
--- Nenhuma das duas tem policy de DELETE (ver [06-I] no DOCUMENTACAO_BD.md).
+-- Nenhuma das duas tem policy de DELETE (ver DOCUMENTACAO_BD.md [06-I]).
 -- A tela do score edita só peso e ativo dos itens (nome e id_pai são a estrutura que o motor lê) e o texto e os
 -- limites das faixas.
 GRANT INSERT ON score_config, score_rotulo TO app_nestjs;

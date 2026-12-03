@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import { carregarGoogle, ID_CLIENTE } from '../../services/3-auth/util/google-identity.util';
 
-// Login com Google (18-11-2026): o botão OFICIAL do Google Identity Services, sem redirecionamento. O Google abre a
+// Login com Google: o botão OFICIAL do Google Identity Services, sem redirecionamento. O Google abre a
 // própria janela, a pessoa escolhe a conta e o botão entrega o ID token ("credential") a `aoReceberToken`; quem confere
 // o token é o Nest (POST /auth/google). Só aparece com VITE_GOOGLE_CLIENT_ID (LOGIN_GOOGLE_DISPONIVEL).
 

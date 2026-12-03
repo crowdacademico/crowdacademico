@@ -34,11 +34,7 @@ export class PerfilPesquisadorServiceUpdate {
       .executeTakeFirst();
 
     if (!linha) {
-      // pol_perfil_update (04) só libera UPDATE pro próprio dono - 0 linhas
-      // sem erro é a RLS filtrando, mesmo padrão de motivo-denuncia.service.
-      // update.ts. Como quem chama este service é sempre o próprio dono
-      // (ver controller), 0 linhas aqui só acontece se a pessoa ainda não
-      // tem perfil de pesquisador nenhum pra atualizar.
+      // Quem chama é sempre o dono, então 0 linhas quer dizer que ainda não existe perfil de pesquisador.
       throw new NotFoundException(
         'Perfil de pesquisador não encontrado - crie um perfil antes de editá-lo.',
       );

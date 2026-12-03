@@ -129,7 +129,7 @@ export function CartaoAcoesCampanha({ auth, campanha }: AcoesCampanhaProps) {
         <p className="legenda -mt-3 texto-fraco">Entre na sua conta para seguir e receber as novidades desta campanha.</p>
       )}
 
-      {/* Compartilhar (16-11-2026): a fileira de ícones redondos de quase todo site de financiamento coletivo e de notícia.
+      {/* Compartilhar: a fileira de ícones redondos de quase todo site de financiamento coletivo e de notícia.
           Os logos das redes se reconhecem sem texto; o nome vai na dica do mouse e para o leitor de tela. No celular, o
           primeiro botão abre o compartilhar do próprio aparelho (todas as redes e apps dele). */}
       <div className="border-t borda-padrao pt-5">
@@ -205,11 +205,8 @@ export function CartaoAcoesCampanha({ auth, campanha }: AcoesCampanhaProps) {
   );
 }
 
-// RF-096 e RF-100: pesquisador comenta campanha de OUTRO pesquisador, um comentário por campanha, com limite
-// configurável. Mora no modal Comentar da página da campanha (22-11-2026). Com o comentário já feito, mostra a prévia
-// (o mesmo cartão do bloco Endosso, como no Alterar Comentário do Estúdio) e deixa alterar o texto e apagar (exclusão
-// lógica: o comentário sai do ar e a vaga volta) só enquanto não estiver endossado (RF-100; o banco também recusa). As regras finais (perfil ativo,
-// campanha aceita comentário, um por campanha) são do banco: aqui só se evita o envio óbvio errado.
+// RF-096 e RF-100: um comentário por campanha de outro pesquisador. Alterar e apagar só antes do endosso; as
+// regras finais são do banco.
 export function FormComentarCampanha({ auth, campanha }: AcoesCampanhaProps) {
   const { mostrar } = useToast();
   const limite = useConfiguracoes().obterNumero('limite_caracteres_comentario', 500);

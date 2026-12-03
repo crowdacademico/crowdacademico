@@ -9,11 +9,7 @@ import {
 } from '../../../commons/seguranca/senha.constants';
 
 export class UsuarioRequestUpdate {
-  // Só estes 3 campos existem no GRANT UPDATE de `usuario` (06_grants.sql,
-  // [06-D-2]) - email_verificado, tentativas_login_falhas, bloqueado_ate,
-  // deletado etc. só mudam via função do banco (03_funcoes_seguranca.sql,
-  // [03-O]), nunca por UPDATE direto. Não adianta adicionar mais campos aqui
-  // sem criar a função correspondente primeiro.
+  // Só estes campos estão no GRANT UPDATE de usuario (DOCUMENTACAO_BD.md [06-D-2]); o resto muda por função do banco.
   @IsOptional()
   @IsString()
   @MinLength(NOME_MINIMO_CARACTERES, { message: MENSAGEM_NOME_CURTO })

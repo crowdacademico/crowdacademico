@@ -36,7 +36,7 @@ interface EstadoSeguimento {
   enviando: boolean;
 }
 
-// Página pública do pesquisador (ajustes de 14-11-2026, lista do Lucas e da Alexia): foto grande no topo, Seguir com
+// Página pública do pesquisador: foto grande no topo, Seguir com
 // um menu ao lado (denunciar o perfil, copiar o link), pontuação no cartão lateral, formação e vínculo em pílulas,
 // campanhas separadas em ativas e encerradas, e as publicações (as atualizações de todas as campanhas dele, a mais
 // recente em cima).
@@ -139,7 +139,7 @@ export function PerfilPesquisador({ auth }: PropsPagina) {
     // Enquanto a sessão é restaurada, ainda não dá para saber se a pessoa entrou (mesmo cuidado de use-seguir-campanhas).
     if (auth.carregando) return;
     if (!auth.autenticado) {
-      // Só avisa, sem levar ao login (16-11-2026), como o Seguir das campanhas.
+      // Só avisa, sem levar ao login, como o Seguir das campanhas.
       mostrar('Entre na sua conta para seguir pesquisadores.', 'Depois de entrar, você volta para esta página.', 'aviso');
       return;
     }
@@ -159,7 +159,7 @@ export function PerfilPesquisador({ auth }: PropsPagina) {
             }
           : atual,
       );
-      // Mesmo retorno do Seguir das campanhas (use-seguir-campanhas): sem ele, o clique só trocava o botão (28-11-2026).
+      // Mesmo aviso do Seguir das campanhas (use-seguir-campanhas).
       mostrar(seguia ? 'Deixou de seguir.' : 'Seguindo o pesquisador.', perfil?.nome ?? undefined);
     } catch (erro: unknown) {
       mostrar(traduzirErro(erro), undefined, 'erro');
@@ -242,7 +242,7 @@ export function PerfilPesquisador({ auth }: PropsPagina) {
     <div id="view-perfil-pesquisador" className="pagina-publica view-section flex-grow fundo-pagina min-h-screen pb-16">
       {/* Sem overflow-hidden e numa camada acima (z-10): o menu do Seguir abre por cima do conteúdo, não por trás. */}
       <header id="perfil-pesquisador-capa" className="superficie-escura relative z-10 mb-10 py-14">
-        {/* No celular, tudo centrado e a foto menor (16-11-2026, Alexia): alinhado à esquerda sobrava um vazio à direita. */}
+        {/* No celular, tudo centrado e a foto menor: alinhado à esquerda sobrava um vazio à direita. */}
         <div className="largura-site w-full flex flex-col items-center text-center sm:flex-row sm:text-left gap-6 sm:gap-8">
           <div className="shrink-0">
             {pesquisador?.avatarUrl ? (
@@ -309,7 +309,7 @@ export function PerfilPesquisador({ auth }: PropsPagina) {
               </section>
             </div>
 
-            {/* No celular, o resumo (pontuação, seguidores, campanhas) vem antes das campanhas, não depois de tudo (Alexia). */}
+            {/* No celular, o resumo (pontuação, seguidores, campanhas) vem antes das campanhas, não depois de tudo. */}
             <aside className="order-first lg:order-none">
               <div className="pagina-publica__cartao cartao lg:sticky lg:top-24 space-y-5" id="perfil-pesquisador-cta">
                 <h2 className="subtitulo">Acompanhe a pesquisa</h2>

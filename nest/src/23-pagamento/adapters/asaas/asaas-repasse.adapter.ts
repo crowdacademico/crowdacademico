@@ -39,14 +39,10 @@ export function statusRepasseDeDominio(status: string): StatusRepasseGateway {
   }
 }
 
-// Transferência Pix para a chave do pesquisador (POST /transfers) + consulta de titularidade de chave (DICT).
-//
-// IDEMPOTÊNCIA: o Asaas não tem chave de idempotência. A chave do sistema (repasse.chave_idempotencia) vai em
-// `externalReference` e, ANTES de pedir uma transferência, procura-se nas transferências recentes uma com essa referência
-// (GET /transfers, até ASAAS_BUSCA_TRANSFERENCIA_PAGINAS páginas de 100). Existindo, devolve-a sem criar outra. Combinado
-// com a validação de saque por webhook (só aprova uma transferência por repasse), é o que impede pagar o mesmo repasse duas
-// vezes depois de um timeout ou de uma queda do processo. VERIFICAR NO SANDBOX: se a listagem não aceitar o filtro
-// `dateCreated[ge]` (usado para limitar a busca), a busca refaz a chamada sem ele.
+// Transferência Pix ao pesquisador (POST /transfers) e consulta de titularidade da chave (DICT). O Asaas não tem
+// idempotência: a chave vai em externalReference, e antes de transferir procura-se uma com essa referência; junto
+// com a validação de saque, impede pagar o mesmo repasse duas vezes. Se o filtro dateCreated[ge] for recusado, a
+// busca refaz sem ele.
 export class AsaasRepasseAdapter implements RepasseGatewayPort {
   readonly provedor = NOME_PROVEDOR;
 

@@ -61,20 +61,9 @@ type Alvo =
   // o evento na fila com o motivo.
   | { acao: 'adiar'; motivo: string };
 
-// POST /pagamento/webhook/:provedor. Ordem das etapas (cada uma só roda se a anterior passou):
-//   1. provedor da URL é o que está configurado        (senão 404: não revela quais provedores existem);
-//   2. o webhook é AUTÊNTICO                           (senão 401, SEM tocar no banco);
-//   3. o corpo é um evento que o adapter entende       (senão 400);
-//   4. grava em evento_pagamento ANTES de qualquer processamento (a UNIQUE barra duplicata);
-//   5. se já foi processado OU já está em revisão manual, 200 e fim (reprocessar não mudaria nada);
-//   6. reconsulta o estado REAL no gateway (nunca confia só no payload) e aplica no banco, atomicamente.
-//      Evento de cobrança (cobranca_*) muda a contribuição; evento de repasse (repasse_*) muda o repasse e, se a
-//      transferência concluiu, marca as contribuições dele como 'repassado'.
-//
-// Código de resposta: 200 para tudo que o gateway não ganha nada reenviando (inclusive "aplicamos", "já tínhamos",
-// "contribuição não encontrada" e "mandamos para revisão manual"); 5xx SÓ para falha transitória nossa (banco ou gateway fora do
-// ar), porque aí a reentrega do gateway É a nova tentativa. Responder 5xx para evento que nunca vai funcionar faria o
-// gateway reenviar para sempre, e provedores como o Asaas pausam a fila inteira depois de muitas falhas seguidas.
+// Ordem: provedor configurado (404), autenticidade (401, sem tocar no banco), corpo válido (400), grava em
+// evento_pagamento (a UNIQUE barra duplicata), pula o já processado, reconsulta o estado real e aplica. 5xx só para
+// falha transitória nossa; o resto é 200, senão o Asaas reenvia para sempre e pausa a fila.
 @Injectable()
 export class PagamentoServiceWebhook {
   private readonly logger = new Logger(PagamentoServiceWebhook.name);
@@ -311,7 +300,7 @@ export class PagamentoServiceWebhook {
       default:
         // cobranca_estornada. Estorno TOTAL = contribuição 'reembolsado' (o banco converte em 'devolvido' se ela
         // estava 'a_devolver'). Estorno PARCIAL (cobrança continua 'confirmada' com valor devolvido) é o tudo-ou-nada
-        // devolvendo o valor sem a tarifa de pagamento: quem muda o status é o worker de estorno (PR-07).
+        // devolvendo o valor sem a tarifa de pagamento: quem muda o status é o worker de estorno.
         if (real.status === 'estornada') {
           return {
             acao: 'aplicar',

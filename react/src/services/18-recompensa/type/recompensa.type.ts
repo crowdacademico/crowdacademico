@@ -1,4 +1,4 @@
-// Espelha nest/src/18-recompensa/dto. Recompensa = o Mural dos apoiadores da campanha (22-11-2026, RF-103 a RF-105):
+// Espelha nest/src/18-recompensa/dto. Recompensa = o Mural dos apoiadores da campanha (RF-103 a RF-105):
 // uma por campanha, com o valor mínimo e uma mensagem de agradecimento opcional.
 export interface RecompensaResponse {
   idRecompensa: number;

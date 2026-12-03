@@ -10,15 +10,8 @@ import type {
   AvatarResolvido,
 } from '../type/arquivo.type';
 
-// Espelha nest/src/26-arquivo - fluxo de upload em 2 passos (ver doc de
-// arquitetura do módulo): iniciar (pega URL pré-assinada) -> enviarParaBucket
-// (PUT direto no provedor de armazenamento, NUNCA via authFetch - é outro
-// host, não deve levar Authorization nem Content-Type: application/json) ->
-// confirmar (Nest valida de verdade e grava a linha em `arquivo`).
-//
-// GET /arquivo/:id e GET /arquivo/avatar/:idUsuario são públicos no backend
-// (pol_arquivo_select é USING(true)) - chamados com fetch cru, sem
-// authFetch, mesmo padrão de tipoLinkApi.listarPublico.
+// Upload em 2 passos (DOCUMENTACAO_BACKEND.md §8.3): iniciar, PUT direto no bucket (sem authFetch: outro host,
+// sem Authorization) e confirmar. Os GETs são públicos e usam fetch cru.
 export const arquivoApi = {
   iniciarUpload: (
     authFetch: AuthFetch,
@@ -35,15 +28,8 @@ export const arquivoApi = {
       body: JSON.stringify(dados),
     }).then(tratarResposta<ArquivoResponse>),
 
-  // `uploadPreAssinado` é a resposta de iniciarUpload - `cabecalhosObrigatorios`
-  // precisa ir EXATAMENTE como veio (é isso que a assinatura da URL confere,
-  // ver commons/storage/s3-compativel-armazenamento.service.ts). Sem
-  // tratarResposta aqui: a resposta do bucket não é JSON e não segue o
-  // formato do nosso backend.
-  //
-  // XMLHttpRequest em vez de fetch: é o único jeito do navegador contar quantos bytes já SUBIRAM
-  // (`upload.onprogress`); `aoProgresso` recebe 0 a 100. Entra na barra de carregamento do topo como qualquer
-  // chamada do authFetch.
+  // cabecalhosObrigatorios vão exatamente como vieram (a assinatura confere). XMLHttpRequest, não fetch: só ele
+  // informa o progresso do envio (aoProgresso, 0 a 100).
   enviarParaBucket: (
     uploadPreAssinado: ArquivoResponseUploadStarted,
     arquivo: Blob | File,
@@ -72,11 +58,7 @@ export const arquivoApi = {
   remover: (authFetch: AuthFetch, id: number | string): Promise<void> =>
     authFetch(`/arquivo/${id}`, { method: 'DELETE' }).then(tratarResposta<void>),
 
-  // Devolve { url } - `url` já pronta pra `<img src>`, ou `null` se a
-  // pessoa não tem foto cadastrada. Sem foto, quem chama não precisa
-  // resolver nenhum "avatar padrão" sozinho - AvatarUsuario
-  // (components/layout/avatar-usuario.tsx) já desenha iniciais com fundo
-  // colorido quando `foto` é null.
+  // url pronta para <img>, ou null sem foto (o AvatarUsuario desenha as iniciais).
   buscarAvatarPorUsuario: (idUsuario: number | string): Promise<AvatarResolvido> =>
     fetch(`${API_BASE_URL}/arquivo/avatar/${idUsuario}`).then(tratarResposta<AvatarResolvido>),
 };

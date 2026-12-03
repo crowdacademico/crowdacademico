@@ -1,17 +1,7 @@
 import { TipoMimePermitido } from '../constants/arquivo.constants';
 
-// O tipo que o navegador declara (Content-Type do PUT, ou o campo
-// tipoMime que o cliente manda pro Nest) é uma AFIRMAÇÃO, não um fato -
-// alguém pode renomear virus.exe pra foto.jpg e o navegador aceita
-// tranquilamente. A única forma confiável de saber o que subiu de
-// verdade é ler os primeiros bytes do objeto e conferir a assinatura
-// (magic number) de cada formato - todo JPEG/PNG/PDF começa com uma
-// sequência fixa e conhecida; WebP começa com um contêiner RIFF. Ver doc
-// de arquitetura, seção "Validação: o navegador mente".
-//
-// Usado só em arquivo.service.confirm-upload.ts, DEPOIS que o arquivo
-// já está no bucket (pendente/) - é o único momento em que dá pra ler os
-// bytes de verdade.
+// O tipo declarado pelo navegador é só uma afirmação; o que vale são os primeiros bytes (DOCUMENTACAO_BACKEND.md
+// §8.4). Usado em confirmar-upload, quando o objeto já está em pendente/.
 function comecaCom(bytes: Buffer, assinatura: number[]): boolean {
   return (
     bytes.length >= assinatura.length &&

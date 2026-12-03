@@ -28,16 +28,16 @@ function digitoVerificador(base: string, pesos: number[]): number {
 // CPF com os dois dígitos verificadores certos (aceita com ou sem pontuação). Os 11 iguais (111.111.111-11) passam
 // na conta, mas não existem: recusados.
 export function cpfValido(cpf: string): boolean {
-  const digitos = cpf.replace(/D/g, '');
-  if (!/^d{11}$/.test(digitos) || /^(d)+$/.test(digitos)) return false;
+  const digitos = cpf.replace(/\D/g, '');
+  if (!/^\d{11}$/.test(digitos) || /^(\d)\1+$/.test(digitos)) return false;
   const d1 = digitoVerificador(digitos.slice(0, 9), [10, 9, 8, 7, 6, 5, 4, 3, 2]);
   const d2 = digitoVerificador(digitos.slice(0, 9) + d1, [11, 10, 9, 8, 7, 6, 5, 4, 3, 2]);
   return digitos.endsWith(`${d1}${d2}`);
 }
 
 export function cnpjValido(cnpj: string): boolean {
-  const digitos = cnpj.replace(/D/g, '');
-  if (!/^d{14}$/.test(digitos) || /^(d)+$/.test(digitos)) return false;
+  const digitos = cnpj.replace(/\D/g, '');
+  if (!/^\d{14}$/.test(digitos) || /^(\d)\1+$/.test(digitos)) return false;
   const d1 = digitoVerificador(digitos.slice(0, 12), [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2]);
   const d2 = digitoVerificador(digitos.slice(0, 12) + d1, [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2]);
   return digitos.endsWith(`${d1}${d2}`);

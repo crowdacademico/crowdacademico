@@ -15,14 +15,8 @@ import {
 } from '../../6-perfil-pesquisador/constants/status-pesquisador.constants';
 import { formatarMoeda } from '../../constant/util/formatacao.util';
 
-// O nome que a tela mostra para cada coluna do banco no histórico de alterações ("Ver log"): quem lê o log vê "Motivo
-// da suspensão", não "motivo_suspensao". Pelo nome da coluna: a mesma coluna (criado_em, ativo, descricao...) tem o
-// mesmo nome em todas. Quando uma tela chama a coluna de outro jeito, vale o nome por tabela (NOME_COLUNA_TABELA). Cobre as tabelas que o log registra (fn_log_auditoria, 05). "(id)" diz que
-// o valor é um número de registro, não um nome.
-//
-// Coluna que não estiver aqui (uma nova, por exemplo) não some: `nomeDaColuna` mostra o nome do banco legível ("_" vira
-// espaço, primeira letra maiúscula). Mesmo espírito de permissao-nomes-amigaveis.constants.ts: uma camada de exibição
-// por cima do dado, sem mudar o dado.
+// Nome de cada coluna no "Ver log" ("Motivo da suspensão", não motivo_suspensao); NOME_COLUNA_TABELA para quando
+// a tela chama diferente. Coluna sem nome aqui aparece legível ("_" vira espaço).
 const NOME_COLUNA: Partial<Record<string, string>> = {
   // Usuário e perfil de pesquisador
   id_usuario: 'Usuário (id)',

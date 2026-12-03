@@ -16,11 +16,8 @@ import { PagamentoServiceBancada } from './service/pagamento.service.bancada';
 import { EmailServiceCaixa } from './service/email.service.caixa';
 import { PerfilPesquisadorServiceCreateForOther } from './service/perfil-pesquisador.service.create-for-other';
 
-// Rotas que só o Campo de Testes do painel usa (criar campanha e perfil de pesquisador em nome de outra conta,
-// forçar a exclusão de campanha), a bancada de pagamento (T05, /campo-testes/pagamento) e a caixa de entrada do provedor
-// de e-mail de teste (/campo-testes/email). Mesmas URLs de antes, dentro de /campanha e /perfil-pesquisador. Usa o sistema
-// (serviços de leitura e o módulo do Termo de Uso); o sistema nunca importa daqui. Só é carregado fora de produção
-// (app.module.ts); no banco do deploy, as permissões destas ferramentas também são retiradas do admin.
+// Ferramentas do Campo de Testes (criar em nome de outra conta, forçar exclusão, bancada de pagamento, caixa de
+// e-mails). Usa o sistema, que nunca importa daqui. Só carregado fora de produção (app.module.ts).
 @Module({
   imports: [
     TermoUsoModule,

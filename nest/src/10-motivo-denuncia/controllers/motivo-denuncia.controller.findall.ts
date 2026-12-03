@@ -3,11 +3,7 @@ import { MotivoDenunciaRequestList } from '../dto/request/motivo-denuncia.reques
 import { MotivoDenunciaServiceFindAll } from '../service/motivo-denuncia.service.findall';
 import { Publico } from '../../commons/auth/publico.decorator';
 
-// @Publico(), de propósito: catálogo público de leitura
-// (pol_motivo_select é USING(true), ver 04_rls_policies.sql [04-C-3]) -
-// mesmo padrão de TipoLinkControllerFindAll/AreaConhecimentoControllerFindAll
-// (quem abre o formulário de denúncia precisa ver as opções sem estar
-// logado ainda).
+// @Publico(): quem abre o formulário de denúncia vê as opções sem login (pol_motivo_select é aberta).
 @Controller('motivo-denuncia')
 export class MotivoDenunciaControllerFindAll {
   constructor(private readonly service: MotivoDenunciaServiceFindAll) {}

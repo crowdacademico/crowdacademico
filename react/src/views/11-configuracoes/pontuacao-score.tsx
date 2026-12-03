@@ -214,7 +214,7 @@ export function PontuacaoScore({ auth }: PropsPagina) {
         {carregando && original === null ? (
           <p className="legenda texto-fraco">carregando...</p>
         ) : (
-          // Quem só lê (o Revisor, 18-11-2026) vê tudo, com os campos travados: o fieldset desativado trava de uma vez
+          // Quem só lê (o Revisor) vê tudo, com os campos travados: o fieldset desativado trava de uma vez
           // cada campo e botão de dentro. O banco recusaria salvar de qualquer jeito (score_editar).
           <fieldset disabled={!podeEditar} className="min-w-0 border-0 p-0 m-0">
             {/* As explicações ficam na dica, não na tela: menos texto à vista (fadiga visual). */}
@@ -250,7 +250,7 @@ export function PontuacaoScore({ auth }: PropsPagina) {
                 </li>
               </ul>
             </div>
-            {/* Uma dimensão por cartão, na largura inteira: o nome do item cabe numa linha (DS-100). */}
+            {/* Uma dimensão por cartão, na largura inteira: o nome do item cabe numa linha. */}
             <div className="grid gap-4">
               {dimensoes.map((dimensao, indice) => {
                 const pesoDimensao = pesoValido(dimensao.peso) ? numero(dimensao.peso) : 0;

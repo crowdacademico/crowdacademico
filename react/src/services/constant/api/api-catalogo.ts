@@ -4,11 +4,8 @@ import { paraQueryString } from './query-string.util';
 import { desembrulharPaginado, type ResultadoPaginado } from '../type/paginacao.type';
 import type { AuthFetch } from '../../3-auth/type/auth.type';
 
-// As 6 chamadas de um catálogo simples do Nest (GET lista, GET lista pública, GET por id, POST, PATCH, DELETE),
-// iguais para todo catálogo: só mudam o caminho e os tipos. `listar`/`listarPublico` desembrulham a página
-// ({ dados, total, ... }) para a GenericTable receber um array puro; `rotuloPlural` entra no aviso de quando o
-// backend corta a lista (desembrulharPaginado). `listarPublico` usa fetch cru, sem login: só para catálogo cuja
-// leitura a RLS libera para qualquer um.
+// As 6 chamadas de um catálogo simples. listar desembrulha a página; listarPublico usa fetch cru, só para
+// catálogo que a RLS libera a qualquer um.
 export function criarApiCatalogo<Resposta, Criar, Atualizar, Filtro extends object>(caminho: string, rotuloPlural: string) {
   return {
     listar: (authFetch: AuthFetch, filtro?: Filtro): Promise<Resposta[]> =>

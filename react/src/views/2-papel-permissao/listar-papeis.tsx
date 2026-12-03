@@ -24,12 +24,9 @@ interface PermissaoLinha extends PermissaoResponse {
   papeis: string;
 }
 
-// Impacto sem entrada no dicionário (permissão nova, ainda não documentada
-// em permissao-nomes-amigaveis.js) - precisa de um valor de verdade pra
-// aparecer no filtro por impacto, "null" bruto viraria uma opção sem
-// rótulo nenhum no dropdown.
-// Texto do botão da coluna descrição de Permissões (a tabela também o usa para medir a largura da coluna).
+// Texto do botão da coluna descrição (também usado para medir a largura da coluna).
 const ROTULO_SAIBA_MAIS = 'Saiba mais';
+// Permissão sem entrada no dicionário: um rótulo de verdade, para o filtro por impacto não ter opção vazia.
 const IMPACTO_NAO_CLASSIFICADO = 'não classificado';
 const ORDEM_IMPACTO = ['alto', 'médio', 'baixo', IMPACTO_NAO_CLASSIFICADO];
 
@@ -44,13 +41,8 @@ export function ListarPapeis({ auth }: PropsPagina) {
   } = useCrudModais<PapelResponse>();
 
   const listarPapeis = useCallback(() => papelApi.listar(auth.authFetch), [auth.authFetch]);
-  // Nome amigável + descrição: tradução 100% no frontend (ver permissao-nomes-amigaveis.constants.ts), o `nome` cru do
-  // banco não muda em lugar nenhum, só ganha uma 2ª coluna "chave" para quem precisa do valor literal.
-  //
-  // `papeis`/`impacto`: filtro duplo, mesmo espírito do filtro de papel em ListarUsuarios; não viram coluna
-  // nova na tabela (só dado extra para a faceta filtrar), por isso não aparecem em `colunas` abaixo. `papeis` é
-  // lido AO VIVO da matriz Papel × Permissão (mesma fonte do ModalDetalhePermissao, "quem tem hoje"), não
-  // hardcoded: desatualizaria sozinho toda vez que alguém conceder/revogar pela matriz.
+  // Nome amigável no front (permissao-nomes-amigaveis.constants.ts); o nome cru fica na coluna chave. papeis e
+  // impacto só alimentam as facetas; papeis vem ao vivo da matriz Papel × Permissão.
   const listarPermissoes = useCallback(
     (): Promise<PermissaoLinha[]> =>
       Promise.all([

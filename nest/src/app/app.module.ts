@@ -42,20 +42,10 @@ import { CampoTestesModule } from '../30-campo-testes/campo-testes.module';
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
-    // Habilita @Cron em qualquer service do app (RF-065): sem isso registrado uma vez aqui, o decorator @Cron
-    // não faz nada sozinho, precisa do agendador do próprio módulo rodando por trás. Primeiro consumidor:
-    // CampanhaServiceCloseExpired (12-campanha).
+    // Agendador do @Cron (RF-065): sem ele registrado aqui, nenhum @Cron do app roda.
     ScheduleModule.forRoot(),
-    // Existir DOIS `ThrottlerModule.forRoot()` (auth.module.ts e usuario.module.ts) foi um bug: o módulo é
-    // `@Global()` (conferido direto em node_modules/@nestjs/throttler) e `THROTTLER_OPTIONS` é um token de
-    // string FIXO, o mesmo em toda chamada de `forRoot()`, então o segundo registro vencia o primeiro no
-    // processo inteiro. Foi o que deixou POST /auth/login (que não declarava `@Throttle()` próprio) limitado a
-    // 1 tentativa POR HORA (o valor pensado só para GET /usuario/eu/exportar-dados), em silêncio.
-    //
-    // Regra do projeto: toda rota com limite de frequência declara o PRÓPRIO `@Throttle()` no controller; o
-    // default aqui embaixo é só rede de segurança genérica, nunca a fonte do valor de uma rota sensível. Este
-    // valor (60/min) não protege login nem exportação: ambos têm o limite deles decorado no próprio controller.
-    // `errorMessage`: o 429 sai em português, com o tempo de espera (commons/seguranca).
+    // UM só ThrottlerModule.forRoot() no app: o módulo é global, e um segundo forRoot() sobrescreveria este. O
+    // padrão (60/min) é rede de segurança; rota sensível declara o próprio @Throttle() no controller.
     ThrottlerModule.forRoot({
       throttlers: [{ ttl: 60_000, limit: 60 }],
       errorMessage: mensagemLimiteTentativas,
@@ -105,11 +95,7 @@ import { CampoTestesModule } from '../30-campo-testes/campo-testes.module';
   controllers: [HealthController],
 })
 export class AppModule implements NestModule {
-  // Middleware, não interceptor (ver comentário completo em
-  // request-logger.middleware.ts) - precisa do evento nativo `res.on
-  // ('finish')` do Express pra pegar o status HTTP já definitivo.
-  // `forRoutes('*')` cobre toda rota, incluindo as que não passam por
-  // nenhum guard/interceptor específico (ex.: `GET /health`).
+  // Middleware, não interceptor: res.on('finish') dá o status final, e forRoutes('*') pega até /health.
   configure(consumer: MiddlewareConsumer): void {
     consumer.apply(RequestLoggerMiddleware).forRoutes('*');
   }

@@ -59,7 +59,7 @@ export class UsuarioServiceUpdate {
         : undefined;
 
     if (dto.novaSenha !== undefined) {
-      // Conta criada pelo Google, ainda sem senha (18-11-2026): não há senha atual para conferir. Criar a primeira
+      // Conta criada pelo Google, ainda sem senha: não há senha atual para conferir. Criar a primeira
       // senha é pela recuperação de senha, que prova o dono pelo e-mail (pedir só a sessão aberta deixaria quem pegou
       // um computador logado pôr uma senha na conta).
       const senhaHashAtual = atual?.senha_hash ?? null;
@@ -93,14 +93,8 @@ export class UsuarioServiceUpdate {
       ? await bcrypt.hash(dto.novaSenha, CUSTO_BCRYPT_SENHA)
       : undefined;
 
-    // Limpa a foto ANTERIOR quando a pessoa está trocando de foto (não só cadastrando pela primeira vez): sem
-    // isso, cada troca deixaria a foto antiga órfã (linha `ativo=true` no banco e bytes para sempre no bucket,
-    // sem referência apontando para eles).
-    //
-    // ORDEM IMPORTA: isto precisa rodar ANTES do UPDATE de usuario logo abaixo, enquanto
-    // usuario.id_imagem_perfil AINDA aponta para a foto antiga: pol_arquivo_update (04_rls_policies.sql) só
-    // permite desativar um arquivo enquanto esse vínculo de posse existe. Depois que o UPDATE trocar o vínculo
-    // para a foto nova, ninguém sem a permissão 'arquivo_gerenciar' conseguiria mais desativar a antiga.
+    // Ao trocar de foto, desativa a anterior ANTES do UPDATE de usuario: pol_arquivo_update só deixa desativar enquanto
+    // id_imagem_perfil ainda aponta para ela.
     if (dto.idImagemPerfil !== undefined) {
       const fotoAntiga = atual?.id_imagem_perfil ?? null;
       if (fotoAntiga !== null && fotoAntiga !== dto.idImagemPerfil) {
@@ -137,12 +131,7 @@ export class UsuarioServiceUpdate {
       .executeTakeFirst();
 
     if (!usuario) {
-      // pol_usuario_update (04_rls_policies.sql) exige id_usuario_atual() =
-      // id_usuario (dono) OU permissão 'usuario_suspender'. Controller já
-      // passa pela guarda global de login (3-auth), então chegar aqui sem afetar
-      // linha nenhuma só acontece pra quem está logado mas não é dono nem
-      // tem a permissão - RLS bloqueou o UPDATE (0 linhas, sem erro do
-      // Postgres). Diferencia de "não existe" checando a existência à parte.
+      // 0 linhas = a RLS barrou (nem dono nem usuario_suspender); distinguir404ou403 separa isso de "não existe".
       return await distinguir404ou403(
         db,
         'usuario',

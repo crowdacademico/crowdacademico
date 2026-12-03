@@ -58,13 +58,9 @@ interface FormPerfil {
 // Foto escolhida e ainda não salva: `undefined` = nenhuma escolha nova; `id: null` = "Remover foto".
 type FotoNova = { id: number | null; url: string | null } | undefined;
 
-// Alterar Usuário: uma tela só, que rola. O filtro fixo no topo mostra tudo ("Geral", o padrão) ou só uma parte
-// (Conta, Papéis, Pesquisador, Moderação): as outras ficam escondidas, não desmontadas, então nada do que está sendo
-// editado se perde. Em cima, o que espera o Salvar do rodapé (foto, nome, senha e, de quem é pesquisador, o perfil,
-// que também traz o CPF com o Salvar próprio da correção); o rodapé diz o que mudou, inclusive numa parte escondida.
-// Embaixo, o que grava na hora do clique (papéis, links, desbloquear login) e, por último, as suspensões. O cabeçalho mostra a situação da conta (e-mail, suspensões, papéis).
-// Campos raros (trocar senha, corrigir CPF) só abrem quando alguém clica. O Salvar não fecha o modal. Criar perfil
-// para quem ainda não é pesquisador fica no upgrade (modal-upgrade-pesquisador.tsx), que passa pelo Termo.
+// Uma tela que rola, com filtro de partes no topo (as escondidas seguem montadas). Em cima, o que espera o
+// Salvar; embaixo, o que grava no clique (papéis, links, desbloqueio) e as suspensões. O Salvar não fecha o
+// modal. Criar perfil de pesquisador é pelo upgrade, que passa pelo Termo.
 export function ModalAlterarUsuario({ auth, idUsuario, aoFechar, aoAtualizado }: ModalAlterarUsuarioProps) {
   const { mostrar } = useToast();
   const errosDaTela = useErroToast({ mostraTexto: true });
@@ -326,7 +322,7 @@ export function ModalAlterarUsuario({ auth, idUsuario, aoFechar, aoAtualizado }:
           <FiltroPartes partes={partes} atual={parte} aoEscolher={setParte} />
           <MensagemErro texto={erro} />
 
-          {/* Duas grades de linhas alinhadas (FichaLadoALado, DS-115): "Dados da conta" ao lado de Papéis e, embaixo,
+          {/* Duas grades de linhas alinhadas (FichaLadoALado): "Dados da conta" ao lado de Papéis e, embaixo,
               Metadados ao lado dos Aceites do Termo. Cada linha tem as partes dos dois lados (a foto e as pílulas dos
               papéis; o Nome e a lista de papel; o resto e o botão Atribuir), então o Nome e a lista ficam na mesma
               altura, e Metadados e Aceites também. "Perfil de Pesquisador" vem depois, na largura de Dados. Os papéis
@@ -359,11 +355,7 @@ export function ModalAlterarUsuario({ auth, idUsuario, aoFechar, aoAtualizado }:
                     </Fragment>,
                     // O e-mail não se troca pela interface (RF-008): só leitura, na mesma caixa dos campos ao lado.
                     <CaixaSomenteLeitura key="email" rotulo="E-mail" valor={usuario.email} />,
-                    // Duas camadas (.camadas), cada uma com a altura da maior versão: abrir e fechar não empurram Metadados e
-                    // Aceites. À direita, "Trocar senha" e "Cancelar" no mesmo lugar e com a mesma altura da caixa
-                    // (.altura-de-campo): um vira o outro sem pular. À esquerda, a caixa "Nova senha" no lugar do
-                    // "Redefinir senha dev". Embaixo, o medidor de força numa linha, com o lugar sempre reservado (invisível
-                    // enquanto não há senha): começar a digitar também não empurra nada.
+                    // Camadas na altura da maior versão: abrir e fechar a senha não empurra nada.
                     <div key="senha">
                       <div className="flex items-end gap-2">
                         <div className="camadas flex-1 min-w-0">
@@ -441,8 +433,8 @@ export function ModalAlterarUsuario({ auth, idUsuario, aoFechar, aoAtualizado }:
                     { parte: acao, classe: ' self-end' },
                   ];
                   return (
-                    // A mesma grade da FichaLadoALado (DS-115), com um bloco à esquerda que tem a foto numa coluna
-                    // própria, atravessando as linhas dos campos (.ficha-bloco-com-foto, DS-119).
+                    // A mesma grade da FichaLadoALado, com um bloco à esquerda que tem a foto numa coluna
+                    // própria, atravessando as linhas dos campos (.ficha-bloco-com-foto).
                     <div className="ficha-lado-a-lado grid gap-x-6 gap-y-4">
                       <h3 className="titulo-bloco titulo-bloco--linha mb-0 sm:col-span-2 ficha-lado-a-lado__esquerda">Dados da conta</h3>
                       <h3 className="titulo-bloco titulo-bloco--linha mb-0 sm:col-span-2 ficha-lado-a-lado__direita max-lg:mt-2">Papéis</h3>

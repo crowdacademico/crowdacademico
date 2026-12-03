@@ -32,7 +32,7 @@ function paraLinha(contribuicao: ContribuicaoAdminResponse): ContribuicaoLinha {
 
 // Contribuições: todas as contribuições do sistema, a mais nova primeiro, com a situação do repasse em que cada uma
 // entrou. Só leitura: devolver e repassar são das filas (Reembolsos Manuais, Repasses em Atenção). A campanha é a
-// coluna nome (DS-45); "quando" fica por último, como na Auditoria Financeira.
+// coluna nome; "quando" fica por último, como na Auditoria Financeira.
 export function ListarContribuicoes({ auth }: PropsPagina) {
   const listar = useCallback(
     async (): Promise<ContribuicaoLinha[]> => (await pagamentoRevisaoApi.listarContribuicoes(auth.authFetch)).map(paraLinha),

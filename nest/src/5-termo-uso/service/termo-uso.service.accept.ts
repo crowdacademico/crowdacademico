@@ -2,11 +2,8 @@ import { ConflictException, Injectable } from '@nestjs/common';
 import { DatabaseService } from '../../commons/database/database.service';
 import { TermoUsoServiceFindPending } from './termo-uso.service.find-pending';
 
-// RF-015: aceite da versão vigente de um termo por quem já tem conta (o da conta ou, para pesquisador, o de
-// pesquisador). Só a versão que está pendente para esta conta: aceitar uma versão velha ou um rascunho não prova
-// nada. O `id` vem da tela para garantir que a pessoa aceita exatamente o texto que leu; se a vigente mudou nesse
-// meio tempo, 409 e a tela recarrega o texto novo. pol_usuario_termo_insert (04) só deixa gravar o próprio aceite.
-// Sem nada pendente, não é erro (aceitar de novo).
+// Aceite da versão vigente pendente (RF-015). O id vem da tela para provar o texto lido; se a vigente mudou no
+// meio, 409 e a tela recarrega. Sem nada pendente, não é erro.
 @Injectable()
 export class TermoUsoServiceAccept {
   constructor(

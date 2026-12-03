@@ -20,8 +20,6 @@ import type { UseAuthReturn } from '../../services/3-auth/hook/use-auth';
 const TEXTO_TOOLTIP_SESSOES_ATIVAS =
   'Pessoas com login ou renovação recente (a janela de tempo fica em Parâmetros do Sistema). Quem está em vários aparelhos conta uma vez só.';
 
-// Abas. A aba "Identidade Visual" saiu em 16-11-2026 (Lucas): era só um espaço reservado, e não havia tempo de fazer e
-// testar a troca de logo e cores pelo painel.
 type AbaChave = 'visao-geral' | 'regras' | 'saude';
 
 const ABAS: { chave: AbaChave; rotulo: string; icone: string }[] = [
@@ -47,15 +45,8 @@ export function PontoStatusConexao({ valor }: { valor: boolean | null }) {
 const campanhasCom = (status: StatusCampanha) =>
   `/admin/campanhas?status=${encodeURIComponent(ROTULO_STATUS_CAMPANHA[status])}`;
 
-// =====================================================================================================================
-// Visão Geral (redesenho de 16-11-2026). Referências: a tela inicial da Stripe (o gráfico do período com a comparação),
-// os guias de painel admin de 2026 e a NN/g (dashboard é para entender rápido). Quatro áreas, em "pirâmide invertida":
-//   1. a faixa dos 4 números principais, num cartão só;
-//   2. o gráfico ao longo do tempo (arrecadação, apoios ou cadastros; 30 dias ou 12 meses) ao lado do que PRECISA DE
-//      UMA PESSOA (cada linha leva à tela que resolve; some o que está zerado);
-//   3. as campanhas por situação em barras (comprimento compara mais rápido que algarismos) ao lado da saúde do sistema.
-// "Acessados recentemente" saiu: o menu lateral já leva a todas as telas.
-// =====================================================================================================================
+// Visão Geral, do geral para o detalhe: os 4 números; o gráfico ao lado do que precisa de uma pessoa; as
+// campanhas por situação ao lado da saúde do sistema.
 
 function CelulaNumero({
   icone,
@@ -181,7 +172,7 @@ function PrecisaDeAtencao({ itens }: { itens: ItemAtencao[] }) {
   );
 }
 
-// Campanhas por situação: uma lista simples (16-11-2026, Lucas: o gráfico de barras confundia mais do que ajudava), no
+// Campanhas por situação: uma lista simples (um gráfico de barras confunde mais do que ajuda), no
 // mesmo desenho da lista de atenção: ícone, a situação, o número e a setinha; cada linha abre a lista filtrada.
 // "Outras situações" (rascunho, encerradas, em ajuste) fecha a conta.
 function CampanhasPorSituacao({ resumo }: { resumo: DashboardResponseSummary }) {

@@ -11,22 +11,10 @@ export interface OpcoesRequisicao {
   timeoutMs?: number;
 }
 
-// Cliente HTTP do Asaas: a ÚNICA porta de saída para a rede deste adapter. Responsabilidades:
-//   - cabeçalhos obrigatórios: `access_token` (a chave de API; o Asaas NÃO usa "Authorization: Bearer"), `User-Agent`
-//     (exigido pelo Asaas) e Content-Type;
-//   - timeout (AbortSignal.timeout);
-//   - traduzir TODO erro para GatewayPagamentoErro (o resto do sistema decide só por `codigo` e `recuperavel`).
-//
-// Tradução de erros (status HTTP do provedor => código do sistema):
-//   falha de rede / timeout / 408 / 429 / 5xx  => REDE, recuperável (tentar de novo depois)
-//   401 / 403 (chave inválida, revogada, IP)   => NAO_CONFIGURADO, RECUPERÁVEL (vale tentar de novo quando a chave for
-//                                                  corrigida; os workers de estorno pausam nesse código sem gastar tentativa)
-//   404                                        => NAO_ENCONTRADO, definitivo
-//   400 cuja mensagem fala de "saldo"          => SALDO_INSUFICIENTE, recuperável (o saldo pode ser reposto)
-//   demais 4xx                                 => RECUSADO, definitivo
-//
-// Nunca registra nem devolve a chave de API, o corpo enviado ou a chave Pix de ninguém: a mensagem de erro leva só o
-// status e a descrição que o próprio Asaas devolveu.
+// Única saída para a rede do adapter: access_token (o Asaas não usa Bearer), User-Agent e timeout. Todo erro vira
+// GatewayPagamentoErro: rede/408/429/5xx = REDE; 401/403 = NAO_CONFIGURADO; 404 = NAO_ENCONTRADO; 400 de saldo =
+// SALDO_INSUFICIENTE; outro 4xx = RECUSADO. REDE, NAO_CONFIGURADO e SALDO_INSUFICIENTE são recuperáveis. Nunca
+// registra a chave de API nem o corpo enviado.
 export class AsaasHttpClient {
   constructor(
     private readonly config: ConfiguracaoAsaas,

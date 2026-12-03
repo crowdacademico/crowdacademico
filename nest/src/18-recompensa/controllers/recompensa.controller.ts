@@ -19,7 +19,7 @@ import { RecompensaServiceFindAll } from '../service/recompensa.service.findall'
 import { RecompensaServiceRemove } from '../service/recompensa.service.remove';
 import { RecompensaServiceUpdate } from '../service/recompensa.service.update';
 
-// Recompensa = o Mural dos apoiadores (22-11-2026). Ver DOCUMENTACAO_BACKEND.md, seção 21.
+// Recompensa = o Mural dos apoiadores (DOCUMENTACAO_BACKEND.md §21).
 @Controller('recompensa')
 export class RecompensaController {
   constructor(

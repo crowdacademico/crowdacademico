@@ -58,7 +58,7 @@ const rotuloMeio = (linha: ContribuicaoBancada) =>
       ? 'Cartão (liberado)'
       : 'Cartão (a liberar)'
     : ROTULO_MEIO_PAGAMENTO[linha.meioPagamento];
-// Na coluna "meio", só o nome do meio (a coluna reserva o maior rótulo da lista, DS-104); se o dinheiro do cartão já
+// Na coluna "meio", só o nome do meio (a coluna reserva o maior rótulo da lista); se o dinheiro do cartão já
 // foi liberado vai no ⓘ ao lado. A ficha do Consultar continua com o rótulo inteiro (rotuloMeio).
 const DICA_CARTAO_LIBERADO = 'O provedor já liberou o dinheiro deste cartão.';
 const DICA_CARTAO_A_LIBERAR = 'O provedor ainda não liberou o dinheiro deste cartão.';

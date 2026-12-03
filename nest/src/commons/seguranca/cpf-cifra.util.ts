@@ -1,15 +1,6 @@
-// Cifra/decifra de CPF + índice cego; o registro completo do raciocínio está em DOCUMENTACAO_BD.md, seção
-// [01-D] `perfil_pesquisador`. Resumo curto para quem só quer usar as funções: CPF precisa poder ser DECIFRADO
-// de volta (a API de pagamento/KYC do RF-015 precisa dele), então não pode ser hash comum (irreversível). Cifra
-// de verdade é de propósito não-determinística (o mesmo CPF cifrado duas vezes dá dois resultados diferentes),
-// o que é ótimo para segurança mas impede comparar/indexar. Por isso duas funções separadas:
-// cifrarCpf()/decifrarCpf() (reversível, para KYC) e calcularHashCpf() (determinística, não-reversível, para
-// UNIQUE e busca: "índice cego").
-//
-// Cifrado no processo do Node (AES-256-GCM, node:crypto nativo), não no Postgres (pgcrypto): decisão
-// consciente, pois nenhuma trigger/função/policy do banco lê cpf_criptografado para nada, então não existe
-// "consistência com o banco" a preservar cifrando lá. Cifrar aqui significa que a chave nunca sai do processo
-// do Nest.
+// CPF cifrado (AES-256-GCM, reversível: o provedor de pagamento precisa dele) e índice cego (HMAC, determinístico: para
+// UNIQUE e busca, o que a cifra não permite). Cifrado no Node e não no Postgres para a chave nunca sair do processo do
+// Nest; nenhuma regra do banco lê o CPF. Ver DOCUMENTACAO_BD.md [01-D].
 import {
   createCipheriv,
   createDecipheriv,
@@ -56,11 +47,7 @@ export function normalizarCpf(cpfBruto: string): string {
   return cpfBruto.replace(/\D/g, '');
 }
 
-// Formato salvo: "v1:<iv>:<tag>:<ciphertext>", cada parte em base64. O "v1:"
-// não é dado criptográfico, é rótulo de VERSÃO da receita - permite trocar
-// de algoritmo/chave no futuro sem exigir migração de tudo de uma vez: linhas
-// antigas (v1) e novas (v2, se um dia existir) convivem na mesma coluna,
-// decifrarCpf() decide a receita certa pelo prefixo.
+// Formato "v1:<iv>:<tag>:<ciphertext>" em base64. O v1 é a versão da receita: uma futura convive na mesma coluna.
 export function cifrarCpf(cpfNormalizado: string): string {
   const iv = randomBytes(TAMANHO_IV_BYTES);
   const cifrador = createCipheriv(ALGORITMO_CIFRA, chaveDeCifra(), iv);
@@ -99,7 +86,7 @@ export function decifrarCpf(valorSalvo: string): string {
   return decifrado.toString('utf8');
 }
 
-// CPF mascarado no padrão do mercado (17-11-2026): só os 6 dígitos do meio, "***.456.789-**", o mesmo formato que o Asaas
+// CPF mascarado no padrão do mercado: só os 6 dígitos do meio, "***.456.789-**", o mesmo formato que o Asaas
 // devolve. Identifica o bastante para conferir uma pessoa sem expor o número inteiro. Recebe o CPF já decifrado
 // (11 dígitos); a máscara é feita aqui no Nest, então o número inteiro nunca chega à tela de quem não pode vê-lo.
 export function mascararCpf(cpf: string): string {
@@ -108,12 +95,7 @@ export function mascararCpf(cpf: string): string {
   return `***.${digitos.slice(3, 6)}.${digitos.slice(6, 9)}-**`;
 }
 
-// Índice cego - HMAC-SHA256, nunca sha256() puro: CPF tem só 10^9
-// combinações válidas possíveis (os 2 últimos dígitos são calculados a
-// partir dos 9 primeiros), espaço pequeno o bastante pra pré-calcular o hash
-// de todos os CPFs possíveis de antemão SE o hash não depender de uma chave
-// secreta. O HMAC exige a chave como segundo ingrediente - sem ela, não dá
-// pra pré-calcular essa tabela.
+// HMAC, não SHA-256 puro: CPF tem só 10^9 combinações, e sem chave daria para pré-calcular todos os hashes.
 export function calcularHashCpf(cpfNormalizado: string): string {
   return createHmac('sha256', chaveDeIndice())
     .update(cpfNormalizado)

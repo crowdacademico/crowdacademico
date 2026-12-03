@@ -9,7 +9,7 @@ import {
   Min,
 } from 'class-validator';
 
-// Recompensa = o Mural dos apoiadores da campanha (22-11-2026, RF-103 a RF-105): uma por campanha (UK_RECOMPENSA_CAMPANHA),
+// Recompensa = o Mural dos apoiadores da campanha (RF-103 a RF-105): uma por campanha (UK_RECOMPENSA_CAMPANHA),
 // com o valor mínimo para entrar e uma mensagem de agradecimento opcional. Quem pode criar e alterar é a RLS
 // (pol_recompensa_*, 04): o dono da campanha.
 export class RecompensaRequestCreate {

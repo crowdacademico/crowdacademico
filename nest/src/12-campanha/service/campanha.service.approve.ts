@@ -6,18 +6,8 @@ import { CampanhaConverter } from '../dto/converter/campanha.converter';
 import { exigirAguardandoAprovacao } from '../util/campanha.util.require-pending';
 import { CampanhaResponse } from '../dto/response/campanha.response';
 
-// Nenhuma checagem de permissão aqui - quem decide se este UPDATE é
-// legítimo é o banco, em duas camadas: pol_campanha_update (04, dono OU
-// campanha_aprovar/etc. - deixa a linha passar pela RLS) e
-// trg_campanha_valida_transicao (05, [05-K-2] - só quem TEM campanha_
-// aprovar sai vivo dessa trigger quando status/aprovado_em mudam; um dono
-// sem a permissão passa pela RLS mas a trigger barra com ERRCODE 92001,
-// que o PostgresExceptionFilter já traduz). taxa_plataforma é carimbada
-// sozinha por trg_campanha_carimba_taxa (05) no instante em que
-// aprovado_em deixa de ser NULL - nunca setada por aqui.
-// fn_valida_completude_campanha (05) barra aprovação sem orçamento/
-// cronograma completos (ERRCODE 90009/90010/90011) e com o prazo já
-// vencido (90015).
+// Sem checagem de permissão aqui: pol_campanha_update e trg_campanha_valida_transicao (92001) decidem, e o banco
+// carimba a taxa e confere a completude (DOCUMENTACAO_BD.md [05-K-2]).
 @Injectable()
 export class CampanhaServiceApprove {
   constructor(private readonly database: DatabaseService) {}

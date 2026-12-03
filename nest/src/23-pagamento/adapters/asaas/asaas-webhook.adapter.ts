@@ -37,12 +37,8 @@ const EVENTOS: Record<string, TipoEventoPagamento> = {
   PAYMENT_AWAITING_CHARGEBACK_REVERSAL: 'cobranca_contestada',
 };
 
-// Webhook do Asaas. Autenticidade: o Asaas manda o token que VOCÊ cadastrou no webhook dele no cabeçalho
-// `asaas-access-token` (ASAAS_WEBHOOK_TOKEN). Pedido de autorização de saque: o mesmo cabeçalho, com o token da validação
-// de saque (ASAAS_SAQUE_TOKEN, ou o do webhook se não houver um separado).
-//
-// extrairEvento NUNCA lança: corpo ilegível vira evento 'desconhecido' com id derivado do conteúdo. Responder erro ao
-// Asaas faria ele reentregar e, depois de falhas seguidas, pausar a fila inteira de avisos; é melhor guardar e ignorar.
+// Autenticidade pelo cabeçalho asaas-access-token (ASAAS_WEBHOOK_TOKEN; na validação de saque, ASAAS_SAQUE_TOKEN).
+// extrairEvento nunca lança: responder erro faria o Asaas reentregar e pausar a fila, então o ilegível é guardado.
 export class AsaasWebhookAdapter implements WebhookVerifierPort {
   readonly provedor = NOME_PROVEDOR;
 

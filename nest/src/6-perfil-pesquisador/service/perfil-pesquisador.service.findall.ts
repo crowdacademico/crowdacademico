@@ -15,15 +15,7 @@ import { PerfilPesquisadorConverter } from '../dto/converter/perfil-pesquisador.
 import { PerfilPesquisadorRequestList } from '../dto/request/perfil-pesquisador.request-list';
 import { PerfilPesquisadorResponse } from '../dto/response/perfil-pesquisador.response';
 
-// pol_perfil_select (04) é pública (usuario_visivel()) - lista TODOS os
-// pesquisadores, não só de quem está logado, mesmo espírito de
-// PerfilPesquisadorServiceFindOne (o perfil é público de propósito). O
-// que muda por permissão é só se o CPF vem decifrado ou `null` - mas
-// aqui, diferente do findone, "é o próprio dono" varia LINHA A LINHA (uma
-// lista tem N pesquisadores diferentes); `temPermissaoSensivel` é
-// calculado UMA VEZ (mesmo requerente, mesma permissão em toda a
-// resposta), e combinado por linha com `linha.id_usuario ===
-// idUsuarioAutenticado`.
+// Perfil é público (pol_perfil_select). A permissão de ver CPF é calculada uma vez; o "é o dono" é por linha.
 @Injectable()
 export class PerfilPesquisadorServiceFindAll {
   constructor(

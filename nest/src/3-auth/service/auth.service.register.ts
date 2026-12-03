@@ -8,11 +8,7 @@ import { AuthResponseRegister } from '../dto/response/auth.response-register';
 import { AuthServiceEmailVerification } from './auth.service.email-verification';
 import { AuthServiceLogin } from './auth.service.login';
 
-// Cadastro público: reaproveita UsuarioServiceCreate (a MESMA criação que POST /usuario admin usa: hash de
-// senha + INSERT + atribuir_papel_padrao()) e soma o que só faz sentido aqui: gravar o aceite do termo ATIVO
-// (nunca um id vindo do cliente), gerar o token de verificação de e-mail, e já devolver tokens de sessão.
-// Diferente de "admin cria um usuário para outra pessoa": aqui é a própria pessoa se cadastrando, então termina
-// logada.
+// Reaproveita UsuarioServiceCreate e soma o aceite do termo ativo, o token de verificação de e-mail e a sessão.
 @Injectable()
 export class AuthServiceRegister {
   constructor(

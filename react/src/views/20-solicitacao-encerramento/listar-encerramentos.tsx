@@ -33,7 +33,7 @@ export function ListarEncerramentos({ auth }: PropsPagina) {
 
   const listar = useCallback(async (): Promise<PedidoLinha[]> => {
     const pedidos = await solicitacaoEncerramentoApi.listar(auth.authFetch);
-    // Fila do SLA (DS-49): os pendentes primeiro, o mais antigo no topo; depois os decididos, o mais novo primeiro.
+    // Fila do SLA: os pendentes primeiro, o mais antigo no topo; depois os decididos, o mais novo primeiro.
     const esperandoDesde = (pedido: SolicitacaoEncerramentoResponse) => (pedido.status === 'pendente' ? pedido.solicitadoEm : null);
     return ordenarFilaSla(pedidos, esperandoDesde, (pedido) => pedido.solicitadoEm).map((pedido) => ({
       ...pedido,

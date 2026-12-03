@@ -1,6 +1,6 @@
 // npm run relatorio: roda TUDO e grava um relatório com data e hora em resultados/ (é de lá que saem os números para a
 // banca). Três partes:
-//   1. a suíte PGlite das regras do banco (informacoes/testes-banco, `npm test`), se a pasta existir nesta máquina;
+//   1. a suíte PGlite das regras do banco (testes-banco/, `npm test`);
 //   2. a suíte do Playwright (interface, API, acessibilidade e desempenho), que sobe banco, Nest e React sozinha;
 //   3. o resumo: casos por suíte, o tempo médio do CT-16 e as violações do axe-core por tela.
 // Com --sem-banco, pula a parte 1; com --so-relatorio, só relê .estado/resultado.json da última rodada.
@@ -9,7 +9,7 @@ import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const AQUI = fileURLToPath(new URL('.', import.meta.url));
-const PASTA_BANCO = fileURLToPath(new URL('../informacoes/testes-banco/', import.meta.url));
+const PASTA_BANCO = fileURLToPath(new URL('../testes-banco/', import.meta.url));
 const args = process.argv.slice(2);
 const soRelatorio = args.includes('--so-relatorio');
 const inicio = new Date();

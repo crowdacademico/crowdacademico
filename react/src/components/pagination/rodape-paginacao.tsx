@@ -1,13 +1,5 @@
-// O rodapé "Página X de Y / Mostrar / Anterior / Próxima", compartilhado por `generic-table.tsx` e
-// `registro-chamadas.tsx`: pelo teste-de-prop de `generic-table.tsx`, isso é um IRMÃO, não um miolo.
-//
-// Controlado, sem opinião sobre ONDE o estado de página/tamanho mora: `GenericTable` guarda isso na URL
-// (`useSearchParams`), o Registro de Chamadas usa `useState` local; `aoMudarPagina`/`aoMudarTamanho` recebem só o valor
-// final (página de destino, tamanho escolhido), cada chamador decide como persistir (ex.: `pagina === 1 ? null
-// : pagina` para manter a URL limpa).
-//
-// Compõe NavegacaoPagina: o "Página X de Y / Anterior / Próxima" é o mesmo miolo que log-auditoria-painel.tsx
-// precisa (esse sem seletor de tamanho); o <select> de tamanho abaixo entra como `children`.
+// Rodapé de paginação controlado: quem chama guarda o estado (URL na GenericTable, useState no Registro de
+// Chamadas). Compõe NavegacaoPagina; o seletor de tamanho entra como children.
 import { NavegacaoPagina } from './navegacao-pagina';
 import { TAMANHOS_PAGINA, type TamanhoPagina } from './tamanhos-pagina.constants';
 

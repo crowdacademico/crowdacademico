@@ -8,9 +8,8 @@ import { Interruptor } from '../../../components/input/interruptor';
 import { MedidorSenha } from '../../../components/input/medidor-senha';
 import { BarraAbasBotoes } from '../../../components/layout/barra-abas-botoes';
 
-// Peças do painel que antes só apareciam nas telas (regra do Lucas, 01-11-2026: o que a área restrita usa aparece no
-// Guia). Cada uma é o componente de verdade, com dados de exemplo; a linha do tempo e a régua de faixas, que não têm
-// componente próprio, repetem a marcação das telas onde moram (Revisar Campanha e Pontuação).
+// Peças do painel, com o componente de verdade e dados de exemplo. A linha do tempo e a régua de faixas não têm
+// componente próprio e repetem a marcação de Revisar Campanha e Pontuação.
 
 const ABAS = [
   { chave: 'geral', rotulo: 'Geral', icone: 'fa-circle-info' },

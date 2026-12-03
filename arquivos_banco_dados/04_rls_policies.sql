@@ -388,7 +388,7 @@ CREATE POLICY pol_atualizacao_insert ON atualizacao_campanha FOR INSERT TO app_n
     EXISTS (SELECT 1 FROM campanha WHERE id_campanha = atualizacao_campanha.id_campanha AND id_usuario = (SELECT public.id_usuario_atual()))
     AND EXISTS (SELECT 1 FROM perfil_pesquisador WHERE id_usuario = (SELECT public.id_usuario_atual()) AND status_pesquisador = 'ativo')
 );
--- [04-E-2] atualizacao_campanha: substituição do antigo eh_admin() (ver DOCUMENTACAO_BD.md)
+-- [04-E-2] atualizacao_campanha: permissões no lugar de eh_admin() (ver DOCUMENTACAO_BD.md)
 DROP POLICY IF EXISTS pol_atualizacao_update ON atualizacao_campanha;
 CREATE POLICY pol_atualizacao_update ON atualizacao_campanha FOR UPDATE TO app_nestjs USING (
     EXISTS (SELECT 1 FROM campanha WHERE id_campanha = atualizacao_campanha.id_campanha AND id_usuario = (SELECT public.id_usuario_atual()))
@@ -482,7 +482,7 @@ CREATE POLICY pol_comentario_insert ON comentario FOR INSERT TO app_nestjs WITH 
     id_pesquisador = (SELECT public.id_usuario_atual())
     AND EXISTS (SELECT 1 FROM perfil_pesquisador WHERE id_usuario = (SELECT public.id_usuario_atual()) AND status_pesquisador = 'ativo')
 );
--- [04-E-4] comentario: histórico do bug de UPDATE (endosso) (ver DOCUMENTACAO_BD.md)
+-- [04-E-4] comentario: regra de UPDATE (endosso) (ver DOCUMENTACAO_BD.md)
 DROP POLICY IF EXISTS pol_comentario_update ON comentario;
 CREATE POLICY pol_comentario_update ON comentario FOR UPDATE TO app_nestjs USING (
     id_pesquisador = (SELECT public.id_usuario_atual())
@@ -501,8 +501,8 @@ CREATE POLICY pol_comentario_update ON comentario FOR UPDATE TO app_nestjs USING
           AND id_usuario = (SELECT public.id_usuario_atual())
     )
 );
--- Apagar de vez: só a moderação (21-11-2026, decisão do Lucas: "só a administração apaga de vez"). O dono da campanha
--- exclui e bloqueia com exclusão lógica (UPDATE de ativo e bloqueado): o comentário fica guardado para a moderação.
+-- Apagar de vez: só a moderação. O dono da campanha exclui e bloqueia por UPDATE (ativo, bloqueado), e o
+-- comentário fica guardado para a moderação.
 DROP POLICY IF EXISTS pol_comentario_delete ON comentario;
 CREATE POLICY pol_comentario_delete ON comentario FOR DELETE TO app_nestjs USING (
     (SELECT public.tem_permissao('comentario_moderar'))
@@ -528,7 +528,7 @@ DROP POLICY IF EXISTS pol_recompensa_update ON recompensa;
 CREATE POLICY pol_recompensa_update ON recompensa FOR UPDATE TO app_nestjs USING (
     EXISTS (SELECT 1 FROM campanha WHERE id_campanha = recompensa.id_campanha AND (id_usuario = (SELECT public.id_usuario_atual()) OR (SELECT public.tem_permissao('campanha_editar'))))
 );
--- Excluir (14-11-2026): mesma regra do UPDATE. Com alguém no Mural dos apoiadores, não sai (fn_recompensa_trava, 05).
+-- Excluir: mesma regra do UPDATE. Com alguém no Mural dos apoiadores, não sai (fn_recompensa_trava, 05).
 DROP POLICY IF EXISTS pol_recompensa_delete ON recompensa;
 CREATE POLICY pol_recompensa_delete ON recompensa FOR DELETE TO app_nestjs USING (
     EXISTS (SELECT 1 FROM campanha WHERE id_campanha = recompensa.id_campanha AND (id_usuario = (SELECT public.id_usuario_atual()) OR (SELECT public.tem_permissao('campanha_editar'))))

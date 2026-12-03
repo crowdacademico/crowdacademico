@@ -13,14 +13,8 @@ import { WebhookVerifierPort } from '../../ports/webhook-verifier.port';
 
 export const NOME_PROVEDOR_NAO_CONFIGURADO = 'nao_configurado';
 
-// Adapter usado quando NÃO há provedor de pagamento configurado em PRODUÇÃO (PAYMENT_PROVIDER ausente). Todas as
-// operações de dinheiro recusam com GatewayPagamentoErro('NAO_CONFIGURADO'); todo webhook é considerado inautêntico.
-//
-// Por que existe, em vez de derrubar o boot: pagamento é UMA feature do sistema. Se faltar a variável e o boot
-// falhar, login, campanhas e todo o resto saem do ar por causa de uma configuração que só importa para quem vai
-// contribuir. Falhar NO USO (a rota de contribuição responde 503 com mensagem clara, e o módulo registra um erro no
-// log ao subir) mantém o resto vivo e continua sem NUNCA aceitar pagamento de mentira: o FakeGatewayAdapter segue
-// proibido em produção.
+// Produção sem PAYMENT_PROVIDER: toda operação de dinheiro recusa com NAO_CONFIGURADO (a contribuição responde 503)
+// e todo webhook é inautêntico. Não derruba o boot, para login e campanhas continuarem no ar.
 export class GatewayNaoConfiguradoAdapter
   implements CobrancaGatewayPort, RepasseGatewayPort, WebhookVerifierPort
 {

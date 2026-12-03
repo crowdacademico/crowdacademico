@@ -47,25 +47,9 @@ import { CriarCampanhaPage } from '../../views/publico/criar-campanha-page';
 import { EstudioPesquisador } from '../../views/publico/estudio-pesquisador';
 import { MinhaConta } from '../../views/3-auth/minha-conta-page';
 
-// Fonte única de verdade para "quais páginas existem": App.tsx monta as <Route> daqui e breadcrumb.tsx monta
-// o rótulo daqui. rotuloBreadcrumb: null = não aparece no breadcrumb.
-//
-// ROTAS são páginas públicas (Header/Breadcrumb/Footer, sem sidebar), incluindo conteúdo institucional e
-// autenticação. ROTAS_CONTA são páginas autenticadas fora do painel administrativo. ROTAS_ADMIN é TUDO que
-// precisa do menu lateral, renderizado dentro do <Outlet/> de components/layout/painel-admin/admin-layout.tsx
-// (sidebar + área de conteúdo compartilhadas).
-//
-// rotuloMenu é o que aparece no menu lateral (admin-sidebar.tsx via admin-menu.constants): é a MESMA lista, não
-// uma 3ª cópia. Rotas sem rotuloMenu/grupoMenu (ex.: Minha Conta) nunca viram botão do menu, só ganham a
-// moldura (sidebar visível, com a aba "pai" destacada sozinha pelo NavLink quando a URL começa com o caminho
-// dela).
-//
-// `paiCaminho`: só nas rotas de detalhe: o `caminho` absoluto da listagem "dona" delas, para o breadcrumb montar
-// a cadeia completa (Início > Termo de Uso > Publicar Termo de Uso), não só o último nível.
-//
-// grupoMenu diz a admin-menu.constants em qual grupo do menu lateral o item entra: `null` = fora de qualquer
-// grupo (item solo, sem título de seção acima dele); ausente (undefined) = nem aparece no menu (rotas de
-// detalhe).
+// Fonte única das páginas: App.tsx, o breadcrumb e o menu leem daqui. ROTAS são públicas, ROTAS_CONTA as da
+// conta fora do painel, ROTAS_ADMIN as do painel. rotuloBreadcrumb null = fora do breadcrumb; paiCaminho monta a
+// cadeia; grupoMenu null = item solto, ausente = fora do menu.
 export interface Rota {
   caminho: string;
   caminhoRelativo?: string;
@@ -77,7 +61,7 @@ export interface Rota {
   grupoMenu?: string | null;
   icone?: string;
   paiCaminho?: string;
-  // Telas do painel (17-11-2026): as permissões que liberam a tela; basta ter QUALQUER uma. Sem o campo, a tela vale para
+  // Telas do painel: as permissões que liberam a tela; basta ter QUALQUER uma. Sem o campo, a tela vale para
   // toda conta que entra no painel (o Campo de Testes, por exemplo). Serve só para o menu, a busca (Ctrl+K) e a rota
   // esconderem o que a conta não consegue usar: quem protege os dados continua sendo o banco (RLS), a cada consulta.
   // Cada lista segue a regra de leitura da tela no banco (a policy ou a função que a tela chama).
@@ -181,11 +165,8 @@ export const ROTAS_ADMIN: Rota[] = [
     icone: 'fa-file-contract',
   },
 
-  // Parâmetros do Sistema: grupo próprio (CONFIGURACOES): um item chamado Configurações dentro de um grupo
-  // também chamado Configurações ficaria esquisito. O rótulo descreve o que a tabela `configuracoes` guarda
-  // (limites, taxas e prazos que o banco lê via config_numero()). A URL segue o nome da tela, como as outras
-  // ('/admin/parametros-sistema'); a tabela, a API e os arquivos continuam "configuracoes". O endereço antigo
-  // redireciona (App.tsx).
+  // Parâmetros do Sistema: a tela tem esse nome, mas a tabela, a API e os arquivos são "configuracoes". O
+  // endereço antigo redireciona (App.tsx).
   {
     caminho: '/admin/parametros-sistema',
     permissoes: ['configuracao_gerenciar'],
@@ -290,7 +271,7 @@ export const ROTAS_ADMIN: Rota[] = [
     grupoMenu: 'CAMPANHA',
     icone: 'fa-newspaper',
   },
-  // Os comentários de todas as campanhas (18-11-2026): só para o caso excepcional de um comentário perigoso que
+  // Os comentários de todas as campanhas: só para o caso excepcional de um comentário perigoso que
   // ninguém denunciou (comentario_moderar). Não é um mural: só o endossado fica público.
   {
     caminho: '/admin/comentarios',

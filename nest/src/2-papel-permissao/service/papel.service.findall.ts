@@ -7,12 +7,7 @@ export class PapelServiceFindAll {
   constructor(private readonly database: DatabaseService) {}
 
   async executar(): Promise<PapelResponse[]> {
-    // pol_papel_select (04_rls_policies.sql) é USING(true) - catálogo
-    // público, sem exigir login. Não existe endpoint de criar/excluir papel
-    // (só UPDATE de `nome`, ver pol_papel_update/PapelServiceUpdate): RBAC
-    // continua sendo gerenciado direto no banco, nunca pela API, de
-    // propósito (evita escalar privilégio criando papel/permissão pela
-    // aplicação). Do maior cargo para o menor (ordem_exibicao, 01 [01-B]).
+    // Catálogo público (pol_papel_select), do maior cargo para o menor (ordem_exibicao, DOCUMENTACAO_BD.md [01-B]).
     const papeis = await this.database
       .getDb()
       .selectFrom('papel')

@@ -24,15 +24,8 @@ function lerTemaSalvo(): Tema {
   return ehTema(salvo) ? salvo : 'claro';
 }
 
-// Botão de tema no cabeçalho: mesmo padrão do ControleFonte (useState(lerTemaSalvo) como inicializador
-// preguiçoso, que evita flash do tema errado no primeiro render, + useEffect que aplica e persiste). A
-// diferença é ONDE aplica: data-tema-efetivo é um ATRIBUTO em <html>, não uma custom property: 1-cores.css tem
-// 2 blocos de tokens (:root = claro, :root[data-tema-efetivo='escuro']) que reagem a esse atributo sozinhos, e
-// nenhum componente além deste precisa saber que o tema mudou. "sistema" é resolvido AQUI (matchMedia) para
-// claro ou escuro, e acompanha a mudança do sistema operacional; o CSS não conhece "sistema". Ciclo claro →
-// escuro → sistema → claro.
-//
-// Preferência de DISPOSITIVO via localStorage, não por conta (mesmo motivo do ControleFonte).
+// Tema: o atributo data-tema-efetivo em <html> troca os tokens de 1-cores.css. "sistema" é resolvido aqui
+// (matchMedia) e acompanha o sistema operacional. Ciclo claro, escuro, sistema. Por dispositivo, como a fonte.
 export function ControleTema() {
   const [tema, setTema] = useState(lerTemaSalvo);
 

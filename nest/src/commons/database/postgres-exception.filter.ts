@@ -103,11 +103,7 @@ export class PostgresExceptionFilter extends BaseExceptionFilter {
     );
   }
 
-  // `erro: ErroPostgres` chega aqui via `excecao as ErroPostgres` no
-  // `catch()` acima, a partir de um `excecao: unknown` que é literalmente
-  // QUALQUER coisa lançada em QUALQUER lugar da aplicação (`@Catch()` sem
-  // filtro de tipo) - `as` é cast, não prova; `erro?.code` fica de
-  // propósito, mesmo o tipo declarado dizendo que `erro` nunca é nulo.
+  // O @Catch() recebe qualquer coisa; o as não prova o tipo, por isso o erro?.code.
   private traduzir(erro: ErroPostgres): HttpException | null {
     // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
     const prefixoNegocio = erro?.code?.slice(0, 2);
@@ -171,13 +167,8 @@ export class PostgresExceptionFilter extends BaseExceptionFilter {
     }
   }
 
-  // Corpo de erro da API (ver DOCUMENTACAO_ERRCODE.md, "Contrato do corpo de erro"): `statusCode` e `message`,
-  // mais `codigo` (o SQLSTATE: 9xxxx de regra de negócio, ou 23505/23503/23502/23514/42501/P0001 dos nativos)
-  // para o front distinguir a regra pelo código estável em vez do texto da mensagem. `dados` é opcional: só
-  // aparece se o RAISE mandou um DETAIL em JSON (nenhum manda ainda, o gancho está pronto). O nome da
-  // constraint violada NÃO vai no corpo, é detalhe interno. `campos` (opcional, mesmo formato do erro de
-  // validação do ValidationPipe, ver commons/validacao): { <campo do formulário>: [mensagens] }, para a tela
-  // mostrar o erro embaixo do campo certo.
+  // Contrato do corpo de erro (DOCUMENTACAO_ERRCODE.md): statusCode, message e codigo (o SQLSTATE), mais dados
+  // (DETAIL em JSON) e campos (erro por campo do formulário). O nome da constraint não sai.
   private montar(
     erro: ErroPostgres,
     mensagem: string,

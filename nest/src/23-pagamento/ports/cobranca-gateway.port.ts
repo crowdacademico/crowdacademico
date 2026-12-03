@@ -24,8 +24,7 @@ export interface DestinatarioSplit {
 }
 
 export interface CriarCobrancaParams {
-  // Mesma chave => mesma cobrança, sem duplicar. Quem chama manda contribuicao.token_sessao (decisão do PR-01,
-  // [01-H] em DOCUMENTACAO_BD.md).
+  // Mesma chave => mesma cobrança, sem duplicar. Quem chama manda contribuicao.token_sessao (DOCUMENTACAO_BD.md [01-H]).
   chaveIdempotencia: string;
   // Total cobrado de quem apoia: a contribuição + a tarifa estimada.
   valor: number;
@@ -41,7 +40,7 @@ export interface CriarCobrancaParams {
 }
 
 // Contrato de cobrança/estorno. Tudo que o sistema sabe de "receber dinheiro" passa por aqui; o adapter do
-// provedor (Fake hoje, Asaas no PR-10) é o único lugar que conhece o provedor. Erros sempre como
+// provedor (Fake ou Asaas) é o único lugar que conhece o provedor. Erros sempre como
 // GatewayPagamentoErro (erro-gateway-pagamento.ts, nesta pasta).
 export interface CobrancaGatewayPort {
   // Nome curto do provedor ('fake', 'asaas'): vai para contribuicao.provedor e evento_pagamento.provedor.
@@ -49,7 +48,7 @@ export interface CobrancaGatewayPort {
 
   criarCobranca(params: CriarCobrancaParams): Promise<ResultadoCobranca>;
 
-  // Estado ATUAL no provedor. O webhook usa isto para nunca confiar só no payload recebido (PR-05).
+  // Estado ATUAL no provedor. O webhook usa isto para nunca confiar só no payload recebido.
   consultarCobranca(idCobranca: string): Promise<ResultadoCobranca>;
 
   // `valor` omitido = estorno do que ainda resta (integral). `valor` informado = estorno parcial, devolve
@@ -68,10 +67,10 @@ export interface CobrancaGatewayPort {
   // As tarifas que o provedor cobra hoje desta conta (com o desconto, quando valendo), para o sistema mostrar o total
   // certo ANTES de a pessoa pagar (RF-063). null = o provedor não informa (o de teste: os parâmetros ficam como estão).
   consultarTarifas(): Promise<TarifasProvedor | null>;
-  // Dashboard > Saúde (16-11-2026): fala com o provedor SEM cobrar nada, para saber se a chave e a rede estão boas.
+  // Dashboard > Saúde: fala com o provedor SEM cobrar nada, para saber se a chave e a rede estão boas.
   // Erro sai como GatewayPagamentoErro (NAO_CONFIGURADO = chave recusada; REDE = sem resposta).
   verificarConexao(): Promise<VerificacaoGateway>;
-  // SÓ DESENVOLVIMENTO (25-11-2026, Lucas; fora do Render por decisão do orientador, 28-11-2026): paga de mentira uma cobrança aberta, o mesmo que o "Confirmar pagamento" do
+  // SÓ DESENVOLVIMENTO (nunca no Render): paga de mentira uma cobrança aberta, o mesmo que o "Confirmar pagamento" do
   // painel do sandbox do Asaas. O provedor manda o webhook de sempre, e a contribuição é confirmada pelo caminho normal.
   // Opcional: o adapter que não sabe simular (ou está em produção) não implementa ou recusa com RECUSADO.
   simularPagamento?(idCobranca: string): Promise<void>;

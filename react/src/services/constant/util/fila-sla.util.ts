@@ -1,4 +1,4 @@
-// Ordem de toda tabela com a coluna "esperando" (o SLA, DS-49): primeiro o que ainda espera uma pessoa, o mais antigo no
+// Ordem de toda tabela com a coluna "esperando" (o SLA): primeiro o que ainda espera uma pessoa, o mais antigo no
 // topo; depois o que já foi resolvido, o mais novo primeiro. `esperandoDesde` devolve a data (ISO) desde quando a linha
 // espera, ou null quando não espera nada; `data` é a data da linha, para ordenar as resolvidas.
 export function ordenarFilaSla<T>(linhas: readonly T[], esperandoDesde: (linha: T) => string | null, data: (linha: T) => string): T[] {

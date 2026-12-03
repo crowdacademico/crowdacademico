@@ -11,13 +11,8 @@ import { entrarComGoogleNoBanco } from '../util/auth.util.entrar-com-google';
 import { AuthServiceGoogleToken } from './auth.service.google-token';
 import { AuthServiceLogin } from './auth.service.login';
 
-// Login com Google (18-11-2026). Ordem:
-//   1. confere o ID token (AuthServiceGoogleToken) e exige email_verified = true;
-//   2. o banco decide a conta (entrar_com_google, 03): entra na já ligada, liga a do mesmo e-mail ou cria uma nova,
-//      com o e-mail confirmado e sem senha;
-//   3. as mesmas barreiras e a mesma sessão do login por senha (AuthServiceLogin): conta bloqueada ou suspensa
-//      continua barrada. A conta nova volta com aceitePendente (RF-015) e só usa o sistema depois de aceitar o Termo
-//      de Uso vigente, como qualquer conta com termo pendente.
+// Confere o ID token e exige email_verified; o banco decide a conta (entrar_com_google); depois valem as mesmas
+// barreiras e a mesma sessão do login por senha. Conta nova volta com aceite pendente (RF-015).
 @Injectable()
 export class AuthServiceGoogle {
   constructor(
@@ -42,7 +37,7 @@ export class AuthServiceGoogle {
       dados,
     );
     if (idUsuario === null) {
-      // Prazo de carência (22-11-2026): a conta que a própria pessoa excluiu, ainda dentro do prazo, oferece a
+      // Prazo de carência: a conta que a própria pessoa excluiu, ainda dentro do prazo, oferece a
       // reativação, como no login por senha. O Google já confirmou que o e-mail é dela.
       const conta = await this.login.buscarExclusaoAgendada(
         dados.email,

@@ -13,7 +13,7 @@ import { ComentarioServiceUpdate } from './service/comentario.service.update';
 @Module({
   controllers: [
     ComentarioControllerCreate,
-    // GET /comentario/moderacao: a tela Comentários da moderação (18-11-2026).
+    // GET /comentario/moderacao: a tela Comentários da moderação.
     ComentarioControllerFindAllModeracao,
     ComentarioControllerFindAll,
     ComentarioControllerUpdate,

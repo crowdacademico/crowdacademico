@@ -417,12 +417,9 @@ $$;
 
 -- ============================================================================
 --  [05-I-4] SCORE - TRIGGERS E FUNÇÕES DE AUTOMAÇÃO
---  Descrição: Funções de apoio (trg_recalcular_por_*) e triggers atreladas
---             a tabelas de impacto para recalcular o score em tempo real.
---             Isso é o que torna o sistema "flexível pra novos registros":
---             ninguém no app precisa lembrar de chamar
---             recalcular_score_pesquisador depois de inserir uma campanha,
---             denúncia, atualização, link ou editar o perfil.
+--  Descrição: trg_recalcular_por_* nas tabelas que afetam o score, para recalcular na hora: ninguém no app
+--             precisa chamar recalcular_score_pesquisador depois de gravar campanha, denúncia, atualização,
+--             link ou perfil.
 -- ============================================================================
 
 -- ----------------------------------------------------------------------------
@@ -911,7 +908,7 @@ CREATE CONSTRAINT TRIGGER trg_configuracoes_pares_min_max
     FOR EACH ROW
     EXECUTE FUNCTION public.fn_valida_pares_min_max_configuracoes();
 
--- Faixa permitida de um parâmetro (ERRCODE 90043, 18-11-2026). Para os parâmetros cujo requisito fixa um teto, o painel
+-- Faixa permitida de um parâmetro (ERRCODE 90043). Para os parâmetros cujo requisito fixa um teto, o painel
 -- não pode gravar valor fora dele. Hoje: recuperacao_senha_minutos_validade entre 1 e 60 (RF-007: o link de
 -- redefinição vale no máximo 1 hora; 0 faria o link nascer vencido). Chave nova com teto entra na lista v_faixas e no
 -- espelho do React (configuracoes-faixas.constants.ts). DOCUMENTACAO_BD.md [05-K-2-C].
@@ -1041,7 +1038,7 @@ CREATE TRIGGER trg_link_academico_valida_tipo
 -- Função:     fn_valida_limite_link_academico
 -- Assinatura: () -> TRIGGER
 -- Bloco:      [05-K-1]
--- Regra:      RF-014/RF-016/RF-018 e a Etapa 2 falam em até 5 links por pesquisador. Limite lido de
+-- Regra:      O RF-022 fala em até 5 links por pesquisador. Limite lido de
 --             configuracoes.limite_links_academicos_perfil (mesmo padrão dos outros limites: campanhas simultâneas,
 --             endossos, denúncias/24h), não hardcoded.
 -- ----------------------------------------------------------------------------
@@ -1377,7 +1374,7 @@ CREATE TRIGGER trg_denuncia_valida_alvo
 -- Função:     fn_denuncia_comentario_preenche
 -- Assinatura: () -> TRIGGER
 -- Bloco:      [05-K-3]
--- Regra:      Denúncia de comentário (14-11-2026). Quem denuncia manda só id_comentario: o banco preenche o alvo (o perfil
+-- Regra:      Denúncia de comentário. Quem denuncia manda só id_comentario: o banco preenche o alvo (o perfil
 --             do autor, id_pesquisador_alvo) e guarda a cópia do comentário naquele momento (conteúdo, se estava
 --             endossado, a campanha). Roda como quem denuncia (sem SECURITY DEFINER): só dá para denunciar um comentário
 --             que a pessoa consegue ver (pol_comentario_select, 04). Nome com "a_" de propósito: triggers BEFORE rodam em
@@ -1667,7 +1664,7 @@ BEGIN
             USING ERRCODE = '91011';
     END IF;
 
-    -- Aguardando aprovação (21-11-2026): a curadoria aprova o orçamento que leu (mesmo código da campanha).
+    -- Aguardando aprovação: a curadoria aprova o orçamento que leu (mesmo código da campanha).
     IF v_status = 'aguardando_aprovacao' THEN
         RAISE EXCEPTION 'Campanha enviada para aprovação: o orçamento não pode ser alterado enquanto a curadoria analisa.'
             USING ERRCODE = '91063';
@@ -1773,7 +1770,7 @@ BEGIN
             USING ERRCODE = '91013';
     END IF;
 
-    -- Aguardando aprovação (21-11-2026): a curadoria aprova o cronograma que leu (mesmo código da campanha).
+    -- Aguardando aprovação: a curadoria aprova o cronograma que leu (mesmo código da campanha).
     IF v_status = 'aguardando_aprovacao' THEN
         RAISE EXCEPTION 'Campanha enviada para aprovação: o cronograma não pode ser alterado enquanto a curadoria analisa.'
             USING ERRCODE = '91063';
@@ -2140,7 +2137,7 @@ $$;
 
 -- Campos de campanha que o congelamento trava agora, na ordem em que a trigger confere. Fonte única para a
 -- trigger fn_congela_regras_campanha e para GET /campanha/:id (camposBloqueados); ver DOCUMENTACAO_BD.md [05-K-2-D].
--- A imagem de capa NÃO congela na aprovação (decisão do Lucas, 14-11-2026): é só apresentação, não muda nada do que
+-- A imagem de capa NÃO congela na aprovação: é só apresentação, não muda nada do que
 -- quem apoiou aceitou (meta, modelo, taxa, prazo). Só trava na rejeitada sem reenvios, onde tudo é somente leitura.
 CREATE OR REPLACE FUNCTION public.fn_campanha_campos_bloqueados(p public.campanha)
 RETURNS TEXT[]
@@ -2151,7 +2148,7 @@ AS $$
         WHEN p.status = 'rejeitado' AND public.fn_campanha_reenvios_esgotados(p.id_campanha) THEN
             ARRAY['titulo', 'descricao', 'meta_financeira', 'modelo', 'data_inicio', 'data_fim',
                   'id_area_conhecimento', 'video_apresentacao_url', 'id_imagem_capa']
-        -- Aguardando aprovação (21-11-2026): nada muda enquanto a curadoria analisa, para ela aprovar o que leu. A taxa
+        -- Aguardando aprovação: nada muda enquanto a curadoria analisa, para ela aprovar o que leu. A taxa
         -- fica de fora: é a aprovação que a carimba (fn_carimba_taxa_plataforma_aprovacao).
         WHEN p.status = 'aguardando_aprovacao' THEN
             ARRAY['titulo', 'descricao', 'meta_financeira', 'modelo', 'data_inicio', 'data_fim',
@@ -2486,7 +2483,7 @@ $$;
 -- Função:     contribuicao_conta_mural
 -- Assinatura: (p_status status_contribuicao, p_desistida_em TIMESTAMPTZ) -> BOOLEAN
 -- Bloco:      [05-K-1]
--- Regra:      Mural dos apoiadores (22-11-2026, RF-103 a RF-105). Que contribuição conta para entrar no mural: a paga
+-- Regra:      Mural dos apoiadores (RF-103 a RF-105). Que contribuição conta para entrar no mural: a paga
 --             (confirmado ou repassado) e a devolvida porque a campanha não deu certo (tudo-ou-nada sem a meta,
 --             cancelamento): quem apoiou continua reconhecido. Só sai quem pediu o dinheiro de volta: a desistência
 --             (desistida_em) e o estorno pelo provedor ('reembolsado', a contestação). Pendente, vencida e com erro
@@ -2505,7 +2502,7 @@ $$;
 -- Função:     mural_apoiadores
 -- Assinatura: (p_id_campanha INT) -> TABLE (quem está no Mural dos apoiadores)
 -- Bloco:      [05-K-1]
--- Regra:      O Mural dos apoiadores (22-11-2026): a recompensa da campanha, uma só, criada pelo pesquisador, com o
+-- Regra:      O Mural dos apoiadores: a recompensa da campanha, uma só, criada pelo pesquisador, com o
 --             valor mínimo. Entra quem SOMA esse valor nas contribuições que contam (contribuicao_conta_mural); quem
 --             apoiou sem conta não tem como somar, e cada contribuição dele vale sozinha. Uma linha por pessoa, na
 --             ordem em que apoiou. Nome e foto só de quem não marcou todo apoio como anônimo (basta uma contribuição
@@ -2585,7 +2582,7 @@ $$;
 -- Função:     fn_recompensa_trava
 -- Assinatura: () -> TRIGGER
 -- Bloco:      [05-K-1]
--- Regra:      RF-104 (22-11-2026): depois que alguém entrou no Mural dos apoiadores, o pesquisador não muda mais o valor
+-- Regra:      RF-104: depois que alguém entrou no Mural dos apoiadores, o pesquisador não muda mais o valor
 --             mínimo, não desativa e não exclui a recompensa (91067). É o que garante que quem entrou nunca sai. A
 --             mensagem de agradecimento continua editável.
 -- ----------------------------------------------------------------------------
@@ -2796,7 +2793,7 @@ $$;
 --             pagamento fica com o provedor: a plataforma nunca arca com nada) e reservar_proximo_repasse() já tira do
 --             repasse pendente o que deixou de estar 'confirmado'. Como a carência do repasse (15 dias) é maior que o
 --             prazo de desistência, o dinheiro ainda não saiu; se o repasse já estiver em transferência, recusa (91061).
---             Quem desiste deixa de contar para o Mural dos apoiadores (decisão do Lucas, 14-11-2026; na devolução do
+--             Quem desiste deixa de contar para o Mural dos apoiadores (na devolução do
 --             tudo-ou-nada elas ficam, porque a pessoa não desistiu). Códigos: 92042 (sem sessão, ou contribuição que não é de quem pede), 91059 (não está
 --             paga), 91060 (prazo passou), 91061 (repasse já em transferência). SECURITY DEFINER: a autorização é a
 --             conferência de id_usuario contra id_usuario_atual().
@@ -2836,7 +2833,7 @@ BEGIN
     END IF;
 
     PERFORM public.atualizar_status_contribuicao(p_id_contribuicao, 'a_devolver');
-    -- Mural dos apoiadores (22-11-2026): a desistência deixa de contar (contribuicao_conta_mural); quem ficar com a
+    -- Mural dos apoiadores: a desistência deixa de contar (contribuicao_conta_mural); quem ficar com a
     -- soma abaixo do mínimo sai do mural.
     UPDATE contribuicao SET desistida_em = NOW() WHERE id_contribuicao = p_id_contribuicao;
 END;
@@ -3667,7 +3664,7 @@ $$;
 --             o que mudou, e a troca fica no log de auditoria, como em ajustar_tarifa_pagamento. O valor COBRADO não
 --             depende disto (a cobrança é corrigida pelo líquido do provedor). Valor fora do esperado: 90036, nada muda.
 --             Chamada pelo Nest (tarefa diária e o botão de Parâmetros, que confere configuracao_gerenciar antes).
---             Devolve quantos parâmetros mudaram (16-11-2026).
+--             Devolve quantos parâmetros mudaram.
 -- ----------------------------------------------------------------------------
 CREATE OR REPLACE FUNCTION public.sincronizar_tarifas_provedor(
     p_pix DECIMAL, p_boleto DECIMAL, p_cartao_percentual DECIMAL, p_cartao_fixa DECIMAL
@@ -4278,7 +4275,7 @@ $$;
 -- Função:     fn_valida_transicao_status_repasse
 -- Assinatura: () -> TRIGGER
 -- Bloco:      [05-K-2]
--- Regra:      Máquina de estados do repasse (PR-09), no mesmo espírito da de contribuição:
+-- Regra:      Máquina de estados do repasse, no mesmo espírito da de contribuição:
 --               pendente    -> processando | erro
 --               processando -> pendente | concluido | erro
 --               erro        -> pendente | concluido
@@ -4383,7 +4380,7 @@ $$;
 -- Assinatura: (p_provedor VARCHAR) -> TABLE (id_repasse INT, chave_idempotencia UUID, id_transferencia_api TEXT,
 --             valor_liquido DECIMAL, tipo_chave tipo_chave_pix, chave_criptografada TEXT, descricao TEXT)
 -- Bloco:      [05-K-2]
--- Regra:      Fila do worker de repasse (PR-08). Pega o PRÓXIMO repasse que pode ser trabalhado e o RESERVA, na própria
+-- Regra:      Fila do worker de repasse. Pega o PRÓXIMO repasse que pode ser trabalhado e o RESERVA, na própria
 --             chamada (a transação é a da chamada: não há lock preso durante a transferência, ao contrário do estorno):
 --               - 'pendente' sem espera agendada para o futuro: valida de novo o que ainda vale (as contribuições do
 --                 repasse que continuam 'confirmado': se algum estorno aconteceu desde o fechamento, o valor é reduzido
@@ -4872,7 +4869,7 @@ $$;
 -- Função:     reservar_contribuicoes_para_reconciliar
 -- Assinatura: (p_provedor VARCHAR, p_limite INT DEFAULT 50) -> TABLE (id INT, id_cobranca VARCHAR)
 -- Bloco:      [05-K-2]
--- Regra:      Fila do job de reconciliação (PR-11). Devolve (e RESERVA) até p_limite contribuições 'pendente' do provedor
+-- Regra:      Fila do job de reconciliação. Devolve (e RESERVA) até p_limite contribuições 'pendente' do provedor
 --             que já têm cobrança no gateway, passaram de reconciliacao_limite_minutos desde a criação (padrão 30: dá
 --             tempo do webhook normal chegar) e não foram reconsultadas nos últimos reconciliacao_intervalo_minutos
 --             (padrão 60). Reservar = gravar reconciliada_em = agora, na própria chamada: sem isso, cada ciclo do job
@@ -5556,7 +5553,7 @@ $$;
 -- Assinatura: () -> TRIGGER
 -- Bloco:      [05-K-2]
 -- Regra:      Um pesquisador não pode ter mais campanhas simultâneas (status 'aguardando_aprovacao' ou 'ativo') do que
---             configuracoes.limite_campanhas_simultaneas (padrão 2, ver REQUISITOS_V7, "limite de campanhas simultâneas").
+--             configuracoes.limite_campanhas_simultaneas (padrão 2).
 --             'rascunho' NÃO conta: o limite é cobrado no ENVIO para aprovação (rascunho -> aguardando_aprovacao e reenvio de
 --             rejeitada), não na criação. BEFORE INSERT OR UPDATE, então nenhum caminho fura o limite. O valor vem de
 --             configuracoes (o 2 é só o DEFAULT de segurança caso a chave não exista).
@@ -5661,7 +5658,7 @@ EXECUTE FUNCTION validar_atualizacao_campanha();
 -- Regra:      RF-053: a moderação exclui qualquer atualização mantendo o registro ("Excluída") e o dono oculta as
 --             suas. Grava quem tirou do ar em ocultada_moderacao (ninguém escreve nela direto) e não deixa o dono pôr
 --             de volta o que a moderação excluiu (92040). O que o próprio dono ocultou ele mesmo mostra de novo.
---             motivo_moderacao (21-11-2026): obrigatório quando a moderação exclui (90044), para o pesquisador ver o
+--             motivo_moderacao: obrigatório quando a moderação exclui (90044), para o pesquisador ver o
 --             porquê no Estúdio; depois não muda, e some quando a atualização volta ao ar ou é o dono que oculta.
 -- ----------------------------------------------------------------------------
 CREATE OR REPLACE FUNCTION fn_atualizacao_ocultacao()
@@ -5717,7 +5714,7 @@ EXECUTE FUNCTION fn_atualizacao_ocultacao();
 -- Função:     fn_atualizacao_trava_edicao
 -- Assinatura: () -> TRIGGER
 -- Bloco:      [05-K-2]
--- Regra:      21-11-2026 (teste com usuários): o conteúdo de uma atualização (título e texto) e os anexos
+-- Regra:      O conteúdo de uma atualização (título e texto) e os anexos
 --             dela só mudam enquanto ela pode ser publicada: não depois que a moderação a excluiu (senão o pesquisador
 --             reescreveria o que foi tirado do ar) e não com a campanha fora de 'ativo', 'sucesso' ou 'nao_atingido' (a
 --             mesma regra de criar, validar_atualizacao_campanha). Os dois dão 91064. Ocultar e mostrar de novo
@@ -5807,9 +5804,8 @@ EXECUTE FUNCTION public.fn_atualizacao_trava_edicao();
 --             'encerrado_moderacao') e em campanha que ainda não foi publicada
 --             ('rascunho' ou 'aguardando_aprovacao'), que só o dono enxerga.
 -- ----------------------------------------------------------------------------
--- SECURITY DEFINER (16-11-2026): a situação da campanha é lida sem a RLS de quem comenta. Antes a leitura era com a
--- RLS, e o rascunho de outra pessoa (invisível para ela) voltava NULL e passava pela checagem: dava para comentar num
--- rascunho alheio sabendo o id. Ficou escondido enquanto existia a leitura de desenvolvimento [07-B-4].
+-- SECURITY DEFINER: a situação da campanha é lida sem a RLS de quem comenta. Com a RLS, o rascunho de outra pessoa
+-- (invisível para ela) voltaria NULL e passaria pela checagem: daria para comentar num rascunho alheio sabendo o id.
 CREATE OR REPLACE FUNCTION fn_valida_comentario_campanha_ativa()
 RETURNS TRIGGER
 LANGUAGE plpgsql
@@ -5860,7 +5856,7 @@ EXECUTE FUNCTION fn_valida_comentario_campanha_ativa();
 --             rejeitada e encerrada por moderação não são públicas. Vale só na hora de seguir: quem já segue
 --             continua seguindo se a campanha mudar de status depois.
 -- ----------------------------------------------------------------------------
--- SECURITY DEFINER (16-11-2026): mesmo motivo de fn_valida_comentario_campanha_ativa (o rascunho alheio, invisível
+-- SECURITY DEFINER: mesmo motivo de fn_valida_comentario_campanha_ativa (o rascunho alheio, invisível
 -- pela RLS, voltava NULL e deixava seguir).
 CREATE OR REPLACE FUNCTION fn_valida_seguir_campanha_publicada()
 RETURNS TRIGGER
@@ -6167,7 +6163,7 @@ EXECUTE FUNCTION fn_bloqueia_reversao_moderacao_comentario();
 -- Função:     fn_comentario_bloqueio
 -- Assinatura: () -> TRIGGER
 -- Bloco:      [05-K-3]
--- Regra:      21-11-2026. O dono da campanha tem dois jeitos de tirar um comentário, os dois lógicos (o comentário fica
+-- Regra:      O dono da campanha tem dois jeitos de tirar um comentário, os dois lógicos (o comentário fica
 --             guardado para a moderação): "Excluir" (ativo = FALSE; o autor pode comentar de novo) e "Excluir e
 --             bloquear" (ativo = FALSE e bloqueado = TRUE; o autor não comenta mais nesta campanha). Aqui:
 --               - INSERT: autor bloqueado nesta campanha não comenta (91065), e ninguém nasce bloqueado;
@@ -6200,7 +6196,7 @@ BEGIN
     END IF;
 
     -- Nesta ordem: voltar ao ar (só a moderação chega aqui) tira o bloqueio primeiro; ao contrário, o "bloqueado sempre
-    -- fica fora do ar" desfazia a volta sem erro nenhum (achado no teste 29, 21-11-2026).
+    -- fica fora do ar" desfaria a volta sem erro nenhum.
     IF NEW.ativo AND NOT OLD.ativo THEN
         NEW.bloqueado := FALSE;
     END IF;
@@ -6230,12 +6226,12 @@ EXECUTE FUNCTION public.fn_comentario_bloqueio();
 -- Função:     listar_instituicoes_sugeridas
 -- Assinatura: () -> TABLE (nome TEXT, quantidade INT)
 -- Bloco:      [05-K-3]
--- Regra:      21-11-2026 (pedido do Rogério no teste: a instituição como no CAFe, com lista pronta). Sem tabela nova:
+-- Regra:      A instituição como no CAFe, com lista pronta. Sem tabela nova:
 --             as instituições que os pesquisadores já digitaram (perfil_pesquisador.vinculo_institucional), cada grafia
 --             com quantos perfis a usam, da mais usada para a menos usada. O campo do cadastro sugere estas e continua
 --             aceitando texto livre. Só o nome da instituição sai (já é público no perfil); nada da pessoa. SECURITY
 --             DEFINER: o cadastro acontece sem login, e a RLS de perfil_pesquisador não deixaria ler. Limite de 500.
---             28-11-2026: só entra a grafia usada por pelo menos configuracoes.instituicao_minimo_usos_sugestao perfis
+--             Só entra a grafia usada por pelo menos configuracoes.instituicao_minimo_usos_sugestao perfis
 --             (padrão 2). Um erro de digitação ("UNIV. DE SAO PAULO") fica no perfil de quem digitou e não vira sugestão
 --             para os outros. A grafia igual à da lista do CAFe (constante do React) não precisa disso: já está na lista.
 -- ----------------------------------------------------------------------------
@@ -6472,12 +6468,8 @@ EXECUTE FUNCTION public.fn_valida_contestacao_pendente();
 -- Assinatura: () -> TRIGGER
 -- Bloco:      [05-K-3]
 -- Uso:        Invocada por trg_permissao_auto_admin
--- Regra:      Rede de segurança para a remoção de eh_admin() das RLS policies (ver RBAC-pontos-discutidos.md e
---             04_rls_policies.sql): toda policy checa tem_permissao('x'). Sem esta trigger, toda permissão nova exigiria
---             lembrar de inserir também a linha em papel_permissao para 'admin', e um esquecimento faria o admin perder
---             acesso a algo que antes tinha de graça. Com a trigger, toda permissão nova já nasce atribuída ao papel 'admin',
---             tornando tem_permissao(...) um substituto 100% seguro do bypass antigo. O admin é reconhecido por `codigo`
---             (01_extensoes_enums_tabelas.sql [01-B]), nunca por `nome` (o rótulo editável).
+-- Regra:      Toda permissão nova nasce atribuída ao papel 'admin', que assim não perde acesso a nada (as policies só
+--             checam tem_permissao). O admin é reconhecido por `codigo` ([01-B]), nunca pelo `nome` editável.
 -- ----------------------------------------------------------------------------
 CREATE OR REPLACE FUNCTION public.trg_admin_recebe_toda_permissao()
 RETURNS TRIGGER LANGUAGE plpgsql AS $$
@@ -6706,8 +6698,8 @@ BEGIN
         -- ultimo_login_em/ultimo_login_ip: mesmo motivo do filtro de score_atual acima (motor automático, não ação
         -- administrativa). tentativas_login_falhas/bloqueado_ate (zerados pela mesma função) ficam FORA desta lista de
         -- propósito: se um login limpa um bloqueio anterior, ou um admin desbloqueia manualmente
-        -- (usuario.service.unlock.ts), isso vale ficar no log; só o "logou normalmente" é ruído. O dado não sumiu,
-        -- só saiu do log: ultimo_login_em está em UsuarioResponseDto/Consultar Usuário (ultimo_login_ip nunca é exposto
+        -- (usuario.service.unlock.ts), isso vale ficar no log; só o "logou normalmente" é ruído. O dado não some, só fica
+        -- fora do log: ultimo_login_em está em UsuarioResponseDto/Consultar Usuário (ultimo_login_ip nunca é exposto
         -- pela API).
         IF TG_TABLE_NAME = 'usuario' AND v_campos <@ ARRAY['ultimo_login_em', 'ultimo_login_ip'] THEN
             RETURN NEW;
@@ -6813,7 +6805,7 @@ $$;
 -- Função:     limpar_notificacoes_antigas
 -- Assinatura: () -> INT
 -- Bloco:      [05-L]
--- Regra:      Prazo de guarda das notificações (18-11-2026): apaga os e-mails e os avisos do sino já resolvidos
+-- Regra:      Prazo de guarda das notificações: apaga os e-mails e os avisos do sino já resolvidos
 --             (enviado, falhou, cancelado) mais velhos que notificacao_retencao_dias (180). Pendente nunca sai: ainda
 --             vai ser enviado. Valor 0 ou negativo = guardar para sempre. Deixa uma linha de rastro em log_auditoria
 --             quando apaga algo, como limpar_log_auditoria. SECURITY DEFINER, chamada pelo mesmo @Cron diário, sem
@@ -6858,7 +6850,7 @@ $$;
 -- Função:     limpar_sessoes_antigas
 -- Assinatura: () -> INT
 -- Bloco:      [05-L]
--- Regra:      Prazo de guarda das sessões (21-11-2026): apaga as sessões (login e renovação) que terminaram há mais de
+-- Regra:      Prazo de guarda das sessões: apaga as sessões (login e renovação) que terminaram há mais de
 --             sessao_retencao_dias (180, 6 meses; 0 ou negativo = guardar para sempre). "Terminou" é a revogação (Sair,
 --             troca de senha) ou, sem ela, a expiração. Sessão ainda válida nunca sai. Por quê: a tabela crescia para
 --             sempre (uma linha a cada login e a cada renovação do token), e o Marco Civil da Internet (art. 15) pede
@@ -7669,7 +7661,7 @@ $$;
 -- Função:     fn_notifica_apoio_confirmado
 -- Assinatura: () -> TRIGGER
 -- Bloco:      [05-Q]
--- Regra:      O comprovante de quem apoiou com conta (16-11-2026): quando o pagamento é confirmado, e-mail e sino
+-- Regra:      O comprovante de quem apoiou com conta: quando o pagamento é confirmado, e-mail e sino
 --             'apoio_confirmado' com a campanha, o valor, o protocolo e o prazo para desistir (desistencia_prazo_dias).
 --             Sem conta não há para onde mandar (o gatilho só roda com id_usuario).
 -- ----------------------------------------------------------------------------

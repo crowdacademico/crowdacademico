@@ -25,13 +25,8 @@ function trilhoProgresso({ valor, total, rotulo }: BarraProgressoProps, classeTr
   return { porcentagem, trilho };
 }
 
-// Barra de quanto de um total já foi atingido, com a porcentagem ao lado. Passou de 100%: a barra fica cheia e a
-// porcentagem continua mostrando o valor real (ex.: 105%). Largura fixa (CSS), para caber numa coluna curta da
-// GenericTable sem entrar na medição de largura dela.
-// Para uma célula da GenericTable: o texto fica onde sempre esteve e a barra fina vem por baixo dele, solta do
-// layout (position: absolute), com a largura da coluna (o mesmo comprimento em todas as linhas, qualquer que seja o
-// valor): não muda a largura da coluna nem a altura da linha. A
-// porcentagem fica no rótulo (leitor de tela) e na dica do mouse.
+// Barra fina por baixo do texto da célula, fora do layout (absolute): não muda a largura da coluna nem a altura
+// da linha. Passou de 100%, fica cheia e o número mostra o real. A porcentagem vai no rótulo e na dica.
 export function TextoComBarraProgresso({ texto, ...props }: BarraProgressoProps & { texto: string }) {
   const { porcentagem, trilho } = trilhoProgresso(props, 'barra-progresso-sob__trilho');
   return (

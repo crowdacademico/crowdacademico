@@ -6,7 +6,7 @@ import type { ArmazenamentoService } from '../../commons/storage/storage.service
 import { RecompensaConverter } from '../dto/converter/recompensa.converter';
 import { MuralResponse } from '../dto/response/recompensa.response';
 
-// O Mural dos apoiadores de uma campanha (22-11-2026): a recompensa (uma por campanha, ou nenhuma) e quem está nele.
+// O Mural dos apoiadores de uma campanha: a recompensa (uma por campanha, ou nenhuma) e quem está nele.
 // Público: a página da campanha mostra para qualquer um. Quem entra é calculado no banco (mural_apoiadores, 05), que
 // já tira o nome e a foto de quem apoiou como anônimo e só responde para campanha com página pública.
 @Injectable()

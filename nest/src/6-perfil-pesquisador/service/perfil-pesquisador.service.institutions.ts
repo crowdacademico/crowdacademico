@@ -7,7 +7,7 @@ export interface InstituicaoSugerida {
   quantidade: number;
 }
 
-// Sugestões do campo Instituição (21-11-2026): as que os pesquisadores já digitaram, da mais usada para a menos usada.
+// Sugestões do campo Instituição: as que os pesquisadores já digitaram, da mais usada para a menos usada.
 // Sem tabela nova: listar_instituicoes_sugeridas() (05) agrupa perfil_pesquisador.vinculo_institucional.
 @Injectable()
 export class PerfilPesquisadorServiceInstitutions {

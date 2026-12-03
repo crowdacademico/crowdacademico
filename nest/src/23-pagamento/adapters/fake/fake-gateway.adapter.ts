@@ -21,15 +21,9 @@ import {
   WebhookVerifierPort,
 } from '../../ports/webhook-verifier.port';
 
-// Gateway de mentira, 100% em memória, sem rede. Implementa as TRÊS portas (cobrança, repasse e verificação de
-// webhook) numa classe só porque um gateway real também faz as três coisas. Serve para:
-//  - validar a arquitetura de portas antes de existir qualquer código específico de provedor;
-//  - testar ponta a ponta (PR-04 em diante) sem credencial, sem rede e sem sandbox;
-//  - reproduzir à vontade o que um gateway real faz de ruim: confirmar tarde e repetir webhook.
-//
-// O estado vive no processo; em desenvolvimento, FakeGatewayPersistencia (ao lado) grava cada mudança num arquivo local e
-// lê de volta quando o Nest sobe, para um reinício não deixar as cobranças "perdidas". NUNCA usar em produção
-// (PagamentoModule recusa subir assim).
+// Gateway de mentira em memória, sem rede, com as três portas: testa ponta a ponta sem credencial e reproduz webhook
+// tardio ou repetido. Em desenvolvimento, FakeGatewayPersistencia guarda o estado num arquivo local. Proibido em
+// produção (PagamentoModule recusa subir).
 
 export const NOME_PROVEDOR_FAKE = 'fake';
 export const CABECALHO_TOKEN_FAKE = 'x-fake-token';
@@ -108,7 +102,7 @@ export class FakeGatewayAdapter
   // Controles de teste (não fazem parte de nenhuma porta)
   // ------------------------------------------------------------------------------------------------------------
 
-  // Quem quiser "receber" os webhooks do Fake (os testes de PR-05 plugam o handler aqui).
+  // Quem quiser "receber" os webhooks do Fake (os testes plugam o handler aqui).
   aoEmitirEvento(ouvinte: OuvinteWebhook): void {
     this.ouvintes.push(ouvinte);
   }

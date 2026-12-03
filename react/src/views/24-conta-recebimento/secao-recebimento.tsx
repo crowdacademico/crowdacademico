@@ -96,7 +96,6 @@ export function SecaoRecebimento({ authFetch }: { authFetch: AuthFetch }) {
         </CaixaAviso>
       )}
 
-      {/* mt-5: o botão colava no campo da chave (16-11-2026, Alexia). */}
       <div className="flex flex-wrap items-center gap-2 mt-5 mb-12">
         {mostrarFormulario ? (
           <>

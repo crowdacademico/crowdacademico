@@ -45,7 +45,7 @@ const AJUDA_ENVIOS = [
   'O texto de cada aviso se edita em Configurações > Mensagens.',
 ].join('\n\n');
 
-// Notificações (RF-126): todo aviso que o sistema mandou, por e-mail e pelo sino. Fila do SLA (DS-49): primeiro o e-mail que
+// Notificações (RF-126): todo aviso que o sistema mandou, por e-mail e pelo sino. Fila do SLA: primeiro o e-mail que
 // espera (na fila ou que falhou), o mais antigo no topo; depois o resto, o mais novo primeiro. O envio é sozinho, a cada
 // minuto (worker do Nest, 4-mail); aqui só se vê e se trata o e-mail que falhou: Reenviar põe de volta na fila,
 // Cancelar tira de vez. O sino não tem envio, então não tem as duas ações.

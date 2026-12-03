@@ -78,22 +78,13 @@ const ROTULO_CAMPO_BLOQUEADO: Record<string, string> = {
   dataFim: 'Fim',
 };
 
-// Orçamento e cronograma editáveis só no rascunho e na rejeitada: aguardando aprovação trava (91063, 21-11-2026) e,
+// Orçamento e cronograma editáveis só no rascunho e na rejeitada: aguardando aprovação trava (91063) e,
 // depois, o congelamento (fn_congela_*, 05). A completude é conferida de novo na aprovação, não só no envio.
 const STATUS_EDITAVEIS = new Set(['rascunho', 'rejeitado']);
 
-// Alterar campanha (dono, ou o admin pela Bancada da Campanha). Os campos que o banco trava agora
-// (fn_campanha_campos_bloqueados, via GET /campanha/:id) aparecem como texto de leitura, não como campo
-// desabilitado, com uma linha discreta dizendo quais são: a tela trava exatamente o que o banco recusaria, sem
-// lista própria. Orçamento e cronograma aparecem juntos, um embaixo do outro, e a coluna da direita é o resumo.
-//
-// Rejeitada: o histórico de rejeições vem no topo (é o que o pesquisador precisa ler para corrigir), junto com
-// os reenvios restantes e o prazo. Esgotados os reenvios, fica só leitura.
-//
-// "Enviar para aprovação" (rascunho) e "Corrigir e reenviar" (rejeitada) gravam o formulário ANTES de enviar,
-// senão uma alteração não salva se perderia em silêncio. Sem checagem de completude no front (o banco cobra e
-// o erro chega traduzido), com uma exceção: prazo vencido. Aí a tela oferece começar agora mantendo a duração,
-// sempre com confirmação explícita, nunca em silêncio (a data de início é o que o pesquisador divulga).
+// O que o banco trava (fn_campanha_campos_bloqueados) aparece como leitura. Rejeitada mostra no topo o histórico,
+// os reenvios e o prazo. Enviar e reenviar gravam o formulário antes; completude é do banco, exceto o prazo
+// vencido, em que a tela oferece começar agora mantendo a duração, com confirmação.
 export function ModalAlterarCampanha({
   auth,
   idCampanha,
@@ -154,8 +145,8 @@ export function ModalAlterarCampanha({
   const modeloEditavel = campanha !== null && STATUS_MODELO_EDITAVEL.has(campanha.status) && !travado('modelo');
   const duracao = form ? duracaoEmDias(form.dataInicio, form.dataFim) : null;
   const hoje = hojeISO();
-  // Orçamento e cronograma completos (os critérios do "Pronta para aprovar?" do Revisar). Só muda a aparência do Enviar
-  // (DS-113): incompleta, ele fica apagado mas clicável, e o banco diz o que falta. O prazo vencido não entra aqui: o
+  // Orçamento e cronograma completos (os critérios do "Pronta para aprovar?" do Revisar). Só muda a aparência do Enviar:
+  // incompleta, ele fica apagado mas clicável, e o banco diz o que falta. O prazo vencido não entra aqui: o
   // clique no Enviar já oferece mudar as datas.
   const prontaParaEnviar =
     form !== null &&

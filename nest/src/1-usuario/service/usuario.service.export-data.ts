@@ -209,15 +209,13 @@ export class UsuarioServiceExportData {
         .limit(1)
         .executeTakeFirst()) !== undefined;
 
-    // Rastro em log_auditoria (RF-016: "toda exportação deve deixar rastro"). app_nestjs não tem GRANT INSERT
-    // em log_auditoria de propósito (só a trigger de banco escreve lá); por isso via função SECURITY DEFINER
-    // dedicada, não um .insertInto() direto (que falharia com 42501). Ver registrar_exportacao_dados()
-    // (03_funcoes_seguranca.sql, [03-O]).
+    // Cada exportação fica no log_auditoria (RF-017). O app_nestjs não grava ali; quem grava é
+    // registrar_exportacao_dados(), SECURITY DEFINER (DOCUMENTACAO_BD.md [03-O]).
     await sql`SELECT public.registrar_exportacao_dados(${idUsuario})`.execute(
       db,
     );
 
-    // Prazo de guarda das sessões (21-11-2026): a seção de logins só tem o que sobrou da limpeza diária.
+    // Prazo de guarda das sessões: a seção de logins só tem o que sobrou da limpeza diária.
     const retencao = await sql<{ dias: number }>`
       SELECT public.config_numero('sessao_retencao_dias', 180)::INT AS dias`.execute(
       db,

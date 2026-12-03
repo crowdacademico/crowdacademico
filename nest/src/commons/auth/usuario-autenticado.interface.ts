@@ -1,8 +1,4 @@
-// Vive em commons/ (não em 3-auth/) de propósito: tanto o AuthGuardJwt
-// (3-auth) quanto o GlobalDbInterceptor (commons/database) precisam do mesmo
-// formato de `request.user` - colocar aqui evita commons/database importar
-// de dentro de 3-auth (dependência de módulo de "infra" apontando pra
-// "feature" ficaria estranho).
+// Em commons porque o AuthGuardJwt e o GlobalDbInterceptor usam o mesmo request.user.
 export interface UsuarioAutenticado {
   idUsuario: number;
   // Vem do claim `sid` do JWT (ver auth.service.login.ts, emitirTokens). Sem isso não dá para saber QUAL

@@ -5,24 +5,9 @@ import { PG_POOL } from '../../commons/database/database.constants';
 import { rodarERegistrar } from '../../commons/agendamento/tarefa-automatica';
 import { mensagemDoErro } from '../../commons/logging/mensagem-do-erro.util';
 
-// Apaga log_auditoria mais velho que `configuracoes.log_auditoria_retencao_dias`
-// (365 dias; 0 = guardar para sempre). Sem este job a tabela só cresce. A regra
-// inteira mora na função SQL `limpar_log_auditoria()` (SECURITY DEFINER, 05 [05-L]),
-// que também deixa uma linha de rastro quando apaga algo; aqui só agenda e loga.
-//
-// No mesmo horário, apaga o IP do aceite de contribuição mais velho que
-// `configuracoes.ip_aceite_contribuicao_retencao_dias` (5 anos, o prazo que o Termo
-// de Uso promete no item 5.9), pela função `limpar_ip_aceite_contribuicao()`.
-//
-// E apaga as notificações já resolvidas (enviado, falhou, cancelado) mais velhas que
-// `configuracoes.notificacao_retencao_dias` (180 dias; 0 = guardar para sempre), pela
-// função `limpar_notificacoes_antigas()` (18-11-2026). Pendente nunca é apagada.
-//
-// E apaga as sessões (login e renovação) encerradas há mais de `configuracoes.sessao_retencao_dias` (180 dias, os 6
-// meses do Marco Civil; 0 = guardar para sempre), pela função `limpar_sessoes_antigas()` (21-11-2026).
-//
-// Mesmo molde dos jobs de campanha (`PG_POOL` direto, porque o job roda fora do
-// pipeline HTTP e sem sessão de usuário).
+// Limpeza diária pelas funções do banco (DOCUMENTACAO_BD.md [05-L]), cada uma com seu prazo em configuracoes
+// (0 = guardar para sempre): log de auditoria, IP do aceite de contribuição (Termo de Uso, item 5.9), notificações
+// resolvidas e sessões encerradas (Marco Civil). PG_POOL: roda fora do HTTP.
 @Injectable()
 export class LogAuditoriaServiceClean {
   private readonly logger = new Logger(LogAuditoriaServiceClean.name);

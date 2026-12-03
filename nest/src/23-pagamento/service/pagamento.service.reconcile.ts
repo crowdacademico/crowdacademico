@@ -67,31 +67,10 @@ function alvoDoEstadoReal(
   return null;
 }
 
-// Job de reconciliação (PR-11). Webhook é o caminho normal, mas pode se perder (servidor dormindo, fora do ar na hora,
-// o provedor desistiu depois de muitas falhas): este job é a rede de segurança. A cada ciclo:
-//   1. fecha contribuições ÓRFÃS (pendentes que nunca ganharam cobrança: o vínculo do POST /contribuicao falhou);
-//   2. reconsulta no gateway as contribuições 'pendente' que já passaram do tempo de o webhook chegar e aplica o que o
-//      gateway disser. Aplica pelo MESMO caminho do webhook: grava um evento sintético em evento_pagamento (id
-//      "reconciliacao:<cobrança>:<resultado>", único por cobrança e resultado) e chama aplicar_evento_pagamento(),
-//      então valem as mesmas regras (pagamento depois do fechamento da campanha, revisão manual, auditoria com o
-//      id do evento) e uma entrega real do webhook depois dá apenas "sem mudança";
-//   2b. CANCELA no provedor a cobrança de contribuição que já morreu aqui (expirado/erro): sem isso, um Pix que o provedor
-//      ainda deixa pagar (o Asaas só tem vencimento por data e o QR vale por meses) seria dinheiro recebido que o sistema
-//      não contabiliza. Cobrança já inexistente ou já paga (que o provedor não deixa cancelar) sai da fila do mesmo jeito:
-//      paga é assunto do webhook, que cai em revisão manual;
-//   3. tenta de novo os avisos da caixa de webhooks que ficaram para "tentar de novo" (o provedor não reentrega o que
-//      já recebeu 200). O caso normal é o aviso que chegou antes de a contribuição ser gravada. Passado
-//      webhook_reprocessar_horas sem encontrar a que pertence (aviso de algo que não é do sistema: Pix recebido sem
-//      contribuição, transferência que o sistema não pediu), o aviso vai para revisão manual, com o motivo, para uma
-//      pessoa olhar no painel;
-//   4. loga o estado da caixa de webhooks que não terminou (D5): quantos vale tentar de novo e quantos em revisão manual.
-// Repasse 'processando' não precisa de passo aqui: o worker de repasse já retoma ao vencer o lease e CONSULTA o
-// provedor (pagamento.service.transfer-pending.ts). pendente -> expirado do Pix é de expirar_contribuicoes_pendentes.
-// Quais contribuições entram é decidido pelo banco (reservar_contribuicoes_para_reconciliar: limites em
-// configuracoes, reserva para não perguntar a mesma cobrança a cada ciclo).
-//
-// `PG_POOL` direto, nunca DatabaseService.getDb(): job agendado roda fora do pipeline HTTP (mesma explicação dos outros
-// crons); try/catch por item para uma cobrança com problema não parar as outras; log agregado no fim.
+// Rede de segurança para webhook perdido (DOCUMENTACAO_FINANCEIRO.md §8.4). A cada ciclo: fecha contribuições sem
+// cobrança; reconsulta as pendentes atrasadas e aplica pelo caminho do webhook (evento sintético em
+// evento_pagamento); cancela no provedor a cobrança de contribuição já morta; reprocessa os avisos em espera, que
+// vão para revisão manual depois de webhook_reprocessar_horas; e loga o estado da caixa. Repasse é do worker dele.
 @Injectable()
 export class PagamentoServiceReconcile {
   private readonly logger = new Logger(PagamentoServiceReconcile.name);

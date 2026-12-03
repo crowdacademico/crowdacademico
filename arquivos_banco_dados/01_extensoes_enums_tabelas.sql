@@ -113,8 +113,7 @@ CREATE TYPE status_pesquisador    AS ENUM ('ativo', 'suspenso');
 CREATE TYPE tipo_vinculo          AS ENUM ('institucional', 'independente');
 CREATE TYPE titulo_academico      AS ENUM ('graduado', 'especialista', 'mestre', 'doutor');
 CREATE TYPE modelo_campanha       AS ENUM ('all-or-nothing', 'flexivel');
--- 'rascunho' é o primeiro valor e o DEFAULT: a campanha nasce rascunho e só
--- entra na fila por envio explícito. Ver DOCUMENTACAO_BD.md [05-K-2-B].
+-- 'rascunho' é o DEFAULT: a campanha só entra na fila por envio explícito (DOCUMENTACAO_BD.md [05-K-2-B]).
 CREATE TYPE status_campanha       AS ENUM ('rascunho', 'aguardando_aprovacao', 'ativo', 'sucesso', 'nao_atingido', 'rejeitado', 'encerrado', 'encerrado_moderacao');
 CREATE TYPE status_contribuicao   AS ENUM ('pendente', 'confirmado', 'repassado', 'a_devolver', 'devolvido', 'reembolsado', 'erro', 'expirado', 'reembolso_manual');
 CREATE TYPE status_repasse       AS ENUM ('pendente', 'processando', 'concluido', 'erro');
@@ -134,13 +133,9 @@ CREATE TYPE tipo_termo            AS ENUM ('cadastro', 'upgrade_pesquisador');
 -- ============================================================
 -- [01-B] RBAC (3 tabelas)
 -- ============================================================
--- `codigo` versus `nome`, mesmo padrão de `tipo_link.codigo`/`motivo_denuncia.codigo`. Três pontos do
--- banco reconhecem papel especial pelo `codigo` (trg_admin_recebe_toda_permissao,
--- fn_atribuir_papel_pesquisador, atribuir_papel_padrao em 08): quando liam o TEXTO do nome, renomear
--- 'admin' fazia uma permissão nova parar de ser auto-concedida, sem erro nenhum. `nome` é o único
--- campo editável (rótulo livre); `codigo` nunca é exposto em formulário de edição. Ver
--- 05_regras_negocio.sql (as 3 triggers) e 07_seed_dados.sql ([07-B-1], `codigo` seedado igual ao
--- `nome` dos 7 papéis).
+-- `codigo` versus `nome`, como em tipo_link e motivo_denuncia: as 3 regras que reconhecem papel especial
+-- (trg_admin_recebe_toda_permissao, fn_atribuir_papel_pesquisador e atribuir_papel_padrao, em 08) leem `codigo`,
+-- então renomear o papel (`nome`, o único campo editável) não muda nenhuma regra. Seed em [07-B-1].
 CREATE TABLE papel (
     id_papel SERIAL,
     nome     VARCHAR(50) NOT NULL,
@@ -255,10 +250,8 @@ CREATE TABLE usuario (
     -- trilha exigida pelo Art. 37 da LGPD (registro das operações de tratamento).
     deletado_em      TIMESTAMPTZ,
     deletado_por     INT,
-    -- Prazo de carência da exclusão (22-11-2026): deletado = TRUE com anonimizado_em NULL é a "exclusão agendada"
-    -- (a conta some do público, mas nada foi apagado, e quem excluiu a própria conta reativa entrando de novo).
-    -- Passado o prazo (configuracoes.conta_exclusao_carencia_dias), finalizar_exclusoes_vencidas() (03) apaga o
-    -- que não tem volta, anonimiza nome, e-mail e CPF, e preenche esta coluna. Ver DOCUMENTACAO_BD.md, [03-O].
+    -- Preenchida no fim da carência da exclusão. Até lá, deletado = TRUE com anonimizado_em NULL é a exclusão
+    -- agendada, que a pessoa desfaz entrando de novo (DOCUMENTACAO_BD.md [03-O]).
     anonimizado_em   TIMESTAMPTZ,
 
     email_verificado         BOOLEAN   NOT NULL DEFAULT FALSE,
@@ -276,9 +269,8 @@ CREATE TABLE usuario (
     motivo_suspensao         TEXT,
     suspenso_por             INT,
 
-    -- Login com Google (18-11-2026): o "sub" do ID token, o identificador fixo da conta Google (o e-mail dela pode
-    -- mudar). Só entrar_com_google() (03, [03-O]) escreve aqui; o Nest nem lê a coluna. LGPD: do Google, o sistema
-    -- guarda só isto, o e-mail e o nome.
+    -- "sub" do ID token do Google: o identificador fixo da conta (o e-mail pode mudar). Só entrar_com_google()
+    -- escreve aqui (DOCUMENTACAO_BD.md [03-O]).
     google_sub               VARCHAR(255),
 
     CONSTRAINT "PK_USUARIO" PRIMARY KEY (id_usuario),
@@ -360,17 +352,11 @@ CREATE TABLE usuario_papel (  -- fica aqui por depender de usuario; documentada 
 
 CREATE TABLE perfil_pesquisador (
     id_usuario            INT NOT NULL,
-    -- TEXT, não VARCHAR(255): o tamanho de um valor cifrado é ditado pelo algoritmo de cifra (hoje ~61
-    -- caracteres no formato "v1:<iv>:<tag>:<ciphertext>", ver commons/seguranca/cpf-cifra.util.ts no
-    -- Nest), não por uma decisão de produto sobre tamanho de campo. Ver DOCUMENTACAO_BD.md, seção
-    -- perfil_pesquisador (por que cifrar no Node e não no Postgres, formato "v1:", índice cego).
+    -- Cifrado no Nest (commons/seguranca/cpf-cifra.util.ts), formato "v1:<iv>:<tag>:<ciphertext>": TEXT porque o
+    -- tamanho vem da cifra (DOCUMENTACAO_BD.md [01-D]).
     cpf_criptografado     TEXT NOT NULL,
-    -- Índice cego: HMAC-SHA256(cpf_normalizado, CPF_INDEX_KEY), calculado no Nest
-    -- (commons/seguranca/cpf-cifra.util.ts), nunca no Postgres. cpf_criptografado é cifra
-    -- não-determinística (o mesmo CPF cifrado duas vezes dá valores diferentes) e por isso NUNCA poderia
-    -- levar UNIQUE nem ser buscado por igualdade; este índice garante "um CPF, uma conta, sempre" e
-    -- permite ao suporte/curadoria localizar uma conta pelo CPF informado. Detalhe completo em
-    -- DOCUMENTACAO_BD.md.
+    -- Índice cego (HMAC-SHA256 com CPF_INDEX_KEY, calculado no Nest): a cifra não é determinística, então é este
+    -- campo que garante um CPF por conta e permite achar a conta pelo CPF (DOCUMENTACAO_BD.md [01-D]).
     cpf_hash              TEXT NOT NULL,
     tipo_vinculo          tipo_vinculo NOT NULL DEFAULT 'institucional',
     vinculo_institucional VARCHAR(255),
@@ -565,9 +551,8 @@ CREATE TABLE sessao (
     -- reuso no Nest (auth.service.refresh.ts): token trocado que volta depois de 1 minuto é cópia, e todas as
     -- sessões da conta caem. Logout, "encerrar sessão" e suspensão deixam FALSE (aba antiga, não roubo).
     revogado_por_rotacao BOOLEAN NOT NULL DEFAULT FALSE,
-    -- A sessão que substituiu esta na rotação (28-11-2026). É a linhagem do intervalo de reuso no Nest: um token
-    -- trocado há menos de 1 minuto ainda renova se ESTE sucessor estiver ativo (duas abas abertas juntas, ou a resposta
-    -- da renovação perdida porque a pessoa recarregou a página). NULL em quem não foi trocada pela rotação.
+    -- Sessão que substituiu esta na rotação: um token trocado há menos de 1 minuto ainda renova se a sucessora estiver
+    -- ativa (duas abas, ou resposta perdida num F5). Ver auth.service.refresh.ts.
     id_sessao_sucessora  INT,
 
     CONSTRAINT "PK_SESSAO" PRIMARY KEY (id_sessao),
@@ -593,8 +578,7 @@ CREATE TABLE campanha (
     taxa_plataforma      DECIMAL(5,2),
     descricao            TEXT,
     id_imagem_capa       INT,
-    -- A capa também aparece de fundo no banner do topo da página da campanha (14-11-2026). Marcada por padrão (como
-    -- era na área pública da Alexia); desmarcada, a capa fica só no lugar do vídeo. Não congela na aprovação.
+    -- A capa também de fundo no banner da página da campanha. Não congela na aprovação.
     capa_no_banner       BOOLEAN NOT NULL DEFAULT TRUE,
     data_inicio          TIMESTAMPTZ,
     data_fim             TIMESTAMPTZ,
@@ -649,16 +633,13 @@ CREATE TABLE atualizacao_campanha (
     id_atualizacao SERIAL,
     id_campanha    INT              NOT NULL,
     titulo         VARCHAR(150)     NOT NULL,
-    conteudo       TEXT             NOT NULL,
+    conteudo       TEXT             NOT NULL, -- RF-053: texto livre; anexos em arquivo_atualizacao e link_atualizacao
     publicado_em   TIMESTAMPTZ        NOT NULL DEFAULT NOW(),
-    -- RF-053 (22-11-2026): texto livre com anexos, como o "blog" do Kickstarter, do Catarse e do Experiment.com. As
-    -- colunas fase e tipo (formato) saíram: ninguém usava, e o formato já saía dos anexos.
-    ativo          BOOLEAN          NOT NULL DEFAULT TRUE, -- SOFT DELETE E MODERAÇÃO DAS ATUALIZAÇÕES
+    ativo         BOOLEAN          NOT NULL DEFAULT TRUE, -- SOFT DELETE E MODERAÇÃO DAS ATUALIZAÇÕES
     -- Quem tirou do ar: TRUE = a moderação excluiu mantendo o registro ("Excluída"; o dono não desfaz), FALSE = o dono
     -- ocultou. Só a trigger [05-K-2] grava.
     ocultada_moderacao BOOLEAN      NOT NULL DEFAULT FALSE,
-    -- Por que a moderação excluiu (21-11-2026): obrigatório na hora de excluir, para o pesquisador saber no Estúdio.
-    -- Só a trigger [05-K-2] deixa gravar, e só nesse momento.
+    -- Motivo da exclusão pela moderação, obrigatório e mostrado ao pesquisador no Estúdio. Só a trigger [05-K-2] grava.
     motivo_moderacao   TEXT,
 
     CONSTRAINT "PK_ATUALIZACAO_CAMPANHA" PRIMARY KEY (id_atualizacao),
@@ -754,8 +735,8 @@ CREATE TABLE solicitacao_encerramento (
     CONSTRAINT "CK_SOLICITACAO_JUSTIFICATIVA_ADMIN_TAMANHO" CHECK (justificativa_admin IS NULL OR char_length(justificativa_admin) <= 10000)
 );
 
--- historico_rejeicao não tem FK para campanha: o histórico sobrevive à exclusão da campanha, então
--- dono e título são gravados na própria linha. Ver DOCUMENTACAO_BD.md [05-K-2-B].
+-- Sem FK para campanha: o histórico sobrevive à exclusão dela, por isso dono e título ficam na própria linha
+-- (DOCUMENTACAO_BD.md [05-K-2-B]).
 CREATE TABLE historico_rejeicao (
     id_rejeicao      SERIAL,
     id_campanha      INT          NOT NULL,
@@ -779,8 +760,7 @@ CREATE TABLE comentario (
     criado_em      TIMESTAMPTZ    NOT NULL DEFAULT NOW(),
     ordem_endosso  INT,
     ativo          BOOLEAN      NOT NULL DEFAULT TRUE, -- SOFT DELETE DOS COMENTÁRIOS
-    -- Excluído E bloqueado pelo dono da campanha (21-11-2026): o autor não comenta mais nesta campanha. Só o "Excluir"
-    -- (ativo = FALSE, bloqueado = FALSE) deixa o autor comentar de novo. Regras em fn_comentario_bloqueio [05-K-3].
+    -- Excluído e bloqueado pelo dono da campanha: o autor não comenta mais nela (fn_comentario_bloqueio, [05-K-3]).
     bloqueado      BOOLEAN      NOT NULL DEFAULT FALSE,
 
     CONSTRAINT "PK_COMENTARIO" PRIMARY KEY (id_comentario),
@@ -799,10 +779,8 @@ CREATE TABLE denuncia (
     id_usuario          INT  NOT NULL,
     id_campanha_alvo    INT,
     id_pesquisador_alvo INT,
-    -- Denúncia de COMENTÁRIO (14-11-2026): é uma denúncia contra o perfil do autor (id_pesquisador_alvo, preenchido pelo
-    -- banco a partir do comentário) que leva junto o comentário. Os três campos comentario_* são a cópia do momento da
-    -- denúncia: o comentário pode ser editado ou apagado depois, e a moderação precisa julgar o que foi denunciado.
-    -- Ver fn_denuncia_comentario_preenche e fn_denuncia_comentario_oculta (05, [05-K-3]).
+    -- Denúncia de comentário: vai contra o perfil do autor (id_pesquisador_alvo, preenchido pelo banco), e os campos
+    -- comentario_* guardam o comentário como estava na denúncia (DOCUMENTACAO_BD.md [05-K-3]).
     id_comentario          INT,
     comentario_conteudo    TEXT,
     comentario_endossado   BOOLEAN,
@@ -843,9 +821,8 @@ CREATE TABLE denuncia (
     CONSTRAINT "FK_DENUNCIA_JULGADOR" FOREIGN KEY (id_julgador) REFERENCES usuario(id_usuario) ON DELETE SET NULL,
     CONSTRAINT "FK_DENUNCIA_JULGADOR_CONTESTACAO" FOREIGN KEY (id_julgador_contestacao) REFERENCES usuario(id_usuario) ON DELETE SET NULL,
     CONSTRAINT "UK_DENUNCIA_USUARIO_CAMPANHA_ALVO" UNIQUE (id_usuario, id_campanha_alvo),
-    -- UK_DENUNCIA_USUARIO_PESQUISADOR_ALVO virou índice único PARCIAL (02): uma denúncia por perfil, mas cada comentário
-    -- do mesmo autor pode ser denunciado à parte (UK_DENUNCIA_USUARIO_COMENTARIO).
-    -- Nada garantia exatamente um alvo preenchido (dava pra ter os dois ou nenhum).
+    -- Uma denúncia por perfil fica num índice único parcial (02), para cada comentário do mesmo autor poder ser
+    -- denunciado à parte.
     CONSTRAINT "CK_DENUNCIA_ALVO_XOR" CHECK (
         (id_campanha_alvo IS NOT NULL AND id_pesquisador_alvo IS NULL)
         OR (id_campanha_alvo IS NULL AND id_pesquisador_alvo IS NOT NULL)
@@ -867,11 +844,8 @@ CREATE TABLE denuncia (
     CONSTRAINT "CK_DENUNCIA_JUST_CONTESTACAO_TAMANHO" CHECK (justificativa_contestacao IS NULL OR char_length(justificativa_contestacao) <= 5000)
 );
 
--- Recompensa = o "Mural dos apoiadores" da campanha (22-11-2026, RF-103 a RF-105 reescritos). Uma por campanha,
--- criada pelo pesquisador (sem ela, a campanha não tem mural): o valor mínimo para entrar e uma mensagem de
--- agradecimento opcional. Quem soma esse valor em contribuições que contam entra no mural (mural_apoiadores, 05:
--- calculado na hora, não gravado). O nome "recompensa" fica de propósito: o módulo pode crescer depois (faixas,
--- entregas). Saíram título, tipo, quantidade e os links e arquivos de entrega (recompensa simbólica não entrega nada).
+-- Recompensa = o Mural dos apoiadores (RF-103 a RF-105): uma por campanha, com o valor mínimo para entrar e uma
+-- mensagem opcional. Quem está no mural é calculado na hora (mural_apoiadores, DOCUMENTACAO_BD.md [01-E]).
 CREATE TABLE recompensa (
     id_recompensa         SERIAL,
     id_campanha           INT             NOT NULL,
@@ -898,7 +872,7 @@ CREATE TABLE link_academico (
     id_tipolink       INT  NOT NULL,
     ordem             INT,
     url               VARCHAR(500) NOT NULL,
-    -- RF-014/RF-016/RF-018: rótulo personalizável por link ("meu repositório do projeto X", em vez de só
+    -- RF-022/RF-025/RF-028: rótulo personalizável por link ("meu repositório do projeto X", em vez de só
     -- o nome genérico do tipo_link). Opcional: sem rótulo, o front cai para o nome do tipo_link.
     rotulo             VARCHAR(100),
 
@@ -972,14 +946,11 @@ CREATE TABLE contribuicao (
     -- Preenchida quando o provedor cancelou (ou já não tem mais como cancelar) a cobrança de uma contribuição que morreu aqui
     -- (expirado/erro). Ver reservar_cobrancas_para_cancelar (05).
     cobranca_cancelada_em        TIMESTAMPTZ,
-    -- RF-041: quando quem apoiou confirmou ciência do modelo flexível (cobrado na hora, repassado no fim mesmo sem
-    -- bater a meta, devolvido só se a moderação encerrar). O POST /contribuicao recusa campanha flexível sem a
-    -- ciência e grava NOW() aqui; fica como prova numa reclamação. NULL em all-or-nothing e nas contribuições
-    -- anteriores a 14-11-2026 (seed incluso). A regra mora no Nest, não numa trigger, de propósito: os scripts de
-    -- informacoes/testes-banco inserem contribuições flexíveis direto no banco.
+    -- RF-041: quando quem apoiou confirmou ciência do modelo flexível (prova numa reclamação); NULL no tudo-ou-nada.
+    -- Quem exige é o POST /contribuicao, não uma trigger, porque o seed e os testes inserem direto no banco.
     ciencia_modelo_em            TIMESTAMPTZ,
     -- Quando quem apoiou desistiu (desistir_contribuicao, 05). Separa a devolução pedida pela pessoa da devolução porque
-    -- a campanha não deu certo: só a primeira tira do Mural dos apoiadores (contribuicao_conta_mural, 22-11-2026).
+    -- a campanha não deu certo: só a primeira tira do Mural dos apoiadores (contribuicao_conta_mural).
     desistida_em                 TIMESTAMPTZ,
 
     CONSTRAINT "PK_CONTRIBUICAO" PRIMARY KEY (id_contribuicao),
@@ -1154,7 +1125,7 @@ CREATE TABLE log_auditoria (
     CONSTRAINT "PK_LOG_AUDITORIA" PRIMARY KEY (id_log),
     CONSTRAINT "FK_LOG_AUDITORIA_USUARIO" FOREIGN KEY (id_usuario_responsavel) REFERENCES usuario(id_usuario) ON DELETE SET NULL,
     -- 'EXPORT' se soma a INSERT/UPDATE/DELETE, que cobrem MUDANÇA de dado,
-    -- gravadas por trigger (fn_log_auditoria(), 05). Uma exportação de dados pessoais (RF-016, LGPD
+    -- gravadas por trigger (fn_log_auditoria(), 05). Uma exportação de dados pessoais (RF-017, LGPD
     -- Art. 18) não muda nada, mas deve deixar rastro mesmo assim. dados_anteriores/dados_novos ficam NULL
     -- nesse caso (nada mudou); só tabela/identidade_registro/id_usuario_responsavel/ocorrido_em importam.
     CONSTRAINT "CK_LOG_AUDITORIA_OPERACAO" CHECK (operacao IN ('INSERT', 'UPDATE', 'DELETE', 'EXPORT'))

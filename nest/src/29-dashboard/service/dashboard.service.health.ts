@@ -43,7 +43,7 @@ async function medir<T>(acao: () => Promise<T>): Promise<Medido<T>> {
   }
 }
 
-// Aba Saúde do Dashboard (16-11-2026, pedido do Lucas): além do banco (GET /health), confere AGORA o provedor de
+// Aba Saúde do Dashboard: além do banco (GET /health), confere AGORA o provedor de
 // pagamento e o de e-mail, pelas portas (cada adapter sabe como falar com o seu, sem cobrar nem enviar nada).
 // Permissão: relatorio_visualizar (a mesma do Dashboard).
 @Injectable()

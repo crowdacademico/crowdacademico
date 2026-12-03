@@ -1,11 +1,6 @@
-// Duplicidade (23505) por índice/constraint única violada: o Postgres informa o nome em `erro.constraint`, e o
-// filtro global (postgres-exception.filter.ts) monta o 409 com a mensagem daqui e, quando há `campo`, com
-// `campos: { <campo>: [mensagem] }`, para o formulário mostrar o erro embaixo do campo certo. `campo` é o nome
-// da propriedade no corpo da requisição (camelCase, como no DTO). Índice fora do mapa: mensagem genérica.
-//
-// Um lugar só para todas as regras de "já existe": módulo novo com UNIQUE novo acrescenta a linha dele aqui, em
-// vez de um `catch` próprio no service. Os índices de nome normalizado ignoram acentos, maiúsculas e espaços
-// (02_indices.sql [02-C-1]), por isso a mensagem avisa.
+// Duplicidade (23505) pelo nome do índice: o filtro global monta o 409 com esta mensagem e, com campo, marca o
+// campo do formulário. Módulo novo com UNIQUE acrescenta a linha aqui. Os nomes normalizados ignoram acento,
+// maiúscula e espaço (DOCUMENTACAO_BD.md [02-C-1]).
 export interface DuplicidadeConhecida {
   mensagem: string;
   campo?: string;

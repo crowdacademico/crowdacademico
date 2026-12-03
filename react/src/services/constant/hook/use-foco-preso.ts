@@ -7,14 +7,8 @@ const SELETOR_FOCAVEIS =
 // dentro do modal de Alterar), senão as duas brigariam pelo mesmo Tab.
 const pilhaDeJanelas: HTMLElement[] = [];
 
-// Foco do teclado de uma janela (modal, busca, gaveta de menu): ao abrir, leva o foco para dentro (para a própria
-// janela, que o leitor de tela anuncia pelo título, a menos que algo lá dentro já tenha foco, como o campo da
-// busca); enquanto aberta, Tab e Shift+Tab circulam só lá dentro, em vez de passear pela página escondida atrás;
-// ao fechar, devolve o foco para quem abriu. A janela precisa de `tabIndex={-1}` para poder receber o foco.
-//
-// `aoEsc`: o Esc é ouvido na página inteira e só a janela de CIMA fecha (padrão de Radix, Headless UI e MUI). Ouvir
-// dentro da janela falhava quando o foco saía dela (ex.: o botão clicado sumia da tela, como "Remover foto"). Um Esc
-// que um componente de dentro já tratou (lista de sugestões, por exemplo) não chega até aqui.
+// Foco de uma janela: entra ao abrir, Tab circula só dentro e volta a quem abriu ao fechar (a janela precisa de
+// tabIndex={-1}). aoEsc ouve a página inteira, e só a janela de cima fecha.
 export function useFocoPreso(ref: RefObject<HTMLElement | null>, ativo = true, aoEsc?: () => void) {
   // Sempre a versão mais nova do `aoEsc`, sem refazer o efeito (e sem mexer na pilha) a cada desenho da tela.
   const aoEscRef = useRef(aoEsc);

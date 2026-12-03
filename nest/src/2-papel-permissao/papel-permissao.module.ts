@@ -21,17 +21,8 @@ import { UsuarioPapelServiceFindAll } from './service/usuario-papel.service.find
 import { UsuarioPapelServiceRemove } from './service/usuario-papel.service.remove';
 import { UsuarioPapelServiceSuspend } from './service/usuario-papel.service.suspend';
 
-// `papel`/`permissao` são quase todo só-leitura (catálogo gerenciado via seed/migração direta, de propósito:
-// CRIAR um papel ou permissão nova é decisão maior). `papel_permissao` tem insert/delete: o admin
-// concede/revoga permissão de um papel já existente pelo Painel Admin, sem acessar o banco (ver [04-B-1] em
-// 04_rls_policies.sql). Mesmo padrão de `usuario_papel`: só insert/delete, não existe "editar" um vínculo, só
-// atribuir ou remover.
-//
-// `papel` tem UPDATE só de `nome`: renomear um papel já existente (ex.: 'admin' → 'Administrador') é seguro
-// porque `papel.codigo` existe (01_extensoes_enums_tabelas.sql [01-B]) e as triggers de RBAC leem `codigo`,
-// nunca `nome`. `permissao` continua sem nenhum caminho de escrita: renomear uma permissão exigiria também
-// atualizar qualquer lugar que a referencie por nome (não é o caso de `papel`, cujas 3 dependências por nome
-// foram todas movidas para `codigo`).
+// papel e permissao são catálogo: criar um novo é só pelo banco. papel_permissao e usuario_papel só têm insert e
+// delete (DOCUMENTACAO_BD.md [04-B-1]). Renomear papel é seguro porque o RBAC lê papel.codigo ([01-B]).
 @Module({
   controllers: [
     PapelControllerFindAll,

@@ -2,12 +2,8 @@ import { useState } from 'react';
 import { CabecalhoPagina } from '../../components/layout/cabecalho-pagina';
 import { useDuvidasFrequentes } from './use-duvidas-frequentes';
 
-// Todas as perguntas vêm de use-duvidas-frequentes.tsx (a Home usa a mesma fonte).
-//
-// Dois modos (22-11-2026), com o mesmo botão de "grade e lista" do Explorar: em lista (o padrão), uma pergunta embaixo
-// da outra; lado a lado, duas colunas a partir de 1024 px. As colunas são independentes (a 1ª metade das perguntas
-// numa, a 2ª na outra): numa grade por linhas, abrir uma pergunta empurrava a vizinha da outra coluna junto. Abaixo de
-// 1024 px o botão some e fica sempre em lista.
+// Perguntas de use-duvidas-frequentes.tsx. Lista ou duas colunas independentes (a partir de 1024 px), para abrir
+// uma não empurrar a vizinha.
 export function PerguntasFrequentes() {
   const duvidas = useDuvidasFrequentes();
   const [ladoALado, setLadoALado] = useState(false);
@@ -18,7 +14,7 @@ export function PerguntasFrequentes() {
   return (
     <div className="pagina-publica fundo-pagina min-h-full py-16">
       <div className="largura-site w-full">
-        {/* Largura única da área pública (DSP-34, 22-11-2026): o trilho inteiro. */}
+        {/* Largura única da área pública: o trilho inteiro. */}
         <CabecalhoPagina
           className="mb-10"
           titulo="Perguntas frequentes"

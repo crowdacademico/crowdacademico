@@ -37,7 +37,7 @@ export function GrupoFiltroExpansivel({
   const idLista = `${baseId}-list`;
   const idAjuda = `${baseId}-hint`;
   const estaAberto = expandido && !desabilitado;
-  // A lista abre por cima da página (21-11-2026): antes ela empurrava o resto para baixo. Fecha ao clicar fora e com Esc.
+  // A lista abre por cima da página, sem empurrar o resto. Fecha ao clicar fora e com Esc.
   const caixaRef = useRef<HTMLElement>(null);
   useFecharAoClicarFora(caixaRef, estaAberto, () => setExpandido(false), true);
   const opcoesSelecionadas = opcoes.filter((opcao) => valoresSelecionados.includes(opcao.value));

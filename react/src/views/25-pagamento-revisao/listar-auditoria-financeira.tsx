@@ -59,11 +59,8 @@ function paraLinha(registro: AuditoriaFinanceiraResponse): AuditoriaLinha {
   };
 }
 
-// Auditoria Financeira: cada mudança de dinheiro do sistema (contribuição e repasse), a mais nova primeiro, com quem
-// fez ("Sistema" quando foi uma tarefa automática ou um aviso do provedor). Só leitura: nada aqui muda dinheiro. O
-// "registro" é a coluna nome da tabela (DS-45: é ela que fica com a sobra de largura); "de" e "para" usam as pílulas de
-// situação das outras telas; "quando" fica por último, antes das ações. O "o que aconteceu" fica só na ficha, com o
-// código como o banco grava, como Eventos de Pagamento mostra o código do provedor.
+// Cada mudança de dinheiro (contribuição e repasse), a mais nova primeiro, com quem fez ("Sistema" para tarefa
+// ou aviso do provedor). Só leitura.
 export function ListarAuditoriaFinanceira({ auth }: PropsPagina) {
   const [aberto, setAberto] = useState<AuditoriaLinha | null>(null);
 

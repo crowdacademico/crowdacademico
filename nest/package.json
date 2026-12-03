@@ -14,15 +14,12 @@
     "start:debug": "nest start --debug --watch",
     "start:prod": "node dist/main",
     "tunel": "node scripts/tunel.mjs",
-    "seed:imagens": "node scripts/subir-imagens-seed.mjs",
     "lint": "eslint \"{src,apps,libs,test}/**/*.ts\" --fix",
     "test": "jest",
     "test:watch": "jest --watch",
     "test:cov": "jest --coverage",
     "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
-    "db:codegen": "kysely-codegen --dialect postgres --env-file .env --out-file src/commons/database/db.types.generated.ts",
-    "db:migrate": "ts-node src/commons/database/aplicar-migrations.script.ts",
-    "db:migrate:adotar": "ts-node src/commons/database/aplicar-migrations.script.ts --adotar"
+    "db:codegen": "kysely-codegen --dialect postgres --env-file .env --out-file src/commons/database/db.types.generated.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.687.0",
@@ -59,7 +56,6 @@
     "@types/node": "^24.0.0",
     "@types/nodemailer": "^8.0.2",
     "@types/pg": "^8.20.0",
-    "dotenv": "^17.4.2",
     "eslint": "^9.18.0",
     "eslint-config-prettier": "^10.0.1",
     "eslint-plugin-prettier": "^5.2.2",

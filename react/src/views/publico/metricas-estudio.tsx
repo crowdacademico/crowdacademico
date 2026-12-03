@@ -18,7 +18,7 @@ interface Metricas {
   previsto: number;
 }
 
-// As métricas do Estúdio (RF-090 e RF-091, 16-11-2026): o quanto as campanhas arrecadaram, quantos apoios pagos
+// As métricas do Estúdio (RF-090 e RF-091): o quanto as campanhas arrecadaram, quantos apoios pagos
 // receberam, quanto o pesquisador deve receber (estimado, já sem a taxa da plataforma) e o que já foi repassado ou está
 // previsto. O valor líquido estimado vem do banco, campanha por campanha (GET /campanha/:id, a mesma conta do repasse);
 // o React não refaz a regra da taxa. Campanha com repasse concluído conta no "já recebido", não no estimado.
@@ -44,9 +44,7 @@ async function buscarMetricas(authFetch: AuthFetch, campanhas: CampanhaResponse[
 
 // O ícone fica na linha do rótulo (não ao lado do valor), para o valor usar a largura toda do cartão: com o ícone ao
 // lado, "R$ 6.555,55" já vazava do cartão.
-// Tudo centralizado, nos quatro cartões (21-11-2026): alinhado à esquerda, um valor curto ("20" em Apoios recebidos)
-// ficava sozinho no canto, com um vazio ao lado. Centralizado também na altura: a grade deixa os quatro com a altura do
-// maior (o de Repasses, quando tem a linha "previsto"), e sem isso o conteúdo dos outros grudava no topo.
+// Conteúdo centralizado na largura e na altura: a grade dá aos quatro cartões a altura do maior.
 function Cartao({ icone, rotulo, valor, detalhe }: { icone: string; rotulo: string; valor: string; detalhe?: string }) {
   return (
     <div className="fundo-cartao border borda-padrao rounded-xl p-4 min-w-0 flex flex-col items-center justify-center text-center">

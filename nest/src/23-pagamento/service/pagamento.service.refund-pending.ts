@@ -35,33 +35,10 @@ interface LinhaEstorno {
 const LOTE_MAXIMO_PADRAO = 50;
 const TIMEOUT_GATEWAY_MS_PADRAO = 30_000;
 
-// Worker de estorno (PR-07): devolve o dinheiro das contribuições 'a_devolver', ou seja, o lote automático de uma
-// campanha ALL-OR-NOTHING que fechou sem atingir a meta (encerrar_campanhas_vencidas, 05 [05-K-2]). Campanha com
-// sucesso repassa ao pesquisador; flexível nunca devolve. Estorno individual (contestação, fraude, moderação) NÃO passa
-// por aqui: é outra decisão de negócio.
-//
-// UM estorno por contribuição, nunca em lote (diferente do repasse), do valor INTEIRO da contribuição: quem apoiou
-// pagou valor + tarifa de pagamento e recebe o valor de volta; a tarifa fica com o provedor (proximo_estorno_pendente).
-//
-// Cada contribuição é uma transação curta, na ordem que o plano de pagamentos pede:
-//   BEGIN
-//   proximo_estorno_pendente(provedor)   -> FOR UPDATE SKIP LOCKED: duas instâncias nunca pegam a mesma contribuição
-//   gateway.estornar(...)                -> com a chave de idempotência da contribuição: repetir não estorna duas vezes
-//   concluir_estorno() | registrar_falha_estorno()
-//   COMMIT
-// O client do pool fica preso durante a chamada ao gateway (ao contrário de POST /contribuicao, que não pode, pois
-// teria um client por requisição simultânea). Aqui é no máximo UM por execução do worker, a chamada tem timeout
-// próprio e o banco mata a sessão se ela ficar ociosa além do dobro disso (idle_in_transaction_session_timeout),
-// soltando o lock sozinho. Sem isso, o lock de linha do SKIP LOCKED não teria como existir.
-//
-// Falha do gateway: recuperável (rede, saldo insuficiente) => registrar_falha_estorno reagenda com espera crescente;
-// só vira 'reembolso_manual' depois de N tentativas, ou se a falha não for recuperável, ou se o prazo do Pix vencer.
-// Se o gateway estornou mas o banco falhou em concluir, o ROLLBACK deixa a contribuição na fila e a próxima tentativa,
-// com a MESMA chave, recebe o resultado anterior em vez de estornar de novo.
-//
-// `PG_POOL` direto, nunca DatabaseService.getDb(): job agendado roda fora do pipeline HTTP (mesma explicação de
-// CampanhaServiceCloseExpired). Só enxerga contribuições do provedor configurado (provedor = o do gateway injetado),
-// o que também impede de queimar tentativas quando não há provedor configurado.
+// Devolve as contribuições a devolver (tudo-ou-nada sem meta, DOCUMENTACAO_FINANCEIRO.md §7): um estorno por
+// contribuição, do valor inteiro, com a chave de idempotência dela. Transação curta por item (SKIP LOCKED); o
+// client fica preso durante a chamada, mas é um por execução, com timeout. Falha recuperável reagenda; depois de
+// N tentativas, ou falha definitiva, vira reembolso_manual.
 @Injectable()
 export class PagamentoServiceRefundPending {
   private readonly logger = new Logger(PagamentoServiceRefundPending.name);

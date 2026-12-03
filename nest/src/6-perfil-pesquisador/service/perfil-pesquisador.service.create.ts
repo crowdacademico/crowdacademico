@@ -9,22 +9,8 @@ import { PerfilPesquisadorConverter } from '../dto/converter/perfil-pesquisador.
 import { PerfilPesquisadorRequestCreate } from '../dto/request/perfil-pesquisador.request-create';
 import { PerfilPesquisadorResponse } from '../dto/response/perfil-pesquisador.response';
 
-// "Tornar-se pesquisador": upgrade de conta comum (não é admin criando para outra pessoa, é a própria pessoa se
-// declarando pesquisadora, mesmo espírito de AuthServiceRegister para o cadastro inicial). id_usuario nunca vem
-// do dto, sempre do controller (request.user.idUsuario).
-//
-// Aceite do Termo de Uso (modal de upgrade, Minha Conta ou Bancada do Pesquisador): gravado junto do INSERT do perfil,
-// na MESMA transação por requisição (GlobalDbInterceptor, mesmo padrão de
-// AuthServiceRegister/campanha.service.reject.ts). De propósito SEM checar "já aceitou antes" nem persistir
-// nenhum estado intermediário: se o usuário clicar no cadeado, aceitar o termo, e fechar o navegador antes de
-// terminar o formulário, NADA foi gravado (nem perfil, nem aceite), e a próxima tentativa começa do zero,
-// mostrando o termo de novo. Isso evita qualquer "upgrade em progresso" travado: não existe estado parcial para
-// destravar.
-//
-// Duas UNIQUE constraints podem disparar 23505 aqui: a PK (id_usuario, se a pessoa já tem perfil) e
-// UK_PERFIL_PESQUISADOR_CPF_HASH (se o CPF já pertence a outra conta). Sem try/catch próprio: o filtro global
-// distingue as duas pelo nome da constraint (commons/database/mensagens-duplicidade.constants.ts) e o CPF
-// repetido ainda volta marcado no campo `cpf`.
+// "Tornar-se pesquisador": perfil e aceite do Termo na mesma transação; se a pessoa desistir no meio, nada fica
+// gravado. CPF ou perfil repetido (23505) é traduzido pelo filtro global pelo nome da constraint.
 @Injectable()
 export class PerfilPesquisadorServiceCreate {
   constructor(

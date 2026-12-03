@@ -59,12 +59,7 @@ export class TipoLinkServiceCreate {
   }
 }
 
-// Exportada e reaproveitada por tipo-link.service.update.ts (mesma
-// checagem nos dois lugares que aceitam `regex` no corpo). Confere que a
-// string é um regex de verdade, não só um formato de texto qualquer -
-// sem isso, um padrão inválido gravado aqui só quebraria mais tarde,
-// longe daqui, quando 7-link-academico tentasse USAR esse regex pra
-// validar uma URL.
+// Também usada no update: um regex inválido gravado aqui só quebraria depois, ao validar um link.
 export function validarRegex(padrao: string): void {
   try {
     new RegExp(padrao);

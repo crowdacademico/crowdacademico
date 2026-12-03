@@ -10,15 +10,8 @@ interface AdminLayoutProps {
   auth: UseAuthReturn;
 }
 
-// Casca do painel administrativo: menu lateral (admin-sidebar.tsx: coluna fixa à esquerda a partir de 1377px
-// (variação `painel:`, o ponto de quebra declarado no tema; ver admin-sidebar.tsx), gaveta com hambúrguer em telas menores) + área de conteúdo. Cada aba
-// (Usuários/Papéis/Configurações) é uma rota de verdade dentro de /admin/* (ver
-// services/router/rotas.constants.ts, ROTAS_ADMIN) e renderiza aqui dentro do <Outlet/>: esta casca não sabe
-// qual aba está ativa, só monta a moldura.
-//
-// `auth` é recebido direto para montar <BuscaGlobal/> aqui (o Ctrl+K precisa de authFetch para buscar nos 4
-// catálogos). Continua vindo explícito por prop de App.tsx, não por Outlet context; os filhos do <Outlet/>
-// continuam recebendo `auth` direto de App.tsx.
+// Casca do painel: menu lateral (fixo a partir do breakpoint painel:, gaveta abaixo) e o <Outlet/> das rotas
+// de ROTAS_ADMIN. Recebe auth para a BuscaGlobal (Ctrl+K).
 export function AdminLayout({ auth }: AdminLayoutProps) {
   const [menuAberto, setMenuAberto] = useState(false);
   const local = useLocation();

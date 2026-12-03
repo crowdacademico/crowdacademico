@@ -2,7 +2,7 @@ import { Link } from 'react-router';
 import { EstadoVazio } from '../../crud/estado-vazio';
 import { primeiraTelaDoPainel } from '../../../services/router/rotas.constants';
 
-// Tela do painel que a conta não consegue usar (17-11-2026): quem chega pelo endereço direto, por um link salvo ou
+// Tela do painel que a conta não consegue usar: quem chega pelo endereço direto, por um link salvo ou
 // pelo "voltar" vê o aviso no lugar de uma tela vazia ou de um erro de permissão. O menu e a busca já escondem a tela;
 // quem protege os dados continua sendo o banco.
 export function SemAcesso({ permissoes }: { permissoes: readonly string[] }) {

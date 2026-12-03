@@ -18,12 +18,12 @@ interface SecaoFinanceiroCampanhaProps {
   repasse?: RepasseResponse | null;
 }
 
-// O Financeiro de uma campanha, igual no Consultar e no Alterar: uma linha só, de ponta a ponta (DS-116), na ordem do
+// O Financeiro de uma campanha, igual no Consultar e no Alterar: uma linha só, de ponta a ponta, na ordem do
 // dinheiro: quanto entrou, contra a meta, a taxa e o que sobra para o pesquisador; por último, de quantas contribuições.
 export function SecaoFinanceiroCampanha({ campanha, meta, campoMeta, resumoContribuicoes, repasse = null }: SecaoFinanceiroCampanhaProps) {
   return (
     <SecaoFicha titulo="Financeiro" centralizada>
-      {/* A mesma célula da coluna "arrecadado" das tabelas (DS-105): a barra fina colada embaixo do número, na largura
+      {/* A mesma célula da coluna "arrecadado" das tabelas: a barra fina colada embaixo do número, na largura
           dele, mostrando quanto da meta já foi atingido. */}
       <CampoFicha rotulo="Arrecadado" valor={celulaArrecadado(campanha.valorBrutoArrecadado, meta)} />
       {campoMeta ?? <CampoFicha rotulo="Meta" valor={formatarMoeda(meta)} />}

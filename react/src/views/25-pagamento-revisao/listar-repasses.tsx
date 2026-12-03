@@ -16,7 +16,7 @@ const ORDEM_SITUACAO = Object.values(ROTULO_STATUS_REPASSE).flatMap((rotulo) =>
 );
 
 // Repasses: todos os pagamentos do arrecadado ao pesquisador, o mais novo primeiro. Só leitura: o que pede ação (erro,
-// esperando a chave Pix) também aparece em Repasses em Atenção, que é onde se age. A campanha é a coluna nome (DS-45).
+// esperando a chave Pix) também aparece em Repasses em Atenção, que é onde se age. A campanha é a coluna nome.
 export function ListarRepasses({ auth }: PropsPagina) {
   const listar = useCallback(
     async (): Promise<RepasseLinha[]> =>

@@ -66,11 +66,7 @@ export class AuthServiceLogin {
   ): Promise<AuthResponseLogin | AuthResponseExclusaoAgendada> {
     const db = this.database.getDb();
 
-    // Só esta query, no módulo inteiro, lê senha_hash - de propósito, nunca
-    // via USUARIO_COLUNAS_SELECT (que exclui a coluna pra qualquer outro
-    // service). pol_usuario_select (04) já esconde deletado=TRUE mesmo pra
-    // anônimo, então conta excluída cai no mesmo MENSAGEM_LOGIN_RECUSADO
-    // de e-mail errado - não vaza se a conta existe ou não.
+    // A única leitura de senha_hash. Conta excluída some pela RLS e recebe a mesma recusa de e-mail errado.
     const usuario = await db
       .selectFrom('usuario')
       .select(['id_usuario', 'senha_hash', 'bloqueado_ate'])
@@ -83,7 +79,7 @@ export class AuthServiceLogin {
 
     await this.barrarContaImpedida(usuario.id_usuario, usuario.bloqueado_ate);
 
-    // Conta criada pelo Google que ainda não tem senha (18-11-2026): a mesma resposta vaga de senha errada, mas sem
+    // Conta criada pelo Google que ainda não tem senha: a mesma resposta vaga de senha errada, mas sem
     // contar falha. Não há senha a adivinhar, e contar falhas deixaria qualquer um bloquear a conta (o bloqueio
     // também barra o login pelo Google). A pessoa cria uma senha pela recuperação de senha.
     if (usuario.senha_hash === null) {
@@ -110,7 +106,7 @@ export class AuthServiceLogin {
     throw loginRecusado();
   }
 
-  // Prazo de carência da exclusão (22-11-2026). A conta que a própria pessoa excluiu some da busca acima (a RLS
+  // Prazo de carência da exclusão. A conta que a própria pessoa excluiu some da busca acima (a RLS
   // esconde conta excluída); aqui ela é procurada por conta_exclusao_agendada (03, [03-O]). Mesmas regras do login
   // comum (bloqueio, suspensão, senha errada conta falha) e a mesma resposta vaga quando não há conta: só quem
   // acerta a senha fica sabendo da exclusão agendada.
@@ -169,7 +165,7 @@ export class AuthServiceLogin {
     return this.abrirSessao(conta.id_usuario, ip, userAgent);
   }
 
-  // O que barra a entrada de uma conta que já foi identificada, pela senha ou pelo Google (18-11-2026): o bloqueio
+  // O que barra a entrada de uma conta que já foi identificada, pela senha ou pelo Google: o bloqueio
   // automático por senha errada repetida e a suspensão de moderação. `bloqueadoAte` vem de quem já leu a linha (o
   // login por senha); sem ele, a função lê.
   async barrarContaImpedida(
@@ -196,11 +192,8 @@ export class AuthServiceLogin {
     await this.barrarSuspensao(idUsuario);
   }
 
-  // Suspensão de MODERAÇÃO: conceito diferente de bloqueado_ate (ver comentário completo em usuario.suspenso_ate,
-  // 01_extensoes_enums_tabelas.sql [01-D]). 403, não 401: a pessoa não errou credencial nenhuma, a CONTA é que está
-  // impedida, e precisa saber por quê (diferente do MENSAGEM_LOGIN_RECUSADO deliberadamente vago).
-  // Reaproveitado por AuthServiceRefresh: a suspensão barra o login e também a renovação silenciosa. Um erro na
-  // consulta sobe (500) e a entrada não passa: uma regra de segurança falha fechada, nunca "ninguém está suspenso".
+  // Suspensão de moderação (DOCUMENTACAO_BD.md [01-D]): 403 com o motivo, porque a pessoa não errou nada. Também
+  // barra a renovação. Erro na consulta sobe (500): falha fechada.
   async barrarSuspensao(idUsuario: number): Promise<void> {
     const linha = await this.database
       .getDb()
@@ -264,7 +257,7 @@ export class AuthServiceLogin {
     return resultado.rows.map((linha) => linha.listar_papeis_usuario);
   }
 
-  // Irmã de listarPapeis (17-11-2026): as permissões que os papéis dão, para o painel esconder o que a conta não usa.
+  // Irmã de listarPapeis: as permissões que os papéis dão, para o painel esconder o que a conta não usa.
   async listarPermissoes(idUsuario: number): Promise<string[]> {
     const resultado = await sql<{
       listar_permissoes_usuario: string;
@@ -274,7 +267,7 @@ export class AuthServiceLogin {
     return resultado.rows.map((linha) => linha.listar_permissoes_usuario);
   }
 
-  // Por quantas horas a sessão nova vale (18-11-2026). Conta comum: o prazo comum. Conta do painel (algum papel fora de
+  // Por quantas horas a sessão nova vale. Conta comum: o prazo comum. Conta do painel (algum papel fora de
   // PAPEIS_SEM_PAINEL): no máximo sessao_painel_horas_validade, contadas de novo a cada renovação, ou seja, horas SEM
   // USO. Assim um computador esquecido com a conta ADMIN aberta não fica entrando por 30 dias. O papel é lido na hora,
   // então quem ganha ou perde um papel muda de prazo na próxima renovação.
@@ -293,14 +286,7 @@ export class AuthServiceLogin {
     return horasPainel > 0 ? Math.min(horasComuns, horasPainel) : horasComuns;
   }
 
-  // Reaproveitado por AuthServiceRefresh (rotação de refresh token): mesma lógica de emitir o par
-  // access+refresh, só muda de onde é chamado.
-  //
-  // `origem`: toda RENOVAÇÃO silenciosa (a cada ~15min de uso, token de acesso vencendo) também passa por aqui
-  // e também cria uma linha em `sessao`. A tela de "logins anteriores" (Consultar Usuário) lia `sessao`
-  // inteira, sem diferenciar renovação de login de verdade, então mostraria dezenas de "logins" que eram só o
-  // token se renovando sozinho em segundo plano. `origem` marca qual é qual; usuario.service.findall-logins.ts
-  // só mostra 'login'.
+  // Também usado na renovação. origem separa login de renovação, para "logins anteriores" mostrar só os logins.
   async emitirTokens(
     idUsuario: number,
     ip: string | undefined,
@@ -344,15 +330,8 @@ export class AuthServiceLogin {
       .returning('id_sessao')
       .executeTakeFirstOrThrow();
 
-    // `sid`: sem isso não haveria como saber qual sessao.id_sessao corresponde à aba atual, para marcar "sessão
-    // atual" na lista de Sessões Ativas (Minha Conta) e excluí-la de "encerrar todas as outras" (ver
-    // usuario-autenticado.interface.ts). Continua consistente depois de uma renovação silenciosa: refresh chama
-    // esta MESMA função, que cria uma sessao NOVA e devolve um accessToken novo com o `sid` atualizado; o
-    // cliente sempre troca o token inteiro (salvarSessao), nunca fica com um `sid` velho apontando para uma
-    // sessao já revogada.
-    // `tp`: termo pendente (RF-015), lido pelo AuthGuardJwt e barrado pelo AuthGuardRequireAuth.
-    // RF-015: a conta ainda não aceitou a versão vigente de um termo. Um erro na consulta sobe: a pessoa nunca pula
-    // o aceite porque a consulta falhou.
+    // sid: marca a "sessão atual" em Sessões Ativas; cada renovação gera sessão e sid novos. tp: termo pendente
+    // (RF-015), barrado pelo AuthGuardRequireAuth. Erro na consulta sobe: ninguém pula o aceite por falha.
     const aceitePendente =
       (await this.termoPendente.idPendente(idUsuario)) !== null;
     const accessToken = this.jwtService.sign({

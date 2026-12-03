@@ -9,12 +9,8 @@ import { LayoutPublico } from './components/layout/layout-publico';
 import { TituloDaPagina } from './components/layout/titulo-da-pagina';
 import type { ReactNode } from 'react';
 
-// useAuth() chamado uma vez só, aqui em cima: os layouts e cada página recebem o mesmo `auth`
-// por prop, nunca cada um com sua própria sessão. Rotas vêm de services/router/rotas.constants (fonte única,
-// compartilhada com o breadcrumb e o menu lateral): adicionar uma página nova é só acrescentar uma linha lá,
-// não mexer aqui.
-//
-// A Home pública usa "/"; o painel administrativo mantém sua rota própria em "/admin/dashboard".
+// useAuth() uma vez só: layouts e páginas recebem o mesmo auth por prop. As rotas vêm de
+// services/router/rotas.constants (também do breadcrumb e do menu).
 function App() {
   const auth = useAuth();
 
@@ -26,8 +22,8 @@ function App() {
         {ROTAS.map(({ caminho, elemento: Elemento }) => (
           <Route key={caminho} path={caminho} element={<Elemento auth={auth} />} />
         ))}
-        {/* Minha Conta (área do usuário, fora do painel) no MESMO layout público: antes ficava no layout da restrita,
-            e o cabeçalho trocava de repente ao entrar nela. Continua exigindo login. */}
+        {/* Minha Conta (área do usuário, fora do painel) no MESMO layout público, para o cabeçalho não trocar ao entrar
+            nela. Exige login. */}
         {ROTAS_CONTA.map(({ caminho, elemento: Elemento }) => (
           <Route
             key={caminho}
@@ -52,7 +48,7 @@ function App() {
           <Route path="configuracoes" element={<Navigate to="/admin/parametros-sistema" replace />} />
           <Route path="encerramentos" element={<Navigate to="/admin/pedidos-encerramento" replace />} />
 
-          {/* Tela que as permissões da conta não liberam (Rota.permissoes): o aviso no lugar da tela vazia (17-11-2026). */}
+          {/* Tela que as permissões da conta não liberam (Rota.permissoes): o aviso no lugar da tela vazia. */}
           {ROTAS_ADMIN.map((rota) => {
             const { caminhoRelativo, elemento: Elemento } = rota;
             return (

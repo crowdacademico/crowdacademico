@@ -17,12 +17,8 @@ import { AuthServiceGoogle } from './auth.service.google';
 import { AuthServiceGoogleToken } from './auth.service.google-token';
 import type { AuthServiceLogin } from './auth.service.login';
 
-// Login com Google (18-11-2026), com o Google e o banco falsos: verifyIdToken devolve o payload que cada caso quer, e
-// entrar_com_google (o banco) devolve o id que cada caso quer. As regras do banco (vincular, criar, recusar) são da
-// suíte PGlite 70; aqui fica o que é do Nest: conferir o token, exigir e-mail confirmado e aplicar as barreiras do
-// login por senha.
-// Fábricas, não o módulo de verdade: os três puxam o Kysely, que só existe como ESM e o Jest daqui carrega CommonJS. Os
-// três são trocados por falsos neste teste de qualquer jeito.
+// Google e banco falsos: as regras do banco são da suíte 70-login-com-google; aqui fica o token, o e-mail
+// confirmado e as barreiras do login. Fábricas, porque o Kysely é só ESM e o Jest daqui carrega CommonJS.
 jest.mock('../util/auth.util.entrar-com-google', () => ({
   entrarComGoogleNoBanco: jest.fn(),
 }));

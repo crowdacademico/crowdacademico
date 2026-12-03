@@ -10,22 +10,11 @@ async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   // Necessário pro front (Vite, outra origem) conseguir chamar a API.
   app.enableCors();
-  // Sem isto, em produção (atrás de QUALQUER proxy reverso: Render, Railway, Fly, Cloudflare) o Express enxerga
-  // o IP do PROXY em toda requisição, não o do usuário de verdade. Dois efeitos ruins, silenciosos em localhost
-  // (onde não há proxy):
-  // 1. ThrottlerGuard (auth.module.ts) contaria TODO MUNDO como o mesmo IP: o limite de 5/60s vira global (uma
-  // pessoa tentando logar trava login para todo mundo), e um atacante sozinho consegue travar a plataforma
-  // inteira com só 5 requisições.
-  // 2. `sessao.ip`/`usuario.ultimo_login_ip` (registrados em auth.controller.login.ts via `request.ip`)
-  // gravariam sempre o IP do proxy, nunca o do usuário: auditoria de login ficaria inútil.
-  // `1` = confia só no primeiro salto (o proxy imediato); ajustar para um número maior só se o deploy final
-  // tiver mais de um proxy encadeado (ex.: Cloudflare na frente de outro proxy).
+  // Atrás do proxy do Render, sem isto todo mundo teria o IP do proxy: o limite por IP do Throttler viraria global
+  // e o IP do login seria inútil. 1 = confia só no proxy imediato.
   (app.getHttpAdapter().getInstance() as Express).set('trust proxy', 1);
-  // helmet: não muda nenhuma resposta, só ACRESCENTA um conjunto de cabeçalhos HTTP de segurança que o Express
-  // não manda sozinho (Strict-Transport-Security, X-Content-Type-Options, X-Frame-Options,
-  // Content-Security-Policy básico etc.); ver o comentário detalhado sobre cada um em DOCUMENTACAO_BACKEND.md,
-  // seção 11. Uma linha, sem configuração nenhuma para o caso de uso do projeto (API pura, sem servir HTML): os
-  // padrões do pacote já cobrem isso.
+  // helmet: acrescenta os cabeçalhos HTTP de segurança que o Express não manda (HSTS, X-Frame-Options, CSP básico...).
+  // Os padrões bastam para uma API sem HTML (DOCUMENTACAO_BACKEND.md §11).
   app.use(helmet());
   // Sem ValidationPipe, e-mail vazio, senha de 1 caractere, tudo passaria direto para o Postgres. `whitelist`
   // descarta campo que não está no DTO; `forbidNonWhitelisted` rejeita a requisição inteira se vier campo a
@@ -40,15 +29,7 @@ async function bootstrap() {
       exceptionFactory: excecaoDeValidacao,
     }),
   );
-  // Swagger/OpenAPI: documentação interativa da API em `/api`, gerada sozinha a partir dos DTOs
-  // (`class-validator` já decorado neles) e dos controllers, via o plugin do compilador configurado em
-  // `nest-cli.json` (`classValidatorShim` lê os decorators de validação que já existem, sem precisar duplicar
-  // tudo com `@ApiProperty`; `introspectComments` usa o comentário JSDoc acima de cada campo/rota como
-  // descrição, se houver). Detalhe completo em `DOCUMENTACAO_BACKEND.md`, seção 11.
-  //
-  // SÓ fora de produção, de propósito: mesmo raciocínio do `DevLoginRapido` no React (`import.meta.env.DEV`):
-  // documentação interativa da API inteira é ferramenta de desenvolvimento, não algo para ficar exposto num
-  // domínio público depois do deploy.
+  // Swagger em /api, gerado pelo plugin do nest-cli (DOCUMENTACAO_BACKEND.md §18). Só fora de produção.
   if (process.env.NODE_ENV !== 'production') {
     const config = new DocumentBuilder()
       .setTitle('CrowdAcadêmico - API')
@@ -68,13 +49,8 @@ async function bootstrap() {
       )
       .build();
     const document = SwaggerModule.createDocument(app, config);
-    // Marca 'accessToken' como exigido por padrão em toda rota, sem precisar
-    // decorar cada um dos ~94 controllers com @ApiBearerAuth() na mão - é o
-    // campo `security` de nível de documento do próprio OpenAPI (schemas/
-    // openapi/security-requirement-object), que vale como padrão pra
-    // qualquer operação que não declare o próprio `security`. Sem isto, o
-    // botão "Authorize" apareceria mas o botão "Try it out" de cada rota
-    // não mandaria o token de verdade.
+    // Token exigido por padrão em toda rota (security do documento OpenAPI); sem isso, o "Try it out" não mandaria
+    // o token.
     document.security = [{ accessToken: [] }];
     SwaggerModule.setup('api', app, document);
   }

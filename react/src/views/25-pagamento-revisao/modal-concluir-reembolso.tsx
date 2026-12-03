@@ -29,11 +29,8 @@ interface ModalConcluirReembolsoProps {
   somenteLeitura?: boolean;
 }
 
-// Registrar que uma contribuição em reembolso manual foi devolvida. O estorno automático desistiu, então uma pessoa
-// devolve o dinheiro pelo painel do provedor e só depois registra aqui como fez; o Nest confere com o provedor e
-// recusa se ele não mostrar a devolução (não existe devolução por fora do processador). O valor é sempre
-// o inteiro da contribuição (só leitura, o banco recusa outro). A contribuição passa para "devolvida" e a ação fica na
-// auditoria financeira, com quem registrou. Este registro NÃO move dinheiro.
+// Registra uma devolução feita no painel do provedor; o Nest confere com ele e recusa se não houver. Valor
+// inteiro da contribuição. Não move dinheiro (DOCUMENTACAO_FINANCEIRO.md §7.1).
 export function ModalConcluirReembolso({ authFetch, reembolso, tituloCampanha, aoFechar, aoConcluido, somenteLeitura = false }: ModalConcluirReembolsoProps) {
   const valor = reembolso.valorADevolver;
   const [observacao, setObservacao] = useState('');

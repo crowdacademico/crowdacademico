@@ -1,11 +1,7 @@
 import type { ReactNode } from 'react';
 import { AcaoLinha } from '../acao-linha';
 
-// Coluna Ações: a GenericTable monta sozinha, sempre por último, a partir da prop `acoes` (a tela nunca a
-// declara em `colunas`). Ocupa só a largura dos botões e fica presa à direita quando a tabela rola de lado.
-//
-// "Quais ações aparecem" e "quem trata cada ação" são a MESMA chave: ação exibida sem handler é erro de tipo, não
-// um botão que não faz nada. A ordem na tela é a das listas abaixo; só a presença da chave conta.
+// A GenericTable monta Ações sozinha, por último, a partir de acoes. Ação exibida sem handler é erro de tipo.
 
 interface DefinicaoAcao<A> {
   acao: A;

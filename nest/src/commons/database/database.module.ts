@@ -11,25 +11,14 @@ import { GlobalDbInterceptor } from './global-db.interceptor';
 import { PostgresExceptionFilter } from './postgres-exception.filter';
 import { criarPool } from './opcoes-pool.util';
 
-// Módulo global: qualquer módulo do app pode injetar o Pool com
-// @Inject(PG_POOL), ou (preferível, ver DatabaseService) usar
-// DatabaseService.getDb() pra pegar o Kysely já vinculado à transação da
-// requisição atual. O Pool conecta como app_nestjs (nunca como postgres/
-// superusuário) - é o que faz a RLS do banco valer de verdade (ver
-// .Tutorial-rodar-projeto.md).
+// Global: PG_POOL para jobs e rotas sem transação; o resto usa DatabaseService.getDb(). O Pool conecta como
+// app_nestjs, nunca superusuário, para a RLS valer (DOCUMENTACAO_BACKEND.md §2.5).
 @Global()
 @Module({
   imports: [
     ConfigModule,
-    // mount:true monta o middleware do CLS (só abre o contexto de AsyncLocalStorage por requisição, não decide
-    // nada de negócio) em toda rota automaticamente: sem isso, o `cls.set()` do GlobalDbInterceptor não teria
-    // contexto nenhum para escrever.
-    //
-    // generateId/idGenerator: gera um UUID por requisição, guardado sob a chave reservada CLS_ID (a própria
-    // convenção do nestjs-cls) e lido em qualquer lugar via `cls.getId()`: é o que RequestLoggerMiddleware
-    // (commons/logging) usa para marcar cada linha de log com o id da requisição que a originou. Sem
-    // `idGenerator` explícito, `generateId: true` sozinho não gera nada (o pacote não tem gerador padrão
-    // embutido).
+    // mount: abre o contexto do CLS em toda rota. idGenerator: um UUID por requisição (cls.getId()), que o
+    // RequestLoggerMiddleware põe em cada linha de log; sem ele, generateId sozinho não gera nada.
     ClsModule.forRoot({
       global: true,
       middleware: {

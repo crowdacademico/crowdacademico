@@ -136,7 +136,7 @@ $$;
 -- Função:     listar_permissoes_usuario
 -- Assinatura: (p_id_usuario INT) -> SETOF TEXT
 -- Bloco:      [03-B]
--- Regra:      Irmã de listar_papeis_usuario (17-11-2026): o NOME das permissões que os papéis do usuário dão, sem
+-- Regra:      Irmã de listar_papeis_usuario: o NOME das permissões que os papéis do usuário dão, sem
 --             repetição, para login/refresh (03-auth) devolverem à tela. O painel usa a lista só para esconder do menu
 --             e da rota a tela que a conta não consegue usar; quem protege os dados continua sendo a RLS
 --             (tem_permissao, a cada consulta). Mesma regra de tem_permissao: papel com suspenso_ate no futuro não
@@ -463,7 +463,7 @@ $$;
 -- Função:     entrar_com_google
 -- Assinatura: (p_sub TEXT, p_email TEXT, p_nome TEXT) -> INT
 -- Bloco:      [03-O]
--- Regra:      Login com Google (18-11-2026). O Nest já conferiu o ID token (assinatura, audience = GOOGLE_CLIENT_ID,
+-- Regra:      Login com Google. O Nest já conferiu o ID token (assinatura, audience = GOOGLE_CLIENT_ID,
 --             validade e email_verified = true) e manda só o que o token diz; esta função decide a conta e devolve o
 --             id dela, ou NULL quando o e-mail é de uma conta excluída (o login responde igual ao e-mail sem conta).
 --               1. Conta já ligada a este sub: entra nela (mesmo que o e-mail do Google tenha mudado).
@@ -560,7 +560,7 @@ $$;
 -- Assinatura: (p_id_usuario INT) -> VOID
 -- Bloco:      [03-O]
 -- Regra:      RNF-003 (LGPD): marca deletado = TRUE e grava deletado_em/deletado_por (Art. 37: quem fez e quando).
---             PRAZO DE CARÊNCIA (22-11-2026, padrão Facebook/Instagram/X): isto só AGENDA a exclusão. A conta some
+--             PRAZO DE CARÊNCIA (padrão Facebook/Instagram/X): isto só AGENDA a exclusão. A conta some
 --             do público e as sessões caem, mas nada que não tenha volta acontece aqui: o rascunho, a foto e o
 --             login pelo Google ficam. Quem excluiu a PRÓPRIA conta reativa entrando de novo dentro do prazo
 --             (reativar_conta_usuario); passado o prazo, finalizar_exclusoes_vencidas() apaga e anonimiza.
@@ -594,7 +594,7 @@ BEGIN
             USING ERRCODE = '91031';
     END IF;
 
-    -- google_sub fica (22-11-2026): é por ele que o login pelo Google acha a conta para oferecer a reativação. Sai na
+    -- google_sub fica: é por ele que o login pelo Google acha a conta para oferecer a reativação. Sai na
     -- anonimização, em finalizar_exclusoes_vencidas().
     UPDATE usuario
     SET deletado = TRUE, deletado_em = NOW(), deletado_por = public.id_usuario_atual()
@@ -628,7 +628,7 @@ $$;
 -- Função:     conta_exclusao_agendada
 -- Assinatura: (p_email TEXT, p_google_sub TEXT) -> TABLE(id_usuario, senha_hash, bloqueado_ate, exclusao_definitiva_em)
 -- Bloco:      [03-O]
--- Regra:      Prazo de carência (22-11-2026). O login acha aqui a conta que a própria pessoa excluiu e que ainda
+-- Regra:      Prazo de carência. O login acha aqui a conta que a própria pessoa excluiu e que ainda
 --             está dentro do prazo, para oferecer a reativação. A RLS (pol_usuario_select, 04) esconde conta
 --             excluída de todo mundo; SECURITY DEFINER passa por cima só para esta busca, e só app_nestjs executa
 --             (06). Conta excluída pelo admin (deletado_por diferente do dono) não aparece: não se reativa pelo login.
@@ -662,7 +662,7 @@ $$;
 -- Função:     reativar_conta_usuario
 -- Assinatura: (p_id_usuario INT) -> BOOLEAN
 -- Bloco:      [03-O]
--- Regra:      Prazo de carência (22-11-2026): desfaz a exclusão agendada. Chamada pelo login depois de conferir a
+-- Regra:      Prazo de carência: desfaz a exclusão agendada. Chamada pelo login depois de conferir a
 --             senha (ou o token do Google), antes de existir sessão; por isso não confere id_usuario_atual(), e só
 --             app_nestjs executa (06). Só vale para conta que a própria pessoa excluiu, ainda dentro do prazo e não
 --             anonimizada. As sessões não voltam: o login abre uma nova. Devolve FALSE se não havia o que reativar.
@@ -684,7 +684,7 @@ BEGIN
     IF NOT FOUND THEN
         RETURN FALSE;
     END IF;
-    -- Conta excluída antes do prazo de carência existir (22-11-2026) já teve a foto apagada: tira o vínculo morto.
+    -- Foto já desativada: tira o vínculo morto.
     UPDATE usuario u SET id_imagem_perfil = NULL
     WHERE u.id_usuario = p_id_usuario
       AND EXISTS (SELECT 1 FROM arquivo a WHERE a.id_arquivo = u.id_imagem_perfil AND NOT a.ativo);
@@ -696,7 +696,7 @@ $$;
 -- Função:     alterar_email_nao_confirmado
 -- Assinatura: (p_email TEXT) -> VOID
 -- Bloco:      [03-O]
--- Regra:      Bloqueio parcial do e-mail não confirmado (22-11-2026): quem ainda não confirmou o e-mail pode
+-- Regra:      Bloqueio parcial do e-mail não confirmado: quem ainda não confirmou o e-mail pode
 --             corrigi-lo em Minha Conta (digitou errado no cadastro, o link nunca chega). É o único caso em que a
 --             própria pessoa troca o e-mail: app_nestjs não tem UPDATE na coluna (06), e e-mail já confirmado não
 --             muda por aqui (91066). Apaga os links de confirmação pendentes; o Nest manda um novo para o endereço
@@ -727,7 +727,7 @@ $$;
 -- Função:     finalizar_exclusoes_vencidas
 -- Assinatura: () -> SETOF TEXT (chaves das fotos de perfil para o Nest apagar do armazenamento)
 -- Bloco:      [03-O]
--- Regra:      Prazo de carência (22-11-2026), rodada 1x por dia pelo Nest (UsuarioServiceFinalizarExclusoes). Para
+-- Regra:      Prazo de carência, rodada 1x por dia pelo Nest (UsuarioServiceFinalizarExclusoes). Para
 --             cada conta excluída há mais de configuracoes.conta_exclusao_carencia_dias (30), faz o que não tem
 --             volta: apaga os rascunhos, desativa a foto de perfil e anonimiza a conta (LGPD, Art. 16 e 18, VI):
 --             nome "Conta excluída", e-mail "excluido-<id>@anonimo.invalid" (o endereço fica livre para uma conta
@@ -895,13 +895,9 @@ BEGIN
 END;
 $$;
 
--- [03-P-1] corrigir_cpf_pesquisador: GRANT UPDATE de coluna sozinho não bastava. pol_perfil_update (04) libera
--- UPDATE para o próprio dono, e cpf_criptografado estava no GRANT UPDATE: o próprio pesquisador trocaria o
--- CPF por um PATCH comum, contrariando o RF-017 (correção de CPF é só via suporte). cpf_criptografado
--- saiu do GRANT UPDATE (06); esta função é o único caminho, gateada por perfil_pesquisador_corrigir_cpf
--- (ver 07), para o papel de suporte/admin, nunca para o próprio pesquisador. Recebe cpf_criptografado E
--- cpf_hash já prontos (calculados no Nest, ver commons/seguranca/cpf-cifra.util.ts): a função não sabe
--- cifrar nem calcular HMAC, só grava o que o backend preparou, depois de checar permissão.
+-- [03-P-1] corrigir_cpf_pesquisador: único caminho para mudar o CPF (RF-017: só pelo suporte), porque cpf_criptografado
+-- fica fora do GRANT UPDATE (06). Exige perfil_pesquisador_corrigir_cpf e grava a cifra e o hash já calculados no Nest
+-- (commons/seguranca/cpf-cifra.util.ts).
 CREATE OR REPLACE FUNCTION public.corrigir_cpf_pesquisador(
     p_id_usuario INT,
     p_cpf_criptografado TEXT,
@@ -929,13 +925,9 @@ BEGIN
 END;
 $$;
 
--- [03-P-2] criar_perfil_pesquisador_para_outro: POST /perfil-pesquisador (self-service,
--- PerfilPesquisadorServiceCreate) SEMPRE usa id_usuario_atual() como dono, pois pol_perfil_insert (04) exige
--- id_usuario = id_usuario_atual(); criar perfil para outra pessoa logado como Admin colidia com o PRÓPRIO
--- perfil do Admin (already exists) e não criava nada para ninguém. Esta função é o caminho SEPARADO,
--- gateado por perfil_pesquisador_criar_para_outro (ver 07), para suporte/admin criar perfil em nome de
--- outra pessoa; o self-service não a usa. Recebe CPF já cifrado/hashed (calculado no Nest, mesma fronteira
--- de corrigir_cpf_pesquisador, acima): a função não sabe cifrar nem calcular HMAC.
+-- [03-P-2] criar_perfil_pesquisador_para_outro: pol_perfil_insert (04) só deixa criar o próprio perfil, então
+-- criar em nome de outra pessoa é só por esta função, com perfil_pesquisador_criar_para_outro (07). Recebe o CPF
+-- já cifrado e o hash, calculados no Nest (mesma fronteira de corrigir_cpf_pesquisador).
 CREATE OR REPLACE FUNCTION public.criar_perfil_pesquisador_para_outro(
     p_id_usuario INT,
     p_cpf_criptografado TEXT,
@@ -972,7 +964,7 @@ $$;
 -- pesquisador ATIVO (mesma regra do self-service, checada aqui em vez de RLS): só troca QUEM pode disparar
 -- o INSERT em nome de outro. Validação de prazo/meta/limite de campanhas simultâneas NÃO é duplicada aqui:
 -- continua toda em trigger (05_regras_negocio.sql) e dispara igual para INSERT via SECURITY DEFINER.
--- p_id_imagem_capa (14-11-2026): a capa enviada por quem cria (o admin); fn_valida_posse_imagem_capa_campanha (05) confere
+-- p_id_imagem_capa: a capa enviada por quem cria (o admin); fn_valida_posse_imagem_capa_campanha (05) confere
 -- que foi a conta atual que enviou. DROP antes: com um parâmetro a mais, CREATE OR REPLACE criaria uma sobrecarga.
 DROP FUNCTION IF EXISTS public.criar_campanha_para_outro(INT, INT, TEXT, modelo_campanha, DECIMAL, TEXT, TIMESTAMPTZ, TIMESTAMPTZ, TEXT);
 CREATE OR REPLACE FUNCTION public.criar_campanha_para_outro(
@@ -1524,7 +1516,7 @@ $$;
 -- Assinatura: (p_inicio DATE, p_fim DATE, p_mensal BOOLEAN) -> TABLE(periodo_inicio DATE, periodo_anterior BOOLEAN,
 --             valor_arrecadado DECIMAL, total_apoios INT, total_cadastros INT)
 -- Bloco:      [03-M-2]
--- Regra:      Os gráficos do Dashboard (16-11-2026): quanto entrou em apoios pagos (status confirmado ou repassado), quantos
+-- Regra:      Os gráficos do Dashboard: quanto entrou em apoios pagos (status confirmado ou repassado), quantos
 --             apoios e quantas contas foram criadas, de p_inicio a p_fim (as datas que o admin escolhe), dia a dia
 --             (p_mensal = FALSE) ou mês a mês (TRUE, em meses inteiros), e o MESMO tanto de tempo logo antes
 --             (periodo_anterior = TRUE), para a tela comparar com o período anterior. Todo dia ou mês aparece, mesmo

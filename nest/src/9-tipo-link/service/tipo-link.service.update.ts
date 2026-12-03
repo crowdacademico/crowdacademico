@@ -21,20 +21,13 @@ export class TipoLinkServiceUpdate {
   ): Promise<TipoLinkResponse> {
     const db = this.database.getDb();
 
-    // regex é NULLABLE - `null` explícito no corpo limpa o campo (não
-    // precisa validar como regex, só passa null adiante). dominio é NOT
-    // NULL DEFAULT '{}' - não aceita `null` (ver comentário no DTO); pra
-    // "limpar" o corpo manda array vazio, que já passa direto sem
-    // validação especial nenhuma aqui.
+    // null limpa o regex. dominio não aceita null; para limpar, vem array vazio.
     if (dto.regex !== undefined && dto.regex !== null) {
       validarRegex(dto.regex);
     }
 
-    // CK_TIPO_LINK_ALGUM_ESCOPO (01): só precisa checar o resultado FINAL
-    // se algum dos 3 campos de escopo veio no corpo - combinando com o
-    // que já está gravado pros que não vieram, pra não deixar um UPDATE
-    // parcial desligar os 3 de uma vez (ex.: PATCH só com
-    // `permitePerfil: false` num tipo que já tinha os outros dois FALSE).
+    // Se algum escopo veio, confere o resultado final com o que já está gravado, para um PATCH parcial não
+    // desligar os três.
     const algumEscopoNoCorpo =
       dto.permitePerfil !== undefined || dto.permiteAtualizacao !== undefined;
 

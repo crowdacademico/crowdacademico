@@ -2,11 +2,8 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { sql } from 'kysely';
 import { DatabaseService } from '../../commons/database/database.service';
 
-// forcar_exclusao_campanha() (03_funcoes_seguranca.sql, [03-E-2]): o Admin precisa poder excluir forçadamente uma
-// campanha (senão os cenários de teste ficam sujos). Diferente de CampanhaServiceRemove (DELETE /campanha/:id), que
-// só funciona em 'rascunho' (pol_campanha_delete, 04: proteção correta para campanha real, com
-// contribuição/repasse em andamento), esta função ignora status de propósito, gateada por permissão própria
-// (campanha_excluir_forcado, nunca campanha_editar). É só ferramenta de bancada: nunca exposta no painel real.
+// forcar_exclusao_campanha() (DOCUMENTACAO_BD.md [03-E-2]): ignora o status, com campanha_excluir_forcado, para
+// limpar cenários de teste. O DELETE normal só vale para rascunho.
 @Injectable()
 export class CampanhaServiceForceRemove {
   constructor(private readonly database: DatabaseService) {}

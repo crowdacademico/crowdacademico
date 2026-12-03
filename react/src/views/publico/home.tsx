@@ -29,17 +29,14 @@ function porArrecadacao(campanhas: CampanhaResponse[]) {
   );
 }
 
-// O avanço automático é da Alexia, de propósito: as campanhas se revezam no destaque, sem uma ficar sempre na frente.
-// A WCAG 2.2.2 (nível A) não proíbe o movimento; exige um jeito de pausar (16-11-2026). Daí o botão Pausar/Continuar ao
+// O avanço automático é de propósito: as campanhas se revezam no destaque, sem uma ficar sempre na frente.
+// A WCAG 2.2.2 (nível A) não proíbe o movimento; exige um jeito de pausar. Daí o botão Pausar/Continuar ao
 // lado das setas. Quem pediu "menos movimento" no sistema operacional já não tem avanço automático, nem o botão.
 const movimentoReduzido = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// Carrossel que gira sem fim (22-11-2026). Antes, no último cartão, o avanço automático rolava tudo de volta até o
-// primeiro, e as setas paravam nas pontas: não parecia um carrossel. Agora a fileira aparece três vezes seguidas (a
-// original e duas cópias) e a posição fica sempre na primeira volta: ao passar dela, o trilho pula uma volta inteira
-// para trás SEM animação (behavior 'instant'); como as cópias são idênticas, o pulo não aparece. As cópias ficam
-// `inert` e `aria-hidden`: leitor de tela e teclado veem cada campanha uma vez só. Só gira quando os cartões não cabem
-// todos na tela; cabendo, fica parado, sem cópias. CARROSSEL_MUDOU avisa os controles (setas) quando isso muda.
+// Carrossel sem fim: a fileira aparece três vezes (a original e duas cópias `inert` e `aria-hidden`) e, ao passar da
+// primeira volta, o trilho pula uma volta para trás sem animação. Só gira quando os cartões não cabem na tela;
+// CARROSSEL_MUDOU avisa as setas quando isso muda.
 const CARROSSEL_MUDOU = 'carrossel:mudou';
 // Uma seta foi clicada: o giro contínuo espera alguns segundos.
 const CARROSSEL_SETA = 'carrossel:seta';
@@ -71,9 +68,7 @@ function passoDoTrilho(trilho: HTMLElement): number {
   return primeiro && segundo ? segundo.offsetLeft - primeiro.offsetLeft : trilho.clientWidth * 0.8;
 }
 
-// Seta e avanço automático: um cartão por vez, com rolagem suave (22-11-2026; antes eram 80% da largura visível, vários
-// cartões de uma vez). Girando, voltar do começo pula antes uma volta para frente (sem animação), e o passo segue para
-// trás na cópia.
+// Seta e avanço automático: um cartão por vez, com rolagem suave. Voltando do começo, pula antes uma volta para frente.
 function moverCarrossel(trilho: HTMLElement, direcao: -1 | 1): void {
   const passo = passoDoTrilho(trilho);
   const volta = voltaDoTrilho(trilho);
@@ -241,12 +236,8 @@ function BlocoCampanhas({
     if (!trilho || carregando || erro || campanhas.length < 2 || pausado || !girando) return;
     if (movimentoReduzido()) return;
 
-    // Giro contínuo (22-11-2026): a fileira desliza devagar o tempo todo, como uma esteira, quadro a quadro
-    // (requestAnimationFrame), a VELOCIDADE_CARROSSEL px por segundo. Enquanto desliza, o encaixe nos cartões e a rolagem
-    // suave do CSS ficam desligados (a classe --deslizando): os dois brigariam com o movimento contínuo. `posicao` guarda
-    // a posição com fração de pixel, porque o navegador arredonda o scrollLeft e um passo menor que 1 px nunca sairia
-    // do lugar. Pausa com o mouse em cima, com o foco do teclado dentro, com a aba escondida e por alguns segundos
-    // depois de uma seta ou de arrastar com o dedo (a do botão é a prop `pausado`).
+    // Carrossel contínuo por requestAnimationFrame, sem o encaixe do CSS enquanto desliza. posicao guarda a fração
+    // de pixel. Pausa com mouse, foco, aba escondida e por alguns segundos depois de uma interação.
     let pausaMomentanea = false;
     let pausadoAte = 0;
     let posicao = trilho.scrollLeft;
@@ -467,8 +458,7 @@ export function Home({ auth }: PropsPagina) {
 
       <section id="projetos" className="max-w-(--largura-vitrine) mx-auto px-6 sm:px-10 lg:px-16 xl:px-20 py-20">
         <div className="mb-16">
-          {/* Mesmo cabeçalho do Em Breve (23-11-2026): título e controles na mesma linha também no celular. Antes era
-              flex-col abaixo de 640px e os controles caíam pra linha de baixo; a contagem "N projetos" saiu. */}
+          {/* Mesmo cabeçalho do Em Breve: título e controles na mesma linha também no celular. */}
           <div className="flex justify-between items-center mb-8 gap-4">
             <h2 className="titulo-secao texto-forte">Em Alta</h2>
             <div className="flex items-center gap-3">

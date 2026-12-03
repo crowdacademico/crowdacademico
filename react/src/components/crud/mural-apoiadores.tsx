@@ -5,7 +5,7 @@ interface MuralApoiadoresProps {
   apoiadores: ApoiadorMural[];
 }
 
-// O Mural dos apoiadores (22-11-2026, como o "Project Backers" do Experiment.com): a foto de cada pessoa, ou a inicial,
+// O Mural dos apoiadores (como o "Project Backers" do Experiment.com): a foto de cada pessoa, ou a inicial,
 // lado a lado. Quem apoiou como anônimo (ou sem conta) aparece com o ícone de pessoa, sem nome. O nome de quem tem fica
 // no title e no texto para leitor de tela.
 export function MuralApoiadores({ apoiadores }: MuralApoiadoresProps) {

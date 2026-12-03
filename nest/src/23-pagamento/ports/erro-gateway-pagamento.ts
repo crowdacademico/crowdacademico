@@ -1,9 +1,5 @@
-// Erro único que QUALQUER adapter de gateway lança. O resto do sistema (workers de estorno/repasse, webhook)
-// decide o que fazer olhando `codigo` e `recuperavel`, nunca o texto da mensagem nem o formato de erro de um
-// provedor específico - é isso que mantém o nome "Asaas" (ou qualquer outro) dentro do adapter.
-//
-// `recuperavel` responde "vale tentar de novo mais tarde?": rede caindo e saldo insuficiente sim (o saldo pode ser
-// reposto); recusa definitiva e cobrança inexistente não.
+// Erro único dos adapters: o sistema decide por codigo e recuperavel, nunca pelo texto, e o nome do provedor fica
+// dentro do adapter. recuperavel = vale tentar de novo (rede, saldo insuficiente).
 export type CodigoErroGateway =
   | 'REDE'
   | 'SALDO_INSUFICIENTE'

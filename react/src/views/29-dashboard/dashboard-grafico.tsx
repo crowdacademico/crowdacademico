@@ -9,11 +9,8 @@ import {
   formatarNumeroCompacto,
 } from '../../services/constant/util/formatacao.util';
 
-// O gráfico do Dashboard (16-11-2026), no padrão da tela inicial da Stripe: o total do período em destaque, a comparação
-// com o período anterior e a linha ao longo do tempo. Desenhado à mão em SVG (sem biblioteca de gráficos no projeto),
-// seguindo o guia de visualização: uma série só, numa cor só (a da marca), linha de 2px, grade discreta, sem legenda (o
-// título diz o que é), e a camada de passar o mouse (linha vertical + ponto + caixinha com o valor do dia). A tabela
-// "Ver os números" é a versão para quem não enxerga o gráfico.
+// Gráfico em SVG, sem biblioteca: total do período, comparação com o anterior e a linha no tempo, uma cor só.
+// "Ver os números" é a versão em tabela.
 
 type Metrica = 'arrecadado' | 'apoios' | 'cadastros';
 
@@ -23,7 +20,7 @@ const METRICAS: { chave: Metrica; rotulo: string; moeda: boolean }[] = [
   { chave: 'cadastros', rotulo: 'Cadastros', moeda: false },
 ];
 
-// Atalhos de período e o "Personalizado" (16-11-2026, Lucas: escolher início e fim). `comparacao` já vem com a contração
+// Atalhos de período e o "Personalizado" (escolher início e fim). `comparacao` já vem com a contração
 // certa ("aos", "ao"), para a frase "em relação aos 30 dias anteriores".
 type Atalho = '7d' | '30d' | '12m' | 'personalizado';
 

@@ -1,10 +1,10 @@
 import { expect, test } from '@playwright/test';
 import { comToken, CONTAS, emailUnico, entrarPelaApi, ipNovo, SENHA, sql, URL_API } from '../apoio';
 
-// Roteiros de integração da API para os casos do Quadro 17 do TCC que antes só eram conferidos à mão (CT-01 a CT-06,
+// Roteiros de integração da API para os casos do Quadro 17 do TCC (CT-01 a CT-06,
 // CT-08, CT-09, CT-10, CT-11 e CT-13). Chamam o Nest de verdade, ligado ao banco local com o seed e aos provedores de
 // pagamento e de e-mail de teste, e conferem a MENSAGEM EXATA que o TCC cita. Os demais casos (CT-07, CT-12, CT-14,
-// CT-17, CT-18 e CT-19) são regras do banco e estão na suíte PGlite (informacoes/testes-banco).
+// CT-17, CT-18 e CT-19) são regras do banco e estão na suíte PGlite (testes-banco/).
 
 const mensagem = async (resposta: { json: () => Promise<unknown> }) => {
   const corpo = (await resposta.json()) as { message?: string | string[] };

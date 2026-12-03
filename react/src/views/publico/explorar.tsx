@@ -36,9 +36,8 @@ const ABAS_EXPLORAR = [
 
 const CAMPANHAS_POR_PAGINA = 12;
 
-// Status (RF do Explorar: filtro por status da campanha). "Todos" é o que está no ar, como na Home
-// (campanhaVisivelNoCatalogo); as que já terminaram só aparecem pelos filtros delas (29-11-2026): antes o catálogo
-// escondia toda campanha encerrada, e "Financiados" nunca achava nada.
+// Filtro de status: "Todos" é o que está no ar, como na Home (campanhaVisivelNoCatalogo); as que já terminaram aparecem
+// pelos filtros delas ("Financiados", por exemplo).
 function filtrarStatus(campanha: CampanhaResponse, filtro: FiltroStatus) {
   if (filtro === 'financiados') return campanha.status === 'sucesso';
   if (filtro === 'encerrados') return campanha.status === 'encerrado' || campanha.status === 'nao_atingido';
@@ -395,7 +394,7 @@ export function Explorar({ auth }: PropsPagina) {
               aoAlterar={setBuscaPesquisador}
               className="w-full sm:max-w-xl"
             />
-            {/* Sem o filtro "Score mínimo" (16-11-2026, Lucas): palavra técnica, sem explicação para o público. */}
+            {/* Sem o filtro "Score mínimo": palavra técnica, sem explicação para o público. */}
             <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
               <label className="rotulo flex flex-col gap-2">
                 Instituição

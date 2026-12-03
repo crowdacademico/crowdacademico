@@ -27,7 +27,7 @@ interface ModalExcluirAtualizacaoProps {
 // padrão): desmarcado, apaga de vez com os anexos; e a que já saiu do ar, para ela, só sai de vez.
 export function ModalExcluirAtualizacao({ authFetch, atualizacao, campanha, situacao, moderacao = false, aoFechar, aoExcluida }: ModalExcluirAtualizacaoProps) {
   const [manterRegistro, setManterRegistro] = useState(true);
-  // Motivo (21-11-2026): a moderação que exclui mantendo o registro explica o porquê; o pesquisador vê no Estúdio.
+  // Motivo: a moderação que exclui mantendo o registro explica o porquê; o pesquisador vê no Estúdio.
   const [motivo, setMotivo] = useState('');
   const podeManter = atualizacao.ativo;
   const manter = !moderacao || (podeManter && manterRegistro);

@@ -21,17 +21,8 @@ export function ListarAreasConhecimento({ auth }: PropsPagina) {
     fecharExcluindo, chaveRecarga, recarregar, acoesCompletas,
   } = useCrudModais<AreaConhecimentoResponse>();
 
-  // `nomePai` vem vazio para as 9 grandes áreas de verdade (topo da hierarquia CNPq, sem pai nenhum): "Base" no
-  // lugar do vazio, tanto na célula quanto como opção clicável no filtro "Grande área" (ver `ordem` abaixo,
-  // para ela aparecer primeiro).
-  //
-  // Filtrar por "Ciências Agrárias" só mostraria as FILHAS dela, não ela mesma, o que é errado (ela também "é"
-  // Ciências Agrárias). Por isso, para as 9 raízes, `nomePai` guarda os DOIS valores separados por vírgula
-  // ("Base, Ciências Agrárias"): mesmo truque multivalor que a coluna "papel" de Usuários usa (GenericTable
-  // separa por vírgula para achar as opções de faceta E para decidir quem bate com o filtro ativo). Assim a
-  // própria linha aparece tanto no filtro "Base" quanto no filtro do próprio nome dela. A CÉLULA continua
-  // mostrando só "Base" (ver `renderizar` na coluna, abaixo): a vírgula é só para o filtro enxergar, não para a
-  // pessoa ler.
+  // Grande área tem nomePai "Base, <nome>": a faceta separa por vírgula, e a linha aparece em "Base" e no filtro
+  // do próprio nome. A célula mostra só "Base" (renderizar).
   const listarAreas = useCallback(
     (): Promise<AreaConhecimentoResponse[]> =>
       areaConhecimentoApi.listar(auth.authFetch).then((lista) =>

@@ -1,8 +1,5 @@
-// Colunas de `perfil_pesquisador` liberadas pra leitura (GRANT SELECT,
-// 06_grants.sql) - inclui cpf_criptografado/cpf_hash porque o BACKEND
-// precisa poder ler os dois (decifrar sob permissão, checar duplicidade);
-// o converter é quem decide se cpf vaza pra resposta HTTP ou vira `null`
-// (ver PerfilPesquisadorServiceFindOne). Mudou lá (06)? Muda aqui também.
+// Colunas do GRANT SELECT (DOCUMENTACAO_BD.md [06-D-1]). O CPF cifrado entra para o backend; quem decide se ele
+// sai na resposta é o converter.
 export const PERFIL_PESQUISADOR_COLUNAS_SELECT = [
   'id_usuario',
   'cpf_criptografado',

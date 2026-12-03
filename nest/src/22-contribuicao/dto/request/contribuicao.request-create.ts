@@ -45,9 +45,8 @@ export class ContribuicaoRequestCreate {
   @IsBoolean()
   anonima?: boolean;
 
-  // RF-086: o aceite dos Termos de Uso, a caixa "Li e aceito" do modal Apoiar. Obrigatório e sempre true (16-11-2026,
-  // pergunta da Alexia): antes a caixa só existia na tela, e quem chamasse a API direto criava o apoio sem ela. O aceite
-  // gravado (aceite_termo_contribuicao: versão do Termo vigente, data e IP) agora prova que a pessoa marcou.
+  // RF-086: a caixa "Li e aceito" do modal Apoiar, obrigatória também na API. Gravada em aceite_termo_contribuicao
+  // (versão do Termo, data e IP).
   @Equals(true, { message: 'Aceite os Termos de Uso para apoiar.' })
   aceiteTermos: boolean;
 

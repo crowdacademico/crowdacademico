@@ -14,11 +14,8 @@ import type {
 } from '../type/perfil-pesquisador.type';
 import type { SuspensaoRequestDto, SuspensaoResponseDto } from '../../constant/type/suspensao.type';
 
-// Espelha nest/src/6-perfil-pesquisador. GET é público no backend (pol_perfil_select usa usuario_visivel()):
-// CPF vem mascarado (`null`) para quem não é o próprio dono nem tem perfil_pesquisador_visualizar_sensivel; o
-// painel admin autenticado como quem tem essa permissão enxerga o CPF de todo mundo. Sem criar()/remover()
-// aqui: criação é self-service (o próprio usuário vira pesquisador), sem endpoint de exclusão
-// (status_pesquisador ativo/suspenso, nunca linha removida).
+// GET é público; o CPF vem null para quem não é o dono nem tem perfil_pesquisador_visualizar_sensivel. Não há
+// exclusão: o pesquisador é suspenso, não removido.
 interface FiltroPerfilPesquisador {
   statusPesquisador?: StatusPesquisador;
   tipoVinculo?: TipoVinculo;

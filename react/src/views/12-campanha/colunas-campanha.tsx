@@ -11,7 +11,7 @@ import type { CampanhaResponse } from '../../services/12-campanha/type/campanha.
 export const textoStatus = (linha: { statusOriginal: CampanhaResponse['status']; dataInicio: CampanhaResponse['dataInicio'] }) =>
   rotuloStatusCampanha({ status: linha.statusOriginal, dataInicio: linha.dataInicio });
 
-// Arrecadado com a barra fina embaixo (mesma barra do Consultar, sem aumentar a linha nem a coluna: DS-105). A parte
+// Arrecadado com a barra fina embaixo (mesma barra do Consultar, sem aumentar a linha nem a coluna). A parte
 // genérica recebe o valor e a meta, para servir a qualquer tabela que mostre o arrecadado de uma campanha (ex.: Pedidos
 // de Encerramento); sem um dos dois, só "-".
 export const celulaArrecadado = (arrecadado: number | null, meta: number | null) =>

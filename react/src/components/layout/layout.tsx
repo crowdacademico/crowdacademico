@@ -13,14 +13,7 @@ interface LayoutProps {
   auth: UseAuthReturn;
 }
 
-// Layout de rota (App.tsx) - Header e Footer únicos em toda página,
-// Breadcrumb entre eles (só aparece fora da home). `auth` vem de App.tsx
-// (useAuth chamado uma vez só, lá em cima) e desce por prop pra Header e
-// pra cada página via <Outlet context> não é necessário aqui porque as
-// rotas já recebem `auth` direto como prop em App.tsx.
-// Atalho para quem usa só o teclado: é o primeiro Tab da página e pula cabeçalho e menu lateral (sem ele, eram 34
-// Tabs até o primeiro botão de uma tabela). Invisível até receber o foco. O alvo é a área de conteúdo mais
-// interna marcada com data-conteudo-principal: no painel, a área ao lado do menu; fora dele, o <main>.
+// Primeiro Tab da página: pula cabeçalho e menu até o conteúdo (data-conteudo-principal). Invisível até ter foco.
 function PularParaConteudo() {
   const pular = (evento: MouseEvent<HTMLAnchorElement>) => {
     evento.preventDefault();

@@ -13,7 +13,7 @@ import type { Request } from 'express';
 import { AuthRequestMyEmail } from '../dto/request/auth.request-my-email';
 import { AuthServiceMyEmail } from '../service/auth.service.my-email';
 
-// Bloqueio parcial do e-mail não confirmado (22-11-2026). Sempre a conta logada (request.user), nunca um id da URL.
+// Bloqueio parcial do e-mail não confirmado. Sempre a conta logada (request.user), nunca um id da URL.
 // Limite baixo: cada chamada manda um e-mail.
 @Controller('auth')
 export class AuthControllerMyEmail {

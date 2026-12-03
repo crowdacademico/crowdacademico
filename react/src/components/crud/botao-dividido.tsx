@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { useFecharAoClicarFora } from '../../services/constant/hook/use-fechar-ao-clicar-fora';
 
-// Botão dividido ("split button", 21-11-2026): o clique principal faz a ação padrão e a seta ao lado abre as outras
+// Botão dividido ("split button"): o clique principal faz a ação padrão e a seta ao lado abre as outras
 // opções (padrão de mercado: o "Merge" do GitHub, o "Fazer download" do Google Docs). Primeiro uso: Exportar meus
 // dados (HTML no clique principal; JSON na seta). O menu segue o visual do menu do perfil do pesquisador e fecha ao
 // clicar fora, com Esc ou ao escolher.

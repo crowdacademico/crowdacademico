@@ -25,11 +25,7 @@ export class AuthRequestRegister {
   @MinLength(SENHA_MINIMO_CARACTERES, { message: MENSAGEM_SENHA_CURTA })
   senha: string;
 
-  // @Equals(true), não @IsBoolean() - precisa ser EXATAMENTE true; `false`
-  // ou ausente rejeita com uma mensagem clara em vez de deixar passar um
-  // cadastro sem aceite de verdade (RF-011). O texto do termo em si nunca
-  // chega no corpo desta requisição - o backend sempre resolve a versão
-  // ATIVA sozinho (GET /termos-uso/ativo é só pra exibir na tela).
+  // Precisa ser exatamente true (RF-011). A versão do termo é sempre a ativa, resolvida no backend.
   @Equals(true, {
     message: 'É preciso aceitar o Termo de Uso para criar a conta.',
   })

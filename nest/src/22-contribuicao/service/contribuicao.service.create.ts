@@ -49,20 +49,10 @@ interface LinhaCampanha {
   boleto_vencimento_dias?: string | number | null;
 }
 
-// POST /contribuicao. A rota é @SemTransacaoGlobal() (ver sem-transacao-global.decorator.ts): chamar o gateway de
-// pagamento pode levar segundos, e fazer isso com um client do pool preso numa transação aberta esgotaria o pool.
-// Por isso o trabalho é em TRÊS passos, cada banco-curto separado do gateway:
-//
-//   1. transação curta: grava a contribuição como 'pendente' e COMITA. O comite vem antes do gateway de propósito:
-//      se o processo morrer logo depois, sobra uma 'pendente' (estado válido e recuperável), nunca um pagamento
-//      sem registro nenhum no nosso lado;
-//   2. gateway, FORA de qualquer transação (nenhum client do pool está em uso neste momento);
-//   3. transação curta: registra o id da cobrança via atualizar_status_contribuicao() (05, [05-K-2]).
-//
-// Regras de negócio que NÃO são checadas aqui, porque o banco já as garante e o PostgresExceptionFilter as traduz:
-// campanha ativa e dentro do prazo (91016/91017), valor mínimo configurável (90014), all-or-nothing só PIX (90007).
-// O que se checa aqui antes do INSERT é só o que dá para dizer ao usuário antes de gravar lixo (campanha
-// inexistente) e o que o banco não sabe (termo pendente, que é do guard).
+// Sem transação global, porque o gateway pode levar segundos: (1) grava a contribuição pendente e comita; (2) chama
+// o gateway fora de transação; (3) registra a cobrança (atualizar_status_contribuicao, DOCUMENTACAO_BD.md [05-K-2]).
+// Se o processo cair entre 1 e 2, sobra uma pendente, nunca um pagamento sem registro. Prazo, valor mínimo e meio
+// de pagamento são regras do banco.
 @Injectable()
 export class ContribuicaoServiceCreate {
   private readonly logger = new Logger(ContribuicaoServiceCreate.name);

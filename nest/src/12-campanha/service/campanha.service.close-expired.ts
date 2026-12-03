@@ -11,25 +11,9 @@ import {
 import { PG_POOL } from '../../commons/database/database.constants';
 import { mensagemDoErro } from '../../commons/logging/mensagem-do-erro.util';
 
-// Chama encerrar_campanhas_vencidas() (05_regras_negocio.sql, [05-K-2]) por agendamento (RF-065): sem isso, uma
-// campanha cujo prazo vence continuaria 'ativo' para sempre e aceitando contribuição além do prazo. Antes, vence o
-// Pix pendente que passou da validade (expirar_contribuicoes_pendentes): a campanha vencida só é encerrada quando
-// não sobra Pix pendente válido. Depois, os lembretes a quem segue uma campanha perto do fim (enviar_lembretes_fim_campanha,
-// RF-055): desligar esta tarefa pausa os dois.
-//
-// `PG_POOL` direto, NUNCA `DatabaseService.getDb()`: um job agendado roda fora do pipeline HTTP, sem nenhuma
-// requisição por trás. GlobalDbInterceptor (que abre a transação e guarda o Kysely no CLS) só roda em rota HTTP
-// de verdade; chamar DatabaseService.getDb() aqui lançaria o erro que o método documenta ("chamado fora de uma
-// requisição"). Não há problema em usar o Pool cru: a função é SECURITY DEFINER (bypassa RLS por desenho, não
-// precisa de app.id_usuario_atual setado; mesma categoria de registrar_falha_login/registrar_login_sucesso, que
-// também rodam sem sessão de usuário).
-//
-// Limitação conhecida, aceita de propósito (explicação completa em DOCUMENTACAO_BACKEND.md, §7.4): isto só
-// dispara enquanto o processo do Nest estiver de pé. Hospedagem gratuita (Render) "dorme" o serviço sem
-// tráfego, e o @Cron dorme junto: não perde nenhuma campanha vencida, só atrasa o encerramento até o servidor
-// acordar (a função sempre compara contra NOW() no momento em que roda). Mesma categoria de limitação já aceita
-// em RNF-012. Se isso importar de verdade, a extensão pg_cron do Supabase resolve rodando dentro do próprio
-// banco, sem depender do Nest estar acordado.
+// Tarefa agendada (RF-065): vence o Pix pendente, encerra as campanhas vencidas (encerrar_campanhas_vencidas) e manda
+// os lembretes de fim de campanha (RF-055). PG_POOL direto: @Cron roda fora do pipeline HTTP, e as funções são
+// SECURITY DEFINER. Com o Render dormindo, só atrasa (RNF-012, DOCUMENTACAO_BACKEND.md §7.4).
 @Injectable()
 export class CampanhaServiceCloseExpired {
   private readonly logger = new Logger(CampanhaServiceCloseExpired.name);

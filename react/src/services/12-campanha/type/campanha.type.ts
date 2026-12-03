@@ -38,7 +38,7 @@ export interface CampanhaResponse {
   nomeArea: string | null;
   precisaRevisaoScore: boolean | null;
   // Só vêm preenchidos em GET /campanha/:id de uma campanha 'rejeitado'
-  // (ciclo de rejeição e reenvio, ver REQUISITOS_V7); nas outras respostas
+  // (ciclo de rejeição e reenvio, DOCUMENTACAO_BD.md [05-K-2-B]); nas outras respostas
   // ficam null/false.
   reenviosRestantes: number | null;
   prazoReenvioAte: string | null;

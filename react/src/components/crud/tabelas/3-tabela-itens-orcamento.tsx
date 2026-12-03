@@ -27,7 +27,7 @@ const paraDados = (form: FormItem): DadosItemOrcamento | null =>
     ? { categoria: form.categoria, descricao: form.descricao.trim() || undefined, valor: Number(form.valor) }
     : null;
 
-// Dica (ⓘ) do cabeçalho Categoria, no Criar e no Alterar (21-11-2026: no teste, ninguém sabia o que pôr ali).
+// Dica (ⓘ) do cabeçalho Categoria, no Criar e no Alterar: o que pôr ali não é óbvio.
 const DICA_CATEGORIA_ORCAMENTO =
   'O tipo de gasto do projeto. Exemplos: Equipamentos, Material de consumo, Viagens, Serviços de terceiros, Bolsas, Publicação de artigo.';
 
