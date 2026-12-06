@@ -5,6 +5,7 @@ import { BotaoGoogle } from '../../components/auth/botao-google';
 import { LOGIN_GOOGLE_DISPONIVEL } from '../../services/3-auth/util/google-identity.util';
 import { useErroToast } from '../../components/layout/toast/use-erro-toast';
 import { Campo } from '../../components/input/campo';
+import { PLACEHOLDER_SENHA } from '../../services/3-auth/constants/senha.constants';
 import { CaixaMarcacao } from '../../components/input/caixa-marcacao';
 import { ErroHttp } from '../../services/constant/api/http.util';
 import { useEnvio } from '../../services/constant/hook/use-envio';
@@ -203,7 +204,7 @@ export function LoginPage({ auth }: PropsPagina) {
               aria-invalid={Boolean(erroSenha)}
               aria-describedby={erroSenha ? idErroSenha : undefined}
               className={'input-padrao order-3' + (erroSenha ? ' borda-erro' : '')}
-              placeholder="••••••••"
+              placeholder={PLACEHOLDER_SENHA}
               autoComplete="current-password"
             />
             {erroSenha && (

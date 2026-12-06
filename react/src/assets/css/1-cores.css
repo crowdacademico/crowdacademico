@@ -32,6 +32,10 @@
   --cor-rodape-forte: #ffffff;
   --cor-rodape-apagado: #475569; /* slate-600 */
   --cor-rodape-borda: #1e293b; /* slate-800 */
+  /* A cor de cada rede no :hover do botão de compartilhar (a mesma nos dois temas). */
+  --cor-whatsapp: #1fa855;
+  --cor-facebook: #1877f2;
+  --cor-linkedin: #0a66c2;
   /* Fundo escuro translúcido atrás de modal e gaveta (o mesmo nos dois temas). */
   --cor-fundo-escurecido: rgba(0, 0, 0, 0.4);
 

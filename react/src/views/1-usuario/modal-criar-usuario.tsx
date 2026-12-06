@@ -14,7 +14,7 @@ import { useEnvio } from '../../services/constant/hook/use-envio';
 import { useErrosFormulario } from '../../services/constant/hook/use-erros-formulario';
 import type { UseAuthReturn } from '../../services/3-auth/hook/use-auth';
 import type { UsuarioResponse } from '../../services/1-usuario/type/usuario.type';
-import { SENHA_MINIMO_CARACTERES } from '../../services/3-auth/constants/senha.constants';
+import { SENHA_MINIMO_CARACTERES, PLACEHOLDER_SENHA } from '../../services/3-auth/constants/senha.constants';
 
 interface ModalCriarUsuarioProps {
   auth: Pick<UseAuthReturn, 'authFetch'>;
@@ -147,7 +147,7 @@ export function ModalCriarUsuario({ auth, aoFechar, aoCriado }: ModalCriarUsuari
               }}
               required
               className="input-padrao"
-              placeholder="••••••••"
+              placeholder={PLACEHOLDER_SENHA}
             />
           )}
         </Campo>

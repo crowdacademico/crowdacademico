@@ -9,6 +9,20 @@
   --font-size-xl: 1.25rem;
   --font-size-2xl: 1.5rem;
   --font-size-3xl: 1.875rem;
+  /* 10px: os microrrótulos em caixa alta da área pública (Home, Campanha, Perfil do pesquisador). */
+  --font-size-microrrotulo: 0.625rem;
+  /* 11,2px: o selo "ativo" do cartão de pesquisador (Explorar > Pesquisadores). */
+  --font-size-selo-ativo: 0.7rem;
+  /* 13px: a instituição embaixo do nome, no cartão de pesquisador (Explorar > Pesquisadores). */
+  --font-size-cartao-vinculo: 0.8125rem;
+  /* 16,8px: o ícone dos botões de compartilhar (página da campanha). */
+  --font-size-icone-compartilhar: 1.05rem;
+  /* 32px: o ícone no lugar da imagem, no cartão de campanha sem imagem. */
+  --font-size-icone-sem-imagem: 2rem;
+  /* 72px: o título grande do topo da Home, em qualquer largura de tela. */
+  --font-size-titulo-hero: 4.5rem;
+  /* De 32px a 56px conforme a largura da tela: os números da faixa de estatísticas da Home. */
+  --font-size-home-estatistica: clamp(2rem, 4vw, 3.5rem);
 
   /* A única monoespaçada do painel (log, chave, id, código, selo <dev>): a do sistema operacional, feita para tela.
      O que é de desenvolvimento se marca pelo roxo e pelo tracejado, não pela letra. */

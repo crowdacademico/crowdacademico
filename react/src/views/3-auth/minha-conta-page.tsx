@@ -17,8 +17,7 @@ import { confirmarSaida } from '../../components/crud/use-alteracao-nao-salva';
 import { pedirConfirmacao } from '../../components/crud/confirmacao';
 import { Campo } from '../../components/input/campo';
 import { ModalFicha } from '../../components/crud/modal-ficha';
-import { BotaoMostrarSenha } from '../../components/input/botao-mostrar-senha';
-import { MedidorSenha } from '../../components/input/medidor-senha';
+import { CaixaSenhaNova } from '../../components/input/caixa-senha-nova';
 import { ConfirmacaoDigitada } from '../../components/input/confirmacao-digitada';
 import { confirmacaoConfere } from '../../components/input/confirmacao-confere';
 import * as authApi from '../../services/3-auth/api/auth.api';
@@ -655,21 +654,14 @@ function AbaSeguranca({ auth }: AbaSegurancaProps) {
               )}
             </Campo>
             <Campo rotulo="Nova senha" erro={erroSenhaDe('nova') || errosCampo.novaSenha}>
-              {({ atributos, classeErro }) => (
-                <>
-                  <div className="relative">
-                    <input
-                      {...atributos}
-                      type={mostrarSenha ? 'text' : 'password'}
-                      value={novaSenha}
-                      onChange={(evento) => setNovaSenha(evento.target.value)}
-                      className={'input-padrao pr-10' + classeErro}
-                      autoComplete="new-password"
-                    />
-                    <BotaoMostrarSenha mostrando={mostrarSenha} aoAlternar={() => setMostrarSenha((atual) => !atual)} />
-                  </div>
-                  <MedidorSenha senha={novaSenha} />
-                </>
+              {(campo) => (
+                <CaixaSenhaNova
+                  {...campo}
+                  valor={novaSenha}
+                  aoMudar={setNovaSenha}
+                  mostrando={mostrarSenha}
+                  aoAlternarMostrar={() => setMostrarSenha((atual) => !atual)}
+                />
               )}
             </Campo>
             <Campo

@@ -5,6 +5,7 @@ import { ModalFicha } from '../../components/crud/modal-ficha';
 import { RodapeAcoes } from '../../components/crud/rodape-acoes';
 import { useFecharComAviso } from '../../components/crud/use-alteracao-nao-salva';
 import { Campo } from '../../components/input/campo';
+import { CampoEscolhaCampanha, type CampanhaParaEscolher } from '../12-campanha/campo-escolha-campanha';
 import { Tooltip } from '../../components/layout/tooltip';
 import { EXEMPLO_LINK_POR_TIPO } from '../../services/7-link-academico/constants/exemplos-link.constants';
 import { ContadorCaracteres } from '../../components/input/contador-caracteres';
@@ -27,7 +28,7 @@ interface ModalAtualizacaoProps {
   // Sem ela: publicar uma nova. Com ela: alterar o título e o texto (os anexos entram só na publicação).
   atualizacao?: AtualizacaoCampanhaResponse;
   // Criar pelo Estúdio: a campanha é escolhida aqui dentro (campo "Campanha"), não numa lista ao lado do botão.
-  campanhasParaEscolher?: { idCampanha: number; titulo: string }[];
+  campanhasParaEscolher?: CampanhaParaEscolher[];
   aoFechar: () => void;
   aoSalva: () => void;
 }
@@ -141,23 +142,12 @@ export function ModalAtualizacao({ auth, idCampanha, atualizacao, campanhasParaE
       }
     >
       <SecaoFicha titulo="Atualização">
-        {!atualizacao && campanhasParaEscolher && campanhasParaEscolher.length > 0 && (
-          <Campo obrigatorio rotulo="Campanha" className="sm:col-span-2">
-            {({ atributos }) => (
-              <select
-                {...atributos}
-                value={idCampanhaEscolhida}
-                onChange={(evento) => setIdCampanhaEscolhida(Number(evento.target.value))}
-                className="input-padrao"
-              >
-                {campanhasParaEscolher.map((campanha) => (
-                  <option key={campanha.idCampanha} value={campanha.idCampanha}>
-                    {campanha.titulo}
-                  </option>
-                ))}
-              </select>
-            )}
-          </Campo>
+        {!atualizacao && campanhasParaEscolher && (
+          <CampoEscolhaCampanha
+            campanhas={campanhasParaEscolher}
+            valor={idCampanhaEscolhida}
+            aoMudar={setIdCampanhaEscolhida}
+          />
         )}
         <Campo obrigatorio rotulo="Título" erro={erroDe('titulo')} className="sm:col-span-2">
           {({ atributos, classeErro }) => (

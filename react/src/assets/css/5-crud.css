@@ -603,7 +603,7 @@
     .crud-tabela tbody tr {
       background-color: var(--cor-fundo-cartao);
       border: 1px solid var(--cor-borda);
-      border-radius: 0.75rem;
+      border-radius: var(--radius-lg);
       padding: 0.5rem 0.875rem;
       margin-bottom: 0.75rem;
     }
