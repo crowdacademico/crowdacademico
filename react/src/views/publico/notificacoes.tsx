@@ -13,6 +13,7 @@ function dataNotificacao(valor: string) {
   return new Intl.DateTimeFormat('pt-BR', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(valor));
 }
 
+// A página de Notificações da pessoa (/notificacoes), com "Marcar todas como lidas".
 export function Notificacoes({ auth }: PropsPagina) {
   const [notificacoes, setNotificacoes] = useState<NotificacaoInternaResponse[] | null>(null);
   const [marcandoTodas, setMarcandoTodas] = useState(false);

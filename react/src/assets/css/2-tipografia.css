@@ -2,6 +2,7 @@
    Tamanhos, fontes e as classes de texto do painel (`.titulo-*`, `.subtitulo`, `.paragrafo*`, `.legenda*`,
    `.rotulo-*`). Cor mora em 1-cores.css; o estilo de tag crua, em 3-base.css. */
 :root {
+  /* Escala de tamanho de texto: xs 12px, sm 14px, base 16px, lg 18px, xl 20px, 2xl 24px, 3xl 30px. */
   --font-size-xs: 0.75rem;
   --font-size-sm: 0.875rem;
   --font-size-base: 1rem;
@@ -58,6 +59,7 @@
     letter-spacing: 0.1em;
   }
 
+  /* Textos do painel, do maior para o menor: título da página, título de seção, subtítulo, parágrafo e legenda. */
   .titulo-pagina {
     font-family: var(--font-serif);
     font-size: var(--font-size-3xl);

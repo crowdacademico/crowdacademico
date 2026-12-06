@@ -24,6 +24,7 @@ function iniciaisPesquisador(nome: string | null): string {
     .toLocaleUpperCase('pt-BR');
 }
 
+// O cartão de campanha (Home, Explorar e Perfil do pesquisador).
 export function CartaoCampanha({
   campanha,
   seguindo = false,

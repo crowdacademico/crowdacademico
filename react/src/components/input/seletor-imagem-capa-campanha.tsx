@@ -18,6 +18,7 @@ interface SeletorImagemCapaCampanhaProps {
   desabilitado?: boolean;
 }
 
+// A imagem de capa no Criar e no Alterar campanha: prévia, enviar e remover.
 export function SeletorImagemCapaCampanha({
   authFetch,
   idArquivo,

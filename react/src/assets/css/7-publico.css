@@ -1,4 +1,5 @@
 @layer components {
+  /* Página de Login: o cartão centralizado na altura da tela. */
   .auth-login {
     min-height: calc(100vh - 4rem);
     padding-block: 2rem;
@@ -18,6 +19,7 @@
     align-self: center;
   }
 
+  /* Página de Criar conta: o cartão começa no topo, porque o formulário é comprido. */
   .auth-cadastro {
     align-items: flex-start;
     padding-block: 3rem;
@@ -100,6 +102,7 @@
     font-size: var(--font-size-xs);
   }
 
+  /* Cabeçalho da área pública: os links do topo e o menu do celular. */
   .header-publico__link {
     white-space: nowrap;
   }
@@ -131,6 +134,7 @@
     box-shadow: var(--shadow-xl);
   }
 
+  /* Home, "Explore comunidades incríveis": a lista de áreas do conhecimento e cada botão de área. */
   .home-comunidades {
     display: flex;
     flex-wrap: wrap;
@@ -290,6 +294,7 @@
     padding: 0 1.25rem 1rem;
   }
 
+  /* Explorar: a caixa de busca de projetos e de pesquisadores. */
   .busca-catalogo {
     display: flex;
     align-items: stretch;
@@ -349,6 +354,7 @@
     }
   }
 
+    /* Rótulo pequeno em caixa alta acima dos títulos de seção (Home, Campanha, Perfil do pesquisador). */
     .microrrotulo {
       display: inline-flex;
       align-items: center;
@@ -359,6 +365,7 @@
       text-transform: uppercase;
     }
 
+    /* Rótulo pequeno em negrito e caixa alta, acima de campos, filtros e blocos de informação. */
     .rotulo {
       display: block;
       font-size: var(--font-size-xs);
@@ -368,24 +375,25 @@
     }
 
     .superficie-escura {
-      background: linear-gradient(125deg, var(--cor-escura), color-mix(in srgb, var(--cor-escura) 72%, var(--color-primary-dark)));
-      color: var(--color-white);
+      background: linear-gradient(125deg, var(--cor-escura), color-mix(in srgb, var(--cor-escura) 72%, var(--cor-fundo-marca-forte)));
+      color: var(--cor-sobre-escuro-titulo);
     }
 
+    /* Texto, véus e bordas sobre as faixas escuras do topo (Home, Login, Campanha, Perfil do pesquisador). */
     .texto-sobre-escuro {
       color: var(--cor-sobre-escuro-texto);
     }
 
     .texto-sobre-escuro-forte {
-      color: var(--color-white);
+      color: var(--cor-sobre-escuro-titulo);
     }
 
     .texto-marca-sobre-escuro {
-      color: color-mix(in srgb, var(--color-primary) 55%, white);
+      color: color-mix(in srgb, var(--cor-marca) 55%, white);
     }
 
     .fundo-marca-sobre-escuro {
-      background-color: var(--color-primary-dark);
+      background-color: var(--cor-fundo-marca-forte);
     }
 
     .veu-claro {
@@ -398,9 +406,10 @@
     }
 
     .hover-texto-sobre-escuro-forte:hover {
-      color: var(--color-white);
+      color: var(--cor-sobre-escuro-titulo);
     }
 
+    /* As linhas de grade ao fundo das faixas escuras do topo (Home, Login, Campanha). */
     .grade-medicao {
       background-image:
         repeating-linear-gradient(90deg, var(--cor-sobre-escuro-veu) 0 1px, transparent 1px 200px),
@@ -409,6 +418,7 @@
         repeating-linear-gradient(0deg, var(--cor-sobre-escuro-grade-fina) 0 1px, transparent 1px 40px);
     }
 
+    /* O brilho verde do botão principal do topo da Home. */
     .shadow-marca {
       box-shadow: var(--cor-sombra-brilho-marca);
     }
@@ -490,6 +500,7 @@
       outline-offset: 2px;
     }
 
+    /* A grade de cartões de campanha (Explorar e Perfil do pesquisador). */
     .grade-campanhas {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(min(18rem, 100%), 18rem));
@@ -520,6 +531,7 @@
       min-width: 0;
     }
 
+    /* O cartão de campanha (Home, Explorar e Perfil do pesquisador). */
     .cartao-campanha {
       position: relative;
       width: min(18rem, 100%);
@@ -531,6 +543,7 @@
       height: 100%;
     }
 
+    /* O botão de sino no canto do cartão de campanha, para seguir a campanha. */
     .botao-seguir {
       position: absolute;
       z-index: 2;
@@ -606,6 +619,7 @@
       80% { transform: rotate(-3deg); }
     }
 
+    /* O sino dos botões de seguir (cartão de campanha, página da campanha, Perfil): balança ao passar o mouse. */
     .icone-sino {
       transform-origin: 50% 10%;
     }
@@ -650,8 +664,8 @@
       flex: 0 0 9.8rem;
       overflow: hidden;
       background:
-        radial-gradient(ellipse at 75% 15%, color-mix(in srgb, var(--color-primary) 38%, transparent), transparent 44%),
-        linear-gradient(135deg, var(--cor-escura), color-mix(in srgb, var(--cor-escura) 72%, var(--color-primary-dark)));
+        radial-gradient(ellipse at 75% 15%, color-mix(in srgb, var(--cor-marca) 38%, transparent), transparent 44%),
+        linear-gradient(135deg, var(--cor-escura), color-mix(in srgb, var(--cor-escura) 72%, var(--cor-fundo-marca-forte)));
       color: var(--cor-texto-sobre-cor);
     }
 
@@ -672,7 +686,7 @@
       border: 1px solid var(--cor-sobre-escuro-borda-clara);
       border-radius: var(--radius-xl);
       background: var(--cor-sobre-escuro-veu-icone);
-      color: color-mix(in srgb, var(--color-primary) 55%, white);
+      color: color-mix(in srgb, var(--cor-marca) 55%, white);
       font-size: var(--font-size-icone-sem-imagem);
       transform: rotate(-8deg);
     }
@@ -814,7 +828,7 @@
     }
 
     .cartao-campanha__trilho--flexivel .cartao-campanha__preenchimento {
-      background: var(--color-blue-600);
+      background: var(--cor-progresso-flexivel);
     }
 
     .cartao-campanha__em-breve {
@@ -827,10 +841,12 @@
       color: var(--cor-texto-info);
     }
 
+    /* Qualquer cartão (caixa com fundo e borda), em todas as telas: o texto dentro dele na cor padrão. */
     .cartao {
       color: var(--cor-texto);
     }
 
+    /* Explorar: cada opção de filtro em forma de pílula. */
     .filtro-chip {
       display: inline-flex;
       align-items: center;
@@ -854,6 +870,7 @@
       outline-offset: 2px;
     }
 
+    /* Home, "Um ambiente confiável para a ciência": os itens com ícone. */
     .home-confianca {
       display: grid;
       grid-template-columns: repeat(1, minmax(0, 1fr));
@@ -867,6 +884,7 @@
       gap: 0.75rem;
     }
 
+    /* Home: o quadrado com o ícone de cada item de "Um ambiente confiável para a ciência". */
     .home-icone {
       display: inline-flex;
       width: 3rem;
@@ -880,6 +898,7 @@
       font-size: var(--font-size-xl);
     }
 
+    /* Home: cada número da faixa de estatísticas (campanhas públicas, pesquisadores...). */
     .home-stat {
       padding-top: 1rem;
       border-top: 2px solid var(--cor-divisoria-sobre-escuro);
@@ -900,6 +919,7 @@
       color: var(--cor-sobre-escuro-fraco);
     }
 
+    /* Página da campanha: a imagem de capa no topo e o véu escuro por cima dela. */
     .campanha-detalhe__imagem-capa,
     .campanha-detalhe__capa-sobreposicao {
       position: absolute;
@@ -1127,6 +1147,7 @@
       padding: 0 1.25rem 1.25rem;
     }
 
+    /* Home, "Sua pesquisa pode ir mais longe": a faixa escura para pesquisadores. */
     .home-pesquisadores {
       position: relative;
       overflow: hidden;
@@ -1154,6 +1175,7 @@
       pointer-events: none;
     }
 
+    /* Home, "É simples conhecer uma pesquisa": a seção Como funciona. */
     .home-como {
       overflow: hidden;
     }
@@ -1168,6 +1190,7 @@
       padding-block: 4rem 2rem;
     }
 
+    /* Home: os passos numerados do Como funciona. */
     .home-passos {
       display: grid;
       grid-template-columns: minmax(0, 1fr);
@@ -1203,6 +1226,7 @@
       font-weight: 800;
     }
 
+    /* Home: a foto do celular ao lado dos passos do Como funciona. */
     .home-celular {
       position: relative;
       aspect-ratio: 1465 / 1005;
@@ -1226,6 +1250,7 @@
       object-fit: cover;
     }
 
+    /* Números com algarismos da mesma largura, para alinhar valores e porcentagens. */
     .numero {
       font-variant-numeric: tabular-nums;
       letter-spacing: -0.01em;
@@ -1235,41 +1260,14 @@
       font-weight: 800;
     }
 
+    /* Fundo claro de destaque (caixas de números da Campanha e do Perfil do pesquisador, contadores dos filtros). */
     .fundo-destaque,
     .fundo-marca-sutil {
       background-color: var(--cor-fundo-sutil);
     }
 
-    .fundo-aviso {
-      background-color: var(--cor-fundo-aviso);
-    }
-
-    .borda-aviso {
-      border-color: var(--cor-borda-aviso);
-    }
-
-    .texto-aviso {
-      color: var(--cor-texto-aviso);
-    }
-
     .layout-publico .borda-marca {
       border-color: var(--cor-texto-marca);
-    }
-
-    .texto-marca {
-      color: var(--cor-texto-marca);
-    }
-
-    .fundo-sucesso {
-      background-color: var(--cor-fundo-sucesso);
-    }
-
-    .borda-sucesso {
-      border-color: var(--cor-borda-sucesso);
-    }
-
-    .texto-sucesso {
-      color: var(--cor-texto-sucesso);
     }
 
     @media (min-width: 640px) {
@@ -1457,6 +1455,7 @@
       }
     }
 
+    /* A borda escurece ao passar o mouse (escolha do tipo de conta no Criar conta, página da campanha). */
     .hover-borda-forte:hover {
       border-color: var(--cor-borda-forte);
     }
@@ -1538,6 +1537,7 @@
       color: var(--cor-texto-marca);
     }
 
+    /* Esconde a barra de rolagem das abas que rolam de lado (menu da Minha Conta, abas da campanha). */
     .hide-scrollbar::-webkit-scrollbar {
       display: none;
     }
@@ -1548,7 +1548,7 @@
     }
 
     .layout-publico .cartao-campanha:focus-visible {
-      outline: 2px solid var(--color-primary);
+      outline: 2px solid var(--cor-marca);
       outline-offset: 2px;
     }
 }
@@ -1559,6 +1559,7 @@
   gap: 1rem;
 }
 
+/* O cartão de pesquisador (Explorar > Pesquisadores). */
 .cartao-pesquisador {
   display: flex;
   min-width: 0;

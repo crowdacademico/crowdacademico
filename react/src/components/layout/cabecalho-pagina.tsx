@@ -15,6 +15,7 @@ interface CabecalhoPaginaProps {
   children?: ReactNode;
 }
 
+// O título e a descrição no topo das páginas públicas e da área da conta (Explorar, Sobre, Notificações...).
 export function CabecalhoPagina({
   titulo,
   descricao,

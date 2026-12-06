@@ -22,7 +22,9 @@
   /* 16px: o cartão de pesquisador (Explorar > Pesquisadores). */
   --radius-cartao: 1rem;
 
+  /* Sombra leve dos cartões (painel, caixa de conteúdo, cartões das páginas públicas). */
   --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+  /* Sombra mais forte do que flutua por cima (barra de salvar presa embaixo, balão de dica). */
   --shadow-md: 0 10px 20px rgba(15, 23, 42, 0.05);
   /* Cartão solto no meio da página (login, cadastro): sombra embaixo E em cima, para o cabeçalho também se
      separar do fundo. */
@@ -78,6 +80,7 @@
   --font-size-numero-kpi: 1.75rem;
   --font-size-numero-destaque: 2.5rem;
 
+  /* A transição padrão de botões, campos, menu lateral, ações de tabela e balão de dica. */
   --transition-normal: all var(--duracao-normal) ease;
   /* 150ms: trocas rápidas de cor e posição (tema claro/escuro, interruptor, botões de compartilhar, opção de pagamento). */
   --duracao-rapida: 150ms;

@@ -120,6 +120,7 @@
     box-shadow: var(--cor-sombra-brilho-marca-hover);
   }
 
+  /* Botão secundário (cinza): Cancelar, Voltar e as ações de apoio. */
   .btn-secondary {
     background-color: var(--cor-fundo-hover);
     border-color: var(--cor-borda-forte);
@@ -130,6 +131,7 @@
     background-color: var(--cor-borda-forte);
   }
 
+  /* Botão de perigo (vermelho claro): Excluir, Suspender, Rejeitar. */
   .btn-danger {
     background-color: var(--cor-fundo-erro);
     color: var(--cor-texto-erro);
@@ -312,11 +314,13 @@
     margin-block: calc(-1 * var(--badge-espaco-vertical));
   }
 
+  /* Sucesso: no ar, aprovado, aceito, Sim ("Ativo", "Aprovado"). */
   .badge-sucesso {
     background-color: var(--cor-fundo-sucesso);
     color: var(--cor-texto-sucesso);
   }
 
+  /* Neutro: rascunho, encerrado, cancelado, Não (o cinza). */
   .badge-neutro {
     background-color: var(--cor-fundo-hover);
     color: var(--cor-texto);
@@ -352,6 +356,7 @@
     text-underline-offset: 2px;
   }
 
+  /* Erro: rejeitado, encerrado pela moderação, denúncia procedente. */
   .badge-erro {
     background-color: var(--cor-fundo-erro);
     color: var(--cor-texto-erro);
@@ -1093,12 +1098,12 @@
     }
   }
 
+  /* A sombra do cartão solto no meio da página (Login, Criar conta, Esqueci a senha, Redefinir senha). */
   .sombra-cartao-solto {
     box-shadow: var(--shadow-cartao-solto);
   }
 
-  /* Brilho verde decorativo (fundo desfocado, login e Minha Conta): 10%, ou 20% com o -forte (atrás do ícone dos
-     cartões soltos). */
+  /* Brilho verde atrás do ícone do Esqueci a senha e do Redefinir senha: 10%, ou 20% com o -forte. */
   .brilho-marca-forte {
     --opacidade-brilho-marca: 20%;
   }

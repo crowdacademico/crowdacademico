@@ -11,6 +11,7 @@ import { campanhaApi } from '../../services/12-campanha/api/campanha.api';
 import type { CampanhaResponse } from '../../services/12-campanha/type/campanha.type';
 import type { PropsPagina } from '../../services/router/pagina.type';
 
+// A página com todas as atualizações de uma campanha (/campanha/:id/atualizacoes).
 export function AtualizacoesCampanha({ auth }: PropsPagina) {
   const { id } = useParams();
   const idCampanha = Number(id);

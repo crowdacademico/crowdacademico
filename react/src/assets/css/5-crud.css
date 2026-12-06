@@ -40,6 +40,7 @@
     --respiro-efetivo: min(var(--respiro-dados, 0px), var(--respiro-dados-maximo));
   }
 
+  /* Estúdio > Comentários: a tabela rola de lado sem mostrar a barra de rolagem. */
   .estudio-comentarios .crud-tabela__wrapper {
     -ms-overflow-style: none;
     scrollbar-width: none;

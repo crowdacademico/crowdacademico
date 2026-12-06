@@ -75,6 +75,7 @@ function ehSecaoEstudio(valor: string | undefined): valor is SecaoEstudio {
   return SECOES.some(({ chave }) => chave === valor);
 }
 
+// O Estúdio do pesquisador: Campanhas, Recompensas, Atualizações, Comentários e Contribuições.
 export function EstudioPesquisador({ auth }: PropsPagina) {
   const { secao } = useParams();
   if (auth.carregando) return null;

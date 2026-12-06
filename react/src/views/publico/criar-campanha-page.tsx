@@ -10,6 +10,7 @@ function obterCaminhoRetorno(state: unknown): string | null {
   return typeof state.voltarPara === 'string' ? state.voltarPara : null;
 }
 
+// "Submeter pesquisa" (/criar-campanha): pede login, confere se o perfil de pesquisador está ativo e abre o Criar campanha.
 export function CriarCampanhaPage({ auth }: PropsPagina) {
   const navegar = useNavigate();
   const localizacao = useLocation();
