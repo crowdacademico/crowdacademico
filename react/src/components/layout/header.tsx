@@ -6,6 +6,7 @@ import { DevLoginRapido } from './cabecalho/dev-login-rapido';
 import { MenuUsuario } from './cabecalho/menu-usuario';
 import { SinoAtividade } from './cabecalho/sino-atividade';
 import { LogoMarca } from './logo-marca';
+import { subirSeForAMesmaPagina } from './subir-se-mesma-pagina';
 import type { UseAuthReturn } from '../../services/3-auth/hook/use-auth';
 import { useFocoPreso } from '../../services/constant/hook/use-foco-preso';
 
@@ -42,7 +43,12 @@ export function Header({ auth, variante = 'painel' }: HeaderProps) {
       {/* Entre 1024 e 1280 px os itens mal cabem: espaços menores até o xl, e o "Submeter pesquisa" não quebra. */}
       <div className="largura-site h-16 flex items-center justify-between gap-3 xl:gap-4">
         {/* A mesma marca e a mesma caixa (.largura-site) do rodapé: as duas ficam na mesma linha vertical. */}
-        <Link to="/" className="flex items-center gap-3 shrink-0" aria-label="CrowdAcadêmico, página inicial">
+        <Link
+          to="/"
+          className="flex items-center gap-3 shrink-0"
+          aria-label="CrowdAcadêmico, página inicial"
+          onClick={(evento) => subirSeForAMesmaPagina(evento, localizacao.pathname, '/')}
+        >
           <LogoMarca />
           <span className="titulo-secao hidden sm:block">CrowdAcadêmico</span>
         </Link>
