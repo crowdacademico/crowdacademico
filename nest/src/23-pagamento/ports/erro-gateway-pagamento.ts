@@ -1,8 +1,10 @@
 // Erro único dos adapters: o sistema decide por codigo e recuperavel, nunca pelo texto, e o nome do provedor fica
-// dentro do adapter. recuperavel = vale tentar de novo (rede, saldo insuficiente).
+// dentro do adapter. recuperavel = vale tentar de novo (rede, saldo insuficiente, limite Pix noturno).
 export type CodigoErroGateway =
   | 'REDE'
   | 'SALDO_INSUFICIENTE'
+  // Limite do Pix que só vale em parte do dia (o noturno, das 20h às 6h): passa sozinho, de manhã.
+  | 'LIMITE_HORARIO'
   | 'RECUSADO'
   | 'NAO_ENCONTRADO'
   // Nenhum provedor de pagamento configurado neste ambiente (ver GatewayNaoConfiguradoAdapter).

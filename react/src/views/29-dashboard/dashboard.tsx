@@ -14,6 +14,7 @@ import { DashboardSaude } from './dashboard-saude';
 import { MensagemErro } from '../../components/crud/mensagem-erro';
 import { useTarefasDesligadas } from '../../services/11-configuracoes/hook/use-tarefas-desligadas';
 import type { UseAuthReturn } from '../../services/3-auth/hook/use-auth';
+import { ROTAS_ADMIN, podeVerRota } from '../../services/router/rotas.constants';
 
 // Texto do tooltip de "online". `contar_metricas_dashboard()` conta PESSOAS distintas com sessão não revogada
 // criada (login ou renovação do token) dentro de configuracoes.dashboard_sessao_ativa_minutos.
@@ -98,8 +99,12 @@ interface ItemAtencao {
   para: string;
 }
 
-// O que espera uma pessoa. Só entra o que não está zerado; cada item leva à tela que resolve.
-function itensDeAtencao(resumo: DashboardResponseSummary, tarefasDesligadas: string[]): ItemAtencao[] {
+// O que espera uma pessoa. Só entra o que não está zerado e cuja tela a conta abre; cada item leva à tela que resolve.
+function itensDeAtencao(resumo: DashboardResponseSummary, tarefasDesligadas: string[], permissoes: readonly string[]): ItemAtencao[] {
+  const podeAbrir = (caminho: string) => {
+    const rota = ROTAS_ADMIN.find((candidata) => candidata.caminho === caminho);
+    return !rota || podeVerRota(rota, permissoes);
+  };
   const itens: ItemAtencao[] = [
     {
       chave: 'aprovacao',
@@ -141,7 +146,7 @@ function itensDeAtencao(resumo: DashboardResponseSummary, tarefasDesligadas: str
       para: '/admin/parametros-sistema',
     },
   ];
-  return itens.filter((item) => item.quantidade > 0);
+  return itens.filter((item) => item.quantidade > 0 && podeAbrir(item.para));
 }
 
 function PrecisaDeAtencao({ itens }: { itens: ItemAtencao[] }) {
@@ -300,7 +305,11 @@ export function Dashboard({ auth }: DashboardProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const itens = resumo ? itensDeAtencao(resumo, tarefasDesligadas.map((tarefa) => tarefa.rotulo)) : [];
+  const itens = resumo ? itensDeAtencao(
+        resumo,
+        tarefasDesligadas.map((tarefa) => tarefa.rotulo),
+        auth.permissoes,
+      ) : [];
   const pendencias = itens.reduce((soma, item) => soma + item.quantidade, 0);
 
   return (

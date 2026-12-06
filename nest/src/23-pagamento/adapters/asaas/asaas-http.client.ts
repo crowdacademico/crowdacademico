@@ -13,8 +13,8 @@ export interface OpcoesRequisicao {
 
 // Única saída para a rede do adapter: access_token (o Asaas não usa Bearer), User-Agent e timeout. Todo erro vira
 // GatewayPagamentoErro: rede/408/429/5xx = REDE; 401/403 = NAO_CONFIGURADO; 404 = NAO_ENCONTRADO; 400 de saldo =
-// SALDO_INSUFICIENTE; outro 4xx = RECUSADO. REDE, NAO_CONFIGURADO e SALDO_INSUFICIENTE são recuperáveis. Nunca
-// registra a chave de API nem o corpo enviado.
+// SALDO_INSUFICIENTE; 400 do limite Pix noturno = LIMITE_HORARIO; outro 4xx = RECUSADO. REDE, NAO_CONFIGURADO,
+// SALDO_INSUFICIENTE e LIMITE_HORARIO são recuperáveis. Nunca registra a chave de API nem o corpo enviado.
 export class AsaasHttpClient {
   constructor(
     private readonly config: ConfiguracaoAsaas,
@@ -107,6 +107,10 @@ export class AsaasHttpClient {
         true,
         status,
       );
+    }
+    // Só o noturno: o limite diurno não passa sozinho e precisa de alguém (aumentar o limite no provedor).
+    if (status === 400 && /limite.*noturno/i.test(descricao)) {
+      return new GatewayPagamentoErro('LIMITE_HORARIO', mensagem, true, status);
     }
     return new GatewayPagamentoErro('RECUSADO', mensagem, false, status);
   }

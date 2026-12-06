@@ -1,6 +1,7 @@
-import { TabelaEditavel } from './tabela-editavel';
+import { TabelaEditavel } from './tabela-editavel';
 import type { ColunaEditavel } from './tabela-editavel';
 import { InputDinheiro } from '../../input/input-dinheiro';
+import { useToast } from '../../layout/toast/use-toast';
 import { formatarMoeda } from '../../../services/constant/util/formatacao.util';
 import type { OrcamentoCampanhaResponse } from '../../../services/13-orcamento-campanha/type/orcamento-campanha.type';
 
@@ -65,6 +66,15 @@ interface TabelaItensOrcamentoProps {
 }
 
 export function TabelaItensOrcamento({ itens, podeEditar, aoAdicionar, aoSalvar, aoExcluir }: TabelaItensOrcamentoProps) {
+  const { mostrar } = useToast();
+  // Campo obrigatório vazio: avisa em vez de o botão não fazer nada.
+  const conferir = (form: FormItem, enviar: (dados: DadosItemOrcamento) => Promise<boolean>) => {
+    const dados = paraDados(form);
+    if (dados) return enviar(dados);
+    mostrar('Preencha a categoria e o valor do item.', undefined, 'aviso');
+    return Promise.resolve(false);
+  };
+
   return (
     <>
       <TabelaEditavel
@@ -74,14 +84,8 @@ export function TabelaItensOrcamento({ itens, podeEditar, aoAdicionar, aoSalvar,
         formVazio={FORM_VAZIO}
         paraForm={(item) => ({ categoria: item.categoria, descricao: item.descricao ?? '', valor: String(item.valor) })}
         podeEditar={podeEditar}
-        aoAdicionar={(form) => {
-          const dados = paraDados(form);
-          return dados ? aoAdicionar(dados) : Promise.resolve(false);
-        }}
-        aoSalvar={(item, form) => {
-          const dados = paraDados(form);
-          return dados ? aoSalvar(item, dados) : Promise.resolve(false);
-        }}
+        aoAdicionar={(form) => conferir(form, aoAdicionar)}
+        aoSalvar={(item, form) => conferir(form, (dados) => aoSalvar(item, dados))}
         aoExcluir={aoExcluir}
       />
     </>

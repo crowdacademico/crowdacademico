@@ -3,6 +3,7 @@ import { formatarData } from '../../../services/constant/util/formatacao.util';
 import type { MarcoCronogramaResponse } from '../../../services/14-marco-cronograma/type/marco-cronograma.type';
 import { dataLocal, inicioDoDia } from '../../../services/12-campanha/util/prazo-campanha.util';
 import { useRegrasCampanha } from '../../../services/12-campanha/hook/use-regras-campanha';
+import { useToast } from '../../layout/toast/use-toast';
 
 // Marcos do cronograma de uma campanha (título, descrição opcional e data prevista, RF-044), com edição na linha.
 // Usada pelo painel de Orçamento e Cronograma (views/12-campanha/painel-orcamento-cronograma.tsx), que busca e salva.
@@ -52,6 +53,14 @@ export function TabelaMarcosCronograma({
   // Limite da descrição lido de Parâmetros (limite_caracteres_descricao_marco); quem barra de verdade é o banco
   // (fn_valida_limite_texto_livre). O maxLength só evita a pessoa descobrir o limite num erro depois.
   const { limiteDescricaoMarco } = useRegrasCampanha();
+  const { mostrar } = useToast();
+  // Campo obrigatório vazio: avisa em vez de o botão não fazer nada.
+  const conferir = (form: FormMarco, enviar: (dados: DadosMarco) => Promise<boolean>) => {
+    const dados = paraDados(form);
+    if (dados) return enviar(dados);
+    mostrar('Preencha o título e a data prevista do marco.', undefined, 'aviso');
+    return Promise.resolve(false);
+  };
 
   const colunas: ColunaEditavel<MarcoCronogramaResponse, FormMarco>[] = [
     {
@@ -103,14 +112,8 @@ export function TabelaMarcosCronograma({
         paraForm={(marco) => ({ titulo: marco.titulo, descricao: marco.descricao ?? '', dataPrevista: dataLocal(marco.dataPrevista) })}
         podeEditar={podeEditar}
         minimoLinhas={minimoMarcos}
-        aoAdicionar={(form) => {
-          const dados = paraDados(form);
-          return dados ? aoAdicionar(dados) : Promise.resolve(false);
-        }}
-        aoSalvar={(marco, form) => {
-          const dados = paraDados(form);
-          return dados ? aoSalvar(marco, dados) : Promise.resolve(false);
-        }}
+        aoAdicionar={(form) => conferir(form, aoAdicionar)}
+        aoSalvar={(marco, form) => conferir(form, (dados) => aoSalvar(marco, dados))}
         aoExcluir={aoExcluir}
       />
     </>
