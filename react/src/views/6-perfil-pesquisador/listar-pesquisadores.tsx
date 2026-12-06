@@ -63,6 +63,12 @@ export function ListarPesquisadores({ auth }: PropsPagina) {
         listar={listarPesquisadores}
           chaveRecarga={chaveRecarga}
         acoes={acoesCompletas}
+        // A própria conta não se exclui pelo painel (o mesmo da lista de Usuários).
+        acaoIndisponivel={(linha, acao) =>
+          acao === 'excluir' && linha.idUsuario === auth.usuario?.idUsuario
+            ? 'Para excluir a sua própria conta, use Minha Conta > Privacidade.'
+            : undefined
+        }
         filtrosFacetados={[{ chave: 'statusPesquisador', rotulo: 'Situação' }]}
       />
       <BlocoLogAuditoria authFetch={auth.authFetch} tabela="perfil_pesquisador" chaveRecarga={chaveRecarga} />

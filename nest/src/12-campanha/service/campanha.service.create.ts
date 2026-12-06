@@ -1,5 +1,6 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { DatabaseService } from '../../commons/database/database.service';
+import { recusaDaRlsVira403 } from '../../commons/database/codigo-postgres.util';
 import { CAMPANHA_COLUNAS_SELECT } from '../constants/campanha.constants';
 import { CampanhaConverter } from '../dto/converter/campanha.converter';
 import { CampanhaRequestCreate } from '../dto/request/campanha.request-create';
@@ -40,7 +41,13 @@ export class CampanhaServiceCreate {
           : {}),
       })
       .returning(CAMPANHA_COLUNAS_SELECT)
-      .executeTakeFirstOrThrow();
+      .executeTakeFirstOrThrow()
+      // pol_campanha_insert (04): só pesquisador com o perfil ativo cria campanha.
+      .catch(
+        recusaDaRlsVira403(
+          'Só pesquisador com o perfil ativo pode criar campanhas. Se o seu perfil estiver suspenso, o motivo e o prazo aparecem em Minha Conta > Perfil.',
+        ),
+      );
 
     return CampanhaConverter.paraResponseDto(linha);
   }

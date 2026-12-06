@@ -174,7 +174,7 @@ export function CartaoAcoesCampanha({ auth, campanha }: AcoesCampanhaProps) {
       {!ehDono && STATUS_ACEITA_DENUNCIA.has(campanha.status) && (
         <div className="border-t borda-padrao pt-4">
           {denunciada ? (
-            <p className="legenda texto-fraco" role="status">Denúncia registrada. A moderação vai analisar.</p>
+            <p className="legenda texto-fraco">Você já denunciou esta campanha.</p>
           ) : auth.autenticado ? (
             <button type="button" onClick={() => setDenunciando(true)} className="text-sm texto-fraco hover:underline">
               <i className="fa-solid fa-flag mr-2" aria-hidden="true" />
@@ -308,6 +308,12 @@ export function FormComentarCampanha({ auth, campanha }: AcoesCampanhaProps) {
     } finally {
       setEnviando(false);
     }
+  }
+
+  // Excluído e bloqueado pelo dono da campanha: no lugar da caixa, um aviso neutro (o banco recusaria o envio, 91065).
+  const bloqueado = !carregandoMeus && meus.lista.some((item) => item.idCampanha === campanha.idCampanha && item.bloqueado);
+  if (bloqueado) {
+    return <p className="legenda texto-fraco">Você não pode mais comentar nesta campanha.</p>;
   }
 
   const mostrandoFormulario = !carregandoMeus && (!meuComentario || alterando);

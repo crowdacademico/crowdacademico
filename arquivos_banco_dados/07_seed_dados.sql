@@ -451,7 +451,9 @@ INSERT INTO motivo_denuncia (descricao, tipo) VALUES
 ('Perfil com dados acadêmicos falsos',                      'perfil'),
 ('Comportamento abusivo ou ofensivo',                       'perfil'),
 ('Usurpação de identidade de pesquisador real',              'perfil'),
-('Vínculo institucional falso ou não comprovável',           'perfil');
+('Vínculo institucional falso ou não comprovável',           'perfil'),
+-- A denúncia de um comentário é contra o autor (tipo 'perfil', RF-111): este é o motivo dela.
+('Comentário ofensivo, falso ou fora do tema',               'perfil');
 
 -- [07-D-6] termos_de_uso / usuario_termo
 -- Sustentam o RF-011 (aceite obrigatório no cadastro). Três versões de cada termo, em ordem de id: 1 e 2 são as
@@ -822,7 +824,7 @@ INSERT INTO modelo_mensagem (tipo_evento, canal, titulo, corpo, ativo, obrigator
  E'"{{titulo}}" não foi aprovada desta vez.\n\n{{#justificativa}}Motivo: {{justificativa}}{{/justificativa}}\n\n{{#reenvios_restantes}}Você pode corrigir e enviar de novo até {{prazo_reenvio_ate}}. Reenvios restantes: {{reenvios_restantes}}.{{/reenvios_restantes}}{{^reenvios_restantes}}Os reenvios desta campanha acabaram. Ela fica só para consulta até {{prazo_reenvio_ate}}, quando é excluída.{{/reenvios_restantes}}', TRUE, FALSE),
 ('nova_campanha_pesquisador', 'email', 'Nova campanha de um pesquisador que você segue',
  E'{{nome_pesquisador}} publicou uma campanha nova: "{{titulo}}".', FALSE, FALSE),
-('nova_atualizacao', 'email', 'Nova atualização numa campanha que você acompanha',
+('nova_atualizacao', 'email', 'Nova atualização em "{{titulo}}"',
  E'"{{titulo}}" publicou uma atualização: "{{titulo_atualizacao}}".', TRUE, FALSE),
 ('campanha_sucesso', 'email', 'A campanha que você apoiou bateu a meta',
  E'"{{titulo}}" terminou e bateu a meta. Obrigado por apoiar a pesquisa!\n\nO valor arrecadado vai para o pesquisador depois do prazo de segurança da plataforma.', TRUE, FALSE),
@@ -847,7 +849,7 @@ INSERT INTO modelo_mensagem (tipo_evento, canal, titulo, corpo, ativo, obrigator
 ('contestacao_recusada', 'email', 'Sua contestação não foi aceita',
  E'A sua contestação foi analisada e não foi aceita.\n\n{{#justificativa}}Justificativa: {{justificativa}}{{/justificativa}}', TRUE, FALSE),
 ('denuncia_procedente', 'email', 'Uma denúncia contra você foi julgada procedente',
- E'{{#titulo}}Uma denúncia contra a sua campanha "{{titulo}}"{{/titulo}}{{^titulo}}Uma denúncia contra o seu perfil de pesquisador{{/titulo}} foi analisada pela moderação e julgada procedente. Ela passa a contar na sua pontuação de reputação.\n\n{{#motivo}}Motivo da denúncia: {{motivo}}{{/motivo}}\n\n{{#justificativa}}Justificativa da decisão: {{justificativa}}{{/justificativa}}\n\nSe achar a decisão injusta, você pode contestá-la uma vez, em Minha Conta, aba Acadêmico, explicando o porquê.', TRUE, FALSE),
+ E'{{#titulo}}Uma denúncia contra a sua campanha "{{titulo}}"{{/titulo}}{{^titulo}}Uma denúncia contra o seu perfil de pesquisador{{/titulo}} foi analisada pela moderação e julgada procedente. Ela passa a contar na sua pontuação de reputação.\n\n{{#motivo}}Motivo da denúncia: {{motivo}}{{/motivo}}\n\n{{#justificativa}}Justificativa da decisão: {{justificativa}}{{/justificativa}}\n\nSe achar a decisão injusta, você pode contestá-la uma vez, em Minha Conta, aba Minhas atividades, no botão "Pedir revisão", explicando o porquê.', TRUE, FALSE),
 ('moderacao_encerrou_campanha', 'email', 'Sua campanha foi encerrada pela moderação',
  E'"{{titulo}}" foi encerrada pela moderação da plataforma e saiu da página pública.\n\nTodo o valor arrecadado vai ser devolvido a quem apoiou. O motivo vem em outro aviso: a denúncia julgada procedente ou a suspensão do seu perfil.', TRUE, FALSE),
 ('campanha_encerrada_antes', 'email', 'A campanha que você apoiou terminou antes do prazo',
@@ -2198,10 +2200,10 @@ WHERE u.id_usuario = 16;
 -- Entram depois dos aceites, porque um rascunho não muda a versão que valia em cada data. A quebra de linha da
 -- seção nova (\1) é a do próprio texto: o arquivo pode estar salvo com quebra do Windows ou do Linux.
 INSERT INTO termos_de_uso (tipo, versao, conteudo, ativo, criado_em)
-SELECT tipo, 'v3-rascunho', regexp_replace(conteudo, '12\. FORO(\r?\n)', '12. DEVOLUÇÃO QUE NÃO PODE SER CONCLUÍDA\1Quando uma devolução não puder ser concluída pelo mesmo meio de pagamento, o apoiador é avisado por e-mail e tem 120 (cento e vinte) dias, contados da primeira tentativa, para informar uma chave Pix pelo suporte. Passado o prazo sem resposta, a devolução é encerrada como não reclamada, com registro na auditoria.\1\113. FORO\1'), FALSE, NOW()
+SELECT tipo, 'v3-2027-01-01', regexp_replace(conteudo, '12\. FORO(\r?\n)', '12. DEVOLUÇÃO QUE NÃO PODE SER CONCLUÍDA\1Quando uma devolução não puder ser concluída pelo mesmo meio de pagamento, o apoiador é avisado por e-mail e tem 120 (cento e vinte) dias, contados da primeira tentativa, para informar uma chave Pix pelo suporte. Passado o prazo sem resposta, a devolução é encerrada como não reclamada, com registro na auditoria.\1\113. FORO\1'), FALSE, NOW()
 FROM termos_de_uso WHERE tipo = 'cadastro' AND ativo;
 INSERT INTO termos_de_uso (tipo, versao, conteudo, ativo, criado_em)
-SELECT tipo, 'v3-rascunho', regexp_replace(conteudo, '7\. ALTERAÇÕES DESTE TERMO(\r?\n)', '7. RESSARCIMENTO DE VALORES CONTESTADOS\1O pesquisador ressarce à plataforma o valor de uma contribuição que, depois de repassada, seja contestada por quem pagou ou devolvida pelo Mecanismo Especial de Devolução do Pix, junto com as tarifas que o provedor cobrar por isso. Antes de cobrar, a plataforma informa o motivo da contestação e, quando houver, o prazo para apresentar defesa ao provedor. O pesquisador é avisado por e-mail e tem 10 (dez) dias para devolver o valor pela forma indicada.\1\18. ALTERAÇÕES DESTE TERMO\1'), FALSE, NOW()
+SELECT tipo, 'v3-2027-01-01', regexp_replace(conteudo, '7\. ALTERAÇÕES DESTE TERMO(\r?\n)', '7. RESSARCIMENTO DE VALORES CONTESTADOS\1O pesquisador ressarce à plataforma o valor de uma contribuição que, depois de repassada, seja contestada por quem pagou ou devolvida pelo Mecanismo Especial de Devolução do Pix, junto com as tarifas que o provedor cobrar por isso. Antes de cobrar, a plataforma informa o motivo da contestação e, quando houver, o prazo para apresentar defesa ao provedor. O pesquisador é avisado por e-mail e tem 10 (dez) dias para devolver o valor pela forma indicada.\1\18. ALTERAÇÕES DESTE TERMO\1'), FALSE, NOW()
 FROM termos_de_uso WHERE tipo = 'upgrade_pesquisador' AND ativo;
 
 -- ----------------------------------------------------------------------------

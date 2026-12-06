@@ -140,6 +140,11 @@ export function ToastProvider({ children }: ToastProviderProps) {
         repeticoes: 0,
         ultimaChegada: agora,
       };
+      // Sucesso novo encerra o erro anterior: a nova tentativa deu certo, e o erro que ficou na tela já não vale (ex.:
+      // "Já existe uma conta" ao lado de "Conta criada!").
+      if (tipo === 'sucesso') {
+        lista.current.filter((toast) => toast.tipo === 'erro' && !toast.saindo).forEach((toast) => iniciarSaida(toast.id));
+      }
       trocarLista([...lista.current, novo]);
       contarTempo(novo);
       const naTela = lista.current.filter((toast) => !toast.saindo);

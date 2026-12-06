@@ -91,10 +91,10 @@ export function ModalCriarAreaConhecimento({ auth, aoFechar, aoCriado }: ModalCr
         rotulo="Código CNPq"
         erro={
           codigoInvalido
-            ? 'Precisa seguir o formato do CNPq: 4 níveis de 2 dígitos separados por ponto (ex.: "1.03.00.00").'
+            ? 'Formato do CNPq: a grande área (1 dígito) e mais três grupos de 2 dígitos, separados por ponto (ex.: 1.03.00.00).'
             : (erroDe('codigoCnpq') ?? errosCampo.codigoCnpq)
         }
-        dica="Formato de classificação utilizado pelo CNPq: grande área.área.subárea.especialidade."
+        dica="Formato de classificação do CNPq: grande área.área.subárea.especialidade (ex.: 1.03.00.00)."
       >
         {({ atributos, classeErro }) => (
           <input
@@ -106,7 +106,7 @@ export function ModalCriarAreaConhecimento({ auth, aoFechar, aoCriado }: ModalCr
               limparErroCampo('codigoCnpq');
             }}
             required
-            placeholder="ex.: 1.03.00.00"
+            placeholder="0.00.00.00"
             className={'input-padrao input-padrao--codigo' + classeErro}
           />
         )}

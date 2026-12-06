@@ -635,12 +635,15 @@
       border-top: 1px solid var(--cor-borda) !important;
     }
 
+    /* O rótulo do cartão escreve o nome da coluna como o cabeçalho do computador (maiúsculas, letra menor). */
     .crud-tabela td[data-rotulo]::before {
       content: attr(data-rotulo);
       flex-shrink: 0;
       max-width: 45%;
       text-align: left;
       font-weight: 600;
+      font-size: var(--font-size-xs);
+      text-transform: uppercase;
       color: var(--cor-texto-fraco);
     }
 

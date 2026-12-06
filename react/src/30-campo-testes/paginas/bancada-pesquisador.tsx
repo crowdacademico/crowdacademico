@@ -48,7 +48,7 @@ export function BancadaPesquisador({ auth }: PropsPagina) {
   const [ordemPapel, setOrdemPapel] = useState<string[]>([PAPEL_SEM_EXTRA]);
   // Os modais de Usuário não sabem que o Registro de Chamadas existe: recebem uma `auth` cujo `authFetch` registra
   // cada chamada.
-  const authRegistrado = { authFetch: useAuthFetchRegistrado(auth) };
+  const authRegistrado = { authFetch: useAuthFetchRegistrado(auth), permissoes: auth.permissoes };
   const { alterando, setAlterando, consultando, setConsultando, excluindo, setExcluindo, chaveRecarga, recarregar } =
     useCrudModais<PesquisadorLinha>();
   const [upgrade, setUpgrade] = useState<PesquisadorLinha | null>(null);

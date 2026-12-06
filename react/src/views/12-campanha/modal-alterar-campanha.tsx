@@ -141,6 +141,10 @@ export function ModalAlterarCampanha({
   const travado = (campo: string) => edicaoTravada || camposBloqueados.has(campo);
   const descreveBloqueio = (campo: string) => (camposBloqueados.has(campo) ? idAvisoBloqueio : undefined);
   const podeEditarItens = !edicaoTravada && campanha !== null && STATUS_EDITAVEIS.has(campanha.status);
+  // RF-046: o dono ainda mexe no cronograma da campanha aprovada que não começou ("Em breve"); o banco congela no
+  // início real (fn_congela_marco_cronograma).
+  const emBreve = campanha?.status === 'ativo' && campanha.dataInicio !== null && new Date(campanha.dataInicio) > new Date();
+  const podeEditarCronograma = podeEditarItens || (ehDono && emBreve);
   const podeEnviar = !edicaoTravada && (campanha?.status === 'rascunho' || campanha?.status === 'rejeitado');
   const modeloEditavel = campanha !== null && STATUS_MODELO_EDITAVEL.has(campanha.status) && !travado('modelo');
   const duracao = form ? duracaoEmDias(form.dataInicio, form.dataFim) : null;
@@ -502,6 +506,7 @@ export function ModalAlterarCampanha({
                     auth={auth}
                     idCampanha={idCampanha}
                     podeEditar={podeEditarItens}
+                    podeEditarCronograma={podeEditarCronograma}
                     dataInicioCampanha={form.dataInicio}
                     aoCarregar={(itens, marcos) => {
                       setOrcamento(itens);
@@ -512,7 +517,8 @@ export function ModalAlterarCampanha({
 
                 {ehDono && (
                   <div className={ve('recompensas').trim()}>
-                    <SecaoRecompensasCampanha auth={auth} idCampanha={idCampanha} podeGerenciar />
+                    {/* Rejeitada sem reenvios (somente leitura): o mural só se lê, como o resto da campanha. */}
+                    <SecaoRecompensasCampanha auth={auth} idCampanha={idCampanha} podeGerenciar={!edicaoTravada} />
                   </div>
                 )}
 

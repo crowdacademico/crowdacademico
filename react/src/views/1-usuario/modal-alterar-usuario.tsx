@@ -43,7 +43,7 @@ import { EstadoVazio } from '../../components/crud/estado-vazio';
 import { SENHA_MINIMO_CARACTERES } from '../../services/3-auth/constants/senha.constants';
 
 interface ModalAlterarUsuarioProps {
-  auth: Pick<UseAuthReturn, 'authFetch'>;
+  auth: Pick<UseAuthReturn, 'authFetch' | 'permissoes'>;
   idUsuario: number;
   aoFechar: () => void;
   aoAtualizado: () => void;
@@ -597,7 +597,7 @@ export function ModalAlterarUsuario({ auth, idUsuario, aoFechar, aoAtualizado }:
 type Parte = 'geral' | 'conta' | 'pesquisador' | 'moderacao';
 
 interface PapeisDoUsuarioProps {
-  auth: Pick<UseAuthReturn, 'authFetch'>;
+  auth: Pick<UseAuthReturn, 'authFetch' | 'permissoes'>;
   idUsuario: number;
   papeis: UsuarioPapelResponse[];
   aoMudarPapeis: (papeis: UsuarioPapelResponse[]) => void;
@@ -620,6 +620,11 @@ function PapeisDoUsuario({ auth, idUsuario, papeis, aoMudarPapeis, aoAtualizado,
   const [idPapelParaAtribuir, setIdPapelParaAtribuir] = useState('');
   const [papelSuspendendoId, setPapelSuspendendoId] = useState<number | null>(null);
   const [motivoSuspensao, setMotivoSuspensao] = useState('');
+
+  // As mesmas regras do banco: atribuir (papel_atribuir) e suspender, reativar ou revogar (papel_gerenciar). Quem só
+  // atende, como o Suporte, vê os papéis sem os botões.
+  const podeAtribuir = auth.permissoes.includes('papel_atribuir');
+  const podeGerenciar = auth.permissoes.includes('papel_gerenciar');
 
   const papeisDisponiveis = (catalogo ?? []).filter((papel) => !papeis.some((atual) => atual.idPapel === papel.idPapel));
   const papelEscolhido = (catalogo ?? []).find((papel) => papel.idPapel === Number(idPapelParaAtribuir));
@@ -715,7 +720,14 @@ function PapeisDoUsuario({ auth, idUsuario, papeis, aoMudarPapeis, aoAtualizado,
       <MensagemErro texto={erro} />
 
         <div className="flex flex-wrap gap-2">
-          {papeis.length === 0 && <EstadoVazio compacto icone="fa-user-tag" titulo="Nenhum papel atribuído ainda." texto="Escolha um papel no campo abaixo para atribuir." />}
+          {papeis.length === 0 && (
+            <EstadoVazio
+              compacto
+              icone="fa-user-tag"
+              titulo="Nenhum papel atribuído ainda."
+              texto={podeAtribuir ? 'Escolha um papel no campo abaixo para atribuir.' : undefined}
+            />
+          )}
           {papeis.map((papel) => {
             const suspenso = suspensaoVigente(papel);
             return (
@@ -723,7 +735,7 @@ function PapeisDoUsuario({ auth, idUsuario, papeis, aoMudarPapeis, aoAtualizado,
                 <span className={'badge gap-2 ' + (suspenso ? 'badge-erro' : 'badge-neutro')}>
                   {papel.nomePapel}
                   {suspenso && <i className="fa-solid fa-clock icone-pequeno" aria-hidden="true"></i>}
-                  {suspenso ? (
+                  {!podeGerenciar ? null : suspenso ? (
                     <button
                       type="button"
                       onClick={() => aoReativar(papel)}
@@ -793,6 +805,9 @@ function PapeisDoUsuario({ auth, idUsuario, papeis, aoMudarPapeis, aoAtualizado,
   );
 
   const todosAtribuidos = catalogo !== null && papeisDisponiveis.length === 0;
+  if (!podeAtribuir) {
+    return <>{children({ lista, escolha: null, acao: null })}</>;
+  }
   // Com rótulo visível, como o Nome: a caixa da lista começa na mesma altura da caixa do Nome, na linha ao lado.
   const escolha = todosAtribuidos ? (
     <p className="legenda texto-fraco">Esta conta já tem todos os papéis que existem.</p>

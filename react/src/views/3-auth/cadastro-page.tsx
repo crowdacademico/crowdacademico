@@ -211,6 +211,8 @@ export function CadastroPage({ auth }: PropsPagina) {
     try {
       const usuario = await usuarioApi.buscar(auth.authFetch, idUsuario);
       if (usuario.emailVerificado) {
+        // A faixa "Confirme o seu e-mail" some já aqui, mesmo se a criação do perfil falhar logo depois.
+        auth.atualizarUsuarioLocal((atual) => (atual ? { ...atual, emailVerificado: true } : atual));
         await concluirPerfilPesquisador();
       } else if (avisarSeAinda) {
         setAindaNaoConfirmado(true);
@@ -238,6 +240,8 @@ export function CadastroPage({ auth }: PropsPagina) {
     setReenvio('enviando');
     try {
       await authApi.reenviarMinhaVerificacao(auth.authFetch);
+      // O reenvio invalida o link anterior: o atalho [SÓ EM DEV] sai, e vale o link do e-mail novo.
+      setTokenVerificacaoEmailDev(null);
       setReenvio('feito');
     } catch (erroReenvio) {
       setReenvio('nada');
@@ -256,7 +260,7 @@ export function CadastroPage({ auth }: PropsPagina) {
   const concluirCadastro = (tokenDev: string | null) => {
     if (tokenDev) {
       window.alert(
-        '[SÓ EM DEV] Link de verificação de e-mail (nenhum e-mail é enviado ainda):\n\n' +
+        '[SÓ EM DEV] Atalho para o link de confirmação (o mesmo que foi por e-mail):\n\n' +
           `${window.location.origin}/verificar-email?token=${tokenDev}`,
       );
     }

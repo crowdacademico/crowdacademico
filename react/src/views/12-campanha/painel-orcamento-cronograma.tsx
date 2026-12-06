@@ -15,6 +15,9 @@ interface PainelOrcamentoCronogramaProps {
   auth: Pick<UseAuthReturn, 'authFetch'>;
   idCampanha: number;
   podeEditar: boolean;
+  // O cronograma pode ficar editável sem o orçamento: depois da aprovação, até a campanha começar (RF-046,
+  // fn_congela_marco_cronograma). Sem isto, vale o `podeEditar`.
+  podeEditarCronograma?: boolean;
   // `aoCarregar`: callback opcional que devolve os dados toda vez que este painel (re)carrega, para quem usa (o
   // modal de Alterar) manter as CONTAGENS em dia sem duplicar adicionar/remover. Só o Alterar passa isto, o
   // Consultar não precisa.
@@ -32,6 +35,7 @@ export function PainelOrcamentoCronograma({
   auth,
   idCampanha,
   podeEditar,
+  podeEditarCronograma = podeEditar,
   aoCarregar,
   abaFixa,
   dataInicioCampanha,
@@ -106,7 +110,7 @@ export function PainelOrcamentoCronograma({
             {titulo('Cronograma')}
             <TabelaMarcosCronograma
               marcos={cronograma}
-              podeEditar={podeEditar}
+              podeEditar={podeEditarCronograma}
               dataInicioCampanha={dataInicioCampanha}
               minimoMarcos={minimoMarcos}
               aoAdicionar={(dados: DadosMarco) => executar(() => marcoCronogramaApi.criar(auth.authFetch, { idCampanha, ...dados }))}

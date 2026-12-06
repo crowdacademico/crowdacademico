@@ -71,6 +71,13 @@ export function ListarUsuarios({ auth }: PropsPagina) {
         listar={listarUsuarios}
           chaveRecarga={chaveRecarga}
         acoes={acoesCompletas}
+        // Excluir a própria conta é decisão pessoal, não tarefa do painel (como no Google Workspace e no WordPress):
+        // vai pela Minha Conta > Privacidade, que pede o e-mail digitado e tem a regra do último administrador.
+        acaoIndisponivel={(linha, acao) =>
+          acao === 'excluir' && linha.idUsuario === auth.usuario?.idUsuario
+            ? 'Para excluir a sua própria conta, use Minha Conta > Privacidade.'
+            : undefined
+        }
         // Botão de filtro por papel, na mesma linha do filtro de texto, padrão "Todos" (nenhum papel marcado);
         // marcar um ou mais esconde o resto. Opções vêm sozinhas dos valores que já aparecem na coluna "papel"
         // (ver GenericTable); `ordem` só reordena (do maior cargo para o menor), não filtra nada. Array de 1

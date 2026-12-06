@@ -11,9 +11,10 @@ import {
 import { TextoLimpo } from '../../../commons/validacao/transformacoes.decorator';
 
 export class AreaConhecimentoRequestCreate {
-  // Formato da tabela do CNPq (ex.: 1.03.00.00); a unicidade é UK_AREA_CONHECIMENTO_CODIGO_CNPQ, no banco.
+  // Formato da tabela do CNPq sem o dígito verificador (RF-050, "X.YY.00.00"; ex.: 1.03.00.00): a grande área com
+  // 1 dígito. A unicidade é UK_AREA_CONHECIMENTO_CODIGO_CNPQ, no banco.
   @IsString()
-  @Matches(/^\d{1,2}\.\d{2}\.\d{2}\.\d{2}$/, {
+  @Matches(/^\d\.\d{2}\.\d{2}\.\d{2}$/, {
     message: 'codigoCnpq precisa seguir o formato do CNPq, ex.: "1.03.00.00".',
   })
   codigoCnpq: string;

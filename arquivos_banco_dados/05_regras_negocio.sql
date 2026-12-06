@@ -2258,7 +2258,7 @@ BEGIN
     END IF;
 
     IF v_soma_orcamento <> NEW.meta_financeira THEN
-        RAISE EXCEPTION 'A soma dos itens de orçamento (%) precisa ser exatamente igual à meta financeira (%).', 'R$ ' || replace(to_char(v_soma_orcamento, 'FM999999990.00'), '.', ','), 'R$ ' || replace(to_char(NEW.meta_financeira, 'FM999999990.00'), '.', ',')
+        RAISE EXCEPTION 'A soma dos itens de orçamento (%) precisa ser exatamente igual à meta financeira (%).', 'R$ ' || translate(to_char(v_soma_orcamento, 'FM999,999,990.00'), ',.', '.,'), 'R$ ' || translate(to_char(NEW.meta_financeira, 'FM999,999,990.00'), ',.', '.,')
             USING ERRCODE = '90011';
     END IF;
 
@@ -3347,7 +3347,7 @@ BEGIN
     v_meta_minima := public.config_numero('meta_minima_campanha', 500.00);
 
     IF NEW.meta_financeira < v_meta_minima THEN
-        RAISE EXCEPTION 'A meta financeira precisa ser de pelo menos %.', 'R$ ' || replace(to_char(v_meta_minima, 'FM999999990.00'), '.', ',')
+        RAISE EXCEPTION 'A meta financeira precisa ser de pelo menos %.', 'R$ ' || translate(to_char(v_meta_minima, 'FM999,999,990.00'), ',.', '.,')
             USING ERRCODE = '90013';
     END IF;
 
@@ -3537,7 +3537,7 @@ BEGIN
     v_valor_minimo := public.config_numero('valor_minimo_contribuicao', 5.00);
 
     IF NEW.valor < v_valor_minimo THEN
-        RAISE EXCEPTION 'O valor da contribuição precisa ser de pelo menos %.', 'R$ ' || replace(to_char(v_valor_minimo, 'FM999999990.00'), '.', ',')
+        RAISE EXCEPTION 'O valor da contribuição precisa ser de pelo menos %.', 'R$ ' || translate(to_char(v_valor_minimo, 'FM999,999,990.00'), ',.', '.,')
             USING ERRCODE = '90014';
     END IF;
 
@@ -3549,12 +3549,12 @@ BEGIN
         END IF;
         IF NEW.valor < public.config_numero('valor_minimo_contribuicao_cartao', 20.00) THEN
             RAISE EXCEPTION 'No cartão, a contribuição precisa ser de pelo menos %.',
-                'R$ ' || replace(to_char(public.config_numero('valor_minimo_contribuicao_cartao', 20.00), 'FM999999990.00'), '.', ',')
+                'R$ ' || translate(to_char(public.config_numero('valor_minimo_contribuicao_cartao', 20.00), 'FM999,999,990.00'), ',.', '.,')
                 USING ERRCODE = '90037';
         END IF;
         IF NEW.valor > public.config_numero('valor_maximo_contribuicao_cartao', 500.00) THEN
             RAISE EXCEPTION 'No cartão, a contribuição pode ser de no máximo %. Para um valor maior, use o Pix.',
-                'R$ ' || replace(to_char(public.config_numero('valor_maximo_contribuicao_cartao', 500.00), 'FM999999990.00'), '.', ',')
+                'R$ ' || translate(to_char(public.config_numero('valor_maximo_contribuicao_cartao', 500.00), 'FM999,999,990.00'), ',.', '.,')
                 USING ERRCODE = '90038';
         END IF;
     END IF;
@@ -6099,7 +6099,7 @@ BEGIN
         END IF;
 
         IF OLD.endossado = TRUE THEN
-            RAISE EXCEPTION 'Não é possível editar um comentário enquanto ele estiver endossado - remova o endosso antes.'
+            RAISE EXCEPTION 'Este comentário foi endossado pelo dono da campanha e não pode ser editado. Para mudar o texto, peça ao dono que retire o endosso.'
                 USING ERRCODE = '91022';
         END IF;
     END IF;
@@ -6279,7 +6279,7 @@ BEGIN
       AND criado_em >= NOW() - (v_janela_horas || ' hours')::INTERVAL;
 
     IF v_count >= v_limite THEN
-        RAISE EXCEPTION 'Usuário já atingiu o limite de % comentários nas últimas % horas', v_limite, v_janela_horas
+        RAISE EXCEPTION 'Você chegou ao limite de % comentários em % horas. Tente de novo mais tarde.', v_limite, v_janela_horas
             USING ERRCODE = '93002';
     END IF;
 
@@ -6329,7 +6329,7 @@ BEGIN
       AND criado_em >= NOW() - (v_janela_horas || ' hours')::INTERVAL;
 
     IF v_count >= v_limite THEN
-        RAISE EXCEPTION 'Usuário já atingiu o limite de % denúncias nas últimas % horas', v_limite, v_janela_horas
+        RAISE EXCEPTION 'Você chegou ao limite de % denúncias em % horas. Tente de novo mais tarde.', v_limite, v_janela_horas
             USING ERRCODE = '93001';
     END IF;
 
@@ -6952,14 +6952,20 @@ FOR EACH ROW EXECUTE FUNCTION public.fn_log_auditoria('id_papel', 'id_permissao'
 
 -- campanha/denuncia: só a TRANSIÇÃO DE STATUS, não qualquer edição (registrar toda alteração de
 -- título/descrição etc. seria ruído; o que importa para a auditoria é "quem aprovou/rejeitou/suspendeu o quê e
--- quando"). Por isso é AFTER UPDATE ... WHEN, sem INSERT nem DELETE (nenhuma das duas tabelas tem DELETE
--- liberado hoje, ver 06_grants.sql, e o INSERT em si não é uma "mudança de status").
+-- quando"). Por isso é AFTER UPDATE ... WHEN, sem INSERT (a campanha já guarda quem a criou e quando). A campanha
+-- também grava a EXCLUSÃO (trg_log_auditoria_campanha_exclusao, abaixo): o rascunho excluído pelo dono, a limpeza
+-- automática e a exclusão de conta apagam a linha pelas funções do banco, e sem isto ela sumia sem rastro (RF-127).
 DROP TRIGGER IF EXISTS trg_log_auditoria_campanha_status ON campanha;
 CREATE TRIGGER trg_log_auditoria_campanha_status
 AFTER UPDATE ON campanha
 FOR EACH ROW
 WHEN (OLD.status IS DISTINCT FROM NEW.status)
 EXECUTE FUNCTION public.fn_log_auditoria('id_campanha');
+
+DROP TRIGGER IF EXISTS trg_log_auditoria_campanha_exclusao ON campanha;
+CREATE TRIGGER trg_log_auditoria_campanha_exclusao
+AFTER DELETE ON campanha
+FOR EACH ROW EXECUTE FUNCTION public.fn_log_auditoria('id_campanha');
 
 DROP TRIGGER IF EXISTS trg_log_auditoria_denuncia_status ON denuncia;
 CREATE TRIGGER trg_log_auditoria_denuncia_status

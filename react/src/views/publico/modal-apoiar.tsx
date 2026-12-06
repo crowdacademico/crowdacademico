@@ -301,7 +301,7 @@ export function ModalApoiar({ auth, campanha, recompensa, valorInicial, aoFechar
             </div>
           ) : naoConcluido ? (
             <CaixaAviso titulo="O pagamento não foi concluído" tom="aviso">
-              <p>Nenhum valor foi cobrado por este Pix. Feche e apoie de novo, se quiser.</p>
+              <p>Nenhum valor foi cobrado por este Pix. Se quiser, gere outro abaixo.</p>
             </CaixaAviso>
           ) : (
             <>
@@ -324,15 +324,29 @@ export function ModalApoiar({ auth, campanha, recompensa, valorInicial, aoFechar
               </p>
             </>
           )}
-          <p className="legenda texto-fraco text-center">
-            {/* Sem o id da contribuição na área pública: ele só aparece no e-mail de apoio confirmado e na
-                Minha Conta. */}
-            Se fechar esta janela, o Pix continua valendo:{' '}
-            <Link to="/apoio-confirmado" className="link-texto">
-              ver o apoio em andamento
-            </Link>
-            .
-          </p>
+          {/* Uma frase para cada estado: esperando, o Pix continua valendo; pago, o recibo; vencido, gerar outro.
+              Sem o id da contribuição na área pública: ele só aparece no recibo, no e-mail e na Minha Conta. */}
+          {confirmado ? (
+            <p className="legenda texto-fraco text-center">
+              <Link to="/apoio-confirmado" className="link-texto">
+                Ver o recibo
+              </Link>
+            </p>
+          ) : naoConcluido ? (
+            <div className="text-center">
+              <button type="button" className="btn btn-primary" onClick={() => setApoioPix(null)}>
+                Apoiar de novo
+              </button>
+            </div>
+          ) : (
+            <p className="legenda texto-fraco text-center">
+              Se fechar esta janela, o Pix continua valendo:{' '}
+              <Link to="/apoio-confirmado" className="link-texto">
+                ver o apoio em andamento
+              </Link>
+              .
+            </p>
+          )}
         </SecaoFicha>
       </ModalFicha>
     );

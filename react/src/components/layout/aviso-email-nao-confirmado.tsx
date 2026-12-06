@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import * as authApi from '../../services/3-auth/api/auth.api';
+import { usuarioApi } from '../../services/1-usuario/api/usuario.api';
 import type { UseAuthReturn } from '../../services/3-auth/hook/use-auth';
 import { useErroToast } from './toast/use-erro-toast';
 import { useToast } from './toast/use-toast';
@@ -18,6 +19,26 @@ export function AvisoEmailNaoConfirmado({ auth }: AvisoEmailNaoConfirmadoProps) 
   const { reportarErro } = useErroToast();
   const [enviando, setEnviando] = useState(false);
   const [enviado, setEnviado] = useState(false);
+
+  // Quem confirma pelo link em outra aba volta para esta: ao voltar, confere de novo e a faixa some sem recarregar.
+  // Só enquanto o e-mail não está confirmado; é a mesma leitura leve que o cadastro de pesquisador já faz.
+  const idParaConferir = auth.usuario && !auth.usuario.emailVerificado ? auth.usuario.idUsuario : null;
+  const { authFetch, atualizarUsuarioLocal } = auth;
+  useEffect(() => {
+    if (idParaConferir === null) return;
+    const conferir = () => {
+      usuarioApi
+        .buscar(authFetch, idParaConferir)
+        .then((usuario) => {
+          if (usuario.emailVerificado) {
+            atualizarUsuarioLocal((atual) => (atual ? { ...atual, emailVerificado: true } : atual));
+          }
+        })
+        .catch(() => undefined);
+    };
+    window.addEventListener('focus', conferir);
+    return () => window.removeEventListener('focus', conferir);
+  }, [idParaConferir, authFetch, atualizarUsuarioLocal]);
 
   if (!auth.usuario || auth.usuario.emailVerificado) return null;
 

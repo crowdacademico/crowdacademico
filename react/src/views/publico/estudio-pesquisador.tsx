@@ -173,7 +173,9 @@ function ConteudoEstudio({ auth, secao }: PropsPagina & { secao: SecaoEstudio })
               </CaixaAviso>
             </div>
           )}
-          {carregando ? (
+          {/* Só na primeira carga: ao recarregar, a lista antiga fica até chegar a nova, e o modal aberto (como o de
+              criar campanha, que salva o rascunho no primeiro "Próximo") não é desmontado. */}
+          {carregando && campanhas === null ? (
             <p className="paragrafo texto-fraco" role="status">Carregando campanhas...</p>
           ) : campanhas === null ? (
             <div className="space-y-3">
@@ -681,7 +683,7 @@ function PainelComentarios({ auth, campanhas }: { auth: PropsPagina['auth']; cam
           ajuda={`Consulte os comentários recebidos e escolha até ${limiteEndossos} por campanha para endossar.`}
           colunas={[
             { chave: 'tituloCampanha', rotulo: 'campanha', tipo: 'nome', umaLinha: true },
-            { chave: 'autor', rotulo: 'apoiador', tipo: 'texto', umaLinha: true },
+            { chave: 'autor', rotulo: 'autor', tipo: 'texto', umaLinha: true },
             { chave: 'criadoEm', rotulo: 'data', tipo: 'data' },
             {
               chave: 'endosso',

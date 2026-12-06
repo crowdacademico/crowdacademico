@@ -29,6 +29,8 @@ interface SecaoSuspensaoProps {
   // Avisa quem usa sempre que o estado é lido de novo (ao abrir, depois de suspender ou revogar): o Alterar Usuário
   // mostra a suspensão no cabeçalho.
   aoMudar?: (estado: EstadoSuspensao | null) => void;
+  // false: só mostra o estado (quem vê a ficha sem poder suspender, como o Suporte).
+  podeAlterar?: boolean;
 }
 
 // Card de moderação "suspender por X dias, com motivo" / "revogar", usado para a conta (1-usuario) e para o
@@ -46,6 +48,7 @@ export function SecaoSuspensao({
   suspender,
   revogar,
   aoMudar,
+  podeAlterar = true,
 }: SecaoSuspensaoProps) {
   const { mostrar } = useToast();
   const { erro, reportarErro, limparErro } = useErroToast({ mostraTexto: true });
@@ -115,10 +118,14 @@ export function SecaoSuspensao({
               {rotuloSuspenso} {formatarDataHora(suspensoAte)}
             </p>
             <p className="legenda texto-erro mt-1">Motivo: {suspensao?.motivoSuspensao}</p>
-            <button type="button" onClick={() => void aoRevogar()} disabled={enviando} className="btn btn-secondary mt-3">
-              {enviando ? 'Revogando...' : 'Revogar suspensão'}
-            </button>
+            {podeAlterar && (
+              <button type="button" onClick={() => void aoRevogar()} disabled={enviando} className="btn btn-secondary mt-3">
+                {enviando ? 'Revogando...' : 'Revogar suspensão'}
+              </button>
+            )}
           </div>
+        ) : !podeAlterar ? (
+          <p className="legenda texto-fraco">Sem suspensão em vigor.</p>
         ) : (
           <div className="rounded-lg border borda-padrao p-4 space-y-3">
             <p className="legenda texto-fraco">{explicacao}</p>

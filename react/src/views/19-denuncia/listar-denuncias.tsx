@@ -103,6 +103,7 @@ export function ListarDenuncias({ auth }: PropsPagina) {
           authFetch={auth.authFetch}
           denuncia={aberta.denuncia}
           somenteLeitura={aberta.somenteLeitura}
+          idUsuarioAtual={auth.usuario?.idUsuario ?? null}
           aoFechar={() => setAberta(null)}
           aoJulgada={() => setChaveRecarga((atual) => atual + 1)}
         />

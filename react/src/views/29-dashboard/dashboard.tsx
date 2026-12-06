@@ -108,6 +108,14 @@ function itensDeAtencao(resumo: DashboardResponseSummary, tarefasDesligadas: str
       icone: 'fa-clipboard-check',
       para: '/admin/aprovar-campanhas',
     },
+    // RF-092: as da fila cujo pesquisador tem pontuação baixa pedem revisão adicional (fn_precisa_revisao_score).
+    {
+      chave: 'score',
+      quantidade: resumo.campanhasParaRevisaoScore,
+      texto: 'Na fila, de pesquisador com pontuação baixa',
+      icone: 'fa-triangle-exclamation',
+      para: '/admin/aprovar-campanhas',
+    },
     { chave: 'denuncias', quantidade: resumo.denunciasPendentes, texto: 'Denúncias pendentes', icone: 'fa-flag', para: '/admin/denuncias' },
     {
       chave: 'encerramentos',

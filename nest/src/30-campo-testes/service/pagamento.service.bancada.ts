@@ -282,6 +282,8 @@ export class PagamentoServiceBancada implements OnModuleInit {
           'SELECT public.expirar_contribuicoes_pendentes()',
         );
         await this.pool.query('SELECT public.encerrar_campanhas_vencidas()');
+        // O mesmo que a tarefa agendada (CampanhaServiceCloseExpired): lembra quem segue uma campanha perto do fim.
+        await this.pool.query('SELECT public.enviar_lembretes_fim_campanha()');
         break;
       case 'repasse':
         await this.repasse.executar();

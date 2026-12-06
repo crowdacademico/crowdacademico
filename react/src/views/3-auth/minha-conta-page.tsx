@@ -405,6 +405,34 @@ function iconePorDispositivo(userAgent: string | null): string {
   return 'fa-desktop';
 }
 
+// "Chrome no Windows", como as listas de sessões do Google e do GitHub: o user-agent inteiro é ilegível. A ordem importa
+// (o Edge e o Opera também dizem "Chrome"; o Chrome também diz "Safari").
+const NAVEGADORES: [RegExp, string][] = [
+  [/edg\//, 'Edge'],
+  [/opr\/|opera/, 'Opera'],
+  [/samsungbrowser/, 'Samsung Internet'],
+  [/firefox|fxios/, 'Firefox'],
+  [/chrome|crios|chromium/, 'Chrome'],
+  [/safari/, 'Safari'],
+];
+const SISTEMAS: [RegExp, string][] = [
+  [/windows/, 'Windows'],
+  [/android/, 'Android'],
+  [/iphone/, 'iPhone'],
+  [/ipad/, 'iPad'],
+  [/mac os x|macintosh/, 'macOS'],
+  [/cros/, 'ChromeOS'],
+  [/linux/, 'Linux'],
+];
+
+function descreverDispositivo(userAgent: string | null): string {
+  const ua = (userAgent ?? '').toLowerCase();
+  const navegador = NAVEGADORES.find(([padrao]) => padrao.test(ua))?.[1];
+  const sistema = SISTEMAS.find(([padrao]) => padrao.test(ua))?.[1];
+  if (navegador && sistema) return `${navegador} no ${sistema}`;
+  return navegador ?? sistema ?? 'Dispositivo desconhecido';
+}
+
 // Segurança da conta: troca de senha em modal e gerenciamento de sessões.
 interface AbaSegurancaProps {
   auth: Pick<UseAuthReturn, 'usuario' | 'authFetch'>;
@@ -561,8 +589,8 @@ function AbaSeguranca({ auth }: AbaSegurancaProps) {
                         `truncate` num flex container com 2 filhos corta a linha inteira sem dar espaço para
                         o badge ("Esta sessão" sumia). Mesma família de min-w-0/break-words em CampoFicha. */}
                     <p className="texto-forte flex items-center gap-2 min-w-0">
-                      <span className="truncate min-w-0">
-                        {sessao.userAgent ?? 'Dispositivo desconhecido'}
+                      <span className="truncate min-w-0" title={sessao.userAgent ?? undefined}>
+                        {descreverDispositivo(sessao.userAgent)}
                       </span>
                       {sessao.atual && (
                         <span className="badge badge-sucesso shrink-0">Esta sessão</span>

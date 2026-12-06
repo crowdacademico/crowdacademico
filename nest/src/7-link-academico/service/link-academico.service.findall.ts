@@ -19,6 +19,8 @@ export class LinkAcademicoServiceFindAll {
       .select(LINK_ACADEMICO_COLUNAS_SELECT)
       .where('id_usuario', '=', idUsuarioAlvo)
       .orderBy('ordem', 'asc')
+      // Desempate: link ainda sem ordem (criado depois da última reordenação) fica no fim, na ordem em que entrou.
+      .orderBy('id_link_academico', 'asc')
       .execute();
 
     return linhas.map((linha) => LinkAcademicoConverter.paraResponseDto(linha));

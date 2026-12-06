@@ -1,5 +1,6 @@
 import { TabelaEditavel, type ColunaEditavel } from './tabela-editavel';
 import { TextoResumido } from '../texto-resumido';
+import { AcaoLinha } from '../acao-linha';
 import type { TipoLinkResponse } from '../../../services/9-tipo-link/type/tipo-link.type';
 import type {
   LinkAcademicoRequestCreate,
@@ -36,6 +37,8 @@ interface TabelaLinksAcademicosProps {
     aoAdicionar: (dados: LinkAcademicoRequestCreate) => Promise<boolean>;
     aoSalvar: (link: LinkAcademicoResponse, dados: LinkAcademicoRequestCreate) => Promise<boolean>;
     aoExcluir: (link: LinkAcademicoResponse) => void;
+    // Sobe (-1) ou desce (+1) o link uma posição (RF-025: links reordenáveis).
+    aoMover?: (link: LinkAcademicoResponse, deslocamento: -1 | 1) => void;
   };
 }
 
@@ -44,7 +47,41 @@ const NAO_EDITA = () => Promise.resolve(false);
 export function TabelaLinksAcademicos({ links, tiposLink, edicao }: TabelaLinksAcademicosProps) {
   const nomeTipo = (idTipoLink: number) => tiposLink.find((tipo) => tipo.idTipolink === idTipoLink)?.nome;
 
+  const aoMover = edicao?.aoMover;
+  const colunaOrdem: ColunaEditavel<LinkAcademicoResponse, FormLink>[] = aoMover
+    ? [
+        {
+          rotulo: 'Ordem',
+          centralizada: true,
+          editavel: false,
+          exibir: (link) => {
+            const posicao = links.indexOf(link);
+            return (
+              <span className="inline-flex">
+                <AcaoLinha
+                  rotulo="Subir"
+                  icone="fa-arrow-up"
+                  soIcone
+                  indisponivel={posicao === 0 ? 'Já é o primeiro.' : undefined}
+                  onClick={() => aoMover(link, -1)}
+                />
+                <AcaoLinha
+                  rotulo="Descer"
+                  icone="fa-arrow-down"
+                  soIcone
+                  indisponivel={posicao === links.length - 1 ? 'Já é o último.' : undefined}
+                  onClick={() => aoMover(link, 1)}
+                />
+              </span>
+            );
+          },
+          campo: () => null,
+        },
+      ]
+    : [];
+
   const colunas: ColunaEditavel<LinkAcademicoResponse, FormLink>[] = [
+    ...colunaOrdem,
     {
       rotulo: 'Tipo',
       centralizada: true,

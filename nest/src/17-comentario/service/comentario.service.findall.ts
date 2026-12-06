@@ -54,6 +54,7 @@ export class ComentarioServiceFindAll {
         criadoEm: linha.criado_em,
         ordemEndosso: linha.ordem_endosso,
         ativo: linha.ativo,
+        bloqueado: linha.bloqueado,
       })),
     };
   }

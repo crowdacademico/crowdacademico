@@ -29,6 +29,29 @@ const entrar = ({ urlPainel }: ContextoModelo): Botao => ({
   url: `${urlPainel}/login`,
 });
 
+// Cada e-mail leva direto ao assunto dele, não à tela de login (quem não estiver logado entra e volta para lá).
+const verCampanha = (contexto: ContextoModelo): Botao => {
+  const idCampanha = Number(contexto.dados.id_campanha);
+  return Number.isInteger(idCampanha) && idCampanha > 0
+    ? {
+        texto: 'Ver a campanha',
+        url: `${contexto.urlPainel}/campanha/${idCampanha}`,
+      }
+    : entrar(contexto);
+};
+const abrirEstudio = ({ urlPainel }: ContextoModelo): Botao => ({
+  texto: 'Abrir o Estúdio',
+  url: `${urlPainel}/estudio-pesquisador`,
+});
+const verFinanceiro = ({ urlPainel }: ContextoModelo): Botao => ({
+  texto: 'Ver o Financeiro',
+  url: `${urlPainel}/minha-conta/financeiro`,
+});
+const verAtividades = ({ urlPainel }: ContextoModelo): Botao => ({
+  texto: 'Ver em Minhas atividades',
+  url: `${urlPainel}/minha-conta/atividades`,
+});
+
 // Botão de cada tipo; sem entrada, o e-mail sai sem botão. null = o tipo exige o link com token e ele não existe mais.
 const BOTOES: Partial<
   Record<string, (contexto: ContextoModelo) => Botao | null>
@@ -47,16 +70,17 @@ const BOTOES: Partial<
           url: `${urlPainel}/redefinir-senha?token=${encodeURIComponent(segredo)}`,
         }
       : null,
-  [TIPO_NOTIFICACAO.campanhaAprovada]: entrar,
-  [TIPO_NOTIFICACAO.campanhaRejeitada]: entrar,
-  [TIPO_NOTIFICACAO.novaCampanhaPesquisador]: entrar,
-  [TIPO_NOTIFICACAO.novaAtualizacao]: entrar,
-  [TIPO_NOTIFICACAO.repassePrevisto]: entrar,
-  [TIPO_NOTIFICACAO.encerramentoAprovado]: entrar,
-  [TIPO_NOTIFICACAO.encerramentoRejeitado]: entrar,
-  [TIPO_NOTIFICACAO.pesquisadorReativado]: entrar,
-  [TIPO_NOTIFICACAO.denunciaProcedente]: entrar,
-  [TIPO_NOTIFICACAO.moderacaoEncerrouCampanha]: entrar,
+  [TIPO_NOTIFICACAO.campanhaAprovada]: abrirEstudio,
+  [TIPO_NOTIFICACAO.campanhaRejeitada]: abrirEstudio,
+  [TIPO_NOTIFICACAO.novaCampanhaPesquisador]: verCampanha,
+  [TIPO_NOTIFICACAO.novaAtualizacao]: verCampanha,
+  [TIPO_NOTIFICACAO.lembreteFimCampanha]: verCampanha,
+  [TIPO_NOTIFICACAO.repassePrevisto]: verFinanceiro,
+  [TIPO_NOTIFICACAO.encerramentoAprovado]: abrirEstudio,
+  [TIPO_NOTIFICACAO.encerramentoRejeitado]: abrirEstudio,
+  [TIPO_NOTIFICACAO.pesquisadorReativado]: abrirEstudio,
+  [TIPO_NOTIFICACAO.denunciaProcedente]: verAtividades,
+  [TIPO_NOTIFICACAO.moderacaoEncerrouCampanha]: abrirEstudio,
   [TIPO_NOTIFICACAO.apoioConfirmado]: ({ urlPainel }) => ({
     texto: 'Ver meus apoios',
     url: `${urlPainel}/minha-conta/financeiro`,

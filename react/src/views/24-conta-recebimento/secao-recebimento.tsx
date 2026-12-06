@@ -17,7 +17,7 @@ import type { AuthFetch } from '../../services/3-auth/type/auth.type';
 import type { ContaRecebimentoResponse, RepasseResponse } from '../../services/24-conta-recebimento/type/conta-recebimento.type';
 import type { TipoChavePix } from '../../services/constant/type/enums-do-banco.gerado';
 
-// Recebimento do pesquisador, em Minha Conta > Acadêmico: a chave Pix para onde vai o repasse das campanhas dele e a
+// Recebimento do pesquisador, em Minha Conta > Financeiro: a chave Pix para onde vai o repasse das campanhas dele e a
 // lista desses repasses. O sistema confere no diretório Pix se o dono da chave tem o CPF do perfil; sem chave confirmada,
 // o repasse espera. A chave inteira nunca volta do servidor (só mascarada).
 export function SecaoRecebimento({ authFetch }: { authFetch: AuthFetch }) {

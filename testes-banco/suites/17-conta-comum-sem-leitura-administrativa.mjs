@@ -32,8 +32,13 @@ for (const [nome, id] of Object.entries(CONTAS)) {
   caso(`${nome} lê todos os usuários`, Number(usuarios.valor) === total, JSON.stringify(usuarios));
   const metricas = await comoConta(id, 'SELECT total_usuarios FROM contar_metricas_dashboard()');
   caso(`${nome} NÃO lê as métricas do painel`, Boolean(metricas.erro), JSON.stringify(metricas));
+  // O Suporte lê os papéis de todos (atendimento, [04-D-4b]); as outras contas, só os próprios.
   const papeis = await comoConta(id, 'SELECT count(DISTINCT id_usuario) FROM usuario_papel');
-  caso(`${nome} lê só os próprios papéis`, Number(papeis.valor) <= 1, JSON.stringify(papeis));
+  if (nome === 'suporte') {
+    caso(`${nome} lê os papéis de todos (atendimento)`, Number(papeis.valor) > 1, JSON.stringify(papeis));
+  } else {
+    caso(`${nome} lê só os próprios papéis`, Number(papeis.valor) <= 1, JSON.stringify(papeis));
+  }
   const internos = await comoConta(id, 'SELECT count(*) FROM configuracoes WHERE id_usuario IS NULL AND publica = FALSE');
   caso(`${nome} NÃO lê os parâmetros não públicos`, Number(internos.valor) === 0 || Boolean(internos.erro), JSON.stringify(internos));
   const parametro = await comoConta(id, "UPDATE configuracoes SET valor = valor WHERE chave = 'limite_tentativas_login' AND id_usuario IS NULL");

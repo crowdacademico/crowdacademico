@@ -54,7 +54,7 @@ export function VerificarEmailPage() {
             <h1 className="titulo-pagina mb-2">E-mail confirmado</h1>
             <p className="paragrafo texto-fraco mb-6">Sua conta já está com o e-mail verificado.</p>
             <Link to="/" className="btn btn-primary">
-              Ir para o painel
+              Voltar para o site
             </Link>
           </>
         )}

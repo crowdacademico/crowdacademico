@@ -1,7 +1,7 @@
 import { Navigate, Route, Routes, useLocation } from 'react-router';
 import { Layout } from './components/layout/layout';
 import { useAuth } from './services/3-auth/hook/use-auth';
-import { podeVerRota, ROTAS, ROTAS_ADMIN, ROTAS_CONTA } from './services/router/rotas.constants';
+import { podeVerRota, primeiraTelaDoPainel, ROTAS, ROTAS_ADMIN, ROTAS_CONTA } from './services/router/rotas.constants';
 import { SemAcesso } from './components/layout/painel-admin/sem-acesso';
 import { AdminLayout } from './components/layout/painel-admin/admin-layout';
 import { campoTestes } from './services/router/campo-testes-opcional';
@@ -44,6 +44,9 @@ function App() {
         <Route path="/admin/minha-conta" element={<Navigate to="/minha-conta/perfil" replace />} />
         <Route path="/admin/minha-conta/:aba" element={<Navigate to="/minha-conta/perfil" replace />} />
         <Route path="/admin" element={<AdminLayout auth={auth} />}>
+          {/* /admin sozinho: a primeira tela que a conta pode usar (o Dashboard, para quem tem). O AdminLayout só
+              chega aqui com a sessão carregada, então as permissões já são as certas. */}
+          <Route index element={<Navigate to={primeiraTelaDoPainel(auth.permissoes)} replace />} />
           {/* Endereços antigos (as telas ganharam o nome que aparece no menu): link salvo continua funcionando. */}
           <Route path="configuracoes" element={<Navigate to="/admin/parametros-sistema" replace />} />
           <Route path="encerramentos" element={<Navigate to="/admin/pedidos-encerramento" replace />} />
@@ -84,8 +87,11 @@ function ExigirLogin({
   auth: ReturnType<typeof useAuth>;
   children: ReactNode;
 }) {
+  // O endereço pedido vai junto: o link de um e-mail (ex.: /minha-conta/financeiro) volta para lá depois do login,
+  // como no painel (AdminLayout).
+  const local = useLocation();
   if (auth.carregando) return null;
-  if (!auth.usuario) return <Navigate to="/login" replace />;
+  if (!auth.usuario) return <Navigate to="/login" replace state={{ voltarPara: local.pathname + local.search }} />;
   return children;
 }
 

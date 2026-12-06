@@ -23,9 +23,10 @@ export const USUARIO_COLUNAS_SELECT = [
 export const CUSTO_BCRYPT_SENHA = 10;
 
 // Quem pode ver a lista de usuários, a ficha e o histórico de login de outra pessoa: o admin
-// (usuario_visualizar_sensivel) ou o atendimento (usuario_visualizar_atendimento, papel Suporte). A de atendimento
-// não abre mais nada: a fila de e-mails (com os links de verificação e de nova senha) e os aceites de termo
-// continuam só com a sensível (04, pol_notificacao_select e pol_usuario_termo_select).
+// (usuario_visualizar_sensivel) ou o atendimento (usuario_visualizar_atendimento, papel Suporte). A mesma lista
+// deixa ver se a conta ou o poder de pesquisador está suspenso. A de atendimento também lê os aceites de termo e os
+// papéis (04, pol_usuario_termo_select e pol_usuariopapel_select). A fila de e-mails, com os links de verificação e
+// de nova senha, continua fora dela (04, pol_notificacao_select).
 export const PERMISSOES_VER_USUARIOS = [
   'usuario_visualizar_sensivel',
   'usuario_visualizar_atendimento',

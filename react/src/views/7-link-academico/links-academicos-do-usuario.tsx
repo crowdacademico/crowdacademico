@@ -17,7 +17,7 @@ import type { LinkAcademicoRequestCreate, LinkAcademicoResponse } from '../../se
 interface LinksAcademicosDoUsuarioProps {
   auth: Pick<UseAuthReturn, 'authFetch'>;
   idUsuario: number;
-  // Nome no aviso da pontuação ("Usuário #12 Ana: score total +8 pontos").
+  // Nome no aviso da pontuação do painel ("Ana: pontuação +8 pontos"); na própria conta, "Sua pontuação subiu 8 pontos.".
   nomeUsuario?: string;
   // Nota nova depois de adicionar ou retirar link, para quem mostra a nota na mesma tela (Alterar Usuário).
   aoMudarScore?: (scoreTotal: number) => void;
@@ -81,7 +81,7 @@ function LinksEditaveis({ auth, idUsuario, nomeUsuario, aoMudarScore, contaPropr
   const links = dado ?? [];
   const [verExemplos, setVerExemplos] = useState(false);
 
-  const { lerScore, avisarScore } = useAvisoScore(auth.authFetch, idUsuario, nomeUsuario);
+  const { lerScore, avisarScore } = useAvisoScore(auth.authFetch, idUsuario, nomeUsuario, contaPropria);
 
   // Chamadas da tabela (components/crud/tabelas/1-tabela-links-academicos.tsx): devolvem true quando deu certo.
   // `comScore`: adicionar e retirar link mudam a pontuação, e um segundo aviso diz quanto (mesmo +0, quando o
@@ -122,6 +122,21 @@ function LinksEditaveis({ auth, idUsuario, nomeUsuario, aoMudarScore, contaPropr
       'Link acadêmico alterado com sucesso.',
     );
 
+  // RF-025: a nova ordem vale para todos os links (1, 2, 3...), gravada pelo mesmo PATCH do Alterar. O perfil público
+  // e a campanha mostram os links nessa ordem.
+  const moverLink = (link: LinkAcademicoResponse, deslocamento: -1 | 1) => {
+    const novaOrdem = [...links];
+    const de = novaOrdem.indexOf(link);
+    const para = de + deslocamento;
+    if (de < 0 || para < 0 || para >= novaOrdem.length) return;
+    [novaOrdem[de], novaOrdem[para]] = [novaOrdem[para], novaOrdem[de]];
+    void executar(async () => {
+      for (const [indice, item] of novaOrdem.entries()) {
+        await linkAcademicoApi.alterar(auth.authFetch, item.idLinkAcademico, { ordem: indice + 1 });
+      }
+    }, 'Ordem dos links alterada.');
+  };
+
   return (
     <div>
       <h3 className="titulo-bloco titulo-bloco--linha">
@@ -135,6 +150,7 @@ function LinksEditaveis({ auth, idUsuario, nomeUsuario, aoMudarScore, contaPropr
           aoAdicionar: adicionarLink,
           aoSalvar: salvarLink,
           aoExcluir: (link) => void removerLink(link),
+          aoMover: moverLink,
         }}
       />
       {/* Exemplos de link só para o admin no painel (conta de outra pessoa); na própria conta (área pública), não. */}

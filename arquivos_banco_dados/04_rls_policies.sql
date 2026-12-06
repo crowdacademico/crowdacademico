@@ -248,12 +248,14 @@ DROP POLICY IF EXISTS pol_perfil_update ON perfil_pesquisador;
 CREATE POLICY pol_perfil_update ON perfil_pesquisador FOR UPDATE TO app_nestjs USING (id_usuario = (SELECT public.id_usuario_atual()));
 
 -- [04-D-4b] usuario_papel (SELECT): cada pessoa vê os próprios papéis; quem tem papel_gerenciar ou a leitura
--- administrativa (relatorio_visualizar) vê os de todos (coluna "papel" da listagem de Usuários). Ler não exige
+-- administrativa (relatorio_visualizar) ou de atendimento (usuario_visualizar_atendimento, o Suporte) vê os de
+-- todos (coluna "papel" da listagem de Usuários). Ler não exige
 -- permissão de alterar.
 DROP POLICY IF EXISTS pol_usuariopapel_select ON usuario_papel;
 CREATE POLICY pol_usuariopapel_select ON usuario_papel FOR SELECT TO app_nestjs USING (
     id_usuario = (SELECT public.id_usuario_atual()) OR (SELECT public.tem_permissao('papel_gerenciar'))
     OR (SELECT public.tem_permissao('relatorio_visualizar'))
+    OR (SELECT public.tem_permissao('usuario_visualizar_atendimento'))
 );
 DROP POLICY IF EXISTS pol_usuariopapel_insert ON usuario_papel;
 CREATE POLICY pol_usuariopapel_insert ON usuario_papel FOR INSERT TO app_nestjs WITH CHECK ((SELECT public.tem_permissao('papel_atribuir')));
@@ -275,11 +277,12 @@ CREATE POLICY pol_termos_update ON termos_de_uso FOR UPDATE TO app_nestjs USING 
 DROP POLICY IF EXISTS pol_termos_delete ON termos_de_uso;
 CREATE POLICY pol_termos_delete ON termos_de_uso FOR DELETE TO app_nestjs USING ((SELECT public.tem_permissao('termos_uso_gerenciar')));
 
--- usuario_termo: cada usuário só vê e registra o próprio aceite.
+-- usuario_termo: cada usuário vê e registra o próprio aceite; o admin (usuario_visualizar_sensivel) e o
+-- atendimento (usuario_visualizar_atendimento) leem os de todos. A API nunca devolve o IP do aceite.
 -- Sem política de UPDATE/DELETE: aceite é um registro de auditoria,
 -- não deve ser alterável por ninguém (nem pelo próprio usuário).
 DROP POLICY IF EXISTS pol_usuario_termo_select ON usuario_termo;
-CREATE POLICY pol_usuario_termo_select ON usuario_termo FOR SELECT TO app_nestjs USING (id_usuario = (SELECT public.id_usuario_atual()) OR (SELECT public.tem_permissao('usuario_visualizar_sensivel')));
+CREATE POLICY pol_usuario_termo_select ON usuario_termo FOR SELECT TO app_nestjs USING (id_usuario = (SELECT public.id_usuario_atual()) OR (SELECT public.tem_permissao('usuario_visualizar_sensivel')) OR (SELECT public.tem_permissao('usuario_visualizar_atendimento')));
 DROP POLICY IF EXISTS pol_usuario_termo_insert ON usuario_termo;
 CREATE POLICY pol_usuario_termo_insert ON usuario_termo FOR INSERT TO app_nestjs WITH CHECK (id_usuario = (SELECT public.id_usuario_atual()));
 

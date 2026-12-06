@@ -4,6 +4,7 @@ import { DatabaseService } from '../../commons/database/database.service';
 import { exigirQueExista } from '../../commons/database/distinguir-404-ou-403.util';
 import { AutorizacaoService } from '../../commons/seguranca/autorizacao.service';
 import { SuspensaoResponseDto } from '../../commons/moderacao/dto/suspensao.response.dto';
+import { PERMISSOES_VER_USUARIOS } from '../constants/usuario.constants';
 
 // suspender_usuario/revogar_suspensao_usuario (03_funcoes_seguranca.sql, [03-N]): mesmo padrão de
 // UsuarioServiceUnlock (SECURITY DEFINER que já exige a permissão internamente, não RLS). A recusa sai com
@@ -17,9 +18,11 @@ export class UsuarioServiceSuspend {
   ) {}
 
   async buscarSuspensao(idUsuario: number): Promise<SuspensaoResponseDto> {
+    // Ver é de quem abre a ficha (o Suporte precisa saber por que a pessoa não entra); suspender continua só com
+    // usuario_suspender, conferido dentro de suspender_usuario.
     await this.autorizacao.exigirProprioOuPermissao(
       idUsuario,
-      'usuario_suspender',
+      PERMISSOES_VER_USUARIOS,
       'Você só pode ver a suspensão da sua própria conta.',
     );
     const linha = await this.database

@@ -20,6 +20,7 @@ import { ListaAtualizacoes } from './lista-atualizacoes';
 import { formatarDataPublica, ordenarAtualizacoes } from './util-campanhas';
 import { LinkAcademicoExterno } from './links-academicos';
 import { useLinksAcademicos } from './use-links-academicos';
+import { useSeguirCampanhas } from './use-seguir-campanhas';
 import { useFecharAoClicarFora } from '../../services/constant/hook/use-fechar-ao-clicar-fora';
 
 interface DadosPagina {
@@ -56,6 +57,8 @@ export function PerfilPesquisador({ auth }: PropsPagina) {
   const [menuAberto, setMenuAberto] = useState(false);
   const [denunciando, setDenunciando] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
+  // O sino dos cartões de campanha, o mesmo do Explorar e da Home.
+  const seguirCampanhas = useSeguirCampanhas(auth);
 
   const id = Number(idUsuario);
   const idValido = idUsuario !== undefined && /^\d+$/.test(idUsuario) && Number.isSafeInteger(id) && id > 0;
@@ -291,8 +294,8 @@ export function PerfilPesquisador({ auth }: PropsPagina) {
         <div className="largura-site w-full">
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
             <div className="space-y-10 lg:col-span-2">
-              <SecaoCampanhas titulo="Campanhas ativas" campanhas={ativas} carregando={campanhas === null && carregando} vazio="Nenhuma campanha arrecadando agora." />
-              <SecaoCampanhas titulo="Campanhas encerradas" campanhas={encerradas} carregando={campanhas === null && carregando} vazio="Nenhuma campanha encerrada." />
+              <SecaoCampanhas titulo="Campanhas ativas" campanhas={ativas} carregando={campanhas === null && carregando} vazio="Nenhuma campanha arrecadando agora." seguirCampanhas={seguirCampanhas} />
+              <SecaoCampanhas titulo="Campanhas encerradas" campanhas={encerradas} carregando={campanhas === null && carregando} vazio="Nenhuma campanha encerrada." seguirCampanhas={seguirCampanhas} />
 
               <section id="perfil-pesquisador-publicacoes" aria-labelledby="perfil-publicacoes-titulo">
                 <h2 id="perfil-publicacoes-titulo" className="titulo-secao mb-4">Atualizações</h2>
@@ -377,10 +380,7 @@ export function PerfilPesquisador({ auth }: PropsPagina) {
           alvo={{ idPesquisadorAlvo: id }}
           nomeAlvo={nome}
           aoFechar={() => setDenunciando(false)}
-          aoDenunciado={() => {
-            setDenunciando(false);
-            mostrar('Denúncia registrada. A moderação vai analisar.');
-          }}
+          aoDenunciado={() => setDenunciando(false)}
         />
       )}
     </div>
@@ -392,11 +392,13 @@ function SecaoCampanhas({
   campanhas,
   carregando,
   vazio,
+  seguirCampanhas,
 }: {
   titulo: string;
   campanhas: CampanhaResponse[];
   carregando: boolean;
   vazio: string;
+  seguirCampanhas: ReturnType<typeof useSeguirCampanhas>;
 }) {
   return (
     <section>
@@ -408,7 +410,13 @@ function SecaoCampanhas({
       ) : (
         <div className="grade-campanhas grid grid-cols-1 gap-4 sm:grid-cols-2">
           {campanhas.map((campanha) => (
-            <CartaoCampanha campanha={campanha} key={campanha.idCampanha} />
+            <CartaoCampanha
+              campanha={campanha}
+              key={campanha.idCampanha}
+              seguindo={seguirCampanhas.seguidas.has(campanha.idCampanha)}
+              seguirDesabilitado={seguirCampanhas.carregando || seguirCampanhas.emAtualizacao.has(campanha.idCampanha)}
+              aoAlternarSeguir={seguirCampanhas.alternarSeguir}
+            />
           ))}
         </div>
       )}
