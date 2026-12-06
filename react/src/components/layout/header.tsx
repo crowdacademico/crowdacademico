@@ -59,7 +59,10 @@ export function Header({ auth, variante = 'painel' }: HeaderProps) {
               <NavLink
                 key={to}
                 to={to}
-                onClick={() => setMenuAberto(false)}
+                onClick={(evento) => {
+                  setMenuAberto(false);
+                  subirSeForAMesmaPagina(evento, voltarPara, to);
+                }}
                 className={({ isActive }) =>
                   `header-publico__link legenda enfase transition-colors ${isActive ? 'texto-marca' : 'texto-padrao hover-texto-marca'}`
                 }
@@ -143,7 +146,10 @@ export function Header({ auth, variante = 'painel' }: HeaderProps) {
                 <NavLink
                   key={to}
                   to={to}
-                  onClick={() => setMenuAberto(false)}
+                  onClick={(evento) => {
+                    setMenuAberto(false);
+                    subirSeForAMesmaPagina(evento, voltarPara, to);
+                  }}
                   className={({ isActive }) =>
                     `py-3 px-2 rounded-lg enfase transition-colors ${isActive ? 'texto-marca fundo-sutil' : 'texto-padrao hover-fundo-sutil'}`
                   }

@@ -156,6 +156,17 @@ crowdacademico/                          (repo único na Organization)
 - **Motivo:** cada `.gitignore` precisa ir para o git; senão, no computador de quem clonar o projeto, nada manda ignorar `node_modules`, `dist` ou o `.env` do Nest.
 - **Caso-limite aceito:** o `react/.env` continua no git de propósito (só tem o endereço da API).
 
+# Final de linha dos arquivos (`.gitattributes`)
+
+- **Em palavras simples:** o Windows termina cada linha de texto com dois caracteres invisíveis (CRLF), e o Linux com um (LF). Quando um arquivo troca de um jeito para o outro, o git acha que o arquivo inteiro mudou, mesmo sem nenhuma mudança de verdade.
+- **O que o `.gitattributes` faz:** é um arquivo pequeno na raiz que manda o git guardar todo texto com LF, em qualquer computador e no GitHub. No Windows, o git troca para CRLF ao baixar e volta para LF ao salvar. Imagens, fontes e PDF ficam marcados como binários, e o git não mexe neles.
+- **Motivo:** sem ele, a proteção depende da configuração de cada computador; com ele, a regra fica no projeto. Todos os arquivos já estavam em LF: a regra não mudou nenhum, só protege daqui para a frente.
+
+# Tamanho do site (o que o visitante baixa)
+
+- **Medida mais recente:** no primeiro acesso, o visitante baixa um JavaScript de 991 kB (280 kB comprimido), com o sistema inteiro. Cerca de um quinto dele são telas do painel admin que o visitante nunca abre (Usuários, Dashboard, Pagamentos, Parâmetros, Denúncias...). O logo é um PNG de 117 kB exibido com 40px de altura. O Campo de Testes não vai para o site publicado.
+- **Como medir de novo** (dentro de `react/`, sem mexer na `dist`): `npx vite build --outDir <pasta temporária> --sourcemap` mostra o tamanho de cada arquivo; `npx source-map-explorer <arquivo .js>` mostra quanto cada biblioteca e cada tela ocupa dentro dele.
+
 # Como escrever na documentação
 
 Os documentos `DOCUMENTACAO_*.md` descrevem o sistema como ele é hoje, não a história de como chegou lá: sem "Decisão" e sem data de quando algo mudou. Uma regra entra como texto do estado atual, dizendo:

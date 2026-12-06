@@ -1,0 +1,12 @@
+# Finais de linha: o repositório guarda todo texto com LF (o do Linux). No Windows, o Git troca para CRLF ao baixar e
+# volta para LF ao salvar; assim nenhum arquivo aparece inteiro como "mudado" só por causa do final de linha.
+* text=auto
+
+# Imagens, fontes e PDF não são texto: o Git guarda como estão.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.ico binary
+*.woff2 binary
+*.pdf binary
