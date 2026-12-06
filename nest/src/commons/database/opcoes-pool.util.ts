@@ -1,16 +1,8 @@
 import { ConfigService } from '@nestjs/config';
 import { Pool, PoolConfig } from 'pg';
 
-// Limites EXPLÍCITOS do Pool. Antes só `connectionString` era passado, e o `pg` fica com o padrão dele: máximo de 10
-// clients (que já era o limite de fato) e, o ponto perigoso, `connectionTimeoutMillis: 0` = esperar por um client
-// para SEMPRE. Pool esgotado virava requisição pendurada sem erro, em vez de falha rápida e visível.
-//
-//  - max: quantos clients simultâneos. Mantido em 10 (o mesmo de antes). Lembre que cada requisição comum prende UM
-//    por inteiro (GlobalDbInterceptor): este número é, na prática, o teto de requisições com banco em andamento.
-//    Conferir contra o limite de conexões do pooler do provedor antes de subir.
-//  - idleTimeoutMillis: fecha o client ocioso depois deste tempo.
-//  - connectionTimeoutMillis: quanto uma requisição espera por um client livre antes de falhar. 10s: esperar mais
-//    que isso é pior que dar erro.
+// Limites explícitos: o padrão do pg espera um client para sempre. max (10) é, na prática, o teto de requisições
+// com banco ao mesmo tempo (cada uma prende um client); conferir contra o limite do pooler do provedor.
 export const OPCOES_POOL_PADRAO = {
   max: 10,
   idleTimeoutMillis: 30_000,

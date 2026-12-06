@@ -21,30 +21,9 @@ import { DB } from './db.types';
 import { CHAVE_SEM_TRANSACAO_GLOBAL } from './sem-transacao-global.decorator';
 import { KyselySingleConnectionDialect } from './kysely-single-connection.dialect';
 
-// GlobalDbInterceptor - o núcleo da correção da Pendência 5 (ver
-// "Probleminha-chan.md" e PENDENCIAS e correcoes.md). Roda em TODA requisição
-// (registrado como APP_INTERCEPTOR global no AppModule), autenticada ou não:
-//
-// 1. Tira UM client dedicado do Pool (não pool.query() solto).
-// 2. Abre uma transação (BEGIN).
-// 3. Seta app.id_usuario_atual nessa transação via set_config() parametrizado
-//    (nunca SET LOCAL com string interpolada) - id do usuário já resolvido
-//    pelo AuthGuardJwt (3-auth), que roda ANTES deste interceptor no
-//    pipeline do Nest (guards → interceptors → handler). Rota sem login
-//    (request.user indefinido) seta '' - id_usuario_atual() vira NULL,
-//    igual anônimo de verdade, sem pular o interceptor.
-// 4. Cria um Kysely vinculado a ESTE client específico (KyselySingleConnectionDialect)
-//    e guarda no contexto do nestjs-cls - é isso que DatabaseService.getDb()
-//    devolve pra qualquer service, em qualquer módulo, sem cada um precisar
-//    saber que AsyncLocalStorage existe.
-// 5. Ao final: COMMIT se a rota terminou bem, ROLLBACK se lançou qualquer
-//    erro - e client.release() sempre, nos dois casos (senão o pool esgota
-//    silenciosamente depois de um tempo, não na hora).
-//
-// EXCEÇÃO: rota (ou controller) marcada com @SemTransacaoGlobal() pula tudo isso - não pega client, não abre
-// transação, não seta app.id_usuario_atual, não põe Kysely no contexto. Existe para rota que espera um gateway de
-// pagamento no meio: segurar um client do pool numa transação aberta durante uma chamada externa lenta esgota o
-// pool. Ver sem-transacao-global.decorator.ts para o que muda para quem usa.
+// Uma transação por requisição (DOCUMENTACAO_BACKEND.md §2.2): pega um client, BEGIN, set_config do
+// app.id_usuario_atual (vazio para anônimo), guarda no CLS um Kysely preso a esse client, e no fim COMMIT ou
+// ROLLBACK, com release sempre. Rota com @SemTransacaoGlobal() pula tudo isso.
 @Injectable()
 export class GlobalDbInterceptor implements NestInterceptor {
   constructor(

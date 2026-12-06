@@ -44,7 +44,7 @@ export function LayoutPublico({ auth }: LayoutPublicoProps) {
       <BarraCarregamento />
       <Header auth={auth} variante="publico" />
       <AvisoEmailNaoConfirmado auth={auth} />
-      {/* O <main> mora aqui, uma vez só, para toda página da área pública (16-11-2026, axe-core): o atalho "ir para o
+      {/* O <main> mora aqui, uma vez só, para toda página da área pública (axe-core): o atalho "ir para o
           conteúdo principal" do leitor de tela funciona, e os <header> de dentro das páginas deixam de contar como
           cabeçalho do site. As páginas não têm <main> próprio. */}
       <main

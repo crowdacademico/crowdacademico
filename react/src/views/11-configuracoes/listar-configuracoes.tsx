@@ -15,28 +15,16 @@ import { tarifasApi } from '../../services/23-pagamento/api/tarifas.api';
 import { useToast } from '../../components/layout/toast/use-toast';
 import { traduzirErro } from '../../services/constant/api/traduzir-erro.util';
 
-// Aba "Parâmetros do Sistema" do painel admin: rota /admin/parametros-sistema (a tabela, a API e as variáveis
-// internas continuam "configuracoes"; ver rotas.constants.ts).
-// Alterar/Consultar em modal, mesmo padrão de listar-usuarios.tsx/listar-motivos-denuncia.tsx.
-//
-// Sem Criar: uma chave nova só tem efeito se alguma regra do banco ou do Nest a ler (config_numero('...')),
-// então parâmetro novo entra por SQL (07_seed_dados.sql), junto com a regra que o usa.
-// `assunto`: o grupo do parâmetro (Segurança, Financeiro, Campanha...), o mesmo da aba Regras do Negócio do
-// Dashboard. Não vira coluna: serve ao filtro "Assunto", para achar um parâmetro sem rolar a lista inteira.
+// Parâmetros do Sistema. Sem Criar: uma chave só vale se uma regra a lê, então entra pelo seed junto com a
+// regra. assunto serve ao filtro "Assunto", não é coluna.
 type LinhaParametro = ConfiguracoesResponse & { assunto: string };
 
 export function ListarConfiguracoes({ auth }: PropsPagina) {
   const {
-    alterando,
-    consultando,
-    fecharAlterando,
-    fecharConsultando,
-    chaveRecarga,
-    recarregar,
-    acoesCompletas,
+    alterando, consultando, fecharAlterando, fecharConsultando, chaveRecarga, recarregar, acoesCompletas,
   } = useCrudModais<LinhaParametro>();
 
-  // Sincronizar as tarifas com o provedor (16-11-2026): as 4 de pagamento passam a ser as que o provedor cobra hoje (com o
+  // Sincronizar as tarifas com o provedor: as 4 de pagamento passam a ser as que o provedor cobra hoje (com o
   // desconto enquanto vale). A tarefa diária das 5h faz o mesmo; o botão é para não esperar. O log abaixo mostra o de/para.
   const { mostrar } = useToast();
   const [sincronizando, setSincronizando] = useState(false);

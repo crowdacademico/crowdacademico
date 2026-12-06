@@ -1,8 +1,8 @@
 import { expect, test, type Page } from '@playwright/test';
 import { CONTAS, ipNovo, SENHA, sql, URL_API } from '../apoio';
 
-// Quanto tempo a sessão dura (18-11-2026):
-//   - "Manter conectado neste computador", marcada por padrão (21-11-2026): desmarcada, a chave de renovação vai para o
+// Quanto tempo a sessão dura:
+//   - "Manter conectado neste computador", marcada por padrão: desmarcada, a chave de renovação vai para o
 //     sessionStorage e some ao fechar o navegador; marcada, vai para o localStorage e sobrevive;
 //   - conta do painel: a sessão vale no máximo sessao_painel_horas_validade (12) horas sem uso, mesmo marcada; a conta
 //     comum segue o prazo comum (refresh_token_dias_validade, 30 dias).

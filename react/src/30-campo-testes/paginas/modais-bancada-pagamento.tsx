@@ -9,7 +9,7 @@ import { useToast } from '../../components/layout/toast/use-toast';
 import { campanhaApi } from '../../services/12-campanha/api/campanha.api';
 import { emBreve } from '../../services/12-campanha/constants/status-campanha.constants';
 import { useEnvio } from '../../services/constant/hook/use-envio';
-import { formatarMoeda } from '../../services/constant/util/formatacao.util';
+import { formatarData, formatarMoeda } from '../../services/constant/util/formatacao.util';
 import { TIPO_CHAVE_PIX, type TipoChavePix } from '../../services/constant/type/enums-do-banco.gerado';
 import { ROTULO_TIPO_CHAVE_PIX } from '../../services/24-conta-recebimento/constants/conta-recebimento.constants';
 import { bancadaPagamentoApi, type ContribuicaoCriada } from '../servicos/api/bancada-pagamento.api';
@@ -132,7 +132,7 @@ export function ModalGerarPix({ authFetch, chamar, aoFechar, aoGerado }: ModalGe
                     </span>
                   }
                 />
-                <CampoFicha rotulo="Vence em" valor={new Date(gerada.boleto.venceEm).toLocaleDateString('pt-BR')} />
+                <CampoFicha rotulo="Vence em" valor={formatarData(gerada.boleto.venceEm)} />
                 <CampoFicha
                   rotulo="Boleto"
                   valor={

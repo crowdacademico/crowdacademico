@@ -1,5 +1,4 @@
-import { useState } from 'react';
-import type { FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { MensagemErro } from '../../components/crud/mensagem-erro';
 import { Campo } from '../../components/input/campo';

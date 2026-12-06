@@ -1,22 +1,9 @@
 import { useRef, useState } from 'react';
 import { useFecharAoClicarFora } from '../../services/constant/hook/use-fechar-ao-clicar-fora';
 
-// Busca de texto + 1+ dropdowns de faceta, usada por `generic-table.tsx`: pelo teste-de-prop dela, é um
-// IRMÃO, não um miolo.
-//
-// CONTROLADO, sem opinião de onde o valor/seleção mora (`GenericTable` guarda na URL): `aoMudarBusca`/`aoAlternar`/`aoLimpar` recebem só o valor final, quem chama decide como persistir. A
-// ÚNICA coisa que este componente decide por conta própria é qual dropdown de faceta está aberto (estado de UI
-// pura, não filtro).
-//
-// 2 comportamentos preservados byte a byte (foram depurados ao vivo, não são "só estilo"):
-// 1) clique no TEXTO do <label> chama alternar() + preventDefault(); clique DIRETO no checkbox deixa o onChange
-// nativo agir (senão alterna 2x).
-// 2) fechar por mousedown no document comparando com contains(), NUNCA por onBlur/relatedTarget (checkbox
-// dentro de <label> dispara blur antes do clique completar, fechando o dropdown na hora errada).
-//
-// Chips: cada filtro ativo (texto da busca e cada opção marcada) vira um chip com X logo abaixo da barra, para
-// ver de relance o que está filtrando a lista e tirar um filtro só sem abrir o dropdown. Saem das mesmas props
-// (`aoMudarBusca('')`, `aoAlternar(opcao)`), então toda tela que usa a barra ganha os chips sem mudar nada.
+// Busca + facetas, controlada (quem chama guarda o valor); só o dropdown aberto é estado daqui. Clique no texto
+// do label alterna com preventDefault (no checkbox, o onChange nativo); fechar é por mousedown fora, nunca por
+// onBlur, que dispara antes do clique. Cada filtro ativo vira um chip com X.
 export interface FacetaFiltro {
   chave: string;
   rotulo: string;

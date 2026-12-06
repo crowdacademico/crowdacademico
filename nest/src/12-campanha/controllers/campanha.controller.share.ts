@@ -1,18 +1,10 @@
 import { Controller, Get, Header, Param, ParseIntPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Publico } from '../../commons/auth/publico.decorator';
+import { escaparHtml } from '../../commons/seguranca/escapar-html.util';
 import { CampanhaServiceFindOne } from '../service/campanha.service.findone';
 
 const TAMANHO_DESCRICAO = 200;
-
-function escaparHtml(texto: string): string {
-  return texto
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-}
 
 function resumir(texto: string | null): string {
   const limpo = (texto ?? '').replace(/\s+/g, ' ').trim();
@@ -22,11 +14,8 @@ function resumir(texto: string | null): string {
     : limpo;
 }
 
-// Prévia do link (Open Graph). O site é React puro: o robô do WhatsApp, LinkedIn, Facebook e X lê só o HTML inicial e
-// nunca vê o título nem a capa da campanha. Os botões de compartilhar da página da campanha apontam para CÁ: o robô
-// lê as tags og:* deste HTML pequeno, e a pessoa é mandada na hora para a página de verdade (PAINEL_URL/campanha/:id)
-// pelo meta refresh (sem script: o helmet bloqueia script inline). A visibilidade é a de sempre (pol_campanha_select,
-// via CampanhaServiceFindOne, sem sessão): campanha que o público não vê dá 404, sem vazar título nem capa.
+// Prévia do link (Open Graph): os robôs das redes sociais leem só o HTML inicial, então os botões de compartilhar
+// apontam para cá, e o meta refresh leva a pessoa à página. Campanha que o público não vê dá 404.
 @Controller('compartilhar')
 export class CampanhaControllerShare {
   constructor(

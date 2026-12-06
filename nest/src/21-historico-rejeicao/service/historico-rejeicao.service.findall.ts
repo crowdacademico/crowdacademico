@@ -2,19 +2,8 @@ import { Injectable } from '@nestjs/common';
 import { DatabaseService } from '../../commons/database/database.service';
 import { HistoricoRejeicaoResponse } from '../dto/response/historico-rejeicao.response';
 
-// "Onde fica registrado" o motivo de uma campanha ter sido rejeitada, para Consultar Campanha: mesmo espírito
-// de UsuarioServiceFindAllAcceptedTerms (1-usuario): join simples para mostrar o nome do admin em vez do
-// id_admin cru, mais recente primeiro (uma campanha pode ser rejeitada mais de uma vez: o pesquisador corrige e
-// reenvia, ver o ciclo de rejeição e reenvio em REQUISITOS_V7).
-//
-// Filtra por `id_campanha` direto na tabela, sem JOIN com campanha, de propósito: o histórico sobrevive à
-// exclusão da campanha (sem FK, ver 01), então esta listagem continua funcionando para uma campanha já apagada.
-// O dono continua enxergando pelo `id_usuario_dono` gravado na linha (pol_historicorej_select, 04).
-//
-// `leftJoin` (não `innerJoin`) em `usuario`: `id_admin` já é nullable no schema, e mesmo quando preenchido,
-// `pol_usuario_select` (RLS) esconde a linha se a conta do admin tiver sido excluída/anonimizada; o LEFT JOIN
-// devolve `null` nesse caso, sem lógica extra aqui (mesmo comportamento já usado para dono de campanha
-// excluído).
+// Motivos de rejeição da campanha, mais recente primeiro. Filtra por id_campanha sem JOIN: o histórico sobrevive à
+// exclusão da campanha (pol_historicorej_select usa id_usuario_dono). LEFT JOIN em usuario: admin excluído vem null.
 @Injectable()
 export class HistoricoRejeicaoServiceFindAll {
   constructor(private readonly database: DatabaseService) {}

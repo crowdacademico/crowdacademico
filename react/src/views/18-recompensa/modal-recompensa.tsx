@@ -26,7 +26,7 @@ interface ModalRecompensaProps {
   aoSalva: () => void;
 }
 
-// A recompensa da campanha = o Mural dos apoiadores (22-11-2026, RF-103 a RF-105): o valor que a pessoa precisa somar
+// A recompensa da campanha = o Mural dos apoiadores (RF-103 a RF-105): o valor que a pessoa precisa somar
 // nas contribuições para entrar, e uma mensagem de agradecimento opcional. Uma por campanha.
 export function ModalRecompensa({ auth, idCampanha, recompensa, travada = false, campanhasParaEscolher, aoFechar, aoSalva }: ModalRecompensaProps) {
   const [idCampanhaEscolhida, setIdCampanhaEscolhida] = useState(campanhasParaEscolher?.[0]?.idCampanha ?? idCampanha);

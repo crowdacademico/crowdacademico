@@ -9,6 +9,7 @@ import {
 import { Pool } from 'pg';
 import { PG_POOL } from '../../commons/database/database.constants';
 import { decifrarChavePix } from '../../commons/seguranca/chave-pix-cifra.util';
+import { telefoneSemCodigoDoPais } from '../util/pagamento.util.chave-pix';
 import { type AutorizacaoSaqueDto } from '../dto/autorizacao-saque.dto';
 import { type TipoChavePix } from '../ports/repasse-gateway.port';
 import {
@@ -35,26 +36,16 @@ export function chavesPixEquivalentes(
     if (tipo === 'email' || tipo === 'aleatoria') {
       return valor.trim().toLowerCase();
     }
-    const digitos = valor.replace(/\D/g, '');
-    return tipo === 'telefone' &&
-      digitos.length > 11 &&
-      digitos.startsWith('55')
-      ? digitos.slice(2)
-      : digitos;
+    return tipo === 'telefone'
+      ? telefoneSemCodigoDoPais(valor)
+      : valor.replace(/\D/g, '');
   };
   return normalizar(nossa) === normalizar(deles);
 }
 
-// Autorização de saque por webhook. O provedor, antes de EXECUTAR cada transferência pedida pela API, pergunta ao sistema
-// se ela é legítima. Só aprova a que corresponde a um repasse nosso:
-//   - existe um repasse 'processando' desse provedor com essa transferência (ou, se o id ainda não foi gravado, com essa
-//     referência externa = chave de idempotência do repasse; dados_autorizacao_repasse, 05);
-//   - o VALOR é o líquido do repasse;
-//   - a CHAVE Pix de destino é a da conta de recebimento verificada do dono da campanha.
-// Qualquer divergência, ou qualquer outro tipo de saída de dinheiro, é RECUSADA com o motivo. Se o banco estiver fora do ar
-// responde 503 (o provedor tenta de novo e, esgotadas as tentativas, cancela a transferência, que é o lado seguro).
-// Isto é o que impede que uma chave de API vazada tire dinheiro da conta: uma transferência feita fora do sistema não casa
-// com nenhum repasse e é recusada. Autenticidade: token próprio da validação de saque, conferido ANTES de tudo.
+// Validação de saque (DOCUMENTACAO_FINANCEIRO.md §8.5): o provedor pergunta antes de cada saída de dinheiro, e só
+// se aprova a que casa com um repasse (valor líquido e chave Pix verificada) ou com uma devolução do sistema. Banco
+// fora do ar = 503, e o provedor acaba cancelando, que é o lado seguro.
 @Injectable()
 export class PagamentoServiceAuthorizeWithdrawal {
   private readonly logger = new Logger(

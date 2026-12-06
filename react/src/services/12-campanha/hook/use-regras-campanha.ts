@@ -1,10 +1,7 @@
 import { useConfiguracoes } from '../../11-configuracoes/hook/use-configuracoes';
 
-// Regras de campanha lidas ao vivo de `configuracoes` (nada fixo no front): quem decide de verdade é o banco
-// (fn_valida_prazo_campanha_negocio, fn_valida_meta_campanha_negocio, fn_valida_completude_campanha, em
-// 05_regras_negocio.sql). A tela só lê as MESMAS chaves para avisar antes de enviar, em vez de a pessoa
-// descobrir o limite num erro depois. O segundo argumento de `obterNumero` é só o valor enquanto o
-// catálogo não carregou. Um lugar só para o formulário de campanha, as bancadas e a fila de aprovação.
+// Regras de campanha lidas de configuracoes, para avisar antes de enviar; quem decide é o banco
+// (DOCUMENTACAO_BD.md [05-K-2]). O segundo argumento de obterNumero vale só até o catálogo carregar.
 export interface RegrasCampanha {
   metaMinima: number;
   prazoMinimoDias: number;

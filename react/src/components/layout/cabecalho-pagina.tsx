@@ -6,11 +6,11 @@ interface CabecalhoPaginaProps {
   descricao?: string;
   className?: string;
   id?: string;
-  // A descrição ocupa a largura toda da página, em vez de parar em 768 px (o Sobre, 22-11-2026).
+  // A descrição ocupa a largura toda da página, em vez de parar em 768 px (o Sobre).
   descricaoLarga?: boolean;
-  // Na mesma linha do título, encostada à direita (ex.: o botão de grade e lista das Perguntas frequentes, 22-11-2026).
+  // Na mesma linha do título, encostada à direita (ex.: o botão de grade e lista das Perguntas frequentes).
   // Quem passa decide em que larguras aparece. Quando não cabe ao lado do título (o "Marcar todas como lidas" no
-  // celular, 28-11-2026), desce para a linha de baixo, em vez de vazar da tela.
+  // celular), desce para a linha de baixo, em vez de vazar da tela.
   acaoTitulo?: ReactNode;
   children?: ReactNode;
 }

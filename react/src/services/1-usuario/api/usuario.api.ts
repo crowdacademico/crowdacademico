@@ -1,8 +1,7 @@
 import type { ExportacaoDados } from '../type/exportacao-dados.type';
 import { tratarResposta } from '../../constant/api/http.util';
 import type { AuthFetch } from '../../3-auth/type/auth.type';
-import type { ResultadoPaginado } from '../../constant/type/paginacao.type';
-import { desembrulharPaginado } from '../../constant/type/paginacao.type';
+import { desembrulharPaginado, type ResultadoPaginado } from '../../constant/type/paginacao.type';
 import type {
   UsuarioRequestCreate,
   UsuarioRequestUpdate,

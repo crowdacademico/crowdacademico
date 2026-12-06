@@ -17,9 +17,11 @@ import type { PropsPagina } from '../../services/router/pagina.type';
 import { ModalDenunciar } from '../19-denuncia/modal-denunciar';
 import { CartaoCampanha } from './componentes-campanhas';
 import { ListaAtualizacoes } from './lista-atualizacoes';
-import { formatarData, ordenarAtualizacoes } from './util-campanhas';
+import { formatarDataPublica, ordenarAtualizacoes } from './util-campanhas';
 import { LinkAcademicoExterno } from './links-academicos';
 import { useLinksAcademicos } from './use-links-academicos';
+import { useSeguirCampanhas } from './use-seguir-campanhas';
+import { useFecharAoClicarFora } from '../../services/constant/hook/use-fechar-ao-clicar-fora';
 
 interface DadosPagina {
   idUsuario: string;
@@ -35,7 +37,7 @@ interface EstadoSeguimento {
   enviando: boolean;
 }
 
-// Página pública do pesquisador (ajustes de 14-11-2026, lista do Lucas e da Alexia): foto grande no topo, Seguir com
+// Página pública do pesquisador: foto grande no topo, Seguir com
 // um menu ao lado (denunciar o perfil, copiar o link), pontuação no cartão lateral, formação e vínculo em pílulas,
 // campanhas separadas em ativas e encerradas, e as publicações (as atualizações de todas as campanhas dele, a mais
 // recente em cima).
@@ -55,6 +57,8 @@ export function PerfilPesquisador({ auth }: PropsPagina) {
   const [menuAberto, setMenuAberto] = useState(false);
   const [denunciando, setDenunciando] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
+  // O sino dos cartões de campanha, o mesmo do Explorar e da Home.
+  const seguirCampanhas = useSeguirCampanhas(auth);
 
   const id = Number(idUsuario);
   const idValido = idUsuario !== undefined && /^\d+$/.test(idUsuario) && Number.isSafeInteger(id) && id > 0;
@@ -132,27 +136,13 @@ export function PerfilPesquisador({ auth }: PropsPagina) {
   }, [auth.authFetch, auth.autenticado, auth.carregando, chaveSeguimento, id, idValido]);
 
   // Fecha o menu ao clicar fora ou apertar Esc.
-  useEffect(() => {
-    if (!menuAberto) return;
-    const fecharFora = (evento: MouseEvent) => {
-      if (menuRef.current && !menuRef.current.contains(evento.target as Node)) setMenuAberto(false);
-    };
-    const fecharEsc = (evento: KeyboardEvent) => {
-      if (evento.key === 'Escape') setMenuAberto(false);
-    };
-    document.addEventListener('mousedown', fecharFora);
-    document.addEventListener('keydown', fecharEsc);
-    return () => {
-      document.removeEventListener('mousedown', fecharFora);
-      document.removeEventListener('keydown', fecharEsc);
-    };
-  }, [menuAberto]);
+  useFecharAoClicarFora(menuRef, menuAberto, () => setMenuAberto(false), true);
 
   async function alternarSeguir(): Promise<void> {
     // Enquanto a sessão é restaurada, ainda não dá para saber se a pessoa entrou (mesmo cuidado de use-seguir-campanhas).
     if (auth.carregando) return;
     if (!auth.autenticado) {
-      // Só avisa, sem levar ao login (16-11-2026), como o Seguir das campanhas.
+      // Só avisa, sem levar ao login, como o Seguir das campanhas.
       mostrar('Entre na sua conta para seguir pesquisadores.', 'Depois de entrar, você volta para esta página.', 'aviso');
       return;
     }
@@ -172,7 +162,7 @@ export function PerfilPesquisador({ auth }: PropsPagina) {
             }
           : atual,
       );
-      // Mesmo retorno do Seguir das campanhas (use-seguir-campanhas): sem ele, o clique só trocava o botão (28-11-2026).
+      // Mesmo aviso do Seguir das campanhas (use-seguir-campanhas).
       mostrar(seguia ? 'Deixou de seguir.' : 'Seguindo o pesquisador.', perfil?.nome ?? undefined);
     } catch (erro: unknown) {
       mostrar(traduzirErro(erro), undefined, 'erro');
@@ -255,7 +245,7 @@ export function PerfilPesquisador({ auth }: PropsPagina) {
     <div id="view-perfil-pesquisador" className="pagina-publica view-section flex-grow fundo-pagina min-h-screen pb-16">
       {/* Sem overflow-hidden e numa camada acima (z-10): o menu do Seguir abre por cima do conteúdo, não por trás. */}
       <header id="perfil-pesquisador-capa" className="superficie-escura relative z-10 mb-10 py-14">
-        {/* No celular, tudo centrado e a foto menor (16-11-2026, Alexia): alinhado à esquerda sobrava um vazio à direita. */}
+        {/* No celular, tudo centrado e a foto menor: alinhado à esquerda sobrava um vazio à direita. */}
         <div className="largura-site w-full flex flex-col items-center text-center sm:flex-row sm:text-left gap-6 sm:gap-8">
           <div className="shrink-0">
             {pesquisador?.avatarUrl ? (
@@ -304,8 +294,8 @@ export function PerfilPesquisador({ auth }: PropsPagina) {
         <div className="largura-site w-full">
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
             <div className="space-y-10 lg:col-span-2">
-              <SecaoCampanhas titulo="Campanhas ativas" campanhas={ativas} carregando={campanhas === null && carregando} vazio="Nenhuma campanha arrecadando agora." />
-              <SecaoCampanhas titulo="Campanhas encerradas" campanhas={encerradas} carregando={campanhas === null && carregando} vazio="Nenhuma campanha encerrada." />
+              <SecaoCampanhas titulo="Campanhas ativas" campanhas={ativas} carregando={campanhas === null && carregando} vazio="Nenhuma campanha arrecadando agora." seguirCampanhas={seguirCampanhas} />
+              <SecaoCampanhas titulo="Campanhas encerradas" campanhas={encerradas} carregando={campanhas === null && carregando} vazio="Nenhuma campanha encerrada." seguirCampanhas={seguirCampanhas} />
 
               <section id="perfil-pesquisador-publicacoes" aria-labelledby="perfil-publicacoes-titulo">
                 <h2 id="perfil-publicacoes-titulo" className="titulo-secao mb-4">Atualizações</h2>
@@ -322,7 +312,7 @@ export function PerfilPesquisador({ auth }: PropsPagina) {
               </section>
             </div>
 
-            {/* No celular, o resumo (pontuação, seguidores, campanhas) vem antes das campanhas, não depois de tudo (Alexia). */}
+            {/* No celular, o resumo (pontuação, seguidores, campanhas) vem antes das campanhas, não depois de tudo. */}
             <aside className="order-first lg:order-none">
               <div className="pagina-publica__cartao cartao lg:sticky lg:top-24 space-y-5" id="perfil-pesquisador-cta">
                 <h2 className="subtitulo">Acompanhe a pesquisa</h2>
@@ -330,7 +320,7 @@ export function PerfilPesquisador({ auth }: PropsPagina) {
                 {perfil?.ativadoEm && (
                   <p className="paragrafo texto-fraco">
                     <i className="fa-solid fa-calendar-check mr-2" aria-hidden="true" />
-                    Pesquisador na plataforma desde {formatarData(perfil.ativadoEm)}
+                    Pesquisador na plataforma desde {formatarDataPublica(perfil.ativadoEm)}
                   </p>
                 )}
                 {links && links.length > 0 && (
@@ -390,10 +380,7 @@ export function PerfilPesquisador({ auth }: PropsPagina) {
           alvo={{ idPesquisadorAlvo: id }}
           nomeAlvo={nome}
           aoFechar={() => setDenunciando(false)}
-          aoDenunciado={() => {
-            setDenunciando(false);
-            mostrar('Denúncia registrada. A moderação vai analisar.');
-          }}
+          aoDenunciado={() => setDenunciando(false)}
         />
       )}
     </div>
@@ -405,11 +392,13 @@ function SecaoCampanhas({
   campanhas,
   carregando,
   vazio,
+  seguirCampanhas,
 }: {
   titulo: string;
   campanhas: CampanhaResponse[];
   carregando: boolean;
   vazio: string;
+  seguirCampanhas: ReturnType<typeof useSeguirCampanhas>;
 }) {
   return (
     <section>
@@ -421,7 +410,13 @@ function SecaoCampanhas({
       ) : (
         <div className="grade-campanhas grid grid-cols-1 gap-4 sm:grid-cols-2">
           {campanhas.map((campanha) => (
-            <CartaoCampanha campanha={campanha} key={campanha.idCampanha} />
+            <CartaoCampanha
+              campanha={campanha}
+              key={campanha.idCampanha}
+              seguindo={seguirCampanhas.seguidas.has(campanha.idCampanha)}
+              seguirDesabilitado={seguirCampanhas.carregando || seguirCampanhas.emAtualizacao.has(campanha.idCampanha)}
+              aoAlternarSeguir={seguirCampanhas.alternarSeguir}
+            />
           ))}
         </div>
       )}

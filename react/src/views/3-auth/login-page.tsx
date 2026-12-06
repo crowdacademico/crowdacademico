@@ -1,6 +1,5 @@
-import { useId, useState } from 'react';
+import { useId, useState, type FormEvent } from 'react';
 import { MensagemErro } from '../../components/crud/mensagem-erro';
-import type { FormEvent } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router';
 import { BotaoGoogle } from '../../components/auth/botao-google';
 import { LOGIN_GOOGLE_DISPONIVEL } from '../../services/3-auth/util/google-identity.util';
@@ -17,21 +16,7 @@ import { ModalConfirmacao } from '../../components/crud/modal-confirmacao';
 import { ErroContaExclusaoAgendada } from '../../services/3-auth/hook/use-auth';
 import { formatarData } from '../../services/constant/util/formatacao.util';
 
-// Cópia fiel de telas/login/login.html do Projeto de Interface real, com uma mudança deliberada em relação ao
-// original, não só estética:
-//
-// O original tem um botão único "Entrar / Criar Conta" + checkbox do Termo de Uso, pensado como login/cadastro
-// combinado. Esta tela NÃO coleta nome (só e-mail/senha): o cadastro público de verdade é /cadastro
-// (cadastro-page.tsx), tela própria com nome/confirmação de senha/aceite de termos; o link "Já tem conta?
-// Entrar" dela devolve para cá, e o link "Cadastre-se" abaixo leva para lá. O botão é só "Entrar" porque só faz
-// login. O login com Google usa o botão oficial do Google (BotaoGoogle, 18-11-2026; no original era só um alert() de
-// protótipo); "Esqueceu a senha?" leva a /esqueci-senha.
-//
-// Depois de entrar, volta para onde a pessoa estava (`voltarPara`): a página do painel que a guarda do AdminLayout
-// interceptou, ou a página pública de onde ela clicou em "Entrar" (a campanha com o modal Apoiar aberto, Submeter
-// pesquisa, o Estúdio). Antes só valia /admin, e quem entrava a partir de uma campanha caía na Home (16-11-2026). Só
-// aceita caminho interno ("/..." e nunca "//...", que o navegador leria como outro site), para um link montado não mandar
-// a pessoa para fora depois do login.
+// Depois de entrar, volta para onde a pessoa estava, mas só caminho interno ("/...", nunca "//...").
 function destinoDepoisDoLogin(estado: unknown): string {
   if (typeof estado === 'object' && estado !== null && 'voltarPara' in estado) {
     const { voltarPara } = estado;
@@ -52,7 +37,7 @@ export function LoginPage({ auth }: PropsPagina) {
   const local = useLocation();
   const [email, setEmail] = useState('');
   const [senha, setSenha] = useState('');
-  // "Manter conectado neste computador" (18-11-2026): marcada por padrão desde 21-11-2026 (padrão de mercado). Quem
+  // "Manter conectado neste computador": marcada por padrão (padrão de mercado). Quem
   // usa computador da escola ou da biblioteca desmarca, e a sessão acaba ao fechar o navegador. Vale para o login
   // por senha e pelo Google.
   const [manterConectado, setManterConectado] = useState(true);
@@ -64,7 +49,7 @@ export function LoginPage({ auth }: PropsPagina) {
   // topo e os dois campos ficam marcados, cada um com o texto que o servidor mandou em `campos`. Fica no topo mesmo
   // com os campos marcados (useErroToast, sozinho, troca a frase do topo pelos erros de campo).
   const [recusa, setRecusa] = useState('');
-  // Prazo de carência da exclusão (22-11-2026): a senha conferiu, mas a própria pessoa tinha excluído a conta. Abre o modal
+  // Prazo de carência da exclusão: a senha conferiu, mas a própria pessoa tinha excluído a conta. Abre o modal
   // com a data e o botão de reativar; `credencialGoogle` guarda o token quando a entrada foi pelo Google.
   const [exclusaoAgendada, setExclusaoAgendada] = useState<{ em: string; credencialGoogle: string | null } | null>(
     null,
@@ -142,7 +127,7 @@ export function LoginPage({ auth }: PropsPagina) {
     });
   };
 
-  // Já com a sessão aberta, não há o que fazer aqui (16-11-2026): vai para onde iria depois de entrar.
+  // Já com a sessão aberta, não há o que fazer aqui: vai para onde iria depois de entrar.
   if (!auth.carregando && auth.usuario) {
     return <Navigate to={destinoDepoisDoLogin(local.state)} replace />;
   }
@@ -245,7 +230,7 @@ export function LoginPage({ auth }: PropsPagina) {
             {enviando ? 'Entrando...' : 'Entrar'}
           </button>
 
-          {/* Login com Google (18-11-2026): o botão oficial do Google, só quando VITE_GOOGLE_CLIENT_ID existe (sem ele, nem
+          {/* Login com Google: o botão oficial do Google, só quando VITE_GOOGLE_CLIENT_ID existe (sem ele, nem
               o separador aparece). A conta nova criada pelo Google passa pelo aceite do Termo de Uso antes de usar o
               sistema (RF-015), como qualquer conta com termo pendente. */}
           {LOGIN_GOOGLE_DISPONIVEL && (

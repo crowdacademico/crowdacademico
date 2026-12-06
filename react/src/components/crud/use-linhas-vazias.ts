@@ -7,11 +7,8 @@ export function quantasLinhasVazias(totalPaginas: number, tamanhoPagina: Tamanho
   return totalPaginas > 1 && tamanhoPagina !== 'todos' ? Math.max(0, tamanhoPagina - naPagina) : 0;
 }
 
-// Altura das linhas vazias, medida numa linha de verdade da tabela (pílula e botões de ação deixam a linha mais alta
-// que uma linha só de texto). As bordas mudam meio pixel por linha: a 1ª encosta na linha grossa do cabeçalho (fica
-// mais alta) e a última não tem borda embaixo (fica mais baixa). Por isso o modelo é uma linha do meio; com um
-// registro só, desconta da 1ª a diferença da borda do cabeçalho; e a última vazia desconta a borda que não tem.
-// `medirDeNovo` muda quando as linhas da página mudam.
+// Altura das linhas vazias medida numa linha real do meio: a primeira e a última diferem meio pixel pelas bordas,
+// e o cálculo desconta isso. medirDeNovo muda quando as linhas da página mudam.
 export function useLinhasVazias(medirDeNovo: unknown, quantas: number) {
   const corpoRef = useRef<HTMLTableSectionElement>(null);
   const [medida, setMedida] = useState<{ altura: number; borda: number } | null>(null);

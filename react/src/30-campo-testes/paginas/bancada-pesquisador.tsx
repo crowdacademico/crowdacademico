@@ -42,17 +42,13 @@ interface PesquisadorLinha extends Partial<PerfilPesquisadorResponse> {
   origem: string;
 }
 
-// T1, Bancada do Pesquisador. Trabalha em cima de REGISTROS REAIS (todos os usuários, com o perfil de
-// pesquisador quando existe). Toda escrita usa a sessão REAL do painel (`auth`), de qualquer papel: sem permissão de
-// listar usuários, a tabela mostra a própria conta (Upgrade, Alterar) e os pesquisadores (Seguir, Denunciar).
-//
-// Os modais são os de Usuário (`views/1-usuario/`, o CRUD real), não duplicados aqui. O Upgrade abre o mesmo
-// ModalUpgradePesquisador de qualquer conta, que decide sozinho entre o endpoint self-service e o "para outro".
+// Bancada do Pesquisador, sobre registros reais e com a sessão real do painel. Os modais são os de Usuário
+// (views/1-usuario/); o Upgrade decide sozinho entre o self-service e o "para outro".
 export function BancadaPesquisador({ auth }: PropsPagina) {
   const [ordemPapel, setOrdemPapel] = useState<string[]>([PAPEL_SEM_EXTRA]);
   // Os modais de Usuário não sabem que o Registro de Chamadas existe: recebem uma `auth` cujo `authFetch` registra
   // cada chamada.
-  const authRegistrado = { authFetch: useAuthFetchRegistrado(auth) };
+  const authRegistrado = { authFetch: useAuthFetchRegistrado(auth), permissoes: auth.permissoes };
   const { alterando, setAlterando, consultando, setConsultando, excluindo, setExcluindo, chaveRecarga, recarregar } =
     useCrudModais<PesquisadorLinha>();
   const [upgrade, setUpgrade] = useState<PesquisadorLinha | null>(null);

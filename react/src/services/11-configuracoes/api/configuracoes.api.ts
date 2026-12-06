@@ -1,8 +1,7 @@
 import { API_BASE_URL } from '../../constant/constants/api.constants';
 import { tratarResposta } from '../../constant/api/http.util';
 import type { AuthFetch } from '../../3-auth/type/auth.type';
-import type { ResultadoPaginado } from '../../constant/type/paginacao.type';
-import { desembrulharPaginado } from '../../constant/type/paginacao.type';
+import { desembrulharPaginado, type ResultadoPaginado } from '../../constant/type/paginacao.type';
 import type {
   ConfiguracoesRequestUpdate,
   ConfiguracoesResponse,

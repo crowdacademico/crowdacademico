@@ -23,38 +23,16 @@ interface UsuarioLinha extends UsuarioResponse {
 // O papel que TODO cadastro já ganha (CODIGO_PAPEL_PADRAO) não aparece na coluna "papel": seria o mesmo texto em toda
 // linha. Só os papéis ALÉM do padrão aparecem; sem nenhum, mostra PAPEL_SEM_EXTRA.
 
-// Aba "Usuários" do painel admin: vive na rota /admin/usuarios (ver services/router/rotas.constants.ts,
-// ROTAS_ADMIN). Renderizada dentro do <Outlet/> de components/layout/painel-admin/admin-layout.tsx (sidebar + área de conteúdo já
-// prontos por fora, esta view só cuida do próprio conteúdo).
-//
-// Criar/Alterar/Consultar/Excluir são MODAIS (modal-criar-usuario.tsx, modal-alterar-usuario.tsx,
-// modal-consultar-usuario.tsx, modal-excluir-usuario.tsx), não páginas próprias: os MESMOS componentes que a Bancada do Pesquisador usa, sem duplicar nada. A prop
-// `acoes` do `GenericTable` só existe nesse formato (handler por chave, ver comentário da prop em
-// generic-table.tsx).
+// Usuários do painel (/admin/usuarios). Criar, alterar, consultar e excluir são modais, os mesmos da Bancada.
 export function ListarUsuarios({ auth }: PropsPagina) {
   const {
-    criando,
-    abrirCriando,
-    fecharCriando,
-    alterando,
-    consultando,
-    excluindo,
-    fecharAlterando,
-    fecharConsultando,
-    fecharExcluindo,
-    chaveRecarga,
-    recarregar,
-    acoesCompletas,
+    criando, abrirCriando, fecharCriando, alterando, consultando, excluindo, fecharAlterando, fecharConsultando,
+    fecharExcluindo, chaveRecarga, recarregar, acoesCompletas,
   } = useCrudModais<UsuarioLinha>();
   const [ordemPapel, setOrdemPapel] = useState<string[]>([PAPEL_SEM_EXTRA]);
 
-  // useCallback aqui não é sobre performance: é porque GenericTable usa a função em `useEffect([listar])`; sem
-  // isso, cada render criaria uma função nova e recarregaria a tabela em loop.
-  //
-  // Coluna "papel": busca a lista de usuários e o vínculo usuário↔papel de TODOS de uma vez (1 requisição cada,
-  // não 1-por-linha), e junta os dois no navegador antes de devolver para o GenericTable.
-  // `usuarioPapelApi.listarTudo` tem `.catch(() => [])` de propósito: se falhar por qualquer motivo, a tabela
-  // continua funcionando, só sem a coluna de papel preenchida.
+  // useCallback porque a GenericTable usa listar num useEffect. Usuários e vínculos de papel vêm em uma requisição
+  // cada e se juntam aqui; se os papéis falharem, a tabela segue sem a coluna.
   const listarUsuarios = useCallback(async (): Promise<UsuarioLinha[]> => {
     const [usuarios, vinculos] = await Promise.all([
       usuarioApi.listar(auth.authFetch),
@@ -81,9 +59,7 @@ export function ListarUsuarios({ auth }: PropsPagina) {
     <div className="admin-content-painel">
       <GenericTable<UsuarioLinha>
         titulo="Usuários"
-        acaoTopo={
-          <BotaoCriar aoClicar={abrirCriando} />
-        }
+        acaoTopo={<BotaoCriar aoClicar={abrirCriando} />}
         colunas={[
           { chave: 'idUsuario', rotulo: 'id', tipo: 'id' },
           { chave: 'nome', rotulo: 'nome', tipo: 'nome' },
@@ -95,6 +71,13 @@ export function ListarUsuarios({ auth }: PropsPagina) {
         listar={listarUsuarios}
           chaveRecarga={chaveRecarga}
         acoes={acoesCompletas}
+        // Excluir a própria conta é decisão pessoal, não tarefa do painel (como no Google Workspace e no WordPress):
+        // vai pela Minha Conta > Privacidade, que pede o e-mail digitado e tem a regra do último administrador.
+        acaoIndisponivel={(linha, acao) =>
+          acao === 'excluir' && linha.idUsuario === auth.usuario?.idUsuario
+            ? 'Para excluir a sua própria conta, use Minha Conta > Privacidade.'
+            : undefined
+        }
         // Botão de filtro por papel, na mesma linha do filtro de texto, padrão "Todos" (nenhum papel marcado);
         // marcar um ou mais esconde o resto. Opções vêm sozinhas dos valores que já aparecem na coluna "papel"
         // (ver GenericTable); `ordem` só reordena (do maior cargo para o menor), não filtra nada. Array de 1

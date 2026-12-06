@@ -15,12 +15,8 @@ export class CampanhaServiceRemove {
       .executeTakeFirst();
 
     if (!linha) {
-      // pol_campanha_delete (04): status = 'rascunho' E (dono OU
-      // campanha_editar). Depois de enviada pra fila, a campanha não pode mais
-      // ser excluída pelo pesquisador (a rejeitada some sozinha quando o prazo
-      // de reenvio vence, ver expirar_campanhas_rejeitadas). Mesmo padrão de campanha.service.update.ts: uma
-      // campanha ainda invisível pra quem pediu (fora do alcance de
-      // pol_campanha_select também) devolve 404 aqui - não vaza que existe.
+      // pol_campanha_delete (04): só rascunho, do dono ou de quem tem campanha_editar; a rejeitada some sozinha quando
+      // o prazo de reenvio vence. Campanha invisível para quem pediu dá 404, sem revelar que existe.
       await distinguir404ou403(
         this.database.getDb(),
         'campanha',

@@ -1,26 +1,13 @@
 import { useCallback, useState } from 'react';
 
-// As telas de listagem do painel repetiam o MESMO bloco de estado
-// (criando/alterando/consultando/excluindo/chaveRecarga+recarregar), só com nomes diferentes (`alterando`,
-// `idAlterando`, `termoAlterando`: sintoma de padrão não extraído). Pelo teste-de-prop do `generic-table.tsx`
-// isto NÃO pertence ao `GenericTable` (uma tela sem tabela nenhuma poderia ter modais), mas é compartilhado o
-// bastante para virar hook.
-//
-// Guarda o OBJETO inteiro (T), nunca só o id: quem chama extrai o id na hora de passar para o modal, se o modal
-// só precisar disso (ex.: `ModalAlterarUsuario` quer `idUsuario`; `ModalExcluirUsuario` quer o objeto inteiro).
-// Guardar o objeto sempre, em vez de decidir por tela, é o que permite usar o MESMO hook nos dois casos sem
-// duplicar estado.
+// Estado dos modais de uma listagem (criando, alterando, consultando, excluindo, recarga). Guarda o objeto
+// inteiro; quem chama tira o id se o modal só precisar dele.
 export function useCrudModais<T>() {
   const [criando, setCriando] = useState(false);
   const [alterando, setAlterando] = useState<T | null>(null);
   const [consultando, setConsultando] = useState<T | null>(null);
   const [excluindo, setExcluindo] = useState<T | null>(null);
-  // Incrementar isto muda a IDENTIDADE da função `listar` (useCallback no
-  // componente pai) sem mudar o que ela faz - é assim que se força o
-  // `useEffect` interno de `GenericTable` a buscar de novo depois que um
-  // modal altera dado (`GenericTable` não expõe um "recarregar" próprio,
-  // de propósito: quem decide QUANDO recarregar é sempre o componente
-  // pai, não a tabela genérica).
+  // Mudar a chave recria o listar do pai e faz a GenericTable buscar de novo; quem decide quando é o pai.
   const [chaveRecarga, setChaveRecarga] = useState(0);
   const recarregar = useCallback(() => setChaveRecarga((atual) => atual + 1), []);
 

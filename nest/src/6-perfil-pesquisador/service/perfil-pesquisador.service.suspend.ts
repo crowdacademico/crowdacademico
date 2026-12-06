@@ -3,14 +3,10 @@ import { sql } from 'kysely';
 import { DatabaseService } from '../../commons/database/database.service';
 import { AutorizacaoService } from '../../commons/seguranca/autorizacao.service';
 import { SuspensaoResponseDto } from '../../commons/moderacao/dto/suspensao.response.dto';
+import { PERMISSOES_VER_USUARIOS } from '../../1-usuario/constants/usuario.constants';
 
-// suspender_pesquisador() (03_funcoes_seguranca.sql, [03-P]): dá ao Admin poder completo sobre o pesquisador na
-// Bancada. Idempotente por design (a própria função devolve FALSE sem fazer nada se já estava suspenso): nenhum
-// erro é levantado nesse caso, só as recusas (sem permissão 92014 = 403, motivo vazio 90020 = 400), traduzidas
-// pelo filtro global.
-//
-// Aceita ate/motivo (mesmo padrão de UsuarioServiceSuspend) e tem buscarSuspensao(), espelhando
-// UsuarioServiceSuspend.buscarSuspensao.
+// suspender_pesquisador() (DOCUMENTACAO_BD.md [03-P]) é idempotente: já suspenso não dá erro. Recusas: sem
+// permissão (92014, 403) e motivo vazio (90020, 400).
 @Injectable()
 export class PerfilPesquisadorServiceSuspend {
   constructor(
@@ -19,9 +15,11 @@ export class PerfilPesquisadorServiceSuspend {
   ) {}
 
   async buscarSuspensao(idUsuario: number): Promise<SuspensaoResponseDto> {
+    // Ver é de quem abre a ficha do usuário (o Alterar Usuário mostra esta seção); suspender continua só com
+    // usuario_suspender, conferido dentro de suspender_pesquisador.
     await this.autorizacao.exigirProprioOuPermissao(
       idUsuario,
-      'usuario_suspender',
+      PERMISSOES_VER_USUARIOS,
       'Você só pode ver a suspensão do seu próprio perfil.',
     );
     const linha = await this.database

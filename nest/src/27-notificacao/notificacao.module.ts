@@ -13,7 +13,6 @@ import { NotificacaoServiceCancel } from './service/notificacao.service.cancel';
 import { NotificacaoServiceEnqueue } from './service/notificacao.service.enqueue';
 import { NotificacaoServiceFindAll } from './service/notificacao.service.findall';
 import { NotificacaoServiceResend } from './service/notificacao.service.resend';
-import { NotificacaoServiceSummary } from './service/notificacao.service.summary';
 
 // Os avisos do sistema: o registro dos e-mails (RF-126) com o tratamento manual, o sino do painel e o texto de cada
 // aviso (modelo_mensagem). Quem ENVIA o e-mail é 4-mail; quem enfileira são os gatilhos do banco e, para o que só o
@@ -29,7 +28,6 @@ import { NotificacaoServiceSummary } from './service/notificacao.service.summary
   ],
   providers: [
     NotificacaoServiceFindAll,
-    NotificacaoServiceSummary,
     NotificacaoServiceResend,
     NotificacaoServiceCancel,
     NotificacaoServiceEnqueue,

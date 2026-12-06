@@ -1,14 +1,8 @@
-// Espelha nest/src/commons/database/paginacao.util.ts (ResultadoPaginado<T>)
-// - envelope genérico que GET /usuario, GET /configuracoes etc. devolvem.
-// Hoje só usado como teto de segurança (ver comentário no arquivo
-// original) - o React desembrulha `.dados` uma vez no `X.api.ts` e o
-// resto do app nunca vê `total`/`pagina`/`tamanho`.
-// Teto que o backend aplica em qualquer listagem (nest/src/commons/database/
-// paginacao.util.ts, 500). As telas pedem sempre o máximo, porque a paginação
-// visível é feita no navegador (GenericTable). Um lugar só: se o teto do
-// backend mudar, muda aqui junto.
+// Teto do backend em qualquer listagem (paginacao.util.ts no Nest). As telas pedem o máximo e paginam no
+// navegador.
 export const TAMANHO_PAGINA_MAXIMO_API = 500;
 
+// Envelope das listagens (ResultadoPaginado do Nest); o X.api.ts desembrulha .dados.
 export interface ResultadoPaginado<T> {
   dados: T[];
   total: number;
@@ -16,12 +10,7 @@ export interface ResultadoPaginado<T> {
   tamanho: number;
 }
 
-// As chamadas de listagem faziam `.then((resposta) => resposta.dados)` e jogavam o `total` fora. Como o backend
-// limita em 500 (paginacao.util.ts), no registro 501 a tela passaria a MENTIR silenciosamente: GenericTable
-// mostraria "500 registros" existindo 3000, sem nenhum aviso. Não é hora de paginar no servidor (volume atual
-// não justifica, e o teto de 500 é decisão consciente já documentada), mas truncar em silêncio é diferente de
-// truncar avisando. Este helper substitui o `.then` cru nas chamadas de listagem e mantém o mesmo retorno
-// (`T[]`), então nenhum chamador muda.
+// Desembrulha .dados e avisa quando o backend cortou a lista no teto, em vez de truncar em silêncio.
 export function desembrulharPaginado<T>(rotulo: string) {
   return (resposta: ResultadoPaginado<T>): T[] => {
     if (resposta.total > resposta.dados.length) {

@@ -1,4 +1,5 @@
-import { createHash, timingSafeEqual } from 'crypto';
+import { createHash } from 'crypto';
+import { tokensIguais } from '../../../commons/seguranca/tokens-iguais.util';
 import { type AutorizacaoSaqueDto } from '../../dto/autorizacao-saque.dto';
 import {
   type EventoPagamentoDto,
@@ -36,25 +37,8 @@ const EVENTOS: Record<string, TipoEventoPagamento> = {
   PAYMENT_AWAITING_CHARGEBACK_REVERSAL: 'cobranca_contestada',
 };
 
-// Comparação em tempo constante (não vaza, pelo tempo de resposta, quantos caracteres do token estavam certos). O hash
-// iguala o tamanho dos dois lados, que timingSafeEqual exige.
-function tokensIguais(recebido: string | undefined, esperado: string): boolean {
-  if (!recebido) return false;
-  const a = createHash('sha256').update(recebido).digest();
-  const b = createHash('sha256').update(esperado).digest();
-  return timingSafeEqual(a, b);
-}
-
-function primeiro(valor: string | string[] | undefined): string | undefined {
-  return Array.isArray(valor) ? valor[0] : valor;
-}
-
-// Webhook do Asaas. Autenticidade: o Asaas manda o token que VOCÊ cadastrou no webhook dele no cabeçalho
-// `asaas-access-token` (ASAAS_WEBHOOK_TOKEN). Pedido de autorização de saque: o mesmo cabeçalho, com o token da validação
-// de saque (ASAAS_SAQUE_TOKEN, ou o do webhook se não houver um separado).
-//
-// extrairEvento NUNCA lança: corpo ilegível vira evento 'desconhecido' com id derivado do conteúdo. Responder erro ao
-// Asaas faria ele reentregar e, depois de falhas seguidas, pausar a fila inteira de avisos; é melhor guardar e ignorar.
+// Autenticidade pelo cabeçalho asaas-access-token (ASAAS_WEBHOOK_TOKEN; na validação de saque, ASAAS_SAQUE_TOKEN).
+// extrairEvento nunca lança: responder erro faria o Asaas reentregar e pausar a fila, então o ilegível é guardado.
 export class AsaasWebhookAdapter implements WebhookVerifierPort {
   readonly provedor = NOME_PROVEDOR;
 
@@ -62,14 +46,14 @@ export class AsaasWebhookAdapter implements WebhookVerifierPort {
 
   verificarAutenticidade(cabecalhos: CabecalhosHttp): boolean {
     return tokensIguais(
-      primeiro(cabecalhos['asaas-access-token']),
+      cabecalhos['asaas-access-token'],
       this.config.webhookToken,
     );
   }
 
   verificarAutenticidadeSaque(cabecalhos: CabecalhosHttp): boolean {
     return tokensIguais(
-      primeiro(cabecalhos['asaas-access-token']),
+      cabecalhos['asaas-access-token'],
       this.config.saqueToken,
     );
   }

@@ -1,9 +1,4 @@
-// Mesmo algoritmo de nest/src/commons/seguranca/cpf-validador.util.ts
-// (dígito verificador, peso 10/11), reimplementado aqui só pra GERAR um
-// CPF de teste com dígito válido de verdade (o botão [gerar CPF válido] do
-// Upgrade no T1), não pra validar nada em produção. Só
-// formato, nunca confere se o CPF pertence a alguém real (mesma
-// ressalva do arquivo original, ver PENDENCIAS e correcoes.md, item 745).
+// Mesmo cálculo de nest/src/commons/seguranca/cpf-validador.util.ts, só para gerar CPF de teste válido.
 function calcularDigitoVerificador(digitos: number[], pesoInicial: number): number {
   const soma = digitos.reduce((acumulado, digito, indice) => acumulado + digito * (pesoInicial - indice), 0);
   const resto = soma % 11;

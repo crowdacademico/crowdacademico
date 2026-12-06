@@ -9,6 +9,10 @@ import {
 import { ConfiguracaoValorService } from '../../commons/configuracao/configuracao-valor.service';
 import { DatabaseService } from '../../commons/database/database.service';
 import {
+  bytesUsadosPelaConta,
+  erroCotaExcedida,
+} from '../util/arquivo.util.cota';
+import {
   ARMAZENAMENTO_SERVICE,
   PASTA_PENDENTE,
 } from '../../commons/storage/storage.constants';
@@ -73,29 +77,17 @@ export class ArquivoServiceStartUpload {
       );
     }
 
-    // Checagem BARATA de cota, antes de gastar uma URL pré-assinada (a
-    // checagem de VERDADE, com o tamanho final pós-processamento, só
-    // acontece em confirmar-upload.ts - ver comentário lá). Esta aqui só
-    // evita o desperdício óbvio: alguém que já estourou a cota nem chega
-    // a receber URL de upload nenhuma.
+    // Checagem barata da cota, para quem já estourou nem receber URL; a de verdade é em confirmar-upload.
     const cotaBytesPorUsuario = await this.configuracaoValor.buscarNumero(
       CHAVE_CONFIG_COTA_BYTES_POR_USUARIO,
       COTA_BYTES_POR_USUARIO_PADRAO,
     );
-    const usoAtual = await this.database
-      .getDb()
-      .selectFrom('arquivo')
-      .select((eb) => eb.fn.sum<string | null>('tamanho_bytes').as('total'))
-      .where('id_usuario_upload', '=', idUsuario)
-      .where('ativo', '=', true)
-      .executeTakeFirst();
-    const bytesJaUsados = Number(usoAtual?.total ?? 0);
+    const bytesJaUsados = await bytesUsadosPelaConta(
+      this.database.getDb(),
+      idUsuario,
+    );
     if (bytesJaUsados >= cotaBytesPorUsuario) {
-      throw new BadRequestException(
-        `Cota de armazenamento excedida (limite de ` +
-          `${Math.round(cotaBytesPorUsuario / 1024 / 1024)}MB por conta). ` +
-          `Remova algum arquivo antes de enviar um novo.`,
-      );
+      throw erroCotaExcedida(cotaBytesPorUsuario);
     }
 
     // Rate limit de upload: dois limites complementares, configuráveis pelo Painel Admin, conferidos contra
@@ -141,7 +133,7 @@ export class ArquivoServiceStartUpload {
           (Date.now() - new Date(ultimoUpload.criado_em).getTime()) / 1000;
         if (segundosDesdeUltimo < intervaloMinimoSegundos) {
           // 429 (limite de ritmo), com os segundos que faltam em `aguardarSegundos`: quem envia vários arquivos
-          // seguidos (anexos da atualização, RF-053) espera esse tempo e continua, em vez de falhar (28-11-2026).
+          // seguidos (anexos da atualização, RF-053) espera esse tempo e continua, em vez de falhar.
           // O intervalo continua sendo parâmetro do admin (RF-094).
           const aguardarSegundos = Math.ceil(
             intervaloMinimoSegundos - segundosDesdeUltimo,
@@ -160,8 +152,8 @@ export class ArquivoServiceStartUpload {
 
     // Nome do objeto SEMPRE gerado aqui, nunca a partir do que o cliente
     // manda - é isso que faz o restante da validação (tipo/tamanho) valer
-    // alguma coisa. Ver doc de arquitetura: "quem escolhe o nome e as
-    // regras da URL é o Nest, nunca o navegador".
+    // alguma coisa: quem escolhe o nome e as regras da URL é o Nest, nunca o
+    // navegador (§8.3).
     const extensao = EXTENSAO_POR_MIME[tipoMime];
     const chave = `${PASTA_PENDENTE}${randomUUID()}.${extensao}`;
 

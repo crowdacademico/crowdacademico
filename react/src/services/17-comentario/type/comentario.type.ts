@@ -32,4 +32,5 @@ export interface ComentarioMeuResponse {
   criadoEm: string;
   ordemEndosso: number | null;
   ativo: boolean;
+  bloqueado: boolean;
 }

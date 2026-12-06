@@ -1,8 +1,4 @@
-// Confere, na hora de compilar, que uma lista escrita à mão tem TODOS os valores de um tipo. Serve para as listas de
-// ordem de exibição (ex.: a ordem dos status de campanha, que segue o ciclo de vida e não a ordem alfabética do
-// arquivo gerado do banco). Se o banco ganhar um valor novo e ele faltar na lista, o compilador acusa, com o nome
-// do valor que falta no campo `faltando` da mensagem de erro.
-//
+// Confere na compilação que uma lista de ordem tem todos os valores do tipo; o que falta aparece em faltando.
 // Uso: export const ORDEM = listaCompleta<StatusCampanha>()(['rascunho', 'ativo', ...] as const);
 export function listaCompleta<Todos extends string>() {
   return <Lista extends readonly Todos[]>(

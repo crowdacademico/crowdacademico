@@ -66,13 +66,8 @@ export type ResultadoAplicacaoEvento =
   | 'revisao_manual'
   | 'evento_inexistente';
 
-// Acesso do módulo de pagamento à caixa de entrada de webhooks (evento_pagamento). Só chama funções SECURITY DEFINER
-// (05, [05-K-2]); nenhum INSERT/UPDATE direto, porque app_nestjs só tem SELECT na tabela (06, [06-H]).
-//
-// `PG_POOL` direto, NUNCA `DatabaseService.getDb()`: webhook chega sem usuário logado, então não há sessão nem
-// app.id_usuario_atual para o GlobalDbInterceptor montar (e a rota é @SemTransacaoGlobal(), ver o controller). Não é
-// problema: as funções são SECURITY DEFINER e SEM autorização de propósito (mesma categoria de registrar_falha_login).
-// A barreira é o WebhookVerifierPort, que o service do webhook chama ANTES de qualquer método daqui.
+// Caixa de webhooks (evento_pagamento): só funções SECURITY DEFINER (DOCUMENTACAO_BD.md [05-K-2]), porque app_nestjs
+// só tem SELECT na tabela ([06-H]). PG_POOL direto: o webhook chega sem login, e a barreira é o WebhookVerifierPort.
 @Injectable()
 export class EventoPagamentoService {
   constructor(@Inject(PG_POOL) private readonly pool: Pool) {}

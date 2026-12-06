@@ -4,12 +4,8 @@
 // em commons/database/database.constants.ts.
 export const ARMAZENAMENTO_SERVICE = 'ARMAZENAMENTO_SERVICE';
 
-// Pastas dentro do bucket - só existem por convenção de nome de chave
-// (S3-compatível não tem pastas de verdade), mas são o que permite a regra
-// de ciclo de vida do bucket (configurada no painel do B2/R2, não em
-// código) apagar sozinha qualquer coisa velha em PASTA_PENDENTE, sem job
-// nenhum rodando no lado do Nest. Ver doc de arquitetura, seção "Arquivos
-// órfãos: resolver sem escrever código".
+// Pasta só por nome de chave: a regra de ciclo de vida do bucket apaga o que sobra em pendente/
+// (DOCUMENTACAO_BACKEND.md §8.8).
 export const PASTA_PENDENTE = 'pendente/';
 export const PASTA_PUBLICO = 'publico/';
 

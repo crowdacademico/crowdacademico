@@ -33,19 +33,24 @@ interface ModalJulgarDenunciaProps {
   aoJulgada: () => void;
   // Consultar (olho): a mesma ficha, só para ler, sem decidir.
   somenteLeitura?: boolean;
+  // Quem está logado: quem julgou não decide a contestação contra a própria decisão (o banco recusa com 92036).
+  idUsuarioAtual?: number | null;
 }
 
-// Julgar uma denúncia (RF-115): ler o que foi denunciado e decidir. Pendente não pede justificativa;
-// resolvida (procedente) e improcedente pedem o porquê. Numa denúncia procedente contra campanha ativa, a moderação
-// pode encerrar a campanha na mesma ação (RF-118): a campanha sai da página pública. Quem denunciou não julga a
-// própria denúncia; o banco recusa e a mensagem aparece aqui. Com uma contestação do pesquisador esperando análise
-// (RF-034), a decisão é sobre ela: aceitar torna a denúncia improcedente (a nota se recalcula) e recusar a mantém,
-// sempre com justificativa.
-export function ModalJulgarDenuncia({ authFetch, denuncia, aoFechar, aoJulgada, somenteLeitura = false }: ModalJulgarDenunciaProps) {
+// Julgar denúncia (RF-115): procedente e improcedente pedem justificativa; procedente contra campanha ativa pode
+// encerrá-la (RF-118). Com contestação pendente (RF-034), a decisão é sobre ela.
+export function ModalJulgarDenuncia({
+  authFetch,
+  denuncia,
+  aoFechar,
+  aoJulgada,
+  somenteLeitura = false,
+  idUsuarioAtual = null,
+}: ModalJulgarDenunciaProps) {
   const [status, setStatus] = useState<StatusDenuncia>(denuncia.status);
   const [justificativa, setJustificativa] = useState(denuncia.justificativaModeracao ?? '');
   const [confirmandoEncerrar, setConfirmandoEncerrar] = useState(false);
-  // Encerramento por moderação esperando o OK na janelinha de confirmação (DS-87).
+  // Encerramento por moderação esperando o OK na janelinha de confirmação.
   const [janelaEncerrar, setJanelaEncerrar] = useState(false);
   const [justificativaContestacao, setJustificativaContestacao] = useState('');
   // Decisão da contestação esperando o OK na janelinha de confirmação: true = aceitar, false = recusar.
@@ -53,7 +58,9 @@ export function ModalJulgarDenuncia({ authFetch, denuncia, aoFechar, aoJulgada, 
   const contestacaoPendente = denuncia.contestacaoStatus === 'pendente';
   // Decidida a contestação, a situação não muda mais (RF-115, o banco recusa com 91056): a denúncia só se lê.
   const contestacaoDecidida = denuncia.contestacaoStatus === 'aceita' || denuncia.contestacaoStatus === 'recusada';
-  const leitura = somenteLeitura || contestacaoDecidida;
+  // O recurso é revisto por outra pessoa, nunca por quem decidiu: para quem julgou, a contestação pendente só se lê.
+  const julgueiEu = contestacaoPendente && idUsuarioAtual !== null && denuncia.idJulgador === idUsuarioAtual;
+  const leitura = somenteLeitura || contestacaoDecidida || julgueiEu;
   const { erro, reportarErro, limparErro } = useErroToast({ mostraTexto: true });
   const { mostrar } = useToast();
   const { ocupado, executar } = useEnvio(reportarErro, limparErro);
@@ -164,6 +171,11 @@ export function ModalJulgarDenuncia({ authFetch, denuncia, aoFechar, aoJulgada, 
           {contestacaoDecidida && !somenteLeitura && (
             <CaixaAviso icone="fa-lock" titulo="Contestação já decidida">
               A situação desta denúncia não muda mais: a decisão da contestação é a última palavra.
+            </CaixaAviso>
+          )}
+          {julgueiEu && !somenteLeitura && (
+            <CaixaAviso icone="fa-scale-balanced" titulo="Você julgou esta denúncia">
+              A contestação é decidida por outra pessoa da moderação.
             </CaixaAviso>
           )}
           <SecaoFicha titulo="Denunciado" destaque>

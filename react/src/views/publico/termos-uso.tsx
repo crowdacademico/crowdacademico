@@ -35,7 +35,7 @@ export function TermosUso() {
   return (
     <div className="fundo-pagina min-h-full py-16">
       <div className="largura-site w-full">
-        {/* Largura única da área pública (DSP-34, 22-11-2026): o trilho do cabeçalho (.largura-site), com o texto corrido numa coluna de 768 px alinhada à esquerda. */}
+        {/* Largura única da área pública: o trilho do cabeçalho (.largura-site), com o texto corrido numa coluna de 768 px alinhada à esquerda. */}
         <div className="max-w-3xl">
         <CabecalhoPagina
           className="mb-10"

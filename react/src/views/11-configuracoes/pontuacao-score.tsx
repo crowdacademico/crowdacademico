@@ -8,7 +8,11 @@ import { Tooltip } from '../../components/layout/tooltip';
 import { useErroToast } from '../../components/layout/toast/use-erro-toast';
 import { useToast } from '../../components/layout/toast/use-toast';
 import { scoreConfigApi } from '../../services/11-configuracoes/api/score-config.api';
-import { AJUDA_ITEM_SCORE } from '../../services/11-configuracoes/constants/score-itens-ajuda.constants';
+import {
+  AJUDA_ITEM_SCORE,
+  LIMITE_DESCRICAO_FAIXA_SCORE,
+  LIMITE_ROTULO_FAIXA_SCORE,
+} from '../../services/11-configuracoes/constants/score.constants';
 import { useBuscar } from '../../services/constant/hook/use-buscar';
 import { useEnvio } from '../../services/constant/hook/use-envio';
 import type { PropsPagina } from '../../services/router/pagina.type';
@@ -42,6 +46,8 @@ const pesoValido = (texto: string): boolean => {
   const valor = numero(texto);
   return Number.isFinite(valor) && valor >= 0 && valor <= 100 && Math.round(valor * 100) === valor * 100;
 };
+// A cor da parte (1 a 4, distribuicao-score__parte--N e regua-faixas__parte--N), pela posição: repete depois da quarta.
+const corDaParte = (indice: number) => (indice % 4) + 1;
 const formatarPontos = (valor: number): string =>
   valor.toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + (valor === 1 ? ' ponto' : ' pontos');
 
@@ -208,7 +214,7 @@ export function PontuacaoScore({ auth }: PropsPagina) {
         {carregando && original === null ? (
           <p className="legenda texto-fraco">carregando...</p>
         ) : (
-          // Quem só lê (o Revisor, 18-11-2026) vê tudo, com os campos travados: o fieldset desativado trava de uma vez
+          // Quem só lê (o Revisor) vê tudo, com os campos travados: o fieldset desativado trava de uma vez
           // cada campo e botão de dentro. O banco recusaria salvar de qualquer jeito (score_editar).
           <fieldset disabled={!podeEditar} className="min-w-0 border-0 p-0 m-0">
             {/* As explicações ficam na dica, não na tela: menos texto à vista (fadiga visual). */}
@@ -225,7 +231,7 @@ export function PontuacaoScore({ auth }: PropsPagina) {
                   dimensao.ativo && pesoValido(dimensao.peso) ? (
                     <span
                       key={dimensao.idScoreConfig}
-                      className={`distribuicao-score__parte--${(indice % 4) + 1}`}
+                      className={`distribuicao-score__parte--${corDaParte(indice)}`}
                       style={{ width: `${Math.min(100, numero(dimensao.peso))}%` }}
                     ></span>
                   ) : null,
@@ -234,7 +240,7 @@ export function PontuacaoScore({ auth }: PropsPagina) {
               <ul className="distribuicao-score__legenda">
                 {dimensoes.map((dimensao, indice) => (
                   <li key={dimensao.idScoreConfig} className="distribuicao-score__item legenda">
-                    <span className={`distribuicao-score__cor distribuicao-score__parte--${(indice % 4) + 1}`}></span>
+                    <span className={`distribuicao-score__cor distribuicao-score__parte--${corDaParte(indice)}`}></span>
                     {dimensao.descricao ?? dimensao.nome}
                     <span className="enfase">{pesoValido(dimensao.peso) ? formatarPontos(numero(dimensao.peso)) : '-'}</span>
                   </li>
@@ -244,7 +250,7 @@ export function PontuacaoScore({ auth }: PropsPagina) {
                 </li>
               </ul>
             </div>
-            {/* Uma dimensão por cartão, na largura inteira: o nome do item cabe numa linha (DS-100). */}
+            {/* Uma dimensão por cartão, na largura inteira: o nome do item cabe numa linha. */}
             <div className="grid gap-4">
               {dimensoes.map((dimensao, indice) => {
                 const pesoDimensao = pesoValido(dimensao.peso) ? numero(dimensao.peso) : 0;
@@ -258,7 +264,7 @@ export function PontuacaoScore({ auth }: PropsPagina) {
                     className={'border rounded-lg p-4 min-w-0 ' + (problema ? 'borda-erro' : 'borda-padrao')}
                   >
                     <legend className="enfase px-1 inline-flex items-center gap-2">
-                      <span className={`distribuicao-score__cor distribuicao-score__parte--${(indice % 4) + 1}`}></span>
+                      <span className={`distribuicao-score__cor distribuicao-score__parte--${corDaParte(indice)}`}></span>
                       {dimensao.descricao ?? dimensao.nome}
                     </legend>
                     {/* Cabeçalho do cartão: os pontos máximos na mesma linha da explicação, e a tabela embaixo, na largura
@@ -388,7 +394,7 @@ export function PontuacaoScore({ auth }: PropsPagina) {
                 {faixasNaRegua.map(({ faixa, minimo, maximo }, indice) => (
                   <span
                     key={faixa.idRotulo}
-                    className={`regua-faixas__parte regua-faixas__parte--${(indice % 4) + 1}`}
+                    className={`regua-faixas__parte regua-faixas__parte--${corDaParte(indice)}`}
                     style={{ left: `${(minimo / 101) * 100}%`, width: `${((maximo - minimo + 1) / 101) * 100}%` }}
                   ></span>
                 ))}
@@ -396,7 +402,7 @@ export function PontuacaoScore({ auth }: PropsPagina) {
               <ul className="distribuicao-score__legenda">
                 {faixasNaRegua.map(({ faixa, minimo, maximo }, indice) => (
                   <li key={faixa.idRotulo} className="distribuicao-score__item legenda">
-                    <span className={`distribuicao-score__cor regua-faixas__parte--${(indice % 4) + 1}`}></span>
+                    <span className={`distribuicao-score__cor regua-faixas__parte--${corDaParte(indice)}`}></span>
                     {faixa.rotulo}
                     <span className="enfase">
                       de {minimo} a {maximo}
@@ -431,7 +437,7 @@ export function PontuacaoScore({ auth }: PropsPagina) {
                           type="text"
                           aria-label="Nome da faixa"
                           value={faixa.rotulo}
-                          maxLength={50}
+                          maxLength={LIMITE_ROTULO_FAIXA_SCORE}
                           onChange={(evento) => mudarFaixa(faixa.idRotulo, { rotulo: evento.target.value })}
                           className="input-padrao"
                         />
@@ -441,7 +447,7 @@ export function PontuacaoScore({ auth }: PropsPagina) {
                           type="text"
                           aria-label={`Descrição da faixa "${faixa.rotulo}"`}
                           value={faixa.descricao ?? ''}
-                          maxLength={255}
+                          maxLength={LIMITE_DESCRICAO_FAIXA_SCORE}
                           onChange={(evento) => mudarFaixa(faixa.idRotulo, { descricao: evento.target.value })}
                           className="input-padrao"
                         />

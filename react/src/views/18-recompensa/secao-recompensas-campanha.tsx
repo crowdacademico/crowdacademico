@@ -19,7 +19,7 @@ interface SecaoRecompensasCampanhaProps {
   podeGerenciar: boolean;
 }
 
-// A recompensa da campanha = o Mural dos apoiadores (22-11-2026, RF-103 a RF-105): opcional, uma por campanha. Mostra o
+// A recompensa da campanha = o Mural dos apoiadores (RF-103 a RF-105): opcional, uma por campanha. Mostra o
 // valor mínimo, a mensagem e quem já está no mural. Com alguém no mural, não sai mais (o banco recusa, 91067).
 export function SecaoRecompensasCampanha({ auth, idCampanha, podeGerenciar }: SecaoRecompensasCampanhaProps) {
   const [mural, setMural] = useState<MuralResponse | null>(null);

@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { CampoSomenteLeitura } from '../../components/crud/campo-somente-leitura';
 import { ModalFicha } from '../../components/crud/modal-ficha';
 import { useFecharComAviso } from '../../components/crud/use-alteracao-nao-salva';
-import { ResumoAlteracoes } from '../../components/crud/resumo-alteracoes';
 import { RodapeAcoes } from '../../components/crud/rodape-acoes';
 import { useErroToast } from '../../components/layout/toast/use-erro-toast';
 import { useToast } from '../../components/layout/toast/use-toast';
@@ -26,13 +25,8 @@ interface ModalAlterarPapelProps {
   aoAtualizado: () => void;
 }
 
-// Alterar em modal. Recebe a linha (`papel: PapelResponse`) inteira do chamador, mesmo motivo de
-// modal-motivo-denuncia.tsx: elimina o "busca a lista inteira e filtra pelo id" (não existe `GET /papel/:id`).
-//
-// Só "nome" e "descrição" são editáveis (`codigo`, ver 01_extensoes_enums_tabelas.sql [01-B], nunca é exposto/editável: as
-// triggers de RBAC leem `codigo`, não `nome`, então renomear é seguro). Consultar/Excluir têm modal próprio
-// (ver modal-papel.tsx): Consultar mostra as permissões do papel; Excluir é só explicativo, nunca executa (ver
-// comentário completo em modal-papel.tsx sobre o ON DELETE CASCADE).
+// Recebe a linha inteira (não há GET /papel/:id). Só nome e descrição: o RBAC lê codigo, então renomear é seguro
+// (DOCUMENTACAO_BD.md [01-B]). Consultar e Excluir ficam em modal-papel.tsx.
 export function ModalAlterarPapel({ auth, papel, aoFechar, aoAtualizado }: ModalAlterarPapelProps) {
   const { mostrar } = useToast();
   const { erro, reportarErro, limparErro, errosCampo, limparErroCampo } = useErroToast({ mostraTexto: true });
@@ -88,21 +82,17 @@ export function ModalAlterarPapel({ auth, papel, aoFechar, aoAtualizado }: Modal
       }
       aoFechar={fechar}
       rodape={
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <ResumoAlteracoes mudancas={mudancas} />
-          <div className="flex-1">
-            <RodapeAcoes
-              aoCancelar={fechar}
-              acao={{
-                rotulo: 'Salvar',
-                rotuloOcupado: 'Salvando...',
-                ocupado: enviando,
-                desabilitado: !sujo,
-                aoClicar: () => void aoSalvar(),
-              }}
-            />
-          </div>
-        </div>
+        <RodapeAcoes
+          mudancas={mudancas}
+          aoCancelar={fechar}
+          acao={{
+            rotulo: 'Salvar',
+            rotuloOcupado: 'Salvando...',
+            ocupado: enviando,
+            desabilitado: !sujo,
+            aoClicar: () => void aoSalvar(),
+          }}
+        />
       }
       erro={erro}
     >

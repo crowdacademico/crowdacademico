@@ -3,7 +3,7 @@
 //   EMAIL_PROVIDER=fake    nenhum e-mail sai da máquina; a caixa do Campo de Testes guarda os e-mails na memória.
 // O resto (chave do JWT, chaves do CPF) vem do nest/.env, lido aqui e passado por variável de ambiente, porque o Nest
 // roda com a pasta testes-e2e/.estado como pasta atual: o arquivo de memória do pagamento falso (.fake-gateway.json)
-// fica lá, longe do que o Lucas usa no dia a dia.
+// fica lá, longe do Nest de desenvolvimento.
 //
 // Compila o Nest antes (nest build) para testar sempre o código atual.
 import { spawn, spawnSync } from 'node:child_process';
@@ -43,7 +43,7 @@ const env = {
   EMAIL_REDIRECIONAR_PARA: '',
   EMAIL_REMETENTE: 'testes@crowdacademico.local',
   PAINEL_URL: 'http://localhost:5175',
-  // Login com Google (18-11-2026): um ID de teste. O Google de verdade nunca é chamado: o token dos testes já é recusado
+  // Login com Google: um ID de teste. O Google de verdade nunca é chamado: o token dos testes já é recusado
   // na leitura, antes de qualquer consulta às chaves do Google.
   GOOGLE_CLIENT_ID: 'cliente-de-teste.apps.googleusercontent.com',
   NODE_ENV: 'development',

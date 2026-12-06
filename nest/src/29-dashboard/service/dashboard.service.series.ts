@@ -33,7 +33,7 @@ function dataValida(texto: string): boolean {
   return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === texto;
 }
 
-// Os gráficos do Dashboard (16-11-2026). Quem confere a permissão (relatorio_visualizar, 92011 -> 403) e soma é
+// Os gráficos do Dashboard. Quem confere a permissão (relatorio_visualizar, 92011 -> 403) e soma é
 // serie_metricas_dashboard (03 [03-M-2]); aqui confere as datas escolhidas e separa o período atual (os pontos) do
 // anterior (os totais). Sem datas, a função usa os últimos 30 dias.
 @Injectable()

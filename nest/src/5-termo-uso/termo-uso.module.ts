@@ -18,30 +18,12 @@ import { TermoUsoServiceFindAll } from './service/termo-uso.service.findall';
 import { TermoUsoServiceAccept } from './service/termo-uso.service.accept';
 import { TermoUsoServiceFindPending } from './service/termo-uso.service.find-pending';
 
-// TermoUsoServiceFindActive exportado para 3-auth reaproveitar: POST /auth/cadastro precisa saber qual id_termo é o
-// ativo AGORA, resolvido pelo próprio servidor (nunca aceito de um valor vindo do cliente), para passar em
-// registrar_aceite_termo() (03_funcoes_seguranca.sql, [03-D-1]).
-//
-// Criar/Listar: tela de administração para publicar versão nova sem precisar abrir o Supabase. Criar NUNCA
-// ativa sozinho (cria-se um rascunho, a "staff" revisa, só DEPOIS um admin torna vigente manualmente).
-//
-// Alterar: só permitido enquanto NINGUÉM aceitou aquela versão ainda (ver TermoUsoServiceUpdate); assim que a
-// 1ª pessoa aceitar, trava para sempre.
-//
-// Ativar: torna uma versão específica a vigente do seu tipo, sem trava de aceite (diferente de Alterar); serve
-// tanto para promover um rascunho revisado quanto para reverter para uma versão antiga.
-//
-// Excluir: só rascunho nunca vigente e nunca aceito por ninguém, ver TermoUsoServiceRemove.
-//
-// Aceitar: quem já tem conta aceita a versão vigente nova (RF-015), ver TermoUsoServiceAccept. Pendente: qual termo
-// a tela de aceite mostra (o da conta e, para pesquisador, o de pesquisador).
+// FindActive é exportado para o cadastro (3-auth) resolver o termo ativo no servidor, nunca pelo cliente
+// (registrar_aceite_termo, DOCUMENTACAO_BD.md [03-D-1]). Criar não ativa; Alterar só antes do primeiro aceite;
+// Excluir só rascunho; Ativar promove ou reverte uma versão; Aceitar é o RF-015.
 @Module({
   controllers: [
-    // TermoUsoControllerFindActive e TermoUsoControllerFindPending ANTES de TermoUsoControllerFindOne de propósito
-    // - ver comentário em termo-uso.controller.findone.ts (os dois disputam
-    // GET no mesmo prefixo, resolvido por ordem de registro). Ativar/Excluir
-    // não disputam nada (métodos/profundidade de caminho diferentes de
-    // todos os outros), ordem deles não importa.
+    // FindActive e FindPending antes de FindOne: as rotas resolvem por ordem (termo-uso.controller.findone.ts).
     TermoUsoControllerUpdate,
     TermoUsoControllerActivate,
     TermoUsoControllerFindActive,
@@ -63,6 +45,6 @@ import { TermoUsoServiceFindPending } from './service/termo-uso.service.find-pen
     TermoUsoServiceAccept,
     TermoUsoServiceFindPending,
   ],
-  exports: [TermoUsoServiceFindActive],
+  exports: [TermoUsoServiceFindActive, TermoUsoServiceFindPending],
 })
 export class TermoUsoModule {}

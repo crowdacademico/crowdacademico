@@ -2,8 +2,7 @@ import { useEffect, useState } from 'react';
 import { BadgeStatusCampanha } from '../../components/crud/badge-status-campanha';
 import { ROTULO_MODELO_CAMPANHA, STATUS_PUBLICADA } from '../../services/12-campanha/constants/status-campanha.constants';
 import { CampoFicha, FichaLadoALado, SecaoFicha } from '../../components/crud/ficha-consulta';
-import { FiltroPartes } from '../../components/crud/filtro-partes';
-import type { ParteTela } from '../../components/crud/filtro-partes';
+import { FiltroPartes, type ParteTela } from '../../components/crud/filtro-partes';
 import { ModalFicha } from '../../components/crud/modal-ficha';
 import { RodapeAcoes } from '../../components/crud/rodape-acoes';
 import { campanhaApi } from '../../services/12-campanha/api/campanha.api';
@@ -36,11 +35,7 @@ interface ModalConsultarCampanhaProps {
   aoFechar: () => void;
 }
 
-// Consultar em modal. Recebe só `idCampanha` (não a linha inteira da listagem) e busca a campanha de novo, de
-// propósito: diferente dos catálogos simples (ver modal-motivo-denuncia.tsx), a linha de `listar-campanhas.tsx`
-// é TRANSFORMADA para exibição (`status` vira rótulo em português, `metaFinanceira`/`valorBrutoArrecadado`
-// viram string já formatada em R$): usar a linha direto quebraria o badge de status e formataria moeda em cima
-// de moeda já formatada. `useBuscar` pega o dado cru de verdade.
+// Busca a campanha de novo pelo id: a linha da listagem já vem formatada para exibição.
 export function ModalConsultarCampanha({ auth, idCampanha, comoDono = false, repasse = null, aoFechar }: ModalConsultarCampanhaProps) {
   const { dado: campanha, carregando, erro } = useBuscar(
     () => campanhaApi.buscar(auth.authFetch, String(idCampanha)),
@@ -83,9 +78,7 @@ export function ModalConsultarCampanha({ auth, idCampanha, comoDono = false, rep
       <ModalFicha
         titulo={`#${idCampanha}`}
         aoFechar={aoFechar}
-        rodape={
-          <RodapeAcoes aoCancelar={aoFechar} rotuloCancelar="Fechar" />
-        }
+        rodape={<RodapeAcoes aoCancelar={aoFechar} rotuloCancelar="Fechar" />}
       >
         <MensagemErro texto={erro} />
       </ModalFicha>
@@ -108,9 +101,7 @@ export function ModalConsultarCampanha({ auth, idCampanha, comoDono = false, rep
           : undefined
       }
       aoFechar={aoFechar}
-      rodape={
-        <RodapeAcoes aoCancelar={aoFechar} rotuloCancelar="Fechar" />
-      }
+      rodape={<RodapeAcoes aoCancelar={aoFechar} rotuloCancelar="Fechar" />}
     >
       {campanha && (
         <FiltroPartes

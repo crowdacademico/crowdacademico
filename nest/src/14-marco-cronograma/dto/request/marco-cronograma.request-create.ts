@@ -7,12 +7,8 @@ import {
   MaxLength,
 } from 'class-validator';
 
-// fn_congela_marco_cronograma (05) bloqueia INSERT/UPDATE/DELETE depois
-// que a campanha efetivamente começa (data_inicio <= NOW()) - não checado
-// aqui, mesmo raciocínio de orcamento-campanha.service.create.ts.
-// fn_valida_data_marco_cronograma (05) exige dataPrevista >=
-// campanha.data_inicio; fn_valida_limite_max_marco_cronograma barra
-// passar de configuracoes.cronograma_max_marcos.
+// Congelamento depois do início, data >= data_inicio e limite de marcos são do banco (fn_congela_marco_cronograma,
+// fn_valida_data_marco_cronograma, fn_valida_limite_max_marco_cronograma).
 export class MarcoCronogramaRequestCreate {
   @IsInt()
   idCampanha: number;

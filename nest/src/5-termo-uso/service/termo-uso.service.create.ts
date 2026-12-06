@@ -1,9 +1,9 @@
-import { ForbiddenException, Injectable } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { DatabaseService } from '../../commons/database/database.service';
-import { CODIGO_PG_RLS_VIOLATION } from '../../commons/database/postgres-exception.filter';
 import { TermoUsoRequestCreate } from '../dto/request/termo-uso.request-create';
 import { TermoUsoResponse } from '../dto/response/termo-uso.response';
-import { temCodigoPostgres } from '../../commons/database/codigo-postgres.util';
+import { TermoUsoConverter } from '../dto/converter/termo-uso.converter';
+import { recusaDaRlsVira403 } from '../../commons/database/codigo-postgres.util';
 
 // Publicar versão nova NUNCA ativa sozinha: o fluxo real é criar rascunho, a "staff" revisar/procurar erro de
 // português, e SÓ DEPOIS o administrador tornar essa versão vigente manualmente (ver TermoUsoServiceActivate). É
@@ -13,35 +13,23 @@ export class TermoUsoServiceCreate {
   constructor(private readonly database: DatabaseService) {}
 
   async executar(dto: TermoUsoRequestCreate): Promise<TermoUsoResponse> {
-    try {
-      const linha = await this.database
-        .getDb()
-        .insertInto('termos_de_uso')
-        .values({
-          tipo: dto.tipo,
-          versao: dto.versao,
-          conteudo: dto.conteudo,
-          ativo: false,
-        })
-        .returningAll()
-        .executeTakeFirstOrThrow();
-
-      return {
-        idTermo: linha.id_termo,
-        tipo: linha.tipo,
-        versao: linha.versao,
-        conteudo: linha.conteudo,
-        ativo: linha.ativo,
-        criadoEm: linha.criado_em,
-      };
-    } catch (erro) {
+    const linha = await this.database
+      .getDb()
+      .insertInto('termos_de_uso')
+      .values({
+        tipo: dto.tipo,
+        versao: dto.versao,
+        conteudo: dto.conteudo,
+        ativo: false,
+      })
+      .returningAll()
+      .executeTakeFirstOrThrow()
       // Versão duplicada no mesmo tipo segue para o filtro global (mensagens-duplicidade.constants.ts).
-      if (temCodigoPostgres(erro, CODIGO_PG_RLS_VIOLATION)) {
-        throw new ForbiddenException(
+      .catch(
+        recusaDaRlsVira403(
           'Você não tem permissão para publicar uma nova versão do Termo de Uso.',
-        );
-      }
-      throw erro;
-    }
+        ),
+      );
+    return TermoUsoConverter.paraResponseDto(linha);
   }
 }

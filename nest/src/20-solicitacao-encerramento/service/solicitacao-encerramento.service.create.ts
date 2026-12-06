@@ -1,9 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { DatabaseService } from '../../commons/database/database.service';
-import { SolicitacaoEncerramentoConverter } from '../dto/converter/solicitacao-encerramento.converter';
 import { SolicitacaoEncerramentoRequestCreate } from '../dto/request/solicitacao-encerramento.request-create';
 import { SolicitacaoEncerramentoResponse } from '../dto/response/solicitacao-encerramento.response';
-import { consultaSolicitacaoComDetalhes } from './solicitacao-encerramento.util.with-details';
+import { buscarSolicitacaoComDetalhes } from './solicitacao-encerramento.util.with-details';
 
 // Pedido ao administrador (RF-068): nasce pendente. Só o dono (pol_solicitacao_insert), só campanha ativa e com
 // justificativa (trg_solicitacao_valida_criacao), um pendente por vez (uq_solicitacao_encerramento_pendente).
@@ -23,13 +22,6 @@ export class SolicitacaoEncerramentoServiceCreate {
       })
       .returning('id_solicitacao_encerramento')
       .executeTakeFirstOrThrow();
-    const linha = await consultaSolicitacaoComDetalhes(db)
-      .where(
-        'solicitacao_encerramento.id_solicitacao_encerramento',
-        '=',
-        id_solicitacao_encerramento,
-      )
-      .executeTakeFirstOrThrow();
-    return SolicitacaoEncerramentoConverter.paraResponseDto(linha);
+    return buscarSolicitacaoComDetalhes(db, id_solicitacao_encerramento);
   }
 }

@@ -25,7 +25,7 @@ export function AprovarCampanhas({ auth }: PropsPagina) {
 
   const listarFila = useCallback(async (): Promise<LinhaFila[]> => {
     const campanhas = await campanhaApi.listar(auth.authFetch, { status: 'aguardando_aprovacao' });
-    // Toda campanha aqui espera (a fila só traz as aguardando): a mais antiga no topo (DS-49).
+    // Toda campanha aqui espera (a fila só traz as aguardando): a mais antiga no topo.
     const maisAntigaPrimeiro = ordenarFilaSla(campanhas, (campanha) => campanha.enviadoAprovacaoEm ?? campanha.criadoEm, (campanha) => campanha.criadoEm);
     return maisAntigaPrimeiro.map((campanha) => ({
       ...campanha,

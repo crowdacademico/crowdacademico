@@ -5,13 +5,8 @@ import { SENHA_DEV } from '../../../services/constant/constants/senha-dev.consta
 import { MensagemErro } from '../../crud/mensagem-erro';
 import type { UseAuthReturn } from '../../../services/3-auth/hook/use-auth';
 
-// <dev>: login instantâneo com uma conta que JÁ existe no seed (07_seed_dados.sql, [07-D-1]), sem digitar nada.
-// Não cria conta nem senha nova, só reaproveita a senha de dev que é a mesma para os usuários seedados. Clique
-// no rótulo: entra como Admin direto (o atalho mais usado). Seta: abre a lista com as contas "Sistema", uma por
-// papel e sem nome de gente, na ordem de poder do seed (Admin Sistema 2 fica de fora: é o admin de reserva).
-//
-// A lista vive só aqui, autocontida: este componente é uma ferramenta independente da área de testes (troca de
-// conta ÚNICA da sessão real do painel).
+// Só em desenvolvimento: entra com uma conta do seed (DOCUMENTACAO_BD.md [07-D-1]) sem digitar nada. O rótulo
+// entra como Admin; a seta lista uma conta "Sistema" por papel.
 interface ContaDev {
   rotulo: string;
   email: string;

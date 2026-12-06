@@ -25,12 +25,8 @@ interface RevisaoLinha extends RevisaoPagamentoResponse {
   esperandoDesde: string | null;
 }
 
-// Eventos de Pagamento: TODOS os avisos do provedor (cada pagamento, estorno, devolução e transferência). Fila do SLA
-// (DS-49): primeiro o que ainda pede algo, o mais antigo no topo: "Em revisão manual" é o caso sério (o provedor diz que o
-// dinheiro se moveu e o sistema NÃO aplicou de propósito, ex.: pagamento de uma contribuição que já expirou), e "Tentar de
-// novo" foi um erro passageiro. Depois, o histórico, do mais novo para o mais antigo. Abre sem filtro. Alterar abre
-// a baixa (nos que ainda não foram processados); Consultar abre qualquer evento só para ler.
-// O valor com o sinal de para onde o dinheiro andou (valor-evento.tsx). O arrecadado da campanha fica no Consultar.
+// Todos os avisos do provedor: primeiro o que pede ação (revisão manual, depois "tentar de novo"), o mais antigo
+// no topo, e então o histórico. Alterar dá baixa; Consultar só lê.
 const renderizarValor = (linha: RevisaoLinha) => <ValorEvento evento={linha} />;
 
 export function ListarRevisoesPagamento({ auth }: PropsPagina) {

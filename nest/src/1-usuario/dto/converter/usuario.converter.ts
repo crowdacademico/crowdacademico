@@ -1,11 +1,7 @@
 import { UsuarioEntity } from '../../../commons/database/db.types';
 import { UsuarioResponse } from '../response/usuario.response';
 
-// Pick, não UsuarioEntity inteiro: services nunca selecionam senha_hash (só
-// auth.service.login.ts faz isso, isolado, e nem passa por este converter),
-// então exigir a entity completa aqui quebraria a tipagem em toda query que
-// usa USUARIO_COLUNAS_SELECT. Isto aceita qualquer objeto que tenha PELO
-// MENOS estes 6 campos - a query pode devolver mais colunas, sem problema.
+// Pick, não a entity inteira: as consultas nunca selecionam senha_hash.
 type UsuarioParaConverter = Pick<
   UsuarioEntity,
   | 'id_usuario'

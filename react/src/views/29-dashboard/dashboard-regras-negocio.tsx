@@ -20,11 +20,7 @@ interface GrupoConfiguracoes {
   itens: ConfiguracoesResponse[];
 }
 
-// Conteúdo do modal "Saiba mais" do grupo Arquivo: a explicação é grande demais para caber num tooltip, por
-// isso é um modal com seções de verdade em vez de um bloco de texto só. Só existe para o grupo Arquivo por
-// enquanto; se outro grupo precisar do mesmo tratamento, isso vira um objeto por grupo em vez de uma função solta.
-// Os números são os parâmetros como estão agora (`valor`, lido da mesma lista que a tela mostra): mudou no Alterar,
-// o texto acompanha.
+// Modal "Saiba mais" do grupo Arquivo, com os valores atuais dos parâmetros.
 const secoesModalArquivo = (valor: (chave: string) => number) => [
   {
     titulo: 'Valores atuais',
@@ -105,11 +101,7 @@ const SECOES_MODAL_TERMO_USO = [
   },
 ];
 
-// Card "Termo de Uso": ACIMA de Segurança, com o mesmo tratamento especial que o grupo Arquivo ganha aqui
-// embaixo (bloco fora do loop genérico de `grupos`, porque o dado não vem de `configuracoes`). Mostra os termos
-// ativos lado a lado (o sistema sempre tem exatamente 1 de cada tipo: nunca 0 depois do seed, nunca 2 do mesmo
-// tipo, uq_termos_uso_ativo, 02_indices.sql), cada um com link direto para Alterar a versão vigente ou publicar
-// uma nova (pré-selecionando o tipo certo via `?tipo=`).
+// Termos vigentes lado a lado (um por tipo, uq_termos_uso_ativo), com atalho para Alterar ou publicar outro.
 function CardTermoUso({ auth }: { auth: Pick<UseAuthReturn, 'authFetch'> }) {
   // Construído a partir de TIPOS_TERMO (não hardcoded aqui): um tipo novo já aparece sozinho, sem precisar
   // lembrar de atualizar este estado inicial também.

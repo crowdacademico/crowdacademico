@@ -1,5 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
-import type { ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { NavLink, useLocation } from 'react-router';
 import { CabecalhoPagina } from './cabecalho-pagina';
 
@@ -21,14 +20,8 @@ interface LayoutAreaUsuarioProps {
   children: ReactNode;
 }
 
-// Esqueleto único da área do usuário (Minha Conta e Estúdio do pesquisador, 14-11-2026):
-//   - a largura do cabeçalho (.largura-site): o conteúdo alinha com o logo e o menu do topo;
-//   - a partir de 768px (md): menu lateral de 15rem à esquerda;
-//   - no celular: ABAS ROLÁVEIS (padrão do Material Design para 3 a 6 seções; decisão do Lucas): texto com ícone,
-//     sublinhado verde na ativa, esmaecido na borda quando há mais itens para o lado, e a ativa sempre à vista;
-//   - o conteúdo dentro de um cartão;
-//   - o mesmo topo das páginas públicas (22-11-2026): fundo da página, py-16 e o CabecalhoPagina (a trilha Início > página
-//     em cima do título), como no Como funciona, no Sobre e no Explorar.
+// Esqueleto de Minha Conta e do Estúdio: largura do cabeçalho, menu lateral a partir de md e abas roláveis no
+// celular, conteúdo num cartão e o mesmo topo das páginas públicas (CabecalhoPagina).
 export function LayoutAreaUsuario({ titulo, descricao, itens, rotuloMenu, topoMenu, preenchimento = true, children }: LayoutAreaUsuarioProps) {
   return (
     <div className="fundo-pagina min-h-full py-16">

@@ -13,11 +13,19 @@ import { CHAVE_ROTA_PUBLICA } from '../../commons/auth/publico.decorator';
 // Código do 403 de "aceite pendente" (RF-015): a tela reconhece por ele, não pelo texto.
 export const CODIGO_TERMO_PENDENTE = 'TERMO_PENDENTE';
 
-// Global (APP_GUARD em auth.module.ts, depois da AuthGuardJwt): toda rota exige login, menos as marcadas com
-// @Publico(). Rota nova nasce fechada; esquecer a marcação deixa a rota fechada, nunca aberta. Bloqueia com 401
-// quem chega sem sessão, em vez de esperar a RLS devolver 0 linhas em silêncio. Autorização por PERMISSÃO
-// continua sendo da RLS (este guard não sabe nada de papel/permissão), ver tem_permissao() em
-// 03_funcoes_seguranca.sql.
+// O 403 de quem tem versão nova do Termo de Uso para aceitar (RF-015). Também usado pela rota pública de contribuir,
+// onde este guard não barra.
+export function erroTermoPendente(): ForbiddenException {
+  return new ForbiddenException({
+    statusCode: 403,
+    codigo: CODIGO_TERMO_PENDENTE,
+    message:
+      'Há uma versão nova do Termo de Uso. Leia e aceite para continuar usando a plataforma.',
+  });
+}
+
+// Global: toda rota exige login, menos as @Publico(), então rota nova nasce fechada. Permissão é da RLS
+// (tem_permissao, DOCUMENTACAO_BD.md [03-B]); este guard só barra quem chega sem sessão (401).
 @Injectable()
 export class AuthGuardRequireAuth implements CanActivate {
   constructor(private readonly reflector: Reflector) {}
@@ -47,12 +55,7 @@ export class AuthGuardRequireAuth implements CanActivate {
         [context.getHandler(), context.getClass()],
       )
     ) {
-      throw new ForbiddenException({
-        statusCode: 403,
-        codigo: CODIGO_TERMO_PENDENTE,
-        message:
-          'Há uma versão nova do Termo de Uso. Leia e aceite para continuar usando a plataforma.',
-      });
+      throw erroTermoPendente();
     }
     return true;
   }

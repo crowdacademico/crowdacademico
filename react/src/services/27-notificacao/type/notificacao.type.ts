@@ -29,11 +29,3 @@ export interface NotificacaoResponse {
   // O que o texto do e-mail usa (nome, título da campanha...). O link com token nunca vem.
   dados: Record<string, unknown>;
 }
-
-export interface NotificacaoResumo {
-  pendentes: number;
-  falhas: number;
-  enviadosUltimos7Dias: number;
-  cancelados: number;
-}
-

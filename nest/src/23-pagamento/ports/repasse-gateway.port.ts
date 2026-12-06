@@ -6,7 +6,7 @@ export const REPASSE_GATEWAY = 'REPASSE_GATEWAY';
 export type TipoChavePix = 'cpf' | 'cnpj' | 'email' | 'telefone' | 'aleatoria';
 
 export interface TransferirParams {
-  // Mesma chave => mesma transferência, sem duplicar (repasse.chave_idempotencia, PR-09).
+  // Mesma chave => mesma transferência, sem duplicar (repasse.chave_idempotencia).
   chaveIdempotencia: string;
   valor: number;
   destino: { tipoChave: TipoChavePix; chave: string };
@@ -20,7 +20,7 @@ export interface RepasseGatewayPort {
   transferir(params: TransferirParams): Promise<ResultadoRepasse>;
   consultarTransferencia(idTransferencia: string): Promise<ResultadoRepasse>;
   // Consulta de titularidade de chave Pix (DICT): usada ao CADASTRAR a conta de recebimento, antes de gravar
-  // titularidade_verificada_em (PR-12). Não move dinheiro.
+  // titularidade_verificada_em. Não move dinheiro.
   consultarChavePix(
     destino: TransferirParams['destino'],
   ): Promise<ResultadoConsultaChavePix>;

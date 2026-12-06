@@ -4,14 +4,10 @@ import { Pool } from 'pg';
 import { PG_POOL } from '../../commons/database/database.constants';
 import { ARMAZENAMENTO_SERVICE } from '../../commons/storage/storage.constants';
 import type { ArmazenamentoService } from '../../commons/storage/storage.service.interface';
+import { mensagemDoErro } from '../../commons/logging/mensagem-do-erro.util';
 
-// Prazo de carência da exclusão de conta (22-11-2026). Excluir a conta só agenda a exclusão
-// (excluir_conta_usuario, 03); 1x por dia, esta tarefa finaliza as contas que passaram do prazo
-// (configuracoes.conta_exclusao_carencia_dias, 30 dias): a função SQL apaga os rascunhos, desativa a foto e
-// anonimiza nome, e-mail e CPF, e devolve as chaves das fotos, que só o Nest consegue apagar do armazenamento.
-//
-// Mesmo padrão dos outros jobs (CampanhaServiceExpireDrafts): `PG_POOL` direto, porque o @Cron roda fora do
-// pipeline HTTP, e função SECURITY DEFINER.
+// Uma vez por dia, finaliza as exclusões de conta que passaram da carência (finalizar_exclusoes_vencidas, 03) e
+// apaga do armazenamento as fotos que a função devolve. PG_POOL direto: @Cron roda fora do pipeline HTTP.
 @Injectable()
 export class UsuarioServiceFinalizarExclusoes {
   private readonly logger = new Logger(UsuarioServiceFinalizarExclusoes.name);
@@ -44,7 +40,7 @@ export class UsuarioServiceFinalizarExclusoes {
       }
     } catch (erro) {
       this.logger.error(
-        `Falha ao finalizar as exclusões de conta vencidas: ${erro instanceof Error ? erro.message : String(erro)}`,
+        `Falha ao finalizar as exclusões de conta vencidas: ${mensagemDoErro(erro)}`,
       );
     }
   }

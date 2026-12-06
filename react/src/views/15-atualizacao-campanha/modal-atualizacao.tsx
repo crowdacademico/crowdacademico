@@ -43,8 +43,7 @@ interface LinkNovo {
 const ACEITA_ARQUIVO = 'image/jpeg,image/png,image/webp,application/pdf';
 
 // Publicar ou alterar uma atualização de progresso (RF-052, RF-053), num modal por cima do Alterar da campanha:
-// título, texto livre e anexos, como o "blog" do Kickstarter, do Catarse e do Experiment.com (sem fase nem formato
-// desde 22-11-2026).
+// título, texto livre e anexos.
 export function ModalAtualizacao({ auth, idCampanha, atualizacao, campanhasParaEscolher, aoFechar, aoSalva }: ModalAtualizacaoProps) {
   const [idCampanhaEscolhida, setIdCampanhaEscolhida] = useState(idCampanha);
   const { mostrar } = useToast();

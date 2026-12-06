@@ -11,11 +11,8 @@ import type { SituacaoDenuncia } from '../../services/19-denuncia/constants/stat
 import type { DenunciaResponse } from '../../services/19-denuncia/type/denuncia.type';
 import { formatarDataHora } from '../../services/constant/util/formatacao.util';
 
-// A denúncia que a pessoa fez, vista por ela (Minha Conta > Minhas atividades, 21-11-2026). Primeiro era a ficha da
-// área restrita (grade com rótulos em maiúsculas), e a Alexia achou esquisito na área pública: é tela de quem
-// administra. Aqui segue o padrão de acompanhamento de pedido (a Central de Suporte do Facebook, o rastreio de
-// encomenda): as etapas no topo, o resultado numa caixa em destaque e, embaixo, o que a pessoa enviou. Quem julgou
-// não aparece: a decisão é da moderação, não de uma pessoa.
+// A denúncia que a pessoa fez, vista por ela (Minha Conta > Minhas atividades), no padrão de acompanhamento de pedido:
+// etapas no topo, o resultado em destaque e o que ela enviou. Quem julgou não aparece: a decisão é da moderação.
 
 type Etapa = 'enviada' | 'analise' | 'decidida' | 'revisao';
 

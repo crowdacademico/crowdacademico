@@ -194,9 +194,7 @@ export function ModalConsultarUsuario({ auth, idUsuario, aoFechar }: ModalConsul
                   <CampoFicha rotulo="CPF" valor={formatarCpfOuMotivoOculto(perfilPesquisador.cpf)} />
                   <CampoFicha
                     rotulo="Situação"
-                    valor={
-                      <BadgeStatusPesquisador status={perfilPesquisador.statusPesquisador} />
-                    }
+                    valor={<BadgeStatusPesquisador status={perfilPesquisador.statusPesquisador} />}
                   />
                   <CampoFicha rotulo="Título acadêmico" valor={ROTULO_TITULO_ACADEMICO[perfilPesquisador.tituloAcademico]} />
                   <CampoFicha rotulo="Tipo de vínculo" valor={ROTULO_TIPO_VINCULO[perfilPesquisador.tipoVinculo]} />

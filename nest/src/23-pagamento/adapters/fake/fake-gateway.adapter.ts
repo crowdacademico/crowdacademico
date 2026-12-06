@@ -1,5 +1,4 @@
-import { createHash, timingSafeEqual } from 'crypto';
-import { OnModuleDestroy } from '@nestjs/common';
+import { tokensIguais } from '../../../commons/seguranca/tokens-iguais.util';
 import { EventoPagamentoDto } from '../../dto/evento-pagamento.dto';
 import { AutorizacaoSaqueDto } from '../../dto/autorizacao-saque.dto';
 import { GatewayPagamentoErro } from '../../ports/erro-gateway-pagamento';
@@ -22,40 +21,13 @@ import {
   WebhookVerifierPort,
 } from '../../ports/webhook-verifier.port';
 
-// Gateway de mentira, 100% em memória, sem rede. Implementa as TRÊS portas (cobrança, repasse e verificação de
-// webhook) numa classe só porque um gateway real também faz as três coisas. Serve para:
-//  - validar a arquitetura de portas antes de existir qualquer código específico de provedor;
-//  - testar ponta a ponta (PR-04 em diante) sem credencial, sem rede e sem sandbox;
-//  - reproduzir à vontade o que um gateway real faz de ruim: confirmar tarde, repetir webhook, mandar evento fora
-//    de ordem, cair a rede, recusar estorno por saldo.
-//
-// O estado vive no processo; em desenvolvimento, FakeGatewayPersistencia (ao lado) grava cada mudança num arquivo local e
-// lê de volta quando o Nest sobe, para um reinício não deixar as cobranças "perdidas". NUNCA usar em produção
-// (PagamentoModule recusa subir assim).
+// Gateway de mentira em memória, sem rede, com as três portas: testa ponta a ponta sem credencial e reproduz webhook
+// tardio ou repetido. Em desenvolvimento, FakeGatewayPersistencia guarda o estado num arquivo local. Proibido em
+// produção (PagamentoModule recusa subir).
 
 export const NOME_PROVEDOR_FAKE = 'fake';
 export const CABECALHO_TOKEN_FAKE = 'x-fake-token';
 export const TOKEN_WEBHOOK_FAKE_PADRAO = 'token-webhook-fake';
-
-export interface ModosFake {
-  // criarCobranca lança GatewayPagamentoErro('REDE'). Não registra a chave de idempotência: o retry com a mesma
-  // chave depois que a rede "voltar" tem que funcionar.
-  falhaRedeEmCriarCobranca: boolean;
-  falhaRedeEmTransferir: boolean;
-  // estornar lança GatewayPagamentoErro('SALDO_INSUFICIENTE') com httpStatusEquivalente 400, o mesmo que o Asaas
-  // devolve (recuperável: o saldo pode ser reposto).
-  saldoInsuficienteNoEstorno: boolean;
-}
-
-export interface OpcoesFake {
-  // Se informado, toda cobrança criada se confirma sozinha depois deste tempo (e emite o webhook). Omitido = só
-  // confirma quando o teste chamar confirmarCobranca().
-  atrasoConfirmacaoMs?: number;
-  // Idem para transferência.
-  atrasoConclusaoRepasseMs?: number;
-  // Token que o "provedor" manda no webhook. Padrão fixo, só serve para teste.
-  tokenWebhook?: string;
-}
 
 // O que o Fake "manda" no webhook. Formato próprio do Fake, de propósito diferente do EventoPagamentoDto: assim
 // extrairEvento() faz de verdade o trabalho de tradução que o adapter real fará.
@@ -104,11 +76,7 @@ const TIPOS_EVENTO: Record<string, EventoPagamentoDto['tipoEvento']> = {
 };
 
 export class FakeGatewayAdapter
-  implements
-    CobrancaGatewayPort,
-    RepasseGatewayPort,
-    WebhookVerifierPort,
-    OnModuleDestroy
+  implements CobrancaGatewayPort, RepasseGatewayPort, WebhookVerifierPort
 {
   readonly provedor = NOME_PROVEDOR_FAKE;
 
@@ -123,13 +91,6 @@ export class FakeGatewayAdapter
   private readonly ouvintes: OuvinteWebhook[] = [];
   private readonly ouvintesMudanca: (() => void)[] = [];
   private readonly eventos: PayloadWebhookFake[] = [];
-  private readonly idsReservados: string[] = [];
-  private readonly timers = new Set<NodeJS.Timeout>();
-  private readonly modos: ModosFake = {
-    falhaRedeEmCriarCobranca: false,
-    falhaRedeEmTransferir: false,
-    saldoInsuficienteNoEstorno: false,
-  };
   // Marca de cada memória nova, no meio dos ids (fake_pay_<marca>_000001): uma memória que recomeça do zero num banco
   // já usado nunca repete um id que ele guarda. Volta junto com o estado salvo, então reiniciar não troca a marca.
   private marca = Date.now().toString(36);
@@ -137,22 +98,11 @@ export class FakeGatewayAdapter
   private contadorRepasse = 0;
   private contadorEvento = 0;
 
-  constructor(private readonly opcoes: OpcoesFake = {}) {}
-
-  onModuleDestroy(): void {
-    for (const t of this.timers) clearTimeout(t);
-    this.timers.clear();
-  }
-
   // ------------------------------------------------------------------------------------------------------------
   // Controles de teste (não fazem parte de nenhuma porta)
   // ------------------------------------------------------------------------------------------------------------
 
-  configurar(modos: Partial<ModosFake>): void {
-    Object.assign(this.modos, modos);
-  }
-
-  // Quem quiser "receber" os webhooks do Fake (os testes de PR-05 plugam o handler aqui).
+  // Quem quiser "receber" os webhooks do Fake (os testes plugam o handler aqui).
   aoEmitirEvento(ouvinte: OuvinteWebhook): void {
     this.ouvintes.push(ouvinte);
   }
@@ -233,16 +183,6 @@ export class FakeGatewayAdapter
       throw new Error(`Evento fake inexistente: ${idEventoExterno}`);
     }
     this.notificar(original);
-  }
-
-  // Webhook FORA DE ORDEM: reserva o id da PRÓXIMA cobrança e já emite a confirmação dela, antes de a cobrança
-  // existir. Quando criarCobranca() rodar, usa esse id e a cobrança já nasce 'confirmada' (o estado que o provedor
-  // teria). Devolve o id reservado.
-  forcarConfirmacaoAntesDaCriacao(): string {
-    const id = this.proximoIdCobranca();
-    this.idsReservados.push(id);
-    this.emitir('FAKE_PAYMENT_CONFIRMED', { payment: { id } });
-    return id;
   }
 
   // Cobranças que ainda esperam pagamento (o pagamento automático da T5 paga todas, uma por uma).
@@ -337,16 +277,6 @@ export class FakeGatewayAdapter
   // ------------------------------------------------------------------------------------------------------------
 
   criarCobranca(params: CriarCobrancaParams): Promise<ResultadoCobranca> {
-    if (this.modos.falhaRedeEmCriarCobranca) {
-      return Promise.reject(
-        new GatewayPagamentoErro(
-          'REDE',
-          'Falha de rede simulada ao criar cobrança.',
-          true,
-        ),
-      );
-    }
-
     // Idempotência: mesma chave devolve a MESMA cobrança, sem criar outra.
     const idExistente = this.cobrancaPorChave.get(params.chaveIdempotencia);
     if (idExistente) {
@@ -364,13 +294,11 @@ export class FakeGatewayAdapter
       );
     }
 
-    const idReservado = this.idsReservados.shift();
-    const idCobranca = idReservado ?? this.proximoIdCobranca();
+    const idCobranca = this.proximoIdCobranca();
 
     const cobranca: CobrancaFake = {
       idCobranca,
-      // Cobrança cuja confirmação "chegou antes" já nasce confirmada.
-      status: idReservado ? 'confirmada' : 'pendente',
+      status: 'pendente',
       meioPagamento: params.meioPagamento,
       valor: arredondar2(params.valor),
       valorEstornado: 0,
@@ -406,12 +334,6 @@ export class FakeGatewayAdapter
     this.cobrancas.set(idCobranca, cobranca);
     this.cobrancaPorChave.set(params.chaveIdempotencia, idCobranca);
     this.mudou();
-
-    if (cobranca.status === 'pendente') {
-      this.agendar(this.opcoes.atrasoConfirmacaoMs, () =>
-        this.confirmarCobranca(idCobranca),
-      );
-    }
     return Promise.resolve(this.copiaCobranca(idCobranca));
   }
 
@@ -428,17 +350,6 @@ export class FakeGatewayAdapter
     valor?: number,
     opcoes?: { chaveIdempotencia?: string },
   ): Promise<ResultadoEstorno> {
-    if (this.modos.saldoInsuficienteNoEstorno) {
-      return Promise.reject(
-        new GatewayPagamentoErro(
-          'SALDO_INSUFICIENTE',
-          'Saldo insuficiente para realizar o estorno.',
-          true,
-          400,
-        ),
-      );
-    }
-
     const c = this.cobrancas.get(idCobranca);
     if (!c) {
       return Promise.reject(this.naoEncontrado('Cobrança', idCobranca));
@@ -505,16 +416,6 @@ export class FakeGatewayAdapter
   // ------------------------------------------------------------------------------------------------------------
 
   transferir(params: TransferirParams): Promise<ResultadoRepasse> {
-    if (this.modos.falhaRedeEmTransferir) {
-      return Promise.reject(
-        new GatewayPagamentoErro(
-          'REDE',
-          'Falha de rede simulada ao transferir.',
-          true,
-        ),
-      );
-    }
-
     const idExistente = this.repassePorChave.get(params.chaveIdempotencia);
     if (idExistente) {
       return Promise.resolve(this.copiaRepasse(idExistente));
@@ -541,9 +442,6 @@ export class FakeGatewayAdapter
     });
     this.repassePorChave.set(params.chaveIdempotencia, idTransferencia);
     this.mudou();
-    this.agendar(this.opcoes.atrasoConclusaoRepasseMs, () =>
-      this.concluirTransferencia(idTransferencia),
-    );
     return Promise.resolve(this.copiaRepasse(idTransferencia));
   }
 
@@ -615,16 +513,9 @@ export class FakeGatewayAdapter
   }
 
   verificarAutenticidade(cabecalhos: CabecalhosHttp): boolean {
-    const bruto = cabecalhos[CABECALHO_TOKEN_FAKE];
-    const recebido = Array.isArray(bruto) ? bruto[0] : bruto;
-    if (typeof recebido !== 'string' || recebido === '') return false;
-
-    // Compara o hash dos dois lados: timingSafeEqual exige o mesmo tamanho e, assim, o tamanho do token real
-    // também não vaza pelo tempo da resposta.
-    const hash = (s: string) => createHash('sha256').update(s).digest();
-    return timingSafeEqual(
-      hash(recebido),
-      hash(this.opcoes.tokenWebhook ?? TOKEN_WEBHOOK_FAKE_PADRAO),
+    return tokensIguais(
+      cabecalhos[CABECALHO_TOKEN_FAKE],
+      TOKEN_WEBHOOK_FAKE_PADRAO,
     );
   }
 
@@ -690,17 +581,6 @@ export class FakeGatewayAdapter
 
   private notificar(payload: PayloadWebhookFake): void {
     for (const ouvinte of this.ouvintes) ouvinte(payload);
-  }
-
-  private agendar(atrasoMs: number | undefined, acao: () => void): void {
-    if (atrasoMs === undefined) return;
-    const timer = setTimeout(() => {
-      this.timers.delete(timer);
-      acao();
-    }, atrasoMs);
-    // Não segura o processo (nem o jest) vivo só por causa de um timer de simulação.
-    timer.unref();
-    this.timers.add(timer);
   }
 
   private obterCobranca(id: string): CobrancaFake {

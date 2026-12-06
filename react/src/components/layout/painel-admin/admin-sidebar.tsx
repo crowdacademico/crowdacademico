@@ -5,26 +5,12 @@ import { Dica, Tooltip } from '../tooltip';
 import { gruposMenuDaConta } from './admin-menu.constants';
 import { useFocoPreso } from '../../../services/constant/hook/use-foco-preso';
 
-// Menu lateral: coluna fixa a partir de 1377px (grid em .admin-shell, 6-admin-shell.css), gaveta (drawer) por
-// cima do conteúdo em telas menores. `painel:` é um ponto de quebra próprio, declarado uma vez no tema
-// (`--breakpoint-painel`, tailwind-theme.css), não um dos padrão (lg/xl): com `xl:` fixo em 1280px e a media
-// query do grid (6-admin-shell.css) em outro valor, a faixa entre os dois viraria um estado quebrado ("bug da
-// tela branca"): a sidebar já teria virado `position:static`, mas o grid ainda só reservaria 1 coluna. O CSS
-// do grid repete o mesmo número no @media (que não aceita variável): ao mudar um, mude o outro. Itens com `caminho`
-// são NavLink de verdade (URL muda, dá para linkar direto, botão Voltar funciona, F5 mantém a aba): item ativo
-// é quem o próprio NavLink decide, comparando com a URL atual, não um state comparado à mão.
-//
-// `painel:relative` (e não `static`): a faixa do botão "Menu" (ver admin-layout.tsx) precisa ficar por
-// BAIXO da sidebar, escondida atrás dela, não empurrando ela para baixo. `position:static` NÃO participa de
-// z-index de jeito nenhum (regra do CSS: z-index só tem efeito em elemento posicionado); `relative`
-// (visualmente idêntico, mesma posição no fluxo normal do grid) deixa a sidebar entrar na mesma "categoria" de
-// empilhamento da faixa (position:absolute em admin-layout.tsx) e, por vir DEPOIS dela no HTML (ver ordem em
-// admin-layout.tsx), pinta por CIMA automaticamente, sem declarar z-index nenhum à mão: é só ordem de DOM entre
-// dois elementos posicionados. Resultado: a sidebar cobre (esconde) a faixa atrás dela sozinha, só porque tem
-// fundo opaco e está na frente.
+// Coluna fixa a partir do breakpoint painel: (--breakpoint-painel); abaixo, gaveta. O @media de 6-admin-shell.css
+// repete o mesmo número: mude os dois juntos. relative, não static, para a sidebar pintar por cima da faixa do
+// botão Menu sem z-index. Itens são NavLink.
 interface AdminSidebarProps {
   aberto: boolean;
-  // As permissões da conta: o menu mostra só as telas que ela consegue usar (17-11-2026).
+  // As permissões da conta: o menu mostra só as telas que ela consegue usar.
   permissoes: readonly string[];
   aoFechar: () => void;
 }
@@ -95,11 +81,7 @@ export function AdminSidebar({ aberto, aoFechar, permissoes }: AdminSidebarProps
             )}
             {grupo.itens.map((item) =>
               item.desabilitado ? (
-                // `aria-disabled`, não `disabled`: um <button disabled> sai do fluxo de foco por teclado (Tab
-                // nunca alcança o item, então a dica "Ainda não implementado" só chegaria a quem passa o
-                // mouse). Com aria-disabled o botão continua focável (o CSS de --desabilitado é por classe, não
-                // por :disabled) e a dica aparece também no Tab. Sem onClick neste botão, não há nada para
-                // bloquear na prática.
+                // aria-disabled, não disabled: o item continua alcançável pelo Tab, e a dica aparece também no teclado.
                 <button
                   key={item.rotulo}
                   type="button"

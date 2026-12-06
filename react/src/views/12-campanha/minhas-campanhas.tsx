@@ -19,31 +19,14 @@ interface MinhaCampanhaLinha extends Omit<CampanhaResponse, 'status'> {
   statusOriginal: CampanhaResponse['status'];
 }
 
-// Minhas Campanhas: as campanhas do PRÓPRIO usuário logado, em qualquer status (a RLS deixa o dono ver as
-// suas). Criar abre o passo a passo (Dados, Orçamento, Cronograma, Revisão); o rascunho continua SEMPRE nele
-// (Alterar de um rascunho reabre o passo a passo). Para os outros status, Alterar serve para ajustar
-// orçamento/cronograma enquanto não foi aprovada e corrigir e reenviar uma rejeitada; depois de aprovada, os campos
-// travados aparecem desabilitados. Excluir só vale para rascunho (o modal explica quando
-// não pode). Consultar mostra também os comentários recebidos (endossar, excluir, bloquear).
-//
-// Criar só aparece para quem tem perfil de pesquisador ATIVO (a mesma condição de pol_campanha_insert, 04):
-// para os outros, a tela explica o porquê em vez de oferecer um botão que o banco recusaria.
+// As campanhas da própria conta, em qualquer status. Rascunho abre o passo a passo; aprovada mostra os campos
+// travados. Criar só aparece para pesquisador ativo (a condição de pol_campanha_insert); os outros veem o porquê.
 export function MinhasCampanhas({ auth }: PropsPagina) {
   const idUsuario = auth.usuario?.idUsuario ?? null;
   const statusPesquisador = useSituacaoPesquisador(auth.authFetch, auth.usuario);
   const {
-    criando,
-    abrirCriando,
-    fecharCriando,
-    alterando,
-    consultando,
-    excluindo,
-    fecharAlterando,
-    fecharConsultando,
-    fecharExcluindo,
-    chaveRecarga,
-    recarregar,
-    acoesCompletas,
+    criando, abrirCriando, fecharCriando, alterando, consultando, excluindo, fecharAlterando, fecharConsultando,
+    fecharExcluindo, chaveRecarga, recarregar, acoesCompletas,
   } = useCrudModais<MinhaCampanhaLinha>();
 
   const listar = useCallback(async (): Promise<MinhaCampanhaLinha[]> => {

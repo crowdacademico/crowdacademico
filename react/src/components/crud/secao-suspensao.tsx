@@ -8,6 +8,7 @@ import { useEnvio } from '../../services/constant/hook/use-envio';
 import { useErrosFormulario } from '../../services/constant/hook/use-erros-formulario';
 import { formatarDataHora, instanteDaquiADias } from '../../services/constant/util/formatacao.util';
 import { MensagemErro } from './mensagem-erro';
+import { suspensaoVigente } from '../../services/constant/util/suspensao.util';
 
 export interface EstadoSuspensao {
   suspensoAte: string | null;
@@ -28,6 +29,8 @@ interface SecaoSuspensaoProps {
   // Avisa quem usa sempre que o estado é lido de novo (ao abrir, depois de suspender ou revogar): o Alterar Usuário
   // mostra a suspensão no cabeçalho.
   aoMudar?: (estado: EstadoSuspensao | null) => void;
+  // false: só mostra o estado (quem vê a ficha sem poder suspender, como o Suporte).
+  podeAlterar?: boolean;
 }
 
 // Card de moderação "suspender por X dias, com motivo" / "revogar", usado para a conta (1-usuario) e para o
@@ -45,6 +48,7 @@ export function SecaoSuspensao({
   suspender,
   revogar,
   aoMudar,
+  podeAlterar = true,
 }: SecaoSuspensaoProps) {
   const { mostrar } = useToast();
   const { erro, reportarErro, limparErro } = useErroToast({ mostraTexto: true });
@@ -78,8 +82,7 @@ export function SecaoSuspensao({
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(carregar, []);
 
-  const suspensoAte = suspensao?.suspensoAte ?? null;
-  const suspensoAgora = suspensoAte !== null && new Date(suspensoAte) > new Date();
+  const suspensoAte = suspensaoVigente(suspensao);
 
   const aoSuspender = async () => {
     if (!tentarEnviar()) {
@@ -109,16 +112,20 @@ export function SecaoSuspensao({
       <div className="sm:col-span-2 space-y-3">
         <MensagemErro texto={erro} className="legenda enfase texto-erro" />
 
-        {suspensoAgora ? (
+        {suspensoAte ? (
           <div className="rounded-lg border borda-forte fundo-erro p-4">
             <p className="paragrafo enfase texto-erro">
               {rotuloSuspenso} {formatarDataHora(suspensoAte)}
             </p>
             <p className="legenda texto-erro mt-1">Motivo: {suspensao?.motivoSuspensao}</p>
-            <button type="button" onClick={() => void aoRevogar()} disabled={enviando} className="btn btn-secondary mt-3">
-              {enviando ? 'Revogando...' : 'Revogar suspensão'}
-            </button>
+            {podeAlterar && (
+              <button type="button" onClick={() => void aoRevogar()} disabled={enviando} className="btn btn-secondary mt-3">
+                {enviando ? 'Revogando...' : 'Revogar suspensão'}
+              </button>
+            )}
           </div>
+        ) : !podeAlterar ? (
+          <p className="legenda texto-fraco">Sem suspensão em vigor.</p>
         ) : (
           <div className="rounded-lg border borda-padrao p-4 space-y-3">
             <p className="legenda texto-fraco">{explicacao}</p>

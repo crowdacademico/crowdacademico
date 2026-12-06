@@ -13,7 +13,7 @@ const SUFIXOS_COMPACTOS = [
   { limite: 1_000, sufixo: 'K' },
 ] as const;
 
-export function formatarNumeroCompacto(valor: number, moeda = false): string {
+export function formatarNumeroVitrine(valor: number, moeda = false): string {
   const indiceSufixo = SUFIXOS_COMPACTOS.findIndex(({ limite }) => Math.abs(valor) >= limite);
   if (indiceSufixo === -1) {
     return moeda ? formatarMoeda(valor) : new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 }).format(valor);
@@ -27,7 +27,8 @@ export function formatarNumeroCompacto(valor: number, moeda = false): string {
   return `${prefixo}${NUMERO.format(valor / compacto.limite)}${compacto.sufixo}`;
 }
 
-export function formatarData(valor: string | null) {
+// Área pública: "29 de nov. de 2026". O painel usa formatarData (formatacao.util.ts), em dd/mm/aaaa.
+export function formatarDataPublica(valor: string | null) {
   return valor ? DATA.format(new Date(valor)) : 'Não informado';
 }
 
@@ -50,7 +51,7 @@ export function diasAteInicio(dataInicio: string | null): number | null {
 }
 
 // Duração da captação, do início ao fim. Antes de começar, é ela que faz sentido mostrar, não "dias restantes".
-export function duracaoEmDias(dataInicio: string | null, dataFim: string | null): number | null {
+export function duracaoDaCaptacao(dataInicio: string | null, dataFim: string | null): number | null {
   if (!dataInicio || !dataFim) return null;
   const inicio = Date.parse(dataInicio);
   const fim = Date.parse(dataFim);

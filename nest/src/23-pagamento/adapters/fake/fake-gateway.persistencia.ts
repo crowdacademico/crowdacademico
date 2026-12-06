@@ -4,6 +4,7 @@ import { Inject, Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { Pool } from 'pg';
 import { PG_POOL } from '../../../commons/database/database.constants';
 import { FakeGatewayAdapter, type EstadoFake } from './fake-gateway.adapter';
+import { mensagemDoErro } from '../../../commons/logging/mensagem-do-erro.util';
 
 // Arquivo local (fora do git) onde o provedor de teste guarda o que sabe. Fica na pasta de onde o Nest foi iniciado
 // (nest/, com npm run start:dev ou start:dev:teste).
@@ -41,7 +42,7 @@ export class FakeGatewayPersistencia implements OnModuleInit {
       carimbo = resultado.rows[0].carimbo;
     } catch (erro) {
       this.logger.warn(
-        `Provedor de teste sem memória em arquivo (não li o banco): ${erro instanceof Error ? erro.message : String(erro)}`,
+        `Provedor de teste sem memória em arquivo (não li o banco): ${mensagemDoErro(erro)}`,
       );
       return;
     }
@@ -70,7 +71,7 @@ export class FakeGatewayPersistencia implements OnModuleInit {
       );
     } catch (erro) {
       this.logger.warn(
-        `Provedor de teste: não consegui ler ${ARQUIVO_ESTADO_FAKE} (começa vazio): ${erro instanceof Error ? erro.message : String(erro)}`,
+        `Provedor de teste: não consegui ler ${ARQUIVO_ESTADO_FAKE} (começa vazio): ${mensagemDoErro(erro)}`,
       );
     }
   }
@@ -87,7 +88,7 @@ export class FakeGatewayPersistencia implements OnModuleInit {
       renameSync(`${arquivo}.tmp`, arquivo);
     } catch (erro) {
       this.logger.warn(
-        `Provedor de teste: não consegui gravar ${ARQUIVO_ESTADO_FAKE}: ${erro instanceof Error ? erro.message : String(erro)}`,
+        `Provedor de teste: não consegui gravar ${ARQUIVO_ESTADO_FAKE}: ${mensagemDoErro(erro)}`,
       );
     }
   }

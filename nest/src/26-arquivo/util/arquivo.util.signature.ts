@@ -1,17 +1,14 @@
 import { TipoMimePermitido } from '../constants/arquivo.constants';
 
-// O tipo que o navegador declara (Content-Type do PUT, ou o campo
-// tipoMime que o cliente manda pro Nest) é uma AFIRMAÇÃO, não um fato -
-// alguém pode renomear virus.exe pra foto.jpg e o navegador aceita
-// tranquilamente. A única forma confiável de saber o que subiu de
-// verdade é ler os primeiros bytes do objeto e conferir a assinatura
-// (magic number) de cada formato - todo JPEG/PNG/PDF começa com uma
-// sequência fixa e conhecida; WebP começa com um contêiner RIFF. Ver doc
-// de arquitetura, seção "Validação: o navegador mente".
-//
-// Usado só em arquivo.service.confirm-upload.ts, DEPOIS que o arquivo
-// já está no bucket (pendente/) - é o único momento em que dá pra ler os
-// bytes de verdade.
+// O tipo declarado pelo navegador é só uma afirmação; o que vale são os primeiros bytes (DOCUMENTACAO_BACKEND.md
+// §8.4). Usado em confirmar-upload, quando o objeto já está em pendente/.
+function comecaCom(bytes: Buffer, assinatura: number[]): boolean {
+  return (
+    bytes.length >= assinatura.length &&
+    assinatura.every((byte, i) => bytes[i] === byte)
+  );
+}
+
 export function assinaturaCorrespondeAoTipo(
   bytes: Buffer,
   tipoMime: TipoMimePermitido,
@@ -20,26 +17,11 @@ export function assinaturaCorrespondeAoTipo(
     case 'image/jpeg':
       // FF D8 FF - todo JPEG começa assim (marcador SOI seguido do
       // primeiro marcador de segmento).
-      return (
-        bytes.length >= 3 &&
-        bytes[0] === 0xff &&
-        bytes[1] === 0xd8 &&
-        bytes[2] === 0xff
-      );
+      return comecaCom(bytes, [0xff, 0xd8, 0xff]);
 
     case 'image/png':
       // 89 50 4E 47 0D 0A 1A 0A - assinatura fixa de 8 bytes do formato PNG.
-      return (
-        bytes.length >= 8 &&
-        bytes[0] === 0x89 &&
-        bytes[1] === 0x50 &&
-        bytes[2] === 0x4e &&
-        bytes[3] === 0x47 &&
-        bytes[4] === 0x0d &&
-        bytes[5] === 0x0a &&
-        bytes[6] === 0x1a &&
-        bytes[7] === 0x0a
-      );
+      return comecaCom(bytes, [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 
     case 'image/webp':
       // Contêiner RIFF: 4 bytes "RIFF", 4 bytes de tamanho (variam,

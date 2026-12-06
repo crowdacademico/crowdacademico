@@ -14,11 +14,8 @@ import { ComentarioRequestList } from '../dto/request/comentario.request-list';
 import { ComentarioMeuResponse } from '../dto/response/comentario-meu.response';
 import { ComentarioResponse } from '../dto/response/comentario.response';
 
-// pol_comentario_select (04) já esconde comentário inativo/não-endossado
-// de quem não é dono/moderador. Além disso, o comentário bloqueado pelo dono
-// (inativo) some da lista dele; continua visível ao autor e à moderação.
-// O nome do autor vem por LEFT JOIN (RF-097), como em campanha.util.with-names.ts:
-// conta excluída deixa o comentário sem nome, não o esconde.
+// pol_comentario_select (04) esconde o inativo e o não endossado de quem não é dono nem moderador. Nome do autor
+// por LEFT JOIN (RF-097): conta excluída deixa o comentário sem nome, não o esconde.
 @Injectable()
 export class ComentarioServiceFindAll {
   constructor(
@@ -57,6 +54,7 @@ export class ComentarioServiceFindAll {
         criadoEm: linha.criado_em,
         ordemEndosso: linha.ordem_endosso,
         ativo: linha.ativo,
+        bloqueado: linha.bloqueado,
       })),
     };
   }

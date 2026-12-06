@@ -13,15 +13,8 @@ import type {
 // (nest/src/26-arquivo/constants/arquivo.constants.ts).
 const PERFIL_REDUCAO_ANEXO = { larguraMaxima: 1600, qualidade: 78 };
 
-// Envia um anexo de atualização nos 3 passos do módulo
-// 26-arquivo (iniciar, subir ao armazenamento, confirmar). A imagem é reduzida no navegador antes; o PDF vai como está.
-// O tipo e o tamanho quem confere de verdade é o backend. O arquivo fica sem dono até ser ligado a uma atualização;
-// se nunca for, a limpeza automática apaga.
-//
-// Intervalo mínimo entre envios (parâmetro do admin, RF-094): quando o backend responde 429 com `aguardarSegundos`,
-// espera esse tempo e tenta de novo, avisando por `aoAguardar` (a tela mostra a contagem). Assim vários anexos
-// seguidos (RF-053) passam sem a pessoa fazer nada (28-11-2026). Só espera quando o backend diz quanto; outro
-// erro, ou um 429 sem esse número, sobe como sempre.
+// Anexo de atualização nos 3 passos do upload (imagem reduzida antes; PDF como está). Sem dono, a limpeza
+// automática apaga. No 429 com aguardarSegundos (RF-094), espera e tenta de novo, avisando por aoAguardar.
 interface OpcoesEnvioAnexo {
   aoProgresso?: (percentual: number) => void;
   aoAguardar?: (segundos: number) => void;

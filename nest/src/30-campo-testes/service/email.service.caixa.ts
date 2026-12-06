@@ -51,11 +51,8 @@ interface LinhaNotificacao {
   dados: Record<string, unknown>;
 }
 
-// Caixa de E-mails do Campo de Testes (T6): os e-mails do banco (na fila, enviados, que falharam, cancelados)
-// desde a última limpeza. Só o "Limpar a caixa" tira alguém da lista; reiniciar o Nest não apaga nada. O conteúdo vem
-// da memória do provedor de teste quando ele tem o e-mail, e senão é montado na hora pelos mesmos modelos do envio.
-// Qualquer conta logada vê a caixa, pela própria sessão: a RLS de notificacao (04) mostra só os e-mails dela, e quem
-// tem notificacao_processar vê todos. O link com código de um e-mail só aparece para o dono dele (ou para o admin).
+// Caixa de e-mails: tudo desde a última limpeza. A RLS de notificacao mostra os da própria conta, e todos a quem
+// tem notificacao_processar; o link com código só aparece para o dono ou o admin.
 @Injectable()
 export class EmailServiceCaixa {
   constructor(

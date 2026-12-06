@@ -57,9 +57,7 @@ export function ModalConsultarConfiguracao({ configuracao, aoFechar }: ModalCons
         <BadgeBooleano key="publica" valor={configuracao.publica} rotuloTrue="Pública" rotuloFalse="Interna" />,
       ]}
       aoFechar={aoFechar}
-      rodape={
-        <RodapeAcoes aoCancelar={aoFechar} rotuloCancelar="Fechar" />
-      }
+      rodape={<RodapeAcoes aoCancelar={aoFechar} rotuloCancelar="Fechar" />}
     >
       <SecaoFicha titulo="Dados">
         <CampoFicha rotulo="id" valor={configuracao.idConfig} />

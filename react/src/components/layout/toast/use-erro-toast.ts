@@ -10,24 +10,15 @@ interface OpcoesErroToast {
   mostraTexto?: boolean;
 }
 
-// Junta num lugar só o que se repetia em toda tela: setErro(traduzirErro(erro)) para o texto vermelho + o aviso
-// flutuante. Troca um catch de 2 linhas por 1 chamada (reportarErro(erroRequisicao)).
-//
-// Onde o erro aparece (padrão do Stripe e do GitHub): tela com formulário mostra o erro ao lado de onde se corrige
-// (`mostraTexto`); ação fora de formulário (excluir numa lista, encerrar uma sessão) usa o aviso flutuante.
-//
-// Erro por campo: quando o backend manda `campos` (validação do DTO, duplicidade), eles ficam em `errosCampo`
-// (a primeira mensagem de cada campo) para o componente `Campo` mostrar embaixo do campo certo. Nesse caso o
-// texto vermelho do topo fica vazio (o erro já aparece no campo). `limparErroCampo` apaga o erro de um campo
-// quando a pessoa volta a digitar nele.
+// reportarErro(erro) põe o texto em erro e mostra o aviso flutuante. Com formulário (mostraTexto), o erro fica
+// junto de onde se corrige; erro por campo vai para errosCampo, e limparErroCampo apaga quando a pessoa digita.
 export function useErroToast({ mostraTexto = false }: OpcoesErroToast = {}) {
   const [erro, setErro] = useState('');
   const [errosCampo, setErrosCampo] = useState<Record<string, string>>({});
   const { mostrar } = useToast();
 
-  // useCallback: as telas põem reportarErro na lista de dependências de um useEffect que busca dados. Recriada a cada
-  // render, ela fazia o efeito rodar de novo a cada resposta (a resposta muda o estado, que renderiza, que recria a
-  // função): em Minha Conta > Acadêmico, GET /conta-recebimento umas 12 vezes por segundo, sem parar (16-11-2026).
+  // useCallback: as telas põem reportarErro nas dependências do useEffect que busca dados; recriada a cada render, ela
+  // faria o efeito buscar de novo a cada resposta, sem parar.
   const reportarErro = useCallback((erroRequisicao: unknown): string => {
     const mensagem = traduzirErro(erroRequisicao);
     const campos = erroRequisicao instanceof ErroHttp ? erroRequisicao.campos : undefined;

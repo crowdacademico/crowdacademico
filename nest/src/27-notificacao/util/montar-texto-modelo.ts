@@ -64,6 +64,14 @@ export function montarTexto(
     );
 }
 
+// Título ou assunto: o texto montado numa linha só (as quebras e espaços repetidos viram um espaço).
+export function montarTitulo(
+  modelo: string,
+  dados: Record<string, unknown>,
+): string {
+  return montarTexto(modelo, dados).replace(/\s+/g, ' ').trim();
+}
+
 export function montarParagrafos(
   modelo: string,
   dados: Record<string, unknown>,

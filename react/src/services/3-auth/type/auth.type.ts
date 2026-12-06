@@ -1,10 +1,6 @@
 import type { UsuarioResponse } from '../../1-usuario/type/usuario.type';
 
-// Assinatura de `authFetch` (services/3-auth/hook/use-auth.js) - o hook em
-// si ainda não foi migrado (fase 4), mas todo `X.api.ts` (fase 3) recebe
-// essa função por parâmetro e precisa saber o formato agora. Devolve a
-// Response crua do fetch - cada chamador encadeia
-// `.then(tratarResposta)` por conta própria.
+// Assinatura do authFetch (use-auth.ts): devolve a Response crua; cada api encadeia tratarResposta.
 export type AuthFetch = (caminho: string, opcoes?: RequestInit) => Promise<Response>;
 
 // Espelha nest/src/3-auth/dto/response/*.ts.
@@ -15,13 +11,13 @@ export interface AuthResponseLogin {
   refreshToken: string;
   usuario: UsuarioResponse;
   papeis: string[];
-  // As permissões que os papéis dão (17-11-2026): só para o painel esconder o que a conta não usa; quem protege os
+  // As permissões que os papéis dão: só para o painel esconder o que a conta não usa; quem protege os
   // dados é o banco.
   permissoes: string[];
   aceitePendente: boolean;
 }
 
-// Espelha auth.response-exclusao-agendada.ts (22-11-2026): o login devolve isto, no lugar da sessão, quando a própria
+// Espelha auth.response-exclusao-agendada.ts: o login devolve isto, no lugar da sessão, quando a própria
 // pessoa tinha excluído a conta e ainda está no prazo de carência. O hook transforma em ErroContaExclusaoAgendada.
 export interface AuthResponseExclusaoAgendada {
   exclusaoAgendada: true;

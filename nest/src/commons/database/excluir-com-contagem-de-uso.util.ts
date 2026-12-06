@@ -12,14 +12,8 @@ import { CODIGO_PG_FOREIGN_KEY_VIOLATION } from './postgres-exception.filter';
 import { rotuloDeUso } from './rotulos-de-uso.constants';
 import { temCodigoPostgres } from './codigo-postgres.util';
 
-// Excluir um registro que outras tabelas podem estar usando (catálogos sem CASCADE de propósito). Numa só
-// chamada: DELETE dentro de um ponto de retorno; 0 linhas vira 404 ou 403 (distinguir404ou403); chave
-// estrangeira barrando vira 409 dizendo onde e quantas vezes está em uso.
-//
-// QUAIS tabelas contar não é escrito à mão: vem do próprio Postgres (pg_constraint), então uma tabela nova que
-// passe a apontar para o catálogo entra na contagem sozinha. Só as chaves que BARRAM a exclusão (NO ACTION /
-// RESTRICT) contam; as SET NULL / CASCADE não impedem nada. O nome amigável de cada tabela vem de
-// rotulos-de-uso.constants.ts.
+// DELETE num ponto de retorno: 0 linhas vira 404/403, e FK barrando vira 409 com onde e quantas vezes está em uso.
+// As tabelas que contam vêm do pg_constraint (só NO ACTION/RESTRICT); os nomes, de rotulos-de-uso.constants.ts.
 interface ExclusaoComContagem<TB extends keyof DB> {
   tabela: TB;
   coluna: keyof DB[TB] & string;

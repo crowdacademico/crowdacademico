@@ -1,74 +1,7 @@
 import { ConfigService } from '@nestjs/config';
 
-// =====================================================================================================================
-// CONFIGURAÇÃO DO ASAAS: tudo vem de variáveis de ambiente (arquivo nest/.env). NENHUMA credencial entra no código, no git
-// ou numa conversa. Cada variável abaixo diz O QUE preencher e ONDE achar o valor. Um modelo pronto para copiar está em
-// nest/.env.asaas.example.
-//
-//   PAYMENT_PROVIDER=asaas
-//     Liga este adapter. Sem ela (ou com "fake") o sistema usa o gateway de mentira em memória.
-//
-//   ASAAS_ENV=sandbox        (ou: production)
-//     "sandbox" = ambiente de testes do Asaas, sem dinheiro de verdade. "production" = dinheiro real.
-//     Em desenvolvimento, se você não preencher, vale "sandbox". Em PRODUÇÃO (NODE_ENV=production) é OBRIGATÓRIO escrever,
-//     de propósito: nunca cair em produção por esquecimento. A URL da API sai daqui (sandbox: https://api-sandbox.asaas.com/v3;
-//     production: https://api.asaas.com/v3). O sandbox e a produção são contas SEPARADAS, cada uma com sua própria chave.
-//
-//   ASAAS_API_KEY='$aact_hmlg_...'
-//     A chave de API. Onde pegar: painel do Asaas (sandbox ou produção) > Menu do usuário > Integrações > Chaves de API >
-//     gerar nova chave. O Asaas MOSTRA A CHAVE UMA ÚNICA VEZ: copie na hora. A chave de sandbox começa com $aact_hmlg_ e a de
-//     produção com $aact_prod_. O "$" faz parte da chave. ESCREVA ENTRE ASPAS SIMPLES no .env (ASAAS_API_KEY='$aact_...'),
-//     senão algumas ferramentas (docker compose, shell) tratam "$aact_..." como uma variável e apagam o começo da chave.
-//     Este código recusa subir se a chave não parecer uma chave do Asaas, ou se for de um ambiente diferente de ASAAS_ENV.
-//     Nunca cole essa chave em chat, issue, log ou commit. Se vazar, revogue-a no mesmo painel e gere outra.
-//
-//   ASAAS_WEBHOOK_TOKEN=<texto longo e aleatório que VOCÊ inventa>
-//     A senha do webhook. Você escolhe o valor (mínimo 32 caracteres, até 255; sugestão: `openssl rand -hex 32`), coloca aqui
-//     e COLA O MESMO VALOR no painel do Asaas, no campo "Token de autenticação" do webhook (Integrações > Webhooks).
-//     O Asaas devolve esse valor no cabeçalho `asaas-access-token` de cada aviso, e o sistema só aceita avisos com o valor certo.
-//     URL do webhook a cadastrar no Asaas:  https://SEU-DOMINIO/pagamento/webhook/asaas
-//     Eventos a marcar: PAYMENT_CONFIRMED, PAYMENT_RECEIVED, PAYMENT_OVERDUE, PAYMENT_DELETED, PAYMENT_REFUNDED,
-//     PAYMENT_PARTIALLY_REFUNDED, TRANSFER_DONE, TRANSFER_FAILED, TRANSFER_CANCELLED (os demais são aceitos e ignorados).
-//     Tipo de envio: sequencial, e e-mail de aviso de falha no seu e-mail.
-//
-//   ASAAS_SAQUE_TOKEN=<outro texto longo e aleatório>      (opcional; se faltar, vale o ASAAS_WEBHOOK_TOKEN)
-//     Senha da "validação de saque por webhook" (Integrações > Mecanismos de segurança). Com ela ligada, o Asaas pergunta ao
-//     sistema, antes de executar CADA transferência, se ela é legítima, e o sistema só aprova a que corresponde a um repasse
-//     dele (mesmo valor e mesma chave Pix). Isso impede que uma chave de API vazada tire dinheiro da conta. RECOMENDADO LIGAR.
-//     URL a cadastrar: https://SEU-DOMINIO/pagamento/webhook/asaas/autorizacao-saque
-//     MARQUE também "Ativar autorização de saque para estornos Pix": sem ela, cada devolução de contribuição fica parada
-//     esperando autorização manual. O sistema aprova só a devolução de uma contribuição 'a devolver', no valor certo.
-//
-//   ASAAS_CUSTOMER_ID=cus_000000000000
-//     O Asaas exige um "cliente" em toda cobrança. As contribuições aqui podem ser anônimas, então TODAS usam UM cliente
-//     genérico, que você cria UMA VEZ: painel do Asaas > Clientes > Novo cliente (ex.: nome "Apoiador CrowdAcadêmico";
-//     preencha o CPF/CNPJ que o painel pedir; DESLIGUE as notificações do cliente, para o Asaas não mandar e-mail por
-//     contribuição). O código "cus_..." que aparece nele é o valor desta variável. Cada ambiente (sandbox/produção) tem o seu.
-//
-//   ASAAS_USER_AGENT=CrowdAcademico                         (opcional; padrão "CrowdAcademico")
-//     Nome da aplicação. O Asaas exige o cabeçalho User-Agent em toda chamada. Sem espaços nem acentos.
-//
-//   ASAAS_TIMEOUT_MS=20000                                  (opcional; padrão 20000)
-//     Quanto esperar por uma resposta do Asaas antes de desistir (e tratar como falha de rede, recuperável).
-//
-//   ASAAS_BUSCA_TRANSFERENCIA_PAGINAS=3                     (opcional; padrão 3)
-//     Antes de pedir uma transferência, o sistema procura se ela já foi pedida (para nunca transferir duas vezes). Isto é
-//     quantas páginas de 100 transferências recentes olhar. Aumente só se a conta fizer centenas de transferências por dia.
-//
-//   ASAAS_URL_RETORNO=https://SEU-DOMINIO/apoio-confirmado    (opcional; recomendado em produção)
-//     Para onde o Asaas manda quem apoiou, logo depois de pagar na página dele. Vazio: a pessoa fica na página do Asaas e
-//     volta ao site pelo botão "voltar" do navegador (cai na mesma tela /apoio-confirmado). ATENÇÃO: o Asaas só aceita um
-//     endereço do domínio cadastrado na conta (Minha Conta > Informações > site); com outro domínio (ou localhost) ele RECUSA
-//     criar a cobrança, e ninguém consegue apoiar. Por isso fica vazio em desenvolvimento.
-//
-//   VITE_SIMULAR_PAGAMENTO_ASAAS=true                            (opcional; SÓ NO .env DE DESENVOLVIMENTO)
-//     Liga o botão "Simular pagamento" embaixo do QR do Pix (paga de mentira pela API do sandbox, sem abrir o painel do
-//     Asaas). Desligado por padrão, e só vale com ASAAS_ENV=sandbox. NUNCA coloque no Render (decisão do orientador,
-//     28-11-2026): o sistema publicado mostra o Pix como ele é, e o pagamento de teste é o do painel do Asaas.
-//
-//   ASAAS_BASE_URL=                                         (opcional; só para testes)
-//     Substitui a URL derivada de ASAAS_ENV (ex.: um servidor de mentira local). Deixe vazio na prática.
-// =====================================================================================================================
+// Variáveis do Asaas: o que preencher e onde achar cada valor está em nest/.env.example. Configuração incompleta ou
+// de ambiente trocado faz o boot falhar com a lista do que corrigir.
 
 export interface ConfiguracaoAsaas {
   ambiente: 'sandbox' | 'production';

@@ -2,7 +2,7 @@ import type { NotificacaoEntity } from '../../../commons/database/db.types';
 import { CHAVE_SEGREDO_NOTIFICACAO } from '../../constants/notificacao.constants';
 import {
   montarParagrafos,
-  montarTexto,
+  montarTitulo,
   primeiroNome,
 } from '../../util/montar-texto-modelo';
 import { NotificacaoResponse } from '../response/notificacao.response';
@@ -24,9 +24,7 @@ export class NotificacaoConverter {
     // O aviso do sino não guarda assunto: o título é montado do modelo, como o sino faz.
     const assunto =
       entity.canal === 'interna'
-        ? montarTexto(extras.tituloModelo ?? entity.tipo_evento, dados)
-            .replace(/\s+/g, ' ')
-            .trim()
+        ? montarTitulo(extras.tituloModelo ?? entity.tipo_evento, dados)
         : entity.assunto;
     // O texto do aviso montado com o modelo de hoje: no e-mail, a saudação e os parágrafos, sem o botão (o de alguns
     // e-mails leva o link com token, que nunca chega ao painel).

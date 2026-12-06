@@ -29,7 +29,7 @@ Este documento é o irmão do `DOCUMENTACAO_BD.md`. Ele cobre o backend em NestJ
 9. [Dado sensível no processo do Nest: CPF (`commons/seguranca`)](#9-dado-sensível-no-processo-do-nest-cpf-commonsseguranca)
 10. [Módulos de apoio do painel: `28-log-auditoria`, `29-dashboard`, `5-termo-uso`](#10-módulos-de-apoio-do-painel-28-log-auditoria-29-dashboard-5-termo-uso)
 11. [Bootstrap, segurança HTTP e infraestrutura (`main.ts`, `app/`)](#11-bootstrap-segurança-http-e-infraestrutura-maints-app)
-12. [Migrations: `aplicar-migrations.script.ts`](#12-migrations-aplicar-migrationsscriptts)
+12. [Como o banco é aplicado](#12-como-o-banco-é-aplicado)
 13. [Inventário de rotas HTTP](#13-inventário-de-rotas-http)
 14. [O que ainda não existe (pastas vazias)](#14-o-que-ainda-não-existe-pastas-vazias)
 15. [Dependências: o que cada uma faz e por que está aqui](#15-dependências-o-que-cada-uma-faz-e-por-que-está-aqui)
@@ -66,7 +66,7 @@ Este documento é o irmão do `DOCUMENTACAO_BD.md`. Ele cobre o backend em NestJ
 
 O banco deste projeto não é um detalhe de implementação do backend - ele é onde moram as regras de negócio (dezenas de `RAISE EXCEPTION` com ERRCODE próprio em triggers, mais de 100 policies de RLS, funções `SECURITY DEFINER`, `FORCE ROW LEVEL SECURITY` em todas as 42 tabelas). Um ORM como o TypeORM parte do princípio de que a APLICAÇÃO é dona do schema - ele gera e roda migration sozinho, a partir das entidades TypeScript, e junto disso costuma trazer *lazy loading* de relacionamento e outras conveniências automáticas. Isso é ótimo pra um sistema onde toda a regra mora no código da aplicação (que era o caso dos projetos da disciplina), mas aqui o BANCO é a fonte de verdade de uma parte grande e crítica da lógica (quem pode ver/alterar o quê, transição de status válida, cálculo de score, congelamento de campanha aprovada) - se o ORM tentasse gerenciar esse schema, ele brigaria com a RLS e com as triggers o tempo todo, e um relacionamento carregado sozinho por trás das cenas poderia disparar uma consulta que a RLS bloqueia de um jeito confuso de depurar.
 
-O Kysely resolve o problema real que existe aqui - escrever SQL sem errar nome de coluna, com autocomplete e erro de tipo em tempo de compilação - **sem tentar ser dono do schema**: ele não gera migration, não tem entidade gerenciada, não decide sozinho quando rodar uma consulta. O schema continua sendo só os 8 arquivos `.sql` (`arquivos_banco_dados/`), escritos e revisados à mão, exatamente como o time (eu e a Alexia) já vinha fazendo desde antes do Nest existir no projeto - o Kysely só chegou depois pra tornar mais seguro escrever a consulta em cima desse schema, não pra substituir ele.
+O Kysely resolve o problema real que existe aqui - escrever SQL sem errar nome de coluna, com autocomplete e erro de tipo em tempo de compilação - **sem tentar ser dono do schema**: ele não gera migration, não tem entidade gerenciada, não decide sozinho quando rodar uma consulta. O schema continua sendo só os 8 arquivos `.sql` (`arquivos_banco_dados/`), escritos e revisados à mão; o Kysely torna mais seguro escrever a consulta em cima desse schema, sem substituí-lo.
 
 Sobre Joi: não é bem que rejeitamos Joi - usamos `class-validator` porque ele já é o padrão mais integrado ao próprio NestJS pra esse mesmo trabalho (validar o corpo de uma requisição). Com `class-validator`, a classe do DTO (`@IsEmail()`, `@MinLength(8)` etc. direto nos campos) **é** a validação - uma coisa só. Com Joi, precisaríamos manter um *schema* de validação separado da classe/tipo que descreve o mesmo dado, duas fontes de verdade pra sincronizar à mão toda vez que um campo muda. Como o `ValidationPipe` global do Nest já foi desenhado pra ler `class-validator` nativamente (é literalmente o exemplo padrão da documentação oficial do framework), não fazia sentido introduzir uma segunda ferramenta pra fazer o mesmo trabalho de um jeito mais desacoplado.
 
@@ -97,7 +97,7 @@ Nenhuma dessas três escolhas é uma crítica ao que foi ensinado - a disciplina
 | Converters | 17 |
 | Pastas de módulo **vazias** (só `.gitkeep`) | 8 |
 
-> Recontado em 21-09-2026. A seção 17 explica como recontar tudo isso - prefira recontar a confiar nos números acima depois de qualquer rodada de trabalho.
+> A seção 17 explica como recontar tudo isso - prefira recontar a confiar nos números acima depois de qualquer rodada de trabalho.
 
 ### 1.3 Mapa de pastas
 
@@ -117,7 +117,7 @@ nest/src/
 └── 30-campo-testes/           ← rotas que só o Campo de Testes do painel usa, só fora de produção (7.4)
 ```
 
-📌 **A numeração das pastas é a mesma ordem de dependência de produto usada no antigo `PROXIMOS_MODULOS.md` (arquivado em 17-11-2026 em `informacoes/HISTORICO/HISTORICO_PROXIMOS_MODULOS.md`, com todos os módulos prontos)** - `1-usuario` antes de `3-auth` porque autenticação precisa de conta; `12-campanha` antes de `15-atualizacao-campanha` porque atualização pendura numa campanha. **Ela não é ordem de importância nem de execução**: `26-arquivo` (número alto) é usado por `1-usuario` (número baixo).
+📌 **A numeração das pastas segue a ordem de dependência de produto** - `1-usuario` antes de `3-auth` porque autenticação precisa de conta; `12-campanha` antes de `15-atualizacao-campanha` porque atualização pendura numa campanha. **Ela não é ordem de importância nem de execução**: `26-arquivo` (número alto) é usado por `1-usuario` (número baixo).
 
 📌 **Por que `commons/` e não `shared/`/`core/`.** O critério que separa `commons/` de uma pasta numerada é: *tem tabela própria?* `26-arquivo` tem (`arquivo`), então é módulo numerado. `commons/storage` não tem - é só o adaptador que fala com o bucket. Mesma lógica de `commons/database` (não tem tabela; tem a conexão) e `commons/seguranca` (não tem tabela; tem a cifra usada por `6-perfil-pesquisador`).
 
@@ -162,7 +162,7 @@ const db = this.database.getDb();   // Kysely<DB> já amarrado à transação de
 
 `commons/database/database.service.ts` existe para que **nenhum service precise saber** que `nestjs-cls`, `AsyncLocalStorage` ou um `PoolClient` específico existem. Se `getDb()` for chamado fora do pipeline HTTP (num script solto, por exemplo), ele lança um erro explícito em vez de devolver `undefined`.
 
-**Regra:** nenhum service do projeto abre `new Pool(...)`, `pool.connect()` ou `pool.query()` próprio. As únicas exceções, ambas deliberadas e comentadas no código, são `DatabaseModule.onModuleInit()` e `HealthController` (que precisam testar a conexão crua, não a transação da requisição), e `aplicar-migrations.script.ts` (que nem é um provider do Nest).
+**Regra:** nenhum service do projeto abre `new Pool(...)`, `pool.connect()` ou `pool.query()` próprio. As únicas exceções, deliberadas e comentadas no código, são `DatabaseModule.onModuleInit()` e `HealthController` (que precisam testar a conexão crua, não a transação da requisição).
 
 ### 2.4 `KyselySingleConnectionDialect` - e as duas armadilhas que ele cria
 
@@ -216,7 +216,7 @@ Monte a query normalmente (`select`/`where`/`orderBy`) e troque o `.execute()` f
 
 📌 **`TAMANHO_PAGINA_PADRAO` e `TAMANHO_PAGINA_MAXIMO` são 500, deliberadamente altos.** Hoje isso é um **teto de segurança** ("nenhum `SELECT` sem limite, nunca mais"), não paginação exposta na tela: o `GenericTable` do React continua buscando a lista inteira e paginando no navegador, o que funciona bem para tabelas pequenas. O comentário no arquivo é explícito sobre quando mudar: **quando um módulo de alto volume existir de verdade** (`22-contribuicao`, `27-notificacao`), *esse* módulo escolhe um tamanho pequeno e o React ganha controles de página - não antes, porque não faz sentido construir paginação contra 17 linhas de teste. `28-log-auditoria` já é o primeiro a fazer isso, com `TAMANHO_PADRAO_LOG = 20` próprio.
 
-🧩 **As duas queries de `paginar()` são sequenciais, nunca `Promise.all`.** O comentário registra o achado: o driver `pg` emite *"Calling client.query() when the client is already executing a query is deprecated"*. Como há **uma conexão só por requisição** (é isso que faz o `set_config` da RLS funcionar), as duas queries nunca rodavam em paralelo de verdade - o driver só enfileirava por baixo dos panos, e essa fila implícita é justamente o comportamento que o `pg` vai remover. `await` sequencial custa o mesmo tempo total, sem depender de algo que vai sumir.
+🧩 **As duas queries de `paginar()` são sequenciais, nunca `Promise.all`.** Motivo: o driver `pg` emite *"Calling client.query() when the client is already executing a query is deprecated"*. Como há **uma conexão só por requisição** (é isso que faz o `set_config` da RLS funcionar), as duas queries nunca rodavam em paralelo de verdade - o driver só enfileirava por baixo dos panos, e essa fila implícita é justamente o comportamento que o `pg` vai remover. `await` sequencial custa o mesmo tempo total, sem depender de algo que vai sumir.
 
 `PaginacaoQueryDto` (`commons/database/dto/paginacao.query.dto.ts`) é a base que os DTOs de listagem estendem - `@Type(() => Number)` converte a query string antes do `class-validator` rodar. `PorCampanhaQueryDto` (mesma pasta) acrescenta o `idCampanha` obrigatório, para as listas que são sempre de uma campanha (atualizações, comentários).
 
@@ -282,11 +282,11 @@ Autenticação própria, JWT com par access + refresh, refresh token com **rota�
 3. `bloqueado_ate` no futuro → 401 com a data formatada (bloqueio **automático**, por senha errada demais).
 4. Suspensão de **moderação** (`suspenso_ate`, manual, com motivo) → **403**, não 401: a pessoa não errou credencial nenhuma, a conta é que está impedida, e precisa saber por quê. (Um erro na consulta barra o login: a regra falha fechada, ver §2.4.)
 5. `bcrypt.compare`. Falhou → `SELECT public.registrar_falha_login(...)` (função `SECURITY DEFINER`, porque roda antes de existir sessão) e 401.
-6. Passou → `SELECT public.registrar_login_sucesso(...)`, emite o par de tokens com `origem = 'login'`, e devolve `{ accessToken, refreshToken, usuario, papeis, permissoes, aceitePendente }`. As `permissoes` (17-11-2026, `listar_permissoes_usuario`, 03) servem só para a tela esconder o que a conta não usa; a renovação e o cadastro devolvem o mesmo.
+6. Passou → `SELECT public.registrar_login_sucesso(...)`, emite o par de tokens com `origem = 'login'`, e devolve `{ accessToken, refreshToken, usuario, papeis, permissoes, aceitePendente }`. As `permissoes` (`listar_permissoes_usuario`, 03) servem só para a tela esconder o que a conta não usa; a renovação e o cadastro devolvem o mesmo.
 
 📌 **Data formatada dentro da mensagem de erro.** As duas mensagens de bloqueio/suspensão são as **únicas** do projeto que embutem data no texto do `throw` (todo o resto formata no React). `formatarDataHoraBr()` usa `timeZone: 'America/Sao_Paulo'` explícito, não o fuso do processo Node - o servidor pode rodar em UTC mesmo com público brasileiro. O motivo está registrado no comentário: `toISOString()` cru ("...T00:28:27.382Z") não significa nada para quem não programa.
 
-**Login com Google** (`POST /auth/google` → `auth.service.google.ts`, 18-11-2026; guia completo, com configuração, segurança e problemas comuns, em `.Tutorial-login-google.md`). O React usa o botão oficial do Google Identity Services (sem redirecionamento) e manda só o ID token (`credential`):
+**Login com Google** (`POST /auth/google` → `auth.service.google.ts`, guia completo, com configuração, segurança e problemas comuns, em `.Tutorial-login-google.md`). O React usa o botão oficial do Google Identity Services (sem redirecionamento) e manda só o ID token (`credential`):
 1. `AuthServiceGoogleToken` confere o token com `google-auth-library` (`verifyIdToken`, `audience = GOOGLE_CLIENT_ID`): assinatura, emissor e validade. A chave secreta do cliente não é usada. Token que não confere → 401; sem `GOOGLE_CLIENT_ID` → 503.
 2. `email_verified` diferente de `true` → 401: sem a confirmação do Google, o e-mail do token pode não ser da pessoa.
 3. `entrar_com_google(sub, email, nome)` (03, [03-O]) decide a conta: a já ligada ao sub, a do mesmo e-mail (grava o vínculo; a senha não muda) ou uma nova (e-mail confirmado, sem senha). Conta excluída → 401.
@@ -304,7 +304,7 @@ A conta sem senha não entra pelo formulário de senha (mesma resposta vaga, **s
 
 **Cadastro público** (`POST /auth/cadastro` → `auth.service.register.ts`): reaproveita `UsuarioServiceCreate` (a mesmíssima criação que `POST /usuario` do admin usa) e soma o que só faz sentido no auto-cadastro - grava o aceite do termo **ativo** via `registrar_aceite_termo()` (o id do termo é resolvido pelo servidor, **nunca** aceito do corpo da requisição), gera o token de verificação de e-mail em `verificacao_email` (validade em `configuracoes.verificacao_email_horas_validade`, padrão 24h, também configurável pelo Painel Admin), e já devolve tokens de sessão (quem se cadastra termina logado).
 
-📌 **Quanto a sessão dura (18-11-2026).** Cada renovação cria uma sessão nova com o prazo contado de novo, então o prazo é de **tempo sem uso**: quem usa o sistema pelo menos uma vez dentro dele nunca precisa entrar de novo.
+📌 **Quanto a sessão dura.** Cada renovação cria uma sessão nova com o prazo contado de novo, então o prazo é de **tempo sem uso**: quem usa o sistema pelo menos uma vez dentro dele nunca precisa entrar de novo.
 - **Conta comum:** `refresh_token_dias_validade` (30 dias).
 - **Conta do painel** (algum papel fora de `usuario` e `pesquisador`, a mesma regra de `podeAcessarPainelAdmin` no React): no máximo `sessao_painel_horas_validade` (12) horas sem uso (`horasDeValidade`, em `auth.service.login.ts`), mesmo com "Manter conectado". Uma conta ADMIN aberta num computador esquecido não fica entrando por um mês. O padrão de 12 horas é o do console da AWS para quem administra. O papel é lido a cada renovação, e 0 no parâmetro desliga o limite.
 - **Fechar o navegador:** quem decide é o React, pela caixa "Manter conectado neste computador" da tela de entrar (desmarcada por padrão; `DOCUMENTACAO_FRONTEND.md`, seção do `use-auth`). Teste: `testes-e2e/testes/interface/sessao.spec.ts`.
@@ -378,7 +378,17 @@ if (!linha) {
 
 📌 **`commons/database/distinguir-404-ou-403.util.ts`.** O bloco acima (UPDATE/DELETE que afetou 0 linhas: "não existe" ou "a RLS bloqueou") vive num helper, `return await distinguir404ou403(db, 'campanha', { id_campanha: id }, 'Campanha não encontrada.', 'Sem permissão para aprovar esta campanha.')`, usado em 26 services. O 3º argumento é um **objeto de filtro**: chave simples (`{ id_campanha: id }`), composta (`{ id_usuario, id_papel }`) ou chave mais condição (`{ id_usuario, deletado: false }`); todas as colunas entram com `AND`. A mensagem 403 é passada inteira (não um template), porque alguns chamadores misturam permissão com regra de negócio. Usa `sql.table`/`sql.ref` (`SELECT 1 ... LIMIT 1`) em vez do query builder tipado, cujos genéricos não resolvem com tabela abstrata. O `return` explícito é o que faz o TypeScript estreitar `linha` depois do `if`. Fica fora de propósito `campanha.service.submit` (lê `status` para escolher entre 2 mensagens 403). Os que já leem a linha antes do write (`comentario.update`, `termo-uso.ativar/excluir`) já discriminam sem SELECT extra.
 
-📌 **`excluirOu404ou403` (mesmo arquivo).** O "excluir" inteiro de um registro que nada mais referencia: DELETE pelo filtro e, se nada foi apagado, `distinguir404ou403`. Usado pelos serviços de remover de configuração, item de orçamento, marco, link de atualização, link acadêmico, papel × permissão e usuário × papel. Registro que outras tabelas podem estar usando vai por `excluirComContagemDeUso` (§5.1). "Deixar de seguir" fica de fora: responde sempre 404, de propósito.
+📌 **`excluirOu404ou403` (mesmo arquivo).** O "excluir" inteiro de um registro que nada mais referencia: DELETE pelo filtro e, se nada foi apagado, `distinguir404ou403`. Usado pelos serviços de remover de configuração, item de orçamento, marco, link acadêmico, papel × permissão e usuário × papel. Registro que outras tabelas podem estar usando vai por `excluirComContagemDeUso` (§5.1). "Deixar de seguir" fica de fora: responde sempre 404, de propósito.
+
+📌 **Outras peças comuns.** Para não repetir o mesmo bloco em vários services:
+- `camposParaAtualizar` (`commons/database/campos-para-atualizar.util.ts`): os campos de um PATCH, só os que vieram (`undefined` = não muda; `null` limpa a coluna). Sem nenhum, 400 "Nenhum campo para atualizar.".
+- `recusaDaRlsVira403` (`commons/database/codigo-postgres.util.ts`): no `.catch()` de uma escrita, o 42501 da RLS vira 403 com a mensagem da tela; qualquer outro erro segue para o filtro global.
+- `mensagemDoErro` e `pilhaDoErro` (`commons/logging/mensagem-do-erro.util.ts`): o texto e a pilha de um erro qualquer, para log.
+- `rodarERegistrar` (`commons/agendamento/tarefa-automatica.ts`): a tarefa agendada que chama uma função SQL e registra no log quantas linhas ela tratou.
+- `tokensIguais` (`commons/seguranca/tokens-iguais.util.ts`): o token do webhook conferido em tempo constante (Asaas e provedor de teste).
+- `escaparHtml` (`commons/seguranca/escapar-html.util.ts`): texto que entra em HTML montado à mão (prévia do link da campanha e e-mail).
+- `prepararCpfParaGravar` (`commons/seguranca/cpf-cifra.util.ts`): o CPF normalizado, cifrado e com o índice cego, de uma vez.
+- Nos workers de dinheiro, `23-pagamento/util/pagamento.util.worker.ts` (tempo limite da chamada ao provedor, ajuste por variável de ambiente e a falha a gravar).
 
 📌 **Por que o `SELECT` extra funciona como discriminador.** Só funciona quando a policy de `SELECT` daquela tabela é mais permissiva que a de escrita - o que é o caso geral aqui (`pol_arquivo_select` é `USING (TRUE)`, `pol_campanha_select` libera por status). Onde a policy de `SELECT` for tão restritiva quanto a de escrita, esse padrão devolve 404 para um caso que na verdade é 403; nesse cenário, 404 é a resposta mais honesta mesmo (a linha, para aquele usuário, de fato não existe).
 
@@ -648,7 +658,7 @@ A lista dos títulos acadêmicos válidos não é copiada em cada ficha: vem de 
 
 - **Um DTO, dois fluxos.** `senhaAtual` presente = troca autoatendida (exige `bcrypt.compare` antes); ausente = reset administrativo. O comportamento muda pela *forma* do DTO, sem endpoint separado.
 - 🧩 **Ordem que importa por causa da RLS.** Ao trocar a foto de perfil, a foto antiga é desativada **antes** do `UPDATE` de `usuario`. O comentário explica: `pol_arquivo_update` só permite desativar um arquivo **enquanto o vínculo de posse existe** (`usuario.id_imagem_perfil` ainda aponta para ele). Depois que o `UPDATE` trocar o vínculo, ninguém sem `arquivo_gerenciar` conseguiria mais desativar a antiga - e o arquivo ficaria órfão para sempre.
-- **`best-effort` com log, nunca em silêncio.** A limpeza da foto antiga é `.catch()` com `logger.warn` - uma falha ali não pode travar a atualização de nome/senha. O comentário registra o achado que motivou o log: arquivo órfão apareceu no bucket sem **nenhum** rastro do motivo. *Best-effort não é o mesmo que invisível.*
+- **`best-effort` com log, nunca em silêncio.** A limpeza da foto antiga é `.catch()` com `logger.warn` - uma falha ali não pode travar a atualização de nome/senha. Sem o log, um arquivo órfão no bucket não deixaria **nenhum** rastro do motivo. *Best-effort não é o mesmo que invisível.*
 - **`UPDATE` sem coluna nenhuma é SQL inválido** - o service devolve 400 claro em vez de deixar o Postgres estourar erro de sintaxe.
 
 **`ComentarioServiceUpdate`** - não calcula `ordem_endosso`. Ao endossar, a trigger `validar_comentario_endosso_autor` calcula `MAX(ordem_endosso) + 1` da campanha sob `pg_advisory_xact_lock` (dois endossos ao mesmo tempo na mesma campanha ficam em fila e não repetem o número nem passam do limite), e ao remover o endosso zera a ordem; o service só manda `endossado`. Como o `UPDATE` que não afeta linha nenhuma pode ser "não existe" ou "a RLS barrou", o service usa `distinguir404ou403`. A trigger de limite (`validar_comentario_endosso`) confere `NEW.endossado`, para não depender de a ordem já estar calculada.
@@ -673,7 +683,7 @@ A lista dos títulos acadêmicos válidos não é copiada em cada ficha: vem de 
 
 **Para o tamanho e a fase atual do projeto: sim, é a solução certa** - simples, usa infraestrutura que já existe (nenhuma peça nova além do agendador em si), e é literalmente o padrão recomendado no ecossistema NestJS para "preciso rodar algo periodicamente, sem que seja uma rota HTTP visitada por alguém" - qualquer outro job futuro deste tipo (ex.: expirar QR Code do RF-085, reprocessar notificação com falha) pode copiar exatamente este molde: injetar `PG_POOL`, um método com `@Cron`, pronto.
 
-**Uma limitação real, que vale você saber para explicar se perguntarem:** isto roda **dentro do mesmo processo** do servidor Nest - ou seja, só dispara enquanto o backend estiver de pé. Hospedagem gratuita (Render, citado em `informacoes/.PENDENCIAS e correcoes.md`/RNF-012) costuma **"dormir"** um serviço web depois de um tempo sem nenhuma requisição chegando, acordando de novo só quando alguém acessa. Se isso acontecer, o `@Cron` também dorme junto - nenhuma campanha vence "atrasado de verdade" nesse intervalo, só fica pendente de encerrar até o backend acordar por qualquer motivo (a próxima visita de qualquer usuário já é suficiente). Quando acorda, a própria natureza da função resolve isso sozinha, sem precisar de nada especial: ela sempre confere `data_fim <= NOW()` contra o relógio de agora, então uma campanha vencida há 2 horas ou há 2 minutos é encerrada do mesmo jeito na primeira checagem depois de acordar - nada fica "perdido pra sempre", só potencialmente **atrasado** enquanto o servidor está dormindo. Este é o mesmo tipo de limitação que o projeto já aceita conscientemente em outros lugares por causa da hospedagem gratuita (RNF-012: "disponibilidade mínima de 95%... limitações de uptime são reconhecidas como restrição do ambiente acadêmico") - não é uma falha de desenho, é uma característica do ambiente gratuito.
+**Uma limitação real, que vale você saber para explicar se perguntarem:** isto roda **dentro do mesmo processo** do servidor Nest - ou seja, só dispara enquanto o backend estiver de pé. Hospedagem gratuita (Render, RNF-012) costuma **"dormir"** um serviço web depois de um tempo sem nenhuma requisição chegando, acordando de novo só quando alguém acessa. Se isso acontecer, o `@Cron` também dorme junto - nenhuma campanha vence "atrasado de verdade" nesse intervalo, só fica pendente de encerrar até o backend acordar por qualquer motivo (a próxima visita de qualquer usuário já é suficiente). Quando acorda, a própria natureza da função resolve isso sozinha, sem precisar de nada especial: ela sempre confere `data_fim <= NOW()` contra o relógio de agora, então uma campanha vencida há 2 horas ou há 2 minutos é encerrada do mesmo jeito na primeira checagem depois de acordar - nada fica "perdido pra sempre", só potencialmente **atrasado** enquanto o servidor está dormindo. Este é o mesmo tipo de limitação que o projeto já aceita conscientemente em outros lugares por causa da hospedagem gratuita (RNF-012: "disponibilidade mínima de 95%... limitações de uptime são reconhecidas como restrição do ambiente acadêmico") - não é uma falha de desenho, é uma característica do ambiente gratuito.
 
 **A alternativa mais robusta, se um dia isso importar de verdade:** a extensão `pg_cron` do próprio Postgres (o Supabase oferece ela pronta pra ativar) - ela agenda a chamada **dentro do banco**, independente de o backend Nest estar dormindo ou não. Não implementei isso agora porque adiciona uma peça de infraestrutura nova (mexer em configuração do Supabase, não só código do projeto) pra resolver um problema que, na prática, hoje é pequeno: ninguém está cronometrando o segundo exato em que uma campanha de TCC deveria fechar. Fica anotado aqui como o caminho natural de evolução, não como algo faltando.
 
@@ -719,7 +729,7 @@ Os 6 têm `try/catch` com `logger.error` (incluindo o nome do job). Motivo: o `@
 
 Ordena por `id_campanha`, e não por `criado_em`: o `criado_em` do seed nem sempre bate com a ordem de inserção (algumas linhas têm data retroativa).
 
-**`UsuarioServiceExportData`** (RF-016, exportação de dados, LGPD Art. 18) - o endpoint mais sensível do sistema, e o que mais junta decisão de segurança num lugar só:
+**`UsuarioServiceExportData`** (RF-017, exportação de dados, LGPD Art. 18) - o endpoint mais sensível do sistema, e o que mais junta decisão de segurança num lugar só:
 
 - **`GET /usuario/eu/exportar-dados`, sem `:id`, de propósito.** Todo outro endpoint deste módulo aceita um id de rota (`GET /usuario/:id`, etc.); este não - o ator é sempre `request.user!.idUsuario` (quem está autenticado), nunca um parâmetro. Aceitar um id aqui abriria a porta pro erro clássico de trocar o número e baixar dado de outra conta (a RLS provavelmente barraria, mas a boa prática é nem deixar o parâmetro existir num endereço deste tamanho de sensibilidade). Sem colisão de rota com `GET /usuario/:id` - `:id` do Express só casa um segmento, `eu/exportar-dados` tem dois.
 - **Três proteções, nenhuma opcional:**
@@ -745,15 +755,15 @@ Módulos exportam services quando outro precisa reaproveitar a regra em vez de d
 
 ---
 
-### 7.6 O que a área pública mudou nas respostas e nas rotas (14 a 16-11-2026)
+### 7.6 Respostas e rotas usadas pela área pública
 
-**Em palavras simples:** a área pública (página inicial, Explorar, página da campanha, perfil do pesquisador, apoio, Minha Conta e Estúdio) usa as mesmas rotas do painel. O que mudou foi o que algumas respostas devolvem e duas regras novas no apoio.
+**Em palavras simples:** a área pública (página inicial, Explorar, página da campanha, perfil do pesquisador, apoio, Minha Conta e Estúdio) usa as mesmas rotas do painel. Algumas respostas trazem campos para ela, e o apoio tem duas regras próprias.
 
-- **Campanha (`GET /campanha`, `GET /campanha/:id`):** a resposta ganhou `idImagemCapa` e `imagemCapaUrl` (a capa, que ocupa o lugar do vídeo quando não há vídeo), `capaNoBanner` (a capa também de fundo no banner, Grupo CR), `nomePesquisador` e `instituicaoPesquisador` (o cartão do pesquisador, sem precisar de `GET /usuario/:id`, que exige login). `camposBloqueados` continua vindo de `fn_campanha_campos_bloqueados`; desde o Grupo CQ, a capa não está mais na lista depois da aprovação.
-- **Perfil de pesquisador (`GET /perfil-pesquisador` e `GET /perfil-pesquisador/:id`):** devolve `nome` e `avatarUrl`. Antes, a tela pedia ao `GET /usuario/:id`, que exige login e permissão: o visitante via o Explorar e o perfil sem nome e sem foto.
+- **Campanha (`GET /campanha`, `GET /campanha/:id`):** a resposta traz `idImagemCapa` e `imagemCapaUrl` (a capa, que ocupa o lugar do vídeo quando não há vídeo), `capaNoBanner` (a capa também de fundo no banner), `nomePesquisador` e `instituicaoPesquisador` (o cartão do pesquisador, sem precisar de `GET /usuario/:id`, que exige login). `camposBloqueados` continua vindo de `fn_campanha_campos_bloqueados`; a capa não está na lista depois da aprovação.
+- **Perfil de pesquisador (`GET /perfil-pesquisador` e `GET /perfil-pesquisador/:id`):** devolve `nome` e `avatarUrl`, para o visitante (o `GET /usuario/:id` exige login e permissão).
 - **Comentários (`GET /comentario`):** cada comentário vem com `fotoPesquisador`, para o cartão de endosso da página da campanha.
-- **Apoio (`POST /contribuicao`):** recebe `cienteModeloFlexivel`. Em campanha flexível, sem a ciência a API recusa com **422** e, com ela, grava a hora em `contribuicao.ciencia_modelo_em` (RF-041, Grupo CM). A regra mora no Nest, não numa trigger: o seed e os scripts de teste inserem contribuições direto no banco.
-- **Desistir do apoio (`POST /contribuicao/:id/desistir`):** chama `desistir_contribuicao()` (Grupo CN, `DOCUMENTACAO_BD.md` [05-K-2-L]). Devolve só o valor (a tarifa fica com o provedor), a campanha não muda de status, e o repasse pendente desconta sozinho (`reservar_proximo_repasse`). Os códigos 92042, 91059, 91060 e 91061 caem no `PostgresExceptionFilter` como sempre.
+- **Apoio (`POST /contribuicao`):** recebe `cienteModeloFlexivel`. Em campanha flexível, sem a ciência a API recusa com **422** e, com ela, grava a hora em `contribuicao.ciencia_modelo_em` (RF-041). A regra mora no Nest, não numa trigger: o seed e os scripts de teste inserem contribuições direto no banco.
+- **Desistir do apoio (`POST /contribuicao/:id/desistir`):** chama `desistir_contribuicao()` (`DOCUMENTACAO_BD.md` [05-K-2-L]). Devolve só o valor (a tarifa fica com o provedor), a campanha não muda de status, e o repasse pendente desconta sozinho (`reservar_proximo_repasse`). Os códigos 92042, 91059, 91060 e 91061 caem no `PostgresExceptionFilter` como sempre.
 - **Prévia do link ao compartilhar (`GET /compartilhar/campanha/:id`, pública, `campanha.controller.share.ts`):** o site é React puro, e o robô do WhatsApp, do LinkedIn, do Facebook e do X lê só o HTML inicial. Esta rota devolve um HTML pequeno com as tags `og:` (título e capa) e manda a pessoa para a página de verdade (`PAINEL_URL/campanha/:id`) por `meta refresh`, sem script, porque o `helmet` bloqueia script inline. A visibilidade é a de sempre: campanha que o público não vê dá 404, sem vazar título nem capa. Só funciona de verdade com o site no ar.
 
 ## 8. Armazenamento e upload de arquivo (`commons/storage` + `26-arquivo`)
@@ -764,9 +774,7 @@ Módulos exportam services quando outro precisa reaproveitar a regra em vez de d
 
 Foto de perfil, imagem de campanha, anexo de atualização - tudo é conteúdo público, feito para aparecer numa página que qualquer visitante anônimo abre. **Não existe no sistema um único arquivo que precise de controle de acesso na hora do download** (o dado realmente sensível, o CPF, é coluna de banco, não arquivo).
 
-📌 **Consequência.** O bucket pode ser público e servido por um domínio próprio; o navegador busca a imagem direto de lá, sem passar pelo Nest e sem link assinado por leitura. `arquivo.chave` guarda o caminho do objeto, e `montarUrlPublica()` monta o endereço - string pura, zero rede. Metade da complexidade de um módulo de upload costuma ser controle de acesso ao download; aqui ela não existe. (Raciocínio completo em `ARQUIVO - Dica de Arquitetura.md`, o "doc de arquitetura" citado nos comentários do código.)
-
-⚠️ **`ARQUIVO - Dica de Arquitetura.md` (hoje em `informacoes/arquivo morto/`) fala em Cloudflare R2** - ele foi escrito quando o R2 era o provedor cogitado. O **provedor atual é o Supabase Storage** (ver 8.2). O desenho descrito lá continua valendo integralmente; só o nome do provedor mudou.
+📌 **Consequência.** O bucket pode ser público e servido por um domínio próprio; o navegador busca a imagem direto de lá, sem passar pelo Nest e sem link assinado por leitura. `arquivo.chave` guarda o caminho do objeto, e `montarUrlPublica()` monta o endereço - string pura, zero rede. Metade da complexidade de um módulo de upload costuma ser controle de acesso ao download; aqui ela não existe.
 
 ### 8.2 A abstração: `ArmazenamentoService`
 
@@ -924,7 +932,7 @@ sharp(bytesOriginais)
 1. **Quantidade máxima de uploads dentro de uma janela de tempo** (`arquivo_limite_uploads_janela` a cada `arquivo_janela_limite_uploads_minutos`) - evita um usuário legítimo mas descuidado, ou um script, enchendo a conta de arquivos rápido demais. Complementar à cota de bytes, que sozinha não impede *muitos* arquivos pequenos.
 2. **Intervalo mínimo entre um upload confirmado e o próximo início de upload** (`arquivo_intervalo_minimo_segundos`) - barra rajada (ex.: um script chamando `iniciar-upload` em loop) sem incomodar uso humano normal.
 
-📌 **Vários arquivos seguidos (28-11-2026):** o intervalo responde **429** com `aguardarSegundos` no corpo. O React (`enviar-arquivo.util.ts`) espera esse tempo e continua, mostrando "Aguardando N s para enviar o arquivo X de Y..."; assim a atualização com vários anexos (RF-053) sai inteira e o intervalo continua sendo parâmetro do admin (RF-094). Antes era 400, e o segundo anexo derrubava a publicação.
+📌 **Vários arquivos seguidos:** o intervalo responde **429** com `aguardarSegundos` no corpo. O React (`enviar-arquivo.util.ts`) espera esse tempo e continua, mostrando "Aguardando N s para enviar o arquivo X de Y..."; assim a atualização com vários anexos (RF-053) sai inteira e o intervalo continua sendo parâmetro do admin (RF-094).
 
 📌 **Mesmo espírito de outros pares já existentes no projeto:** `limite_tentativas_login`/`bloqueio_login_minutos` (`03_funcoes_seguranca.sql`, `[03-O]`) e `limite_denuncias_24h` - contagem numa janela, mais um intervalo mínimo, os dois configuráveis.
 
@@ -947,7 +955,7 @@ sharp(bytesOriginais)
 - **Em palavras simples:** quando alguém escolhe uma foto, ela é enviada na hora, antes de clicar em Salvar. Se a pessoa desiste, a foto fica "largada" no armazenamento (um arquivo órfão, sem dono). Agora uma faxina diária apaga o que ficou largado por mais de 24 horas. E o banco confere, na hora de salvar, se a foto é mesmo de quem está salvando: antes, dava para "pegar emprestado" o arquivo de outra pessoa e depois apagá-lo.
 - O upload continua sendo confirmado antes de salvar (`POST /arquivo/upload/confirmar`), e o banco cuida das duas pontas: ao salvar a foto de perfil, a trigger `trg_valida_posse_imagem_perfil` (05, `[05-G]`) exige que o arquivo esteja ativo (90022), tenha sido enviado por quem está logado (92025) e não esteja em uso em outro lugar (91029). E o job `ArquivoServiceCleanOrphans` (4h) desativa e apaga do armazenamento o arquivo que ninguém adotou em 24h.
 - **Por quê:** confirmar o arquivo na mesma operação que salva a conta tiraria a prévia instantânea da foto (ela só existe depois de processada e publicada). O prazo para adoção resolve o órfão sem mudar a tela. A trava de posse fecha um buraco real: antes, qualquer conta podia apontar a própria foto para o arquivo de outra pessoa e, pela posse que a foto de perfil dá em `pol_arquivo_update`, apagá-lo.
-- **Caso-limite:** um arquivo fica até 24h ocupando espaço (e contando na cota) antes de sumir. O admin que troca a foto de outra pessoa envia o arquivo ele mesmo, então passa na regra. Os anexos de atualização e de recompensa seguem a mesma regra de posse, e cada arquivo mora num lugar só (`fn_valida_posse_anexo`, ver `DOCUMENTACAO_BD.md` [05-G]): `POST /arquivo-atualizacao` com o arquivo de outra pessoa responde 403 (92025), e com um arquivo já usado em outro lugar, 409 (91029). Um dono novo de arquivo (tabela nova que aponte para `arquivo`) precisa entrar na função de órfãos e nas duas regras de posse.
+- **Caso-limite:** um arquivo fica até 24h ocupando espaço (e contando na cota) antes de sumir. O admin que troca a foto de outra pessoa envia o arquivo ele mesmo, então passa na regra. Os anexos de atualização e de recompensa seguem a mesma regra de posse, e cada arquivo mora num lugar só (`fn_valida_posse_anexo`, ver `DOCUMENTACAO_BD.md` [05-G]): `POST /atualizacao-campanha` com um arquivo (em `idsArquivos`) de outra pessoa responde 403 (92025), e com um arquivo já usado em outro lugar, 409 (91029). Um dono novo de arquivo (tabela nova que aponte para `arquivo`) precisa entrar na função de órfãos e nas duas regras de posse.
 
 ### 8.8 Lembretes de infraestrutura (configurados no painel, não em código)
 
@@ -964,7 +972,7 @@ De `nest/.env.example` (bloco `STORAGE_*`):
 
 Este é o único dado do sistema que é **cifrado** (não apenas hasheado). O raciocínio completo - por que Node e não `pgcrypto`, por que duas chaves, o que é um "índice cego" - está em `DOCUMENTACAO_BD.md`, seção `[01-D]`. Aqui fica só o que o backend implementa.
 
-📌 **Quem vê o CPF, em três níveis** (17-11-2026, `6-perfil-pesquisador/util/perfil-pesquisador.util.acesso-cpf.ts`). As rotas de perfil são públicas (o perfil público usa as mesmas), então: **inteiro** para o próprio pesquisador e para quem tem `perfil_pesquisador_visualizar_sensivel` ("Ver Dados Sensíveis do Pesquisador (CPF)", o admin); **mascarado**, `***.456.789-**` (`mascararCpf`, o padrão do mercado, o mesmo do Asaas), para quem trabalha com contas (`usuario_visualizar_atendimento` ou `usuario_visualizar_sensivel`: o Curador e o Suporte); e `cpf: null` para todo o resto, inclusive o visitante. A máscara é feita no Nest: o número inteiro nunca chega à tela de quem não pode vê-lo. Testado em `testes-e2e/testes/interface/permissoes-painel.spec.ts`.
+📌 **Quem vê o CPF, em três níveis** (`6-perfil-pesquisador/util/perfil-pesquisador.util.acesso-cpf.ts`). As rotas de perfil são públicas (o perfil público usa as mesmas), então: **inteiro** para o próprio pesquisador e para quem tem `perfil_pesquisador_visualizar_sensivel` ("Ver Dados Sensíveis do Pesquisador (CPF)", o admin); **mascarado**, `***.456.789-**` (`mascararCpf`, o padrão do mercado, o mesmo do Asaas), para quem trabalha com contas (`usuario_visualizar_atendimento` ou `usuario_visualizar_sensivel`: o Curador e o Suporte); e `cpf: null` para todo o resto, inclusive o visitante. A máscara é feita no Nest: o número inteiro nunca chega à tela de quem não pode vê-lo. Testado em `testes-e2e/testes/interface/permissoes-painel.spec.ts`.
 
 `commons/seguranca/cpf-cifra.util.ts` expõe quatro funções, mais `mascararCpf`:
 
@@ -985,7 +993,7 @@ Este é o único dado do sistema que é **cifrado** (não apenas hasheado). O ra
 
 📌 **O prefixo `v1:` não é dado criptográfico - é rótulo de versão da receita.** Se um dia o algoritmo mudar, `decifrarCpf()` olha o prefixo e escolhe a receita: linhas `v1:` antigas e `v2:` novas convivem na mesma coluna, e a migração pode ser gradual.
 
-**Validação de formato** - `cpf-validador.util.ts` + `cpf-valido.decorator.ts` (`@IsCpf()`), o **primeiro validador customizado do projeto** (todos os outros módulos usavam só decorators prontos). ⚠️ Ele valida **formato** (dígito verificador), **nunca existência real** - não há consulta a nenhuma fonte externa. Registrado como lacuna consciente em `informacoes/.PENDENCIAS e correcoes.md`, item 745.
+**Validação de formato** - `cpf-validador.util.ts` + `cpf-valido.decorator.ts` (`@IsCpf()`), o **primeiro validador customizado do projeto** (todos os outros módulos usavam só decorators prontos). ⚠️ Ele valida **formato** (dígito verificador), **nunca existência real** - não há consulta a nenhuma fonte externa. É uma lacuna consciente.
 
 ---
 
@@ -998,7 +1006,7 @@ Módulos pequenos, mas reais e em uso pelo painel administrativo.
 **Em palavras simples:** qualquer conta logada denuncia uma campanha ativa ou o perfil de um pesquisador; a moderação (admin e moderador, permissão `denuncia_responder`) lista, julga e, se a denúncia de campanha procede, encerra a campanha. As regras estão no banco; o Nest só monta as consultas.
 
 - **`POST /denuncia`** - cria em nome de quem está logado, sempre `pendente`. Exatamente um alvo (`idCampanhaAlvo` ou `idPesquisadorAlvo`), `idMotivo` e `relato` opcional. O banco recusa: campanha que não está ativa (91035), perfil que não é de pesquisador (90026), a própria campanha ou o próprio perfil (92029), motivo do tipo errado (90005/90006), denúncia repetida (23505) e o limite por janela (93001).
-- **Denúncia de comentário** (14-11-2026, Grupo CO): o `POST /denuncia` aceita `idComentario` no lugar do alvo. O banco preenche o alvo (o perfil do autor), guarda a cópia do comentário e o tira do ar na hora quando quem denuncia é o dono da campanha; no julgamento procedente, o comentário e o endosso saem do ar. Códigos 90040 (comentário não encontrado) e 90041 (autor sem conta). Ver `DOCUMENTACAO_BD.md` [05-K-2-G].
+- **Denúncia de comentário**: o `POST /denuncia` aceita `idComentario` no lugar do alvo. O banco preenche o alvo (o perfil do autor), guarda a cópia do comentário e o tira do ar na hora quando quem denuncia é o dono da campanha; no julgamento procedente, o comentário e o endosso saem do ar. Códigos 90040 (comentário não encontrado) e 90041 (autor sem conta). Ver `DOCUMENTACAO_BD.md` [05-K-2-G].
 - **`GET /denuncia`** - filtros `tipo` (campanha ou perfil), `status`, `idCampanha`, `idPesquisador`. Traz junto o motivo, quem denunciou (nome e e-mail), o título e o status da campanha ou o nome do pesquisador (RF-117, RF-121). Quem tem `denuncia_responder` vê todas; os outros, só as próprias (`pol_denuncia_select`).
 - **`PATCH /denuncia/:id`** - julga (RF-115): `status` e, ao decidir (procedente ou improcedente), a `justificativa` obrigatória. Quem denunciou não julga a própria (92006, RF-116). O banco só deixa mudar essas duas colunas.
 - **`POST /denuncia/:id/encerrar-campanha`** - chama `encerrar_campanha_por_denuncia()` (03): a denúncia vira procedente com a justificativa e a campanha vira `encerrado_moderacao`, juntas (RF-118). A campanha some da página pública pela própria RLS. Quem decidiu, quando e por quê ficam no log de auditoria (RF-119).
@@ -1059,9 +1067,9 @@ Somente leitura - a escrita em `log_auditoria` é feita por trigger genérica no
 
 **`GET /dashboard/resumo`** - uma única chamada a `SELECT * FROM contar_metricas_dashboard()` (bloco `[03-M]`). Inclui `campanhasParaRevisaoScore`: campanhas na fila de aprovação cujo pesquisador está abaixo do score mínimo, só um sinal para o admin.
 
-**`GET /dashboard/saude`** (16-11-2026) - a aba Saúde: confere NA HORA o provedor de pagamento (`CobrancaGatewayPort.verificarConexao()`; no Asaas, a consulta de saldo `/finance/balance`, que só lê) e o de e-mail (`EnvioEmailPort.verificarConexao()`; SMTP: `verify()` do nodemailer, o login sem enviar; Brevo: os dados da conta, `/v3/account`), cada um com limite de 10 s. Exige `relatorio_visualizar` (conferida no serviço). Nunca devolve chave nem senha: só a mensagem de erro do provedor. Diferente de `GET /health` (público, só o banco, para a plataforma de deploy).
+**`GET /dashboard/saude`** - a aba Saúde: confere NA HORA o provedor de pagamento (`CobrancaGatewayPort.verificarConexao()`; no Asaas, a consulta de saldo `/finance/balance`, que só lê) e o de e-mail (`EnvioEmailPort.verificarConexao()`; SMTP: `verify()` do nodemailer, o login sem enviar; Brevo: os dados da conta, `/v3/account`), cada um com limite de 10 s. Exige `relatorio_visualizar` (conferida no serviço). Nunca devolve chave nem senha: só a mensagem de erro do provedor. Diferente de `GET /health` (público, só o banco, para a plataforma de deploy).
 
-**`GET /dashboard/serie?inicio=AAAA-MM-DD&fim=AAAA-MM-DD&agrupar=dia|mes`** (16-11-2026) - os gráficos da Visão Geral: arrecadação (apoios pagos), quantidade de apoios e cadastros, de `inicio` a `fim` (atalhos de 7 dias, 30 dias e 12 meses na tela, ou as datas que o admin escolhe), um ponto por dia ou por mês, e os totais do mesmo tanto de tempo antes (para a comparação "+48% em relação aos 30 dias anteriores"). Sem datas, os últimos 30 dias. Data inexistente ou período acima do teto (2 anos dia a dia, 10 anos mês a mês): 400 com a explicação. Uma chamada a `serie_metricas_dashboard()` (`[03-M-2]`), que confere `relatorio_visualizar` (92011, 403) e devolve todo dia/mês, mesmo zerado; o Nest só separa o período atual do anterior.
+**`GET /dashboard/serie?inicio=AAAA-MM-DD&fim=AAAA-MM-DD&agrupar=dia|mes`** - os gráficos da Visão Geral: arrecadação (apoios pagos), quantidade de apoios e cadastros, de `inicio` a `fim` (atalhos de 7 dias, 30 dias e 12 meses na tela, ou as datas que o admin escolhe), um ponto por dia ou por mês, e os totais do mesmo tanto de tempo antes (para a comparação "+48% em relação aos 30 dias anteriores"). Sem datas, os últimos 30 dias. Data inexistente ou período acima do teto (2 anos dia a dia, 10 anos mês a mês): 400 com a explicação. Uma chamada a `serie_metricas_dashboard()` (`[03-M-2]`), que confere `relatorio_visualizar` (92011, 403) e devolve todo dia/mês, mesmo zerado; o Nest só separa o período atual do anterior.
 
 📌 **Por que uma função `SECURITY DEFINER` em vez de contar no Nest.** A função bypassa deliberadamente a RLS restritiva de `usuario`/`configuracoes`. Sem isso, o total mostrado **dependeria de quem está logado** - errado para um card que diz "total do sistema".
 
@@ -1104,7 +1112,6 @@ O `bootstrap().catch()` no fim imprime a falha e chama `process.exit(1)` - 📌 
 | Variável | Para quê |
 |---|---|
 | `DATABASE_URL` | conexão do app - **precisa ser `app_nestjs`**, ou o boot falha |
-| `DATABASE_URL_MIGRATIONS` | conexão com privilégio de DDL, só para `npm run db:migrate` |
 | `PORT` | porta HTTP (padrão 3000) |
 | `JWT_SECRET`, `JWT_ACCESS_EXPIRES_IN` | assinatura e validade do access token |
 | `GOOGLE_CLIENT_ID` | login com Google: o `audience` que o ID token precisa ter. Não é segredo; sem ele, `POST /auth/google` responde 503 |
@@ -1114,33 +1121,9 @@ O `bootstrap().catch()` no fim imprime a falha e chama `process.exit(1)` - 📌 
 
 ---
 
-## 12. Migrations: `aplicar-migrations.script.ts`
+## 12. Como o banco é aplicado
 
-`commons/database/aplicar-migrations.script.ts` **não é um provider do Nest** - sem `@Injectable`, nunca importado por módulo nenhum, nunca roda no boot. É um script standalone (`npm run db:migrate`).
-
-**O problema que ele resolve:** os 8 arquivos de `arquivos_banco_dados/*.sql` são colados à mão no SQL Editor do Supabase, **sem nenhum registro de qual arquivo já rodou em qual banco**. Com dois ambientes Supabase separados em uso (um por integrante do time), não havia garantia de que os dois estavam no mesmo estado.
-
-**O que ele faz:** cria a tabela `schema_migrations` (`nome_arquivo` PK, `hash`, `aplicado_em`, `aplicado_por`), lê os 8 `.sql` em ordem, calcula SHA-256 de cada um e decide:
-- nunca rodou → **aplica e registra**;
-- já rodou, mesmo conteúdo → **pula**;
-- já rodou, conteúdo **mudou** → **avisa e para**, nunca reaplica sozinho.
-
-**O que ele explicitamente NÃO faz:** não substitui nem reformata os `.sql` (continuam texto puro), e não os converte para Kysely - são executados como SQL bruto via `pg`, verbatim. 📌 O motivo: são blocos já prontos, com função/trigger em `$$...$$`, e o jeito confiável é mandar o texto inteiro de uma vez (protocolo *simple query*, que suporta múltiplas instruções separadas por `;` - o que só funciona quando não se usa parâmetro nenhum, exatamente o caso aqui).
-
-📌 **`schema_migrations` não está em nenhum dos 8 arquivos numerados**, de propósito: ela precisa existir **antes** de qualquer um deles ser rastreado, então não pode depender de nenhum.
-
-📌 **Conexão separada obrigatória.** Usa `DATABASE_URL_MIGRATIONS`, nunca `DATABASE_URL` - `app_nestjs` é propositalmente sem privilégio de DDL, e é isso que garante que a RLS vale para ela em runtime. Migration precisa de credencial com privilégio de verdade.
-
-**`npm run db:migrate:adotar`** - o passo de "dia zero": **não executa nada**, só grava que os 8 arquivos "já estavam aplicados", com o hash de agora. Cada pessoa roda uma vez no próprio banco. Sem isso, o primeiro `db:migrate` normal tentaria recriar do zero as tabelas que já existem e falharia.
-
-⚠️ **`--adotar` não confere se o banco de verdade tem tudo** que os arquivos descrevem - só estabelece a linha de base. O próprio script avisa isso na saída.
-
-📌 **Só os arquivos numerados entram.** `listarArquivosSqlEmOrdem()` aceita só nome com dois dígitos no início (`/^\d{2}_.*\.sql$/`): `01_...` a `08_...` (e os `09_...` em diante, depois do deploy). O `ATUALIZAR O SUPABASE.sql` mora na mesma pasta e fica de fora: é um rascunho vivo, que cresce a cada ajuste; tratado como um arquivo rastreado, o hash dele mudaria a cada adição e o aviso "conteúdo mudou, não reaplicado" dispararia para sempre.
-
-📌 **Fica, e cada arquivo vai numa transação.**
-- Depois do deploy, toda mudança no banco de produção entra como arquivo novo numerado (começando em 09, depois 10, e assim por diante), nunca editando o `01` a `08`, e o executor aplica só o que é novo. Cada arquivo roda numa transação, junto com o registro em `schema_migrations`, na mesma conexão.
-- **Por quê:** sem a transação, um arquivo que falhasse no meio ficava pela metade e sem registro, e a rodada seguinte quebrava em "já existe". Testado num Postgres vazio e descartável, 8 casos: aplicar do zero, pular os já aplicados, avisar arquivo alterado, `--adotar`, e falha no meio sem deixar nada aplicado.
-- **Caso-limite:** um arquivo novo não pode ter `BEGIN`/`COMMIT` próprio nem comando que o Postgres não aceita dentro de transação (`CREATE INDEX CONCURRENTLY`, `VACUUM`). Os `BEGIN` de dentro das funções (corpo PL/pgSQL) não contam.
+Os arquivos `arquivos_banco_dados/01` a `08` são colados no SQL Editor do Supabase, nessa ordem (passo a passo no `.Tutorial-rodar-projeto.md`). O Nest não cria nem altera o esquema: conecta como `app_nestjs`, que não tem privilégio de DDL, e é isso que garante que a RLS vale para ele.
 
 ---
 
@@ -1153,7 +1136,7 @@ O `bootstrap().catch()` no fim imprime a falha e chama `process.exit(1)` - 📌 
 | pub | GET | `/health` |
 | **Auth** | | |
 | pub | POST | `/auth/cadastro` *(throttled)* |
-| pub | POST | `/auth/google` *(throttled; login com Google, 18-11-2026)* |
+| pub | POST | `/auth/google` *(throttled, login com Google)* |
 | pub | POST | `/auth/login` *(throttled)* |
 | pub | POST | `/auth/refresh` |
 | pub | POST | `/auth/logout` |
@@ -1163,8 +1146,8 @@ O `bootstrap().catch()` no fim imprime a falha e chama `process.exit(1)` - 📌 
 | AUTH | GET · DELETE | `/auth/sessoes` |
 | AUTH | DELETE | `/auth/sessoes/:id` |
 | AUTH | POST | `/auth/reenviar-verificacao/:idUsuario` *(Suporte: link novo de confirmar o e-mail de outra pessoa; exige `verificacao_email_reenviar`)* |
-| AUTH | POST | `/auth/reenviar-minha-verificacao` *(RF-003, 22-11-2026: link novo para o e-mail da própria conta, pelo aviso do topo; throttled)* |
-| AUTH | PATCH | `/auth/meu-email` *(RF-008, 22-11-2026: corrigir o e-mail ainda não confirmado; manda o link para o novo; `alterar_email_nao_confirmado`, 91066 se já confirmado)* |
+| AUTH | POST | `/auth/reenviar-minha-verificacao` *(RF-003: link novo para o e-mail da própria conta, pelo aviso do topo; throttled)* |
+| AUTH | PATCH | `/auth/meu-email` *(RF-008: corrigir o e-mail ainda não confirmado; manda o link para o novo; `alterar_email_nao_confirmado`, 91066 se já confirmado)* |
 | **Usuário e RBAC** | | |
 | AUTH | POST | `/usuario` |
 | AUTH | GET | `/usuario` |
@@ -1223,11 +1206,10 @@ O `bootstrap().catch()` no fim imprime a falha e chama `process.exit(1)` - 📌 
 | pub | GET | `/orcamento-campanha` · `/marco-cronograma` |
 | AUTH | POST | `/orcamento-campanha` · `/marco-cronograma` |
 | AUTH | PATCH · DELETE | `/orcamento-campanha/:id` · `/marco-cronograma/:id` |
-| pub | GET | `/atualizacao-campanha` · `/link-atualizacao` · `/arquivo-atualizacao` |
-| AUTH | POST | `/atualizacao-campanha` · `/link-atualizacao` · `/arquivo-atualizacao` |
-| AUTH | PATCH | `/atualizacao-campanha/:id` · `/link-atualizacao/:id` |
+| pub | GET | `/atualizacao-campanha` *(com os anexos: arquivos e links)* |
+| AUTH | POST | `/atualizacao-campanha` *(os anexos entram junto, na mesma transação)* |
+| AUTH | PATCH | `/atualizacao-campanha/:id` |
 | AUTH | DELETE | `/atualizacao-campanha/:id` *(excluir de vez; só a moderação, `pol_atualizacao_delete`; os anexos vão junto)* |
-| AUTH | DELETE | `/link-atualizacao/:id` |
 | AUTH | GET | `/atualizacao-campanha/moderacao` *(as atualizações de todas as campanhas, com os anexos, a mais nova primeiro; a RLS escopa: quem tem `atualizacao_moderar` vê todas, os outros as visíveis e as próprias ocultas)* |
 | pub | GET | `/comentario` *(filtro `endossado`: só os endossados, na ordem do endosso)* |
 | AUTH | GET | `/comentario/minhas` *(os comentários que a conta logada escreveu)* |
@@ -1241,7 +1223,7 @@ O `bootstrap().catch()` no fim imprime a falha e chama `process.exit(1)` - 📌 
 | AUTH | GET · POST | `/seguir-pesquisador` *(RF-029: a lista é sempre a da conta logada)* |
 | AUTH | DELETE | `/seguir-pesquisador/:idPesquisador` |
 | pub | GET | `/seguir-pesquisador/:idPesquisador/seguidores` *(só o número, para a página do perfil)* |
-| pub | GET | `/recompensa/mural/:idCampanha` *(o Mural dos apoiadores da campanha, desde 22-11-2026: a recompensa e quem entrou nele, sem nome nem foto para anônimo, sem conta ou conta excluída; `mural_apoiadores`)* |
+| pub | GET | `/recompensa/mural/:idCampanha` *(o Mural dos apoiadores da campanha: a recompensa e quem entrou nele, sem nome nem foto para anônimo, sem conta ou conta excluída; `mural_apoiadores`)* |
 | AUTH | POST | `/recompensa` *(só o dono da campanha; uma por campanha, `UK_RECOMPENSA_CAMPANHA`)* |
 | AUTH | PATCH | `/recompensa/:idRecompensa` *(alterar a mensagem, o mínimo ou desativar; com alguém no mural, mudar o mínimo ou desativar é recusado, 91067)* |
 | AUTH | DELETE | `/recompensa/:idRecompensa` *(só sem ninguém no mural, 91067)* |
@@ -1265,12 +1247,12 @@ O `bootstrap().catch()` no fim imprime a falha e chama `process.exit(1)` - 📌 
 | pub | GET | `/contribuicao/campanha/:idCampanha/apoios` *(só o número de apoios pagos, para a página da campanha)* |
 | AUTH | POST | `/contribuicao/:id/desistir` *(desistir do apoio em até `desistencia_prazo_dias` (CDC, art. 49); a devolução é automática; `desistir_contribuicao`, 92042)* |
 | pub | GET | `/contribuicao/:id` *(acompanhar a contribuição: com login, pelo próprio usuário; sem conta, pelo cabeçalho `X-Token-Sessao`; traz `termoAceito`, a versão do Termo e quando)* |
-| pub | POST | `/contribuicao/:idContribuicao/simular-pagamento` *(só sandbox e só com `VITE_SIMULAR_PAGAMENTO_ASAAS=true` no `nest/.env`; desligado no Render por decisão do orientador, 28-11-2026; sem conta, pelo `X-Token-Sessao`)* |
+| pub | POST | `/contribuicao/:idContribuicao/simular-pagamento` *(só sandbox e só com `VITE_SIMULAR_PAGAMENTO_ASAAS=true` no `nest/.env`, desligado no Render, sem conta, pelo `X-Token-Sessao`)* |
 | pub | GET | `/compartilhar/campanha/:id` *(prévia do link, Open Graph: HTML pequeno com título, descrição e capa para o robô do WhatsApp/LinkedIn/X, e redireciona para a página da campanha)* |
 | pub | POST | `/pagamento/webhook/:provedor` · `/pagamento/webhook/:provedor/autorizacao-saque` *(quem chama é o provedor; a autenticidade é o token dele, conferido antes de tocar no banco; a segunda responde se uma transferência ou devolução pode sair)* |
 | AUTH | POST | `/pagamento/tarifas/sincronizar` *(o botão de Parâmetros: lê no provedor as tarifas de hoje e grava nos 4 parâmetros; exige `configuracao_gerenciar`; a tarefa diária das 5h faz o mesmo, `sincronizar_tarifas_provedor`)* |
 | AUTH | GET · POST · DELETE | `/conta-recebimento` *(a chave Pix do próprio pesquisador, conferida no provedor)* |
-| AUTH | GET | `/conta-recebimento/repasses` · `/conta-recebimento/cartao-a-liberar` |
+| AUTH | GET | `/conta-recebimento/repasses` |
 | AUTH | GET | `/pagamento-admin/revisoes` · `/pagamento-admin/reembolsos-manuais` · `/pagamento-admin/repasses/atencao` |
 | AUTH | GET | `/pagamento-admin/auditoria-financeira` *(só leitura; exige `auditoria_financeira_visualizar`)* |
 | AUTH | GET | `/pagamento-admin/repasses` *(só leitura; todos os repasses, com "aguardando chave Pix"; exige `repasse_visualizar`)* |
@@ -1282,7 +1264,7 @@ O `bootstrap().catch()` no fim imprime a falha e chama `process.exit(1)` - 📌 
 | **Painel** | | |
 | AUTH | GET | `/log-auditoria` · `/log-auditoria/minha-atividade` |
 | AUTH | GET | `/dashboard/resumo` · `/dashboard/serie` · `/dashboard/saude` *(conecta no provedor de pagamento e no de e-mail; exige `relatorio_visualizar`)* |
-| AUTH | GET | `/notificacao` · `/notificacao/resumo` *(e-mails do sistema; exige `notificacao_processar`)* |
+| AUTH | GET | `/notificacao` *(e-mails do sistema; exige `notificacao_processar`)* |
 | AUTH | POST | `/notificacao/:id/reenviar` · `/notificacao/:id/cancelar` *(RF-126; permissão e situação conferidas no banco)* |
 | AUTH | GET | `/notificacao-interna` · `/notificacao-interna/nao-lidas` *(o sino da própria conta)* |
 | AUTH | PATCH | `/notificacao-interna/:id/lida` · `/notificacao-interna/lidas` *(marca o próprio aviso, ou todos, como lido)* |
@@ -1293,7 +1275,7 @@ O `bootstrap().catch()` no fim imprime a falha e chama `process.exit(1)` - 📌 
 
 📌 **Rotas administrativas exigem login (não são `@Publico()`).** `GET /usuario`, `GET /usuario/:id`, `GET /usuario-papel`, `GET /usuario-papel/:idUsuario` e `GET /dashboard/resumo` exigem login. Não vale o argumento "só o admin chega na tela": a API não sabe de tela nenhuma, qualquer requisição direta (um `curl`) chega na rota sem passar pelo `/admin`, e o `AuthGuardJwt` global deixa passar como anônima a requisição sem cabeçalho `Authorization` (comportamento documentado nele). Sobra a RLS, e a RLS de `usuario` é permissiva de propósito (o login precisa achar o usuário pelo e-mail antes de existir alguém autenticado); sem o guard, um visitante anônimo obteria os e-mails de todos os usuários, quem é administrador e as métricas internas.
 
-📌 **Permissão além do login.** O guard só impede o anônimo, e `pol_usuario_select` é permissiva de propósito, então a permissão é checada no Nest por `AutorizacaoService` (`commons/seguranca/autorizacao.service.ts`, global, usa `tem_permissao()` e `id_usuario_atual()` da própria sessão): `GET /usuario` exige `usuario_visualizar_sensivel` ou `usuario_visualizar_atendimento` (a do Suporte); `GET /usuario/:id` e `GET /usuario/:id/logins` exigem ser o próprio usuário ou ter uma das duas; `GET /usuario/:id/suspensao` e `GET /perfil-pesquisador/:id/suspensao` exigem ser o próprio ou `usuario_suspender`. Sem isso: 403 com mensagem em português. A checagem de `GET /usuario/:id` fica no controller, e não no service, porque login e refresh reaproveitam `UsuarioServiceFindOne` antes de existir alguém autenticado. `GET /usuario-papel` e `GET /usuario-papel/:idUsuario` são decididos pela RLS (`pol_usuariopapel_select`, ver `[04-D-4b]`) e `GET /dashboard/resumo` por `contar_metricas_dashboard()` (`relatorio_visualizar`, ERRCODE 92011). `GET /usuario/:id/logins` não é público: a tabela `sessao` é lida por qualquer sessão (o refresh precisa achar o token antes de existir usuário atual), então a RLS não protegia o histórico de login. `GET /usuario/:id/termos-aceitos` também exige login (a RLS de `usuario_termo` já limitava as linhas ao próprio ou a quem tem a permissão). Continuam públicos os catálogos (área, motivo, tipo de link). A solução maior, para depois: o login passa a usar uma função `SECURITY DEFINER` que devolve só o necessário para autenticar a partir do e-mail, e `pol_usuario_select` pode então ser fechada para anônimo no próprio banco.
+📌 **Permissão além do login.** O guard só impede o anônimo, e `pol_usuario_select` é permissiva de propósito, então a permissão é checada no Nest por `AutorizacaoService` (`commons/seguranca/autorizacao.service.ts`, global, usa `tem_permissao()` e `id_usuario_atual()` da própria sessão): `GET /usuario` exige `usuario_visualizar_sensivel` ou `usuario_visualizar_atendimento` (a do Suporte); `GET /usuario/:id` e `GET /usuario/:id/logins` exigem ser o próprio usuário ou ter uma das duas; `GET /usuario/:id/suspensao` e `GET /perfil-pesquisador/:id/suspensao` exigem ser o próprio ou ter uma das duas (ver a suspensão é atendimento; suspender e revogar continuam só com `usuario_suspender`, conferido nas funções do banco). Sem isso: 403 com mensagem em português. A checagem de `GET /usuario/:id` fica no controller, e não no service, porque login e refresh reaproveitam `UsuarioServiceFindOne` antes de existir alguém autenticado. `GET /usuario-papel` e `GET /usuario-papel/:idUsuario` são decididos pela RLS (`pol_usuariopapel_select`, ver `[04-D-4b]`) e `GET /dashboard/resumo` por `contar_metricas_dashboard()` (`relatorio_visualizar`, ERRCODE 92011). `GET /usuario/:id/logins` não é público: a tabela `sessao` é lida por qualquer sessão (o refresh precisa achar o token antes de existir usuário atual), então a RLS não protegia o histórico de login. `GET /usuario/:id/termos-aceitos` também exige login (a RLS de `usuario_termo` já limitava as linhas ao próprio ou a quem tem a permissão). Continuam públicos os catálogos (área, motivo, tipo de link). A solução maior, para depois: o login passa a usar uma função `SECURITY DEFINER` que devolve só o necessário para autenticar a partir do e-mail, e `pol_usuario_select` pode então ser fechada para anônimo no próprio banco.
 
 ---
 
@@ -1302,7 +1284,7 @@ O `bootstrap().catch()` no fim imprime a falha e chama `process.exit(1)` - 📌 
 Nenhuma pasta de módulo está vazia. O repasse vive em `23-pagamento`, `24-conta-recebimento` e `25-pagamento-revisao`; a auditoria financeira é gravada pelo banco.
 
 
-📌 **Este documento descreve o que EXISTE.** O que ainda falta está em **`informacoes/.PENDENCIAS e correcoes.md`**. A ordem em que os módulos foram construídos e o porquê de cada adiamento ficaram em `informacoes/HISTORICO/HISTORICO_PROXIMOS_MODULOS.md` (arquivado em 17-11-2026: todos os módulos estão prontos).
+📌 **Este documento descreve o que existe.**
 
 O que ficou registrado sobre o que faltava:
 
@@ -1362,11 +1344,10 @@ Nenhuma delas roda em produção - ficam de fora do processo que o Render execut
 |---|---|---|
 | Linguagem/compilação | `typescript`, `ts-node`, `ts-loader`, `tsconfig-paths`, `source-map-support` | Compila/roda TypeScript; `source-map-support` faz stack trace de erro apontar pra linha do `.ts` original, não pro `.js` gerado. |
 | Qualidade de código | `eslint`, `@eslint/js`, `@eslint/eslintrc`, `typescript-eslint`, `eslint-plugin-prettier`, `eslint-config-prettier`, `prettier`, `globals` | Lint + formatação automática, mesmo padrão do lado `react/`. |
-| Testes | `jest`, `ts-jest`, `@types/jest`, `supertest`, `@types/supertest` | `jest` roda os testes; `supertest` faz requisição HTTP contra a aplicação Nest sem precisar de servidor real de pé - pensado para testes de integração da API; hoje não há nenhum teste de unidade nem e2e no `nest/`, e as regras de negócio são testadas no banco (`informacoes/testes-banco/`). |
+| Testes | `jest`, `ts-jest`, `@types/jest`, `supertest`, `@types/supertest` | `jest` roda os testes; `supertest` faz requisição HTTP contra a aplicação Nest sem precisar de servidor real de pé - pensado para testes de integração da API; hoje não há nenhum teste de unidade nem e2e no `nest/`, e as regras de negócio são testadas no banco (`testes-banco/`). |
 | Tipos para bibliotecas JS puras | `@types/bcrypt`, `@types/express`, `@types/node`, `@types/pg` | `bcrypt`/`express`/`node`/`pg` não vêm com tipo TypeScript embutido - esses pacotes só adicionam a definição de tipo, zero código em tempo de execução. |
 | Ferramental Nest | `@nestjs/cli`, `@nestjs/schematics`, `@nestjs/testing` | CLI (`nest generate`, `nest build`) e utilitário de teste do próprio framework. |
 | Geração de tipo do banco | `kysely-codegen` | Geraria `db.types.ts` automaticamente a partir do schema real do Postgres - **nunca rodou de fato neste projeto** (⚠️ ver seção 16, `db.types.ts` é escrito à mão até hoje). |
-| Carregamento de `.env` em script avulso | `dotenv` | Usado fora do ciclo de vida do Nest (que já resolve `.env` via `@nestjs/config`) - em `aplicar-migrations.script.ts`, que roda como script Node solto, sem o `ConfigService` disponível. |
 
 ---
 
@@ -1415,16 +1396,15 @@ Reunidos de todas as seções, para servir de checklist.
 10. ✅ **`GET /dashboard/resumo` exige login e a permissão `relatorio_visualizar`** (checada dentro de `contar_metricas_dashboard()`, ERRCODE 92011). (§13)
 11. ✅ **`notificacoesPendentes` funciona**, por contagem direta no service do Dashboard. (§10)
 12. ✅ **`nest/.env.example` existe.** (§8.8)
-13. ⚠️ **`ARQUIVO - Dica de Arquitetura.md` (em `informacoes/arquivo morto/`) cita Cloudflare R2** como provedor; o atual é Supabase Storage. O desenho continua válido, só o nome mudou. (§8.1)
-14. ⚠️ **`paginacao.util` com padrão 500** é teto de segurança, não paginação real - precisa baixar quando o primeiro módulo de alto volume existir. (§2.7)
-15. ⚠️ **`.stream()` não é suportado** pelo dialect. (§2.4)
+13. ⚠️ **`paginacao.util` com padrão 500** é teto de segurança, não paginação real - precisa baixar quando o primeiro módulo de alto volume existir. (§2.7)
+14. ⚠️ **`.stream()` não é suportado** pelo dialect. (§2.4)
 
 ### Dependências externas ao código (não resolvem com deploy)
 
-16. ⚠️ **Funções `SECURITY DEFINER` precisam ser criadas pelo SQL Editor do Supabase**, nunca pela `DATABASE_URL` de `app_nestjs` - criar por ali "funciona" sem erro e produz uma função que **não bypassa RLS nenhuma**, porque quem bypassa é o **dono** da função. O erro só aparece na hora de usar.
-17. ⚠️ **A regra de ciclo de vida do bucket** (apagar `pendente/` com mais de 24h) é configuração de painel, não código. Se ninguém configurou, os órfãos ficam para sempre. (§8.8)
-18. ⚠️ **O bucket precisa estar em domínio separado do site.** (§8.8)
-19. ⚠️ **`auditoria_financeira`/`repasse` com escrita `USING (true)`** - o furo aberto no caminho do dinheiro. (§14, item 9)
+15. ⚠️ **Funções `SECURITY DEFINER` precisam ser criadas pelo SQL Editor do Supabase**, nunca pela `DATABASE_URL` de `app_nestjs` - criar por ali "funciona" sem erro e produz uma função que **não bypassa RLS nenhuma**, porque quem bypassa é o **dono** da função. O erro só aparece na hora de usar.
+16. ⚠️ **A regra de ciclo de vida do bucket** (apagar `pendente/` com mais de 24h) é configuração de painel, não código. Se ninguém configurou, os órfãos ficam para sempre. (§8.8)
+17. ⚠️ **O bucket precisa estar em domínio separado do site.** (§8.8)
+18. ⚠️ **`auditoria_financeira`/`repasse` com escrita `USING (true)`** - o furo aberto no caminho do dinheiro. (§14, item 9)
 
 ---
 
@@ -1471,10 +1451,8 @@ console.log('total de rotas:', out.length);
 
 | Arquivo | Assunto |
 |---|---|
-| `DOCUMENTACAO_BD.md` | O banco: schema, RLS, triggers, funções - e o log histórico das decisões |
+| `DOCUMENTACAO_BD.md` | O banco: schema, RLS, triggers e funções, com o motivo de cada regra |
 | `DOCUMENTACAO_ERRCODE.md` | Tabela completa código → função → mensagem dos `RAISE EXCEPTION` com ERRCODE customizado |
-| `informacoes/.PENDENCIAS e correcoes.md` | Decisões em aberto |
-| `ARQUIVO - Dica de Arquitetura.md` (em `informacoes/arquivo morto/`) | O "doc de arquitetura" citado nos comentários de `commons/storage` e `26-arquivo`; a substância está na seção 8 deste documento |
 | `nest/.env.example` | Todas as variáveis do `.env` do Nest, com o passo a passo do bucket do Supabase (`STORAGE_*`) |
 | `.Tutorial-rodar-projeto.md` | Instalação, incluindo o `ALTER ROLE app_nestjs LOGIN PASSWORD` obrigatório |
 
@@ -1547,19 +1525,19 @@ Testado com o backend rodando de verdade contra o Postgres real (não só compil
 
 **Em palavras simples:** as regras do Nest que protegem a conta de cada pessoa: o bloqueio por senha errada, a troca de senha, o e-mail, o Termo de Uso pendente, a renovação da sessão e a recuperação de senha. As regras do banco que sustentam cada uma estão no `DOCUMENTACAO_BD.md`.
 
-📌 **Detecção de reuso do refresh token (22-11-2026).**
-- A rotação já existia: cada renovação revoga o token usado e emite outro (`auth.service.refresh.ts`). Agora, quando chega um token **já trocado** (`sessao.revogado_por_rotacao`), o Nest entende que alguém o copiou e revoga **todas** as sessões da conta. Para voltar, precisa da senha, que só o dono tem.
+📌 **Detecção de reuso do refresh token.**
+- Cada renovação revoga o token usado e emite outro (`auth.service.refresh.ts`). Quando chega um token **já trocado** (`sessao.revogado_por_rotacao`), o Nest entende que alguém o copiou e revoga **todas** as sessões da conta. Para voltar, precisa da senha, que só o dono tem.
 - **Por quê:** sem isso, o ladrão que usasse a cópia primeiro ficava com uma sessão viva, e o dono só via "sessão terminou". É o padrão da OWASP e da Auth0 para rotação de refresh token.
 - **Cuidados:** (1) o segredo é conferido antes, para ninguém derrubar as sessões de outra pessoa só adivinhando um id; (2) a revogação vai por uma conexão própria do pool, como o `registrar_falha_login`, porque o 401 dá `ROLLBACK`; (3) uma janela de 1 minuto (`PRAZO_CORRIDA_REUSO_MS`) não conta como roubo: duas abas renovando juntas e a renovação repetida depois de uma queda de rede.
-- **Correção de 28-11-2026 (achada com o Playwright: duas abas abertas derrubavam a sessão):** a janela de 1 minuto passou a exigir a linhagem explícita. A sessão trocada guarda `id_sessao_sucessora`; o token velho só ganha um par novo se voltar em menos de 1 minuto **e** a sucessora ainda estiver ativa (`dentroDoIntervaloDeReuso`). Fora disso, é reuso. No React (`use-auth.ts`), a aba que perde a corrida relê o token guardado e, se outra aba já trocou, renova com o novo; e só apaga o token guardado se ele ainda for o que falhou (`apagarToken(somenteSe)`), para não derrubar a aba vizinha. O logout continua limpando tudo.
+- **Linhagem explícita:** a janela de 1 minuto exige a linhagem, para duas abas abertas não derrubarem a sessão. A sessão trocada guarda `id_sessao_sucessora`; o token velho só ganha um par novo se voltar em menos de 1 minuto **e** a sucessora ainda estiver ativa (`dentroDoIntervaloDeReuso`). Fora disso, é reuso. No React (`use-auth.ts`), a aba que perde a corrida relê o token guardado e, se outra aba já trocou, renova com o novo; e só apaga o token guardado se ele ainda for o que falhou (`apagarToken(somenteSe)`), para não derrubar a aba vizinha. O logout continua limpando tudo.
 - **Por que não o cookie `HttpOnly`:** no Render, o site e a API ficam em subdomínios diferentes de `onrender.com`, que o navegador trata como sites diferentes; o Safari e o Chrome bloqueiam cookie entre sites, e a pessoa seria deslogada a cada F5. O cookie só vale com domínio próprio, que o projeto não terá.
 
-📌 **Prazo de carência na exclusão de conta (22-11-2026).**
+📌 **Prazo de carência na exclusão de conta.**
 - Excluir a conta só agenda a exclusão (`excluir_conta_usuario`, `DOCUMENTACAO_BD.md`, [03-O]). Quem excluiu a própria conta e entra de novo dentro do prazo (parâmetro `conta_exclusao_carencia_dias`, 30) recebe, no lugar da sessão, `{ exclusaoAgendada: true, exclusaoDefinitivaEm }` (`AuthResponseExclusaoAgendada`, 200). O React mostra o modal "Sua conta está marcada para exclusão" com a data, os dias que faltam e "Reativar minha conta", que repete o login com `reativar: true`. Vale para senha e Google.
 - Só quem acerta a senha (ou o Google) fica sabendo da exclusão agendada; e-mail errado continua com a resposta vaga de sempre. Depois de reativar, as barreiras do login rodam de novo, agora com a conta visível: excluir e reativar não escapa de uma suspensão.
 - `UsuarioServiceFinalizarExclusoes` (`@Cron` às 3h10) roda `finalizar_exclusoes_vencidas()` e apaga do armazenamento as fotos que ela devolve.
 
-📌 **E-mail não confirmado: bloqueio parcial (22-11-2026).**
+📌 **E-mail não confirmado: bloqueio parcial.**
 - Quem não confirmou o e-mail entra e navega, mas não pede o perfil de pesquisador, não envia campanha para análise e não comenta (`exigirEmailConfirmado`, `commons/seguranca/email-confirmado.util.ts`, 403). O apoio fica liberado: travar o momento do dinheiro afasta quem quer apoiar; o modal Apoiar mostra o e-mail do recibo para a pessoa conferir.
 - **Por que não o bloqueio total** (sem confirmar, não entra): hoje é o modelo mais raro, porque aumenta a desistência no cadastro, e prende quem perdeu o link (só o Suporte reenviaria). O parcial é o modelo do GitHub e o mais comum em plataformas com dinheiro ou publicação. O mais moderno é o código de 6 dígitos no cadastro (Slack, Notion), que pediria refazer o cadastro.
 - **No Nest, não no banco:** é regra de uso (o que a tela libera), não de integridade; as contas criadas pelo painel e pelos testes do banco seguem válidas sem confirmação.
@@ -1671,10 +1649,10 @@ Testado com o backend rodando de verdade contra o Postgres real (não só compil
 | Escolha | `4-mail/email.config.ts` | `EMAIL_PROVIDER`, com as mesmas regras de `PAYMENT_PROVIDER` |
 | Textos | tabela `modelo_mensagem` + `27-notificacao/util/montar-texto-modelo.ts` | Um texto por `tipo_evento` e canal, editável no painel; `{{campo}}`, `{{#campo}}...{{/campo}}` e `{{^campo}}...{{/campo}}`; nunca quebra por dado faltando |
 | Moldura do e-mail | `4-mail/modelos/` | Saudação, botão de cada tipo (`modelos-email.ts`) e o HTML e texto puro (`layout-email.ts`), fixos |
-| Worker | `4-mail/service/email.service.send-pending.ts` | `@Cron` a cada 1 minuto, interruptor `tarefa_envio_email_ligada` (nasce ligado nos dois bancos desde 16-11-2026; o card da T6 desliga quando precisar), lote de 20, `PG_POOL` direto |
+| Worker | `4-mail/service/email.service.send-pending.ts` | `@Cron` a cada 1 minuto, interruptor `tarefa_envio_email_ligada` (nasce ligado nos dois bancos; o card da T6 desliga quando precisar), lote de 20, `PG_POOL` direto |
 | Fila | `notificacao` + funções de `[05-Q]` | `reservar_proxima_notificacao`, `concluir_notificacao`, `falhar_notificacao` (espera crescente) |
 | Enfileirar pelo Nest | `27-notificacao/service/notificacao.service.enqueue.ts` | Só verificação de conta e recuperação de senha (o token só o Nest conhece) |
-| Painel | `27-notificacao` | `GET /notificacao`, `/notificacao/resumo`, `POST /notificacao/:id/reenviar`, `/cancelar` (só e-mail) |
+| Painel | `27-notificacao` | `GET /notificacao`, `POST /notificacao/:id/reenviar`, `/cancelar` (só e-mail) |
 | Sino | `27-notificacao/service/notificacao-interna.service.*` | Os avisos do canal `interna` da própria conta, com o texto montado do modelo; marcar como lido |
 | Mensagens | `27-notificacao/service/modelo-mensagem.service.*` | Lista e altera `modelo_mensagem`; recusa campo que o tipo não tem (`CAMPOS_POR_TIPO`) e marca mal fechada (`util/validar-modelo.ts`) |
 | Campo de Testes | `30-campo-testes/service/email.service.caixa.ts` | A T6 lê `notificacao` pela sessão de quem chamou (os próprios e-mails, ou todos com `notificacao_processar`, desde `teste_caixa_email_limpa_ate_id`; só o "Limpar a caixa" avança esse número), e o Consultar monta o e-mail com `4-mail/modelos/montar-mensagem.ts`, o mesmo do envio; o "Rodar agora" do card da T6 chama a tarefa `email` (`POST /campo-testes/pagamento/tarefas/:tarefa`, com `email`), que manda também o que espera uma nova tentativa (`reservar_proxima_notificacao(TRUE)`) |
@@ -1697,7 +1675,7 @@ Testado com o backend rodando de verdade contra o Postgres real (não só compil
 
 ### 21.2 `18-recompensa` (o Mural dos apoiadores)
 
-- **Desde 22-11-2026, a recompensa é o Mural dos apoiadores** (RF-103 a RF-105 reescritos): uma por campanha, criada pelo pesquisador, com o valor mínimo e uma mensagem de agradecimento opcional. Quem soma o mínimo nas contribuições aparece com o nome e a foto na página da campanha; quem apoiou como anônimo (ou sem conta) aparece sem nome.
+- **A recompensa é o Mural dos apoiadores** (RF-103 a RF-105): uma por campanha, criada pelo pesquisador, com o valor mínimo e uma mensagem de agradecimento opcional. Quem soma o mínimo nas contribuições aparece com o nome e a foto na página da campanha; quem apoiou como anônimo (ou sem conta) aparece sem nome.
 - **Rotas** (`RecompensaController`): `GET /recompensa/mural/:idCampanha` (pública: a recompensa ou `null`, quem está no mural e `travada`), `POST /recompensa`, `PATCH /recompensa/:id` e `DELETE /recompensa/:id` (só o dono, pela RLS). A foto vem do banco como chave (`mural_apoiadores`) e o Nest monta a URL (`montarUrlPublica`).
 - **Quem entra e quem sai é do banco** (`mural_apoiadores`, `contribuicao_no_mural`, ver `DOCUMENTACAO_BD.md`, [05-K-1]): conta o pago e o devolvido porque a campanha não deu certo; a desistência e o estorno pelo provedor não contam. Com alguém no mural, mudar o valor mínimo, desativar ou excluir dá 409 (91067).
 - **Por quê:** recompensa em financiamento de ciência vira enfeite e complica muito (tipos, links de entrega, liberação na meta, ganhadores). O Experiment.com, o modelo do projeto, só reconhece quem apoiou. O nome "recompensa" ficou para o módulo poder crescer (faixas, entregas).

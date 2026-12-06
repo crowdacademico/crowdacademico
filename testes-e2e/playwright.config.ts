@@ -64,7 +64,7 @@ export default defineConfig({
       env: { VITE_API_URL: URL_API, VITE_GOOGLE_CLIENT_ID: '' },
     },
     {
-      // O mesmo React COM o ID do Google (18-11-2026), só para conferir que o botão aparece. O login real do Google não
+      // O mesmo React COM o ID do Google, só para conferir que o botão aparece. O login real do Google não
       // dá para automatizar; o teste bloqueia o script do Google e confere só o lugar do botão.
       command: 'npx vite --port 5176 --strictPort',
       cwd: '../react',

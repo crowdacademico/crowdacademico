@@ -1,6 +1,6 @@
 // npm run relatorio: roda TUDO e grava um relatório com data e hora em resultados/ (é de lá que saem os números para a
 // banca). Três partes:
-//   1. a suíte PGlite das regras do banco (informacoes/testes-banco, `npm test`), se a pasta existir nesta máquina;
+//   1. a suíte PGlite das regras do banco (testes-banco/, `npm test`);
 //   2. a suíte do Playwright (interface, API, acessibilidade e desempenho), que sobe banco, Nest e React sozinha;
 //   3. o resumo: casos por suíte, o tempo médio do CT-16 e as violações do axe-core por tela.
 // Com --sem-banco, pula a parte 1; com --so-relatorio, só relê .estado/resultado.json da última rodada.
@@ -9,7 +9,7 @@ import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const AQUI = fileURLToPath(new URL('.', import.meta.url));
-const PASTA_BANCO = fileURLToPath(new URL('../informacoes/testes-banco/', import.meta.url));
+const PASTA_BANCO = fileURLToPath(new URL('../testes-banco/', import.meta.url));
 const args = process.argv.slice(2);
 const soRelatorio = args.includes('--so-relatorio');
 const inicio = new Date();
@@ -25,7 +25,9 @@ if (!soRelatorio && !args.includes('--sem-banco') && fs.existsSync(`${PASTA_BANC
     suite: m[2],
     ok: m[1] === 'OK',
     casos: Number(m[3]) || 0,
-    falhas: Number(m[4]) || 0,
+    // Suíte que parou no meio sai com "? casos, ? falha(s)": conta como falha, nunca como verde.
+    falhas: m[1] === 'FALHOU' ? Math.max(1, Number(m[4]) || 0) : Number(m[4]) || 0,
+    travou: m[3] === '?',
   }));
   banco = {
     segundos: Math.round((Date.now() - t0) / 1000),
@@ -106,7 +108,7 @@ md += `\n## Todos os casos\n\n| Suíte | Caso | Resultado |\n|---|---|---|\n`;
 for (const t of testes) md += `| ${t.projeto} | ${t.nome.replace(/\|/g, '/')} | ${t.status}${t.erro ? `: ${t.erro.replace(/\|/g, '/')}` : ''} |\n`;
 if (banco) {
   md += `\n## Suíte PGlite por arquivo\n\n| Suíte | Casos | Falhas |\n|---|---|---|\n`;
-  for (const s of banco.suites) md += `| ${s.suite} | ${s.casos} | ${s.falhas} |\n`;
+  for (const s of banco.suites) md += `| ${s.suite} | ${s.travou ? 'parou no meio' : s.casos} | ${s.falhas} |\n`;
 }
 
 fs.mkdirSync(`${AQUI}resultados`, { recursive: true });

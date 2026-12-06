@@ -45,4 +45,16 @@ export class AuthServiceEmailVerification {
     );
     return token;
   }
+
+  // Reenvio (pela própria pessoa ou pelo Suporte): o código antigo não dá para reenviar (o banco guarda só o hash),
+  // então os links ainda não usados deixam de valer e sai um novo. Só o último e-mail confirma.
+  async reemitir(idUsuario: number): Promise<void> {
+    await this.database
+      .getDb()
+      .deleteFrom('verificacao_email')
+      .where('id_usuario', '=', idUsuario)
+      .where('confirmado_em', 'is', null)
+      .execute();
+    await this.emitir(idUsuario);
+  }
 }

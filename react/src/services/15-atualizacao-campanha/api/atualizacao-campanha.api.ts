@@ -1,8 +1,7 @@
 import { tratarResposta } from '../../constant/api/http.util';
 import type { AuthFetch } from '../../3-auth/type/auth.type';
 import { paraQueryString } from '../../constant/api/query-string.util';
-import { TAMANHO_PAGINA_MAXIMO_API } from '../../constant/type/paginacao.type';
-import type { ResultadoPaginado } from '../../constant/type/paginacao.type';
+import { TAMANHO_PAGINA_MAXIMO_API, type ResultadoPaginado } from '../../constant/type/paginacao.type';
 import type {
   AtualizacaoCampanhaRequestCreate,
   AtualizacaoCampanhaRequestUpdate,

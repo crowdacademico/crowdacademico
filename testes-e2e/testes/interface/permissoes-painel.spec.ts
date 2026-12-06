@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { entrarPelaTela, ipNovo, SENHA, URL_API } from '../apoio';
 
-// Menu do painel por permissão (17-11-2026): cada papel vê só as telas que as permissões dele liberam; a tela proibida,
+// Menu do painel por permissão: cada papel vê só as telas que as permissões dele liberam; a tela proibida,
 // aberta pelo endereço, mostra o aviso "sem acesso" em vez de vir vazia; e o link "Painel Admin" do menu da conta leva
 // à primeira tela que o papel consegue usar. O banco continua recusando os dados de qualquer jeito (suíte PGlite).
 
@@ -76,7 +76,7 @@ test('a busca do painel (Ctrl+K) também esconde as telas que o papel não usa',
   await expect(busca.getByText('Parâmetros do Sistema', { exact: true })).toHaveCount(0);
 });
 
-test('o curador abre Pesquisadores com os nomes de verdade e consulta a ficha (17-11-2026)', async ({ page }) => {
+test('o curador abre Pesquisadores com os nomes de verdade e consulta a ficha', async ({ page }) => {
   await entrarPelaTela(page, CONTAS.curador);
   await page.goto('/admin/pesquisadores');
   await expect(page.getByText('Você não tem acesso a esta tela.')).toHaveCount(0);

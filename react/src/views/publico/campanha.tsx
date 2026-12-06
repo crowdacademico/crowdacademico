@@ -1,5 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
-import type { KeyboardEvent } from 'react';
+import { useCallback, useEffect, useState, type KeyboardEvent } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router';
 import { MensagemErro } from '../../components/crud/mensagem-erro';
 import { Carregando } from '../../components/layout/carregando';
@@ -30,8 +29,8 @@ import { OrcamentoRosca } from './orcamento-rosca';
 import {
   campanhaAceitaApoios,
   diasRestantes,
-  duracaoEmDias,
-  formatarData,
+  duracaoDaCaptacao,
+  formatarDataPublica,
   ordenarAtualizacoes,
   percentualArrecadado,
 } from './util-campanhas';
@@ -56,12 +55,20 @@ import { MuralApoiadores } from '../../components/crud/mural-apoiadores';
 
 type AbaCampanha = 'sobre' | 'orcamento' | 'cronograma';
 
-interface EstadoSecundario<T> {
-  dados: T[];
+// O que a página busca depois da campanha (orçamento, cronograma, atualizações...): cada uma pode falhar sozinha, e a
+// falha vira uma frase no lugar dela, sem derrubar a página.
+interface Lido<T> {
+  dados: T;
   erro: boolean;
 }
 
-const VAZIO = { dados: [], erro: false };
+const NADA_LIDO = { dados: [], erro: false };
+
+function lido<T, R>(resultado: PromiseSettledResult<T>, converter: (valor: T) => R, vazio: R): Lido<R> {
+  return resultado.status === 'fulfilled'
+    ? { dados: converter(resultado.value), erro: false }
+    : { dados: vazio, erro: true };
+}
 
 function executarSeAtivo(ativo: boolean, acao: () => void) {
   if (ativo) acao();
@@ -72,22 +79,22 @@ export function Campanha({ auth }: PropsPagina) {
   const idCampanha = Number(id);
   const idValido = Number.isSafeInteger(idCampanha) && idCampanha > 0;
   const [campanha, setCampanha] = useState<CampanhaResponse | null>(null);
-  const [orcamentos, setOrcamentos] = useState<EstadoSecundario<OrcamentoCampanhaResponse>>(VAZIO);
-  const [marcos, setMarcos] = useState<EstadoSecundario<MarcoCronogramaResponse>>(VAZIO);
+  const [orcamentos, setOrcamentos] = useState<Lido<OrcamentoCampanhaResponse[]>>(NADA_LIDO);
+  const [marcos, setMarcos] = useState<Lido<MarcoCronogramaResponse[]>>(NADA_LIDO);
   // O "agora" do cronograma (marco que já chegou ou ainda não), lido uma vez ao abrir a página, como na
   // contagem-regressiva.tsx: o React não aceita Date.now() direto na renderização (regra de pureza).
   const [agora] = useState(() => Date.now());
-  const [mural, setMural] = useState<{ dados: MuralResponse | null; erro: boolean }>({ dados: null, erro: false });
-  const [atualizacoes, setAtualizacoes] = useState<EstadoSecundario<AtualizacaoCampanhaResponse>>(VAZIO);
-  const [comentarios, setComentarios] = useState<EstadoSecundario<ComentarioResponse>>(VAZIO);
-  const [comentariosCarregando, setComentariosCarregando] = useState(false);
-  const [apoiosPagos, setApoiosPagos] = useState<number | null>(null);
-  const [apoiosCarregando, setApoiosCarregando] = useState(false);
-  const [erroApoios, setErroApoios] = useState(false);
+  const [mural, setMural] = useState<Lido<MuralResponse | null>>({ dados: null, erro: false });
+  const [atualizacoes, setAtualizacoes] = useState<Lido<AtualizacaoCampanhaResponse[]>>(NADA_LIDO);
+  const [comentarios, setComentarios] = useState<Lido<ComentarioResponse[]>>(NADA_LIDO);
+  // Quantos apoios pagos (o terceiro número do cartão). `null` = ainda não chegou ou falhou.
+  const [apoios, setApoios] = useState<Lido<number | null>>({ dados: null, erro: false });
+  // Comentários endossados e apoios: o "carregando" deles, depois que a campanha já apareceu.
+  const [secundariosCarregando, setSecundariosCarregando] = useState(false);
   const [carregando, setCarregando] = useState(idValido);
   const [aba, setAba] = useState<AbaCampanha>('sobre');
   const [vendoAtualizacoes, setVendoAtualizacoes] = useState(false);
-  // Comentar (22-11-2026): saiu das abas e virou o botão de microfone ao lado de "Endosso", que abre este modal.
+  // Comentar: o botão de microfone ao lado de "Endosso" abre este modal.
   const [comentando, setComentando] = useState(false);
   const [publicandoAtualizacao, setPublicandoAtualizacao] = useState(false);
   // RF-061: a contagem regressiva chegou a zero; buscar a campanha de novo (passa a aceitar apoios).
@@ -107,15 +114,13 @@ export function Campanha({ auth }: PropsPagina) {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setCarregando(true);
     setCampanha(null);
-    setOrcamentos(VAZIO);
+    setOrcamentos(NADA_LIDO);
     setMural({ dados: null, erro: false });
-    setMarcos(VAZIO);
-    setAtualizacoes(VAZIO);
-    setComentarios(VAZIO);
-    setComentariosCarregando(false);
-    setApoiosPagos(null);
-    setApoiosCarregando(false);
-    setErroApoios(false);
+    setMarcos(NADA_LIDO);
+    setAtualizacoes(NADA_LIDO);
+    setComentarios(NADA_LIDO);
+    setApoios({ dados: null, erro: false });
+    setSecundariosCarregando(false);
     setAba('sobre');
     limparErro();
 
@@ -123,14 +128,10 @@ export function Campanha({ auth }: PropsPagina) {
       .then(async (resultado) => {
         if (!ativo) return;
         setCampanha(resultado);
-        if (
-          resultado.status === 'rascunho' ||
-          resultado.status === 'aguardando_aprovacao' ||
-          resultado.status === 'rejeitado'
-        ) return;
+        // Rascunho, em análise ou rejeitada: a página só mostra o básico.
+        if (!STATUS_PUBLICADA.has(resultado.status)) return;
 
-        setComentariosCarregando(true);
-        setApoiosCarregando(true);
+        setSecundariosCarregando(true);
         const [orcamento, cronograma, novidades, endossos, resumoApoios, muralCampanha] = await Promise.allSettled([
           orcamentoCampanhaApi.listar(auth.authFetch, idCampanha),
           marcoCronogramaApi.listar(auth.authFetch, idCampanha),
@@ -139,31 +140,15 @@ export function Campanha({ auth }: PropsPagina) {
           contribuicaoApi.apoiosPublicosCampanha(auth.authFetch, idCampanha),
           recompensaApi.mural(auth.authFetch, idCampanha),
         ]);
+        // `ativo` muda enquanto as buscas acima esperam (a pessoa trocou de campanha): a função esconde isso do TS.
         executarSeAtivo(ativo, () => {
-          setOrcamentos({
-            dados: orcamento.status === 'fulfilled' ? orcamento.value : [],
-            erro: orcamento.status === 'rejected',
-          });
-          setMarcos({
-            dados: cronograma.status === 'fulfilled' ? cronograma.value : [],
-            erro: cronograma.status === 'rejected',
-          });
-          setAtualizacoes({
-            dados: novidades.status === 'fulfilled' ? ordenarAtualizacoes(novidades.value) : [],
-            erro: novidades.status === 'rejected',
-          });
-          setComentarios({
-            dados: endossos.status === 'fulfilled' ? endossos.value.dados : [],
-            erro: endossos.status === 'rejected',
-          });
-          setComentariosCarregando(false);
-          setApoiosPagos(resumoApoios.status === 'fulfilled' ? resumoApoios.value.pagas : null);
-          setMural({
-            dados: muralCampanha.status === 'fulfilled' ? muralCampanha.value : null,
-            erro: muralCampanha.status === 'rejected',
-          });
-          setErroApoios(resumoApoios.status === 'rejected');
-          setApoiosCarregando(false);
+          setOrcamentos(lido(orcamento, (itens) => itens, []));
+          setMarcos(lido(cronograma, (lista) => [...lista].sort((a, b) => a.ordem - b.ordem), []));
+          setAtualizacoes(lido(novidades, ordenarAtualizacoes, []));
+          setComentarios(lido(endossos, (pagina) => pagina.dados, []));
+          setApoios(lido(resumoApoios, (resumo): number | null => resumo.pagas, null));
+          setMural(lido(muralCampanha, (dados): MuralResponse | null => dados, null));
+          setSecundariosCarregando(false);
         });
       })
       .catch((erroRequisicao: unknown) => {
@@ -186,7 +171,7 @@ export function Campanha({ auth }: PropsPagina) {
   }, [campanha]);
 
   const videoIncorporado = enderecoVideoIncorporado(campanha?.videoApresentacaoUrl);
-  // Fundo do banner: a capa, ou o quadro parado do vídeo (28-11-2026, use-imagem-campanha.ts).
+  // Fundo do banner: a capa, ou o quadro parado do vídeo (use-imagem-campanha.ts).
   const imagemBanner = useImagemCampanha({ imagemCapaUrl: campanha?.imagemCapaUrl, videoApresentacaoUrl: campanha?.videoApresentacaoUrl });
   const linksPesquisador = useLinksAcademicos(auth.authFetch, campanha?.idUsuario);
   const linkPrincipal = linksPesquisador?.[0] ?? null;
@@ -201,7 +186,7 @@ export function Campanha({ auth }: PropsPagina) {
     auth.usuario?.ehPesquisador === true &&
     auth.usuario.idUsuario !== campanha?.idUsuario &&
     campanha?.status !== 'encerrado_moderacao';
-  // O dono publica atualização pelo próprio modal Atualizações (28-11-2026), nas mesmas campanhas em que o banco aceita
+  // O dono publica atualização pelo próprio modal Atualizações, nas mesmas campanhas em que o banco aceita
   // (RF-052). Depois de publicar, só a lista de atualizações é buscada de novo: a página e o modal continuam abertos.
   const podePublicarAtualizacao =
     campanha !== null && auth.usuario?.idUsuario === campanha.idUsuario && STATUS_ACEITA_ATUALIZACAO.has(campanha.status);
@@ -217,7 +202,7 @@ export function Campanha({ auth }: PropsPagina) {
     { chave: 'cronograma', rotulo: 'Cronograma' },
   ];
   // Abas no padrão da W3C (ARIA Authoring Practices): só a aba ativa entra no Tab; as setas, Home e End trocam de aba e
-  // levam o foco junto (16-11-2026, auditoria Nielsen/WCAG).
+  // levam o foco junto (auditoria Nielsen/WCAG).
   const moverAba = (evento: KeyboardEvent<HTMLButtonElement>, atual: number) => {
     const destino =
       evento.key === 'ArrowRight' ? (atual + 1) % abas.length
@@ -238,12 +223,9 @@ export function Campanha({ auth }: PropsPagina) {
       {!carregando && erro && <div className="largura-site w-full py-10"><MensagemErro texto={erro} /></div>}
       {!carregando && !erro && campanha && (
         <>
-          <section
-            className="campanha-detalhe__hero pt-14 pb-24 relative overflow-hidden texto-sobre-escuro superficie-escura"
-            style={{ background: 'var(--cor-cianotipo-800)' }}
-          >
+          <section className="campanha-detalhe__hero pt-14 pb-24 relative overflow-hidden texto-sobre-escuro superficie-escura">
             {/* Capa de fundo no banner (capaNoBanner, marcada por padrão), escurecida para o texto continuar legível. Sem
-                capa, o quadro parado do vídeo faz o mesmo papel (28-11-2026); a mesma opção capaNoBanner vale para ele. */}
+                capa, o quadro parado do vídeo faz o mesmo papel; a mesma opção capaNoBanner vale para ele. */}
             {imagemBanner && campanha.capaNoBanner && (
               <>
                 <img src={imagemBanner} alt="" aria-hidden="true" className="campanha-detalhe__imagem-capa" />
@@ -272,7 +254,7 @@ export function Campanha({ auth }: PropsPagina) {
                   </span>
                   {campanha.nomePesquisador ?? 'Pesquisador não informado'}
                 </Link>
-                {/* Área de conhecimento (a Alexia confirmou: a instituição vai só no cartão lateral do pesquisador). */}
+                {/* Área de conhecimento (a instituição vai só no cartão lateral do pesquisador). */}
                 <span aria-hidden="true" className="hidden sm:inline">|</span>
                 <span className="inline-flex items-center gap-2 veu-claro texto-marca-sobre-escuro microrrotulo px-3 py-1 rounded-full">
                   {campanha.nomeArea ?? 'Área não informada'}
@@ -283,7 +265,7 @@ export function Campanha({ auth }: PropsPagina) {
 
           <div className="largura-site w-full -mt-16 pb-16 flex flex-col lg:flex-row gap-10 relative z-10">
             <div className="flex-1 min-w-0">
-              {/* Decisão de 14-11-2026: a imagem de capa ocupa este espaço quando não há vídeo; com vídeo, o vídeo manda
+              {/* A imagem de capa ocupa este espaço quando não há vídeo; com vídeo, o vídeo manda
                   e a capa vira o fundo atrás do botão de play. Sem campo nem caixinha a mais no cadastro. */}
               <div className="campanha-detalhe__video w-full aspect-video rounded-xl overflow-hidden relative flex items-center justify-center mb-10 shadow-2xl">
                 {campanha.imagemCapaUrl && (
@@ -376,11 +358,11 @@ export function Campanha({ auth }: PropsPagina) {
                     <dl className="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-4 border-t borda-padrao pt-6">
                       <div>
                         <dt className="rotulo">Início previsto</dt>
-                        <dd className="paragrafo texto-padrao mt-1">{formatarData(campanha.dataInicio)}</dd>
+                        <dd className="paragrafo texto-padrao mt-1">{formatarDataPublica(campanha.dataInicio)}</dd>
                       </div>
                       <div>
                         <dt className="rotulo">Encerramento previsto</dt>
-                        <dd className="paragrafo texto-padrao mt-1">{formatarData(campanha.dataFim)}</dd>
+                        <dd className="paragrafo texto-padrao mt-1">{formatarDataPublica(campanha.dataFim)}</dd>
                       </div>
                     </dl>
                     {publicada && (
@@ -390,7 +372,7 @@ export function Campanha({ auth }: PropsPagina) {
                             Endosso
                           </h3>
                           {podeComentar && (
-                            // Pílula dupla (22-11-2026): a bola com o megafone, na cor da marca, presa à pílula com "Comentar".
+                            // Pílula dupla: a bola com o megafone, na cor da marca, presa à pílula com "Comentar".
                             <button
                               type="button"
                               aria-haspopup="dialog"
@@ -405,16 +387,16 @@ export function Campanha({ auth }: PropsPagina) {
                             </button>
                           )}
                         </div>
-                        {comentariosCarregando && <Carregando />}
-                        {!comentariosCarregando && comentarios.erro && (
+                        {secundariosCarregando && <Carregando />}
+                        {!secundariosCarregando && comentarios.erro && (
                           <p className="paragrafo texto-fraco" role="status">
                             Não foi possível carregar os comentários endossados.
                           </p>
                         )}
-                        {!comentariosCarregando && !comentarios.erro && comentarios.dados.length === 0 && (
+                        {!secundariosCarregando && !comentarios.erro && comentarios.dados.length === 0 && (
                           <p className="paragrafo texto-fraco">Ainda não há comentários endossados nesta campanha.</p>
                         )}
-                        {!comentariosCarregando && !comentarios.erro && comentarios.dados.length > 0 && (
+                        {!secundariosCarregando && !comentarios.erro && comentarios.dados.length > 0 && (
                           <ul className="space-y-4">
                             {comentarios.dados.map((comentario) => (
                               <li key={comentario.idComentario}>
@@ -455,18 +437,16 @@ export function Campanha({ auth }: PropsPagina) {
                     )}
                     {publicada && !marcos.erro && marcos.dados.length > 0 && (
                       <ol className="linha-do-tempo">
-                        {marcos.dados
-                          .sort((a, b) => a.ordem - b.ordem)
-                          .map((marco) => {
+                        {marcos.dados.map((marco) => {
                             // Data prevista que ainda não chegou: bolinha e traço cinza (padrão do Experiment.com).
                             // A data prevista é o início do dia, então o marco "chega" à meia-noite daquele dia.
                             const futuro = new Date(marco.dataPrevista).getTime() > agora;
                             return (
                               <li className={'linha-do-tempo__marco' + (futuro ? ' linha-do-tempo__marco--futuro' : '')} key={marco.idMarco}>
-                                {/* Só a data tem destaque (23-11-2026, 28-11-2026); título e descrição no tamanho do texto
+                                {/* Só a data tem destaque; título e descrição no tamanho do texto
                                     do Orçamento, o título escuro e a descrição clara. */}
                                 <p className="rotulo-leitura texto-marca">
-                                  {formatarData(marco.dataPrevista)}
+                                  {formatarDataPublica(marco.dataPrevista)}
                                   <span className="sr-only">{futuro ? ', data ainda não chegou' : ', data já alcançada'}</span>
                                 </p>
                                 <h3 className="paragrafo texto-forte mt-1">{marco.titulo}</h3>
@@ -481,7 +461,7 @@ export function Campanha({ auth }: PropsPagina) {
               </div>
             </div>
 
-            <aside className="w-full lg:w-[400px] flex-shrink-0">
+            <aside className="w-full lg:w-(--largura-coluna-apoio) flex-shrink-0">
               <div className="sticky top-24 space-y-6">
                 <section className="fundo-cartao rounded-xl border borda-padrao p-8 shadow-xl" aria-label="Resumo da campanha">
                   <div className="mb-6">
@@ -518,18 +498,18 @@ export function Campanha({ auth }: PropsPagina) {
                     <div className="fundo-aviso rounded-xl px-1 py-3 sm:p-3 border borda-aviso text-center min-w-0">
                       {/* RF-061: antes do início, a duração da captação; "restantes" só depois que ela começa. */}
                       <div className="numero text-xl font-bold texto-aviso">
-                        {(emBreve(campanha) ? duracaoEmDias(campanha.dataInicio, campanha.dataFim) : dias) ?? '—'}
+                        {(emBreve(campanha) ? duracaoDaCaptacao(campanha.dataInicio, campanha.dataFim) : dias) ?? '—'}
                       </div>
                       <div className="microrrotulo texto-aviso">{emBreve(campanha) ? 'Dias de captação' : 'Dias restantes'}</div>
                     </div>
                     <div className="fundo-marca-sutil rounded-xl px-1 py-3 sm:p-3 border borda-marca text-center min-w-0">
                       <div className="numero text-xl font-bold texto-marca">
-                        {apoiosPagos ?? (apoiosCarregando ? '…' : '—')}
+                        {apoios.dados ?? (secundariosCarregando ? '…' : '—')}
                       </div>
                       <div className="microrrotulo texto-marca">Apoios</div>
                     </div>
                   </div>
-                  {erroApoios && (
+                  {apoios.erro && (
                     <p className="paragrafo texto-erro mb-4" role="status">
                       Não foi possível carregar a quantidade de apoios pagos.
                     </p>
@@ -568,7 +548,7 @@ export function Campanha({ auth }: PropsPagina) {
                     className="flex items-center gap-4 mb-5 hover:opacity-80 transition-opacity"
                     to={`/pesquisador/${campanha.idUsuario}`}
                   >
-                    {/* Foto do pesquisador, ou a inicial colorida sem foto (28-11-2026): o mesmo AvatarUsuario do perfil e
+                    {/* Foto do pesquisador, ou a inicial colorida sem foto: o mesmo AvatarUsuario do perfil e
                         do mural, que não encolhe ao lado de uma instituição de nome longo. */}
                     <AvatarUsuario nome={campanha.nomePesquisador} foto={campanha.fotoPesquisadorUrl} tamanho="lg" />
                     <div>
@@ -595,14 +575,13 @@ export function Campanha({ auth }: PropsPagina) {
               </div>
             </aside>
           </div>
-          {/* Mural dos apoiadores (22-11-2026): saiu das abas e virou um cartão na largura toda, no fim da página, entre a
+          {/* Mural dos apoiadores: um cartão na largura toda, no fim da página, entre a
               campanha e o rodapé (como o "Project Backers" do Experiment.com). Só aparece quando a campanha oferece. */}
           {publicada && !mural.erro && mural.dados?.recompensa?.ativo && (
             <section className="largura-site w-full pb-16" aria-labelledby="mural-apoiadores-titulo">
               <div className="fundo-cartao rounded-xl shadow-sm border borda-padrao p-6 sm:p-8">
-                {/* Só o título, o presente da recompensa (o valor mínimo na dica) e a mensagem do pesquisador (29-11-2026,
-                    Lucas): a frase longa e os números (no mural, da meta, arrecadado, apoio médio) saíram; o PDF pede
-                    o mural com o nome e a foto, o valor mínimo e a mensagem de agradecimento opcional. */}
+                {/* Só o título, o presente da recompensa (o valor mínimo na dica) e a mensagem do pesquisador: o TCC pede o
+                    mural com o nome e a foto, o valor mínimo e a mensagem de agradecimento opcional. */}
                 <div className="flex items-center gap-3 mb-4">
                   <h2 id="mural-apoiadores-titulo" className="titulo-secao texto-forte">Mural dos apoiadores</h2>
                   {/* Selo da recompensa: o baú de tesouro (imagem própria, gerada por IA), que brilha ao passar o mouse. */}

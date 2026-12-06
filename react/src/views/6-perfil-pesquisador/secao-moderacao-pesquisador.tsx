@@ -3,14 +3,14 @@ import { perfilPesquisadorApi } from '../../services/6-perfil-pesquisador/api/pe
 import type { UseAuthReturn } from '../../services/3-auth/hook/use-auth';
 
 interface SecaoModeracaoPesquisadorProps {
-  auth: Pick<UseAuthReturn, 'authFetch'>;
+  auth: Pick<UseAuthReturn, 'authFetch' | 'permissoes'>;
   idUsuario: number | string;
   aoMudar?: (estado: EstadoSuspensao | null) => void;
 }
 
 // Moderação: suspender/reativar o PODER de pesquisador. A diferença para a suspensão de conta é conceitual:
 // isto NUNCA bloqueia login (a conta continua normal), só a autoridade de pesquisador (criar campanha nova,
-// endossar, etc.), por isso o pesquisador continua vendo o motivo em Minha Conta > Acadêmico.
+// endossar, etc.), por isso o pesquisador continua vendo o motivo em Minha Conta > Perfil.
 export function SecaoModeracaoPesquisador({ auth, idUsuario, aoMudar }: SecaoModeracaoPesquisadorProps) {
   return (
     <SecaoSuspensao
@@ -24,6 +24,7 @@ export function SecaoModeracaoPesquisador({ auth, idUsuario, aoMudar }: SecaoMod
       suspender={(ate, motivo) => perfilPesquisadorApi.suspender(auth.authFetch, idUsuario, { ate, motivo })}
       revogar={() => perfilPesquisadorApi.reativar(auth.authFetch, idUsuario)}
       aoMudar={aoMudar}
+      podeAlterar={auth.permissoes.includes('usuario_suspender')}
     />
   );
 }

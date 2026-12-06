@@ -11,13 +11,19 @@ import {
 import { PG_POOL } from '../../commons/database/database.constants';
 import { decifrarChavePix } from '../../commons/seguranca/chave-pix-cifra.util';
 import { NOME_PROVEDOR_NAO_CONFIGURADO } from '../adapters/nao-configurado/gateway-nao-configurado.adapter';
-import { GatewayPagamentoErro } from '../ports/erro-gateway-pagamento';
 import { ResultadoRepasse } from '../dto/resultado-repasse.dto';
+import {
+  comTimeout,
+  falhaDoGateway,
+  numeroDoAmbiente,
+  type FalhaGateway,
+} from '../util/pagamento.util.worker';
 import {
   REPASSE_GATEWAY,
   type RepasseGatewayPort,
   type TipoChavePix,
 } from '../ports/repasse-gateway.port';
+import { mensagemDoErro } from '../../commons/logging/mensagem-do-erro.util';
 
 interface LinhaRepasse {
   id_repasse: number;
@@ -29,38 +35,13 @@ interface LinhaRepasse {
   descricao: string;
 }
 
-interface Falha {
-  mensagem: string;
-  recuperavel: boolean;
-}
-
 const LOTE_MAXIMO_PADRAO = 20;
 const TIMEOUT_GATEWAY_MS_PADRAO = 30_000;
 
-class TimeoutGateway extends Error {}
-
-// Worker de repasse (PR-08): transfere ao pesquisador o dinheiro arrecadado. UMA transferência por repasse, e cada repasse
-// já é o lote de UMA campanha (criado no fechamento dela, ou um repasse adicional de uma contribuição que chegou
-// tarde): nunca uma transferência por contribuição (custo de tarifa). O valor é o líquido (a taxa da plataforma já
-// foi descontada; as contribuições do repasse apontam para ele em contribuicao.id_repasse).
-//
-// Diferente do worker de estorno, NÃO segura transação aberta durante a chamada ao gateway: reservar_proximo_repasse() muda
-// o repasse para 'processando' e grava um prazo (lease) numa transação curta; a chamada ao gateway acontece solta; e o
-// resultado é gravado em outra transação curta. Se o processo morrer no meio, o lease vence e outro ciclo retoma:
-//   - sem id de transferência guardado: pede a transferência de novo com a MESMA chave de idempotência
-//     (repasse.chave_idempotencia), que o provedor devolve em vez de duplicar;
-//   - com id: só CONSULTA o provedor, nunca pede outra transferência.
-// Isto também é a "reconciliação" natural de uma transferência que o provedor demora a concluir.
-//
-// Resultado da transferência:
-//   concluida     => concluir_repasse(): repasse 'concluido' e contribuições 'repassado', tudo atômico;
-//   processando   => registrar_transferencia_repasse(): guarda o id e espera o webhook (ou o próximo lease);
-//   erro          => falhar_repasse() não recuperável (repasse 'erro': alguém precisa olhar);
-//   GatewayPagamentoErro recuperável (rede) => falhar_repasse() com espera crescente, até o limite de tentativas.
-// Sem conta de recebimento verificada do pesquisador, o repasse nem é reservado: espera na fila, sem gastar tentativa.
-//
-// `PG_POOL` direto, nunca DatabaseService.getDb(): job agendado roda fora do pipeline HTTP (mesma explicação dos outros
-// crons). A chave Pix só é decifrada no instante de pedir a transferência e nunca vai para log.
+// Repasse ao pesquisador (DOCUMENTACAO_FINANCEIRO.md §6): uma transferência por repasse, do valor líquido. Sem
+// transação aberta durante o gateway: reservar_proximo_repasse grava um lease; se o processo cair, outro ciclo
+// retoma (sem id, pede de novo com a mesma chave; com id, só consulta). Sem conta verificada, espera sem gastar
+// tentativa. A chave Pix só é decifrada na hora e nunca vai para log.
 @Injectable()
 export class PagamentoServiceTransferPending {
   private readonly logger = new Logger(PagamentoServiceTransferPending.name);
@@ -102,9 +83,7 @@ export class PagamentoServiceTransferPending {
         this.logger.log(`${tratados} repasse(s) tratado(s) neste ciclo.`);
       }
     } catch (erro) {
-      this.logger.error(
-        `Falha no worker de repasse: ${erro instanceof Error ? erro.message : String(erro)}`,
-      );
+      this.logger.error(`Falha no worker de repasse: ${mensagemDoErro(erro)}`);
     } finally {
       this.emExecucao = false;
     }
@@ -176,7 +155,7 @@ export class PagamentoServiceTransferPending {
   // Pede a transferência (ou só consulta, se já existe uma). NUNCA lança por falha do gateway: vira { falha }.
   private async pedirAoProvedor(
     item: LinhaRepasse,
-  ): Promise<{ transferencia: ResultadoRepasse } | { falha: Falha }> {
+  ): Promise<{ transferencia: ResultadoRepasse } | { falha: FalhaGateway }> {
     const valor = Number(item.valor_liquido);
     if (!item.id_transferencia_api && !(valor > 0)) {
       return {
@@ -218,48 +197,25 @@ export class PagamentoServiceTransferPending {
         ),
       };
     } catch (erro) {
-      if (erro instanceof GatewayPagamentoErro) {
-        return {
-          falha: {
-            mensagem: `${erro.codigo}: ${erro.message}`,
-            recuperavel: erro.recuperavel,
-          },
-        };
-      }
-      if (erro instanceof TimeoutGateway) {
-        return {
-          falha: {
-            mensagem: 'REDE: o provedor não respondeu a tempo.',
-            recuperavel: true,
-          },
-        };
-      }
-      this.logger.error(
-        `Erro inesperado ao repassar ${item.id_repasse}`,
-        erro instanceof Error ? erro.stack : String(erro),
-      );
       return {
-        falha: { mensagem: 'Erro inesperado ao repassar.', recuperavel: true },
+        falha: falhaDoGateway(
+          erro,
+          this.logger,
+          `Erro inesperado ao repassar ${item.id_repasse}`,
+          'Erro inesperado ao repassar.',
+        ),
       };
     }
   }
 
   private comTimeout<T>(promessa: Promise<T>): Promise<T> {
-    const ms = this.numero(
-      'REPASSE_TIMEOUT_GATEWAY_MS',
-      TIMEOUT_GATEWAY_MS_PADRAO,
-    );
-    let relogio: NodeJS.Timeout | undefined;
-    const limite = new Promise<never>((_, rejeitar) => {
-      relogio = setTimeout(() => rejeitar(new TimeoutGateway()), ms);
-    });
-    return Promise.race([promessa, limite]).finally(() =>
-      clearTimeout(relogio),
+    return comTimeout(
+      promessa,
+      this.numero('REPASSE_TIMEOUT_GATEWAY_MS', TIMEOUT_GATEWAY_MS_PADRAO),
     );
   }
 
   private numero(chave: string, padrao: number): number {
-    const valor = Number(this.config.get<string>(chave));
-    return Number.isFinite(valor) && valor > 0 ? valor : padrao;
+    return numeroDoAmbiente(this.config, chave, padrao);
   }
 }

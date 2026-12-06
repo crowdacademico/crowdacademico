@@ -1,7 +1,7 @@
 /* ========= PAINEL ADMIN: MENU LATERAL + CONTEÚDO =========
    O menu é uma coluna quadrada que encosta no cabeçalho, na parede esquerda e no rodapé (grid de 2 colunas). Na
    coluna fixa, fica parado logo abaixo do topo preso (sticky em --altura-topo-fixo) e rola sozinho; a rodinha
-   sobre ele nunca passa para a página (overscroll-contain, também na gaveta). DS-109.
+   sobre ele nunca passa para a página (overscroll-contain, também na gaveta).
    Ver components/layout/painel-admin/admin-sidebar.tsx e admin-layout.tsx.
 
    .admin-pagina e .admin-shell ocupam a largura toda, sem max-width: o menu encosta na borda real da tela. Quem
@@ -186,4 +186,11 @@
     border-right: 1px solid var(--cor-borda);
   }
 }
+  /* Gráfico do Dashboard (dashboard-grafico.tsx): as cores do SVG saem dos tokens, como o resto do painel. */
+  .grafico-linha__grade { stroke: var(--cor-borda); }
+  .grafico-linha__rotulo { fill: var(--cor-texto-fraco); }
+  .grafico-linha__area { fill: color-mix(in srgb, var(--cor-marca) 14%, transparent); }
+  .grafico-linha__linha { stroke: var(--cor-marca); }
+  .grafico-linha__guia { stroke: var(--cor-texto-fraco); }
+  .grafico-linha__ponto { fill: var(--cor-marca); stroke: var(--cor-fundo-cartao); }
 } /* fim @layer components */

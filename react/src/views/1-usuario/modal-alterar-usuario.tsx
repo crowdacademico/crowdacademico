@@ -1,15 +1,13 @@
-import { Fragment, useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { pedirConfirmacao } from '../../components/crud/confirmacao';
 import { MENSAGEM_MOTIVO_SUSPENSAO_CURTO, MENSAGEM_NOME_CURTO, MOTIVO_SUSPENSAO_MINIMO_CARACTERES, NOME_MINIMO_CARACTERES } from '../../services/constant/constants/minimos.constants';
-import type { CSSProperties, ReactNode } from 'react';
 import { FichaLadoALado, SecaoFicha } from '../../components/crud/ficha-consulta';
-import { FiltroPartes } from '../../components/crud/filtro-partes';
-import type { ParteTela } from '../../components/crud/filtro-partes';
+import { FiltroPartes, type ParteTela } from '../../components/crud/filtro-partes';
 import { CampoSomenteLeitura } from '../../components/crud/campo-somente-leitura';
 import { MensagemErro } from '../../components/crud/mensagem-erro';
 import type { EstadoSuspensao } from '../../components/crud/secao-suspensao';
+import { suspensaoVigente } from '../../services/constant/util/suspensao.util';
 import { ModalFicha } from '../../components/crud/modal-ficha';
-import { ResumoAlteracoes } from '../../components/crud/resumo-alteracoes';
 import { RodapeAcoes } from '../../components/crud/rodape-acoes';
 import { useFecharComAviso } from '../../components/crud/use-alteracao-nao-salva';
 import { Campo } from '../../components/input/campo';
@@ -45,7 +43,7 @@ import { EstadoVazio } from '../../components/crud/estado-vazio';
 import { SENHA_MINIMO_CARACTERES } from '../../services/3-auth/constants/senha.constants';
 
 interface ModalAlterarUsuarioProps {
-  auth: Pick<UseAuthReturn, 'authFetch'>;
+  auth: Pick<UseAuthReturn, 'authFetch' | 'permissoes'>;
   idUsuario: number;
   aoFechar: () => void;
   aoAtualizado: () => void;
@@ -60,13 +58,9 @@ interface FormPerfil {
 // Foto escolhida e ainda não salva: `undefined` = nenhuma escolha nova; `id: null` = "Remover foto".
 type FotoNova = { id: number | null; url: string | null } | undefined;
 
-// Alterar Usuário: uma tela só, que rola. O filtro fixo no topo mostra tudo ("Geral", o padrão) ou só uma parte
-// (Conta, Papéis, Pesquisador, Moderação): as outras ficam escondidas, não desmontadas, então nada do que está sendo
-// editado se perde. Em cima, o que espera o Salvar do rodapé (foto, nome, senha e, de quem é pesquisador, o perfil,
-// que também traz o CPF com o Salvar próprio da correção); o rodapé diz o que mudou, inclusive numa parte escondida.
-// Embaixo, o que grava na hora do clique (papéis, links, desbloquear login) e, por último, as suspensões. O cabeçalho mostra a situação da conta (e-mail, suspensões, papéis).
-// Campos raros (trocar senha, corrigir CPF) só abrem quando alguém clica. O Salvar não fecha o modal. Criar perfil
-// para quem ainda não é pesquisador fica no upgrade (modal-upgrade-pesquisador.tsx), que passa pelo Termo.
+// Uma tela que rola, com filtro de partes no topo (as escondidas seguem montadas). Em cima, o que espera o
+// Salvar; embaixo, o que grava no clique (papéis, links, desbloqueio) e as suspensões. O Salvar não fecha o
+// modal. Criar perfil de pesquisador é pelo upgrade, que passa pelo Termo.
 export function ModalAlterarUsuario({ auth, idUsuario, aoFechar, aoAtualizado }: ModalAlterarUsuarioProps) {
   const { mostrar } = useToast();
   const errosDaTela = useErroToast({ mostraTexto: true });
@@ -262,8 +256,8 @@ export function ModalAlterarUsuario({ auth, idUsuario, aoFechar, aoAtualizado }:
     { chave: 'moderacao', rotulo: 'Moderação' },
   ];
 
-  const contaSuspensaAte = vigente(suspensaoConta);
-  const pesquisadorSuspensoAte = vigente(suspensaoPesquisador);
+  const contaSuspensaAte = suspensaoVigente(suspensaoConta);
+  const pesquisadorSuspensoAte = suspensaoVigente(suspensaoPesquisador);
   const etiquetas = usuario
     ? [
         contaSuspensaAte && (
@@ -285,9 +279,9 @@ export function ModalAlterarUsuario({ auth, idUsuario, aoFechar, aoAtualizado }:
             </span>
           )),
         ...(papeis ?? []).map((papel) => (
-          <span key={`papel-${papel.idPapel}`} className={'badge ' + (vigente(papel) ? 'badge-aviso' : 'badge-neutro')}>
+          <span key={`papel-${papel.idPapel}`} className={'badge ' + (suspensaoVigente(papel) ? 'badge-aviso' : 'badge-neutro')}>
             {papel.nomePapel}
-            {vigente(papel) && <i className="fa-solid fa-clock ml-1 icone-pequeno" aria-hidden="true"></i>}
+            {suspensaoVigente(papel) && <i className="fa-solid fa-clock ml-1 icone-pequeno" aria-hidden="true"></i>}
           </span>
         )),
       ].filter(Boolean)
@@ -304,22 +298,18 @@ export function ModalAlterarUsuario({ auth, idUsuario, aoFechar, aoAtualizado }:
       aoFechar={fechar}
       rodape={
         usuario && (
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <ResumoAlteracoes mudancas={mudancas} />
-            <div className="flex-1">
-              <RodapeAcoes
-                aoCancelar={fechar}
-                rotuloCancelar="Fechar"
-                acao={{
-                  rotulo: 'Salvar',
-                  rotuloOcupado: 'Salvando...',
-                  ocupado: salvando,
-                  desabilitado: !sujoConta && !sujoPerfil,
-                  aoClicar: () => void salvar(),
-                }}
-              />
-            </div>
-          </div>
+          <RodapeAcoes
+            mudancas={mudancas}
+            aoCancelar={fechar}
+            rotuloCancelar="Fechar"
+            acao={{
+              rotulo: 'Salvar',
+              rotuloOcupado: 'Salvando...',
+              ocupado: salvando,
+              desabilitado: !sujoConta && !sujoPerfil,
+              aoClicar: () => void salvar(),
+            }}
+          />
         )
       }
     >
@@ -332,7 +322,7 @@ export function ModalAlterarUsuario({ auth, idUsuario, aoFechar, aoAtualizado }:
           <FiltroPartes partes={partes} atual={parte} aoEscolher={setParte} />
           <MensagemErro texto={erro} />
 
-          {/* Duas grades de linhas alinhadas (FichaLadoALado, DS-115): "Dados da conta" ao lado de Papéis e, embaixo,
+          {/* Duas grades de linhas alinhadas (FichaLadoALado): "Dados da conta" ao lado de Papéis e, embaixo,
               Metadados ao lado dos Aceites do Termo. Cada linha tem as partes dos dois lados (a foto e as pílulas dos
               papéis; o Nome e a lista de papel; o resto e o botão Atribuir), então o Nome e a lista ficam na mesma
               altura, e Metadados e Aceites também. "Perfil de Pesquisador" vem depois, na largura de Dados. Os papéis
@@ -365,11 +355,7 @@ export function ModalAlterarUsuario({ auth, idUsuario, aoFechar, aoAtualizado }:
                     </Fragment>,
                     // O e-mail não se troca pela interface (RF-008): só leitura, na mesma caixa dos campos ao lado.
                     <CaixaSomenteLeitura key="email" rotulo="E-mail" valor={usuario.email} />,
-                    // Duas camadas (.camadas), cada uma com a altura da maior versão: abrir e fechar não empurram Metadados e
-                    // Aceites. À direita, "Trocar senha" e "Cancelar" no mesmo lugar e com a mesma altura da caixa
-                    // (.altura-de-campo): um vira o outro sem pular. À esquerda, a caixa "Nova senha" no lugar do
-                    // "Redefinir senha dev". Embaixo, o medidor de força numa linha, com o lugar sempre reservado (invisível
-                    // enquanto não há senha): começar a digitar também não empurra nada.
+                    // Camadas na altura da maior versão: abrir e fechar a senha não empurra nada.
                     <div key="senha">
                       <div className="flex items-end gap-2">
                         <div className="camadas flex-1 min-w-0">
@@ -447,8 +433,8 @@ export function ModalAlterarUsuario({ auth, idUsuario, aoFechar, aoAtualizado }:
                     { parte: acao, classe: ' self-end' },
                   ];
                   return (
-                    // A mesma grade da FichaLadoALado (DS-115), com um bloco à esquerda que tem a foto numa coluna
-                    // própria, atravessando as linhas dos campos (.ficha-bloco-com-foto, DS-119).
+                    // A mesma grade da FichaLadoALado, com um bloco à esquerda que tem a foto numa coluna
+                    // própria, atravessando as linhas dos campos (.ficha-bloco-com-foto).
                     <div className="ficha-lado-a-lado grid gap-x-6 gap-y-4">
                       <h3 className="titulo-bloco titulo-bloco--linha mb-0 sm:col-span-2 ficha-lado-a-lado__esquerda">Dados da conta</h3>
                       <h3 className="titulo-bloco titulo-bloco--linha mb-0 sm:col-span-2 ficha-lado-a-lado__direita max-lg:mt-2">Papéis</h3>
@@ -608,16 +594,10 @@ export function ModalAlterarUsuario({ auth, idUsuario, aoFechar, aoAtualizado }:
   );
 }
 
-// Data até quando a suspensão vale, ou null se não há suspensão em vigor.
-function vigente(suspensao: { suspensoAte: string | null } | null): string | null {
-  return suspensao?.suspensoAte && new Date(suspensao.suspensoAte) > new Date() ? suspensao.suspensoAte : null;
-}
-
 type Parte = 'geral' | 'conta' | 'pesquisador' | 'moderacao';
 
-
 interface PapeisDoUsuarioProps {
-  auth: Pick<UseAuthReturn, 'authFetch'>;
+  auth: Pick<UseAuthReturn, 'authFetch' | 'permissoes'>;
   idUsuario: number;
   papeis: UsuarioPapelResponse[];
   aoMudarPapeis: (papeis: UsuarioPapelResponse[]) => void;
@@ -640,6 +620,11 @@ function PapeisDoUsuario({ auth, idUsuario, papeis, aoMudarPapeis, aoAtualizado,
   const [idPapelParaAtribuir, setIdPapelParaAtribuir] = useState('');
   const [papelSuspendendoId, setPapelSuspendendoId] = useState<number | null>(null);
   const [motivoSuspensao, setMotivoSuspensao] = useState('');
+
+  // As mesmas regras do banco: atribuir (papel_atribuir) e suspender, reativar ou revogar (papel_gerenciar). Quem só
+  // atende, como o Suporte, vê os papéis sem os botões.
+  const podeAtribuir = auth.permissoes.includes('papel_atribuir');
+  const podeGerenciar = auth.permissoes.includes('papel_gerenciar');
 
   const papeisDisponiveis = (catalogo ?? []).filter((papel) => !papeis.some((atual) => atual.idPapel === papel.idPapel));
   const papelEscolhido = (catalogo ?? []).find((papel) => papel.idPapel === Number(idPapelParaAtribuir));
@@ -735,15 +720,22 @@ function PapeisDoUsuario({ auth, idUsuario, papeis, aoMudarPapeis, aoAtualizado,
       <MensagemErro texto={erro} />
 
         <div className="flex flex-wrap gap-2">
-          {papeis.length === 0 && <EstadoVazio compacto icone="fa-user-tag" titulo="Nenhum papel atribuído ainda." texto="Escolha um papel no campo abaixo para atribuir." />}
+          {papeis.length === 0 && (
+            <EstadoVazio
+              compacto
+              icone="fa-user-tag"
+              titulo="Nenhum papel atribuído ainda."
+              texto={podeAtribuir ? 'Escolha um papel no campo abaixo para atribuir.' : undefined}
+            />
+          )}
           {papeis.map((papel) => {
-            const suspenso = papel.suspensoAte && new Date(papel.suspensoAte) > new Date();
+            const suspenso = suspensaoVigente(papel);
             return (
               <span key={papel.idPapel} className="inline-flex flex-col items-start gap-1">
                 <span className={'badge gap-2 ' + (suspenso ? 'badge-erro' : 'badge-neutro')}>
                   {papel.nomePapel}
                   {suspenso && <i className="fa-solid fa-clock icone-pequeno" aria-hidden="true"></i>}
-                  {suspenso ? (
+                  {!podeGerenciar ? null : suspenso ? (
                     <button
                       type="button"
                       onClick={() => aoReativar(papel)}
@@ -813,6 +805,9 @@ function PapeisDoUsuario({ auth, idUsuario, papeis, aoMudarPapeis, aoAtualizado,
   );
 
   const todosAtribuidos = catalogo !== null && papeisDisponiveis.length === 0;
+  if (!podeAtribuir) {
+    return <>{children({ lista, escolha: null, acao: null })}</>;
+  }
   // Com rótulo visível, como o Nome: a caixa da lista começa na mesma altura da caixa do Nome, na linha ao lado.
   const escolha = todosAtribuidos ? (
     <p className="legenda texto-fraco">Esta conta já tem todos os papéis que existem.</p>

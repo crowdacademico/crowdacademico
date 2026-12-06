@@ -1,5 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { useNavigate } from 'react-router';
 import { podeVerRota, ROTAS_ADMIN } from '../../../services/router/rotas.constants';
 import { usuarioApi } from '../../../services/1-usuario/api/usuario.api';
@@ -29,11 +28,7 @@ interface DadosCatalogos {
   configuracoes: ConfiguracoesResponse[];
 }
 
-// Derivado de ROTAS_ADMIN, não uma lista à mão (uma cópia manual das abas podia desalinhar, mesmo problema que
-// ROTAS_ADMIN/GRUPOS_MENU_ADMIN já resolveram para o menu lateral). Só entram rotas com rótulo de menu: as de
-// detalhe (Minha Conta, Publicar Termo de Uso) não têm nome e apareceriam como itens só com bolinha. O ícone é
-// o MESMO do menu lateral (rota.icone).
-// Cada item leva as permissões da tela: a busca mostra só as telas que a conta consegue usar, como o menu (17-11-2026).
+// Derivado de ROTAS_ADMIN: só rotas com rótulo de menu, com o mesmo ícone, e só as que a conta pode usar.
 const NAVEGACAO: (ResultadoBusca & { permissoes?: readonly string[] })[] = ROTAS_ADMIN.filter((rota) => rota.rotuloMenu !== undefined).map((rota) => ({
   categoria: 'Navegação',
   rotulo: rota.rotuloMenu,
@@ -42,11 +37,7 @@ const NAVEGACAO: (ResultadoBusca & { permissoes?: readonly string[] })[] = ROTAS
   permissoes: rota.permissoes,
 }));
 
-// Catálogos pequenos hoje (dezenas de linhas) - busca 100% no navegador,
-// não justifica endpoint de busca no backend ainda (mesmo raciocínio de
-// TAMANHO_PAGINA_PADRAO em paginacao.util.ts: "não faz sentido construir
-// isso contra 17 linhas de teste"). Revisar se algum catálogo crescer bem
-// além disso.
+// Os catálogos têm dezenas de linhas: a busca é no navegador. Se algum crescer muito, vale um endpoint.
 const LIMITE_POR_CATEGORIA = 5;
 
 interface BuscaGlobalProps {

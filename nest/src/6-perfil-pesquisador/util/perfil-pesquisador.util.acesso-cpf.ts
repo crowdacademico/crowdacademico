@@ -5,13 +5,9 @@ import {
 } from '../../commons/seguranca/cpf-cifra.util';
 import type { DB } from '../../commons/database/db.types';
 
-// Quanto do CPF de um pesquisador a conta logada vê (17-11-2026). As rotas de perfil são públicas (o perfil público
-// usa as mesmas), então são três níveis, e o CPF inteiro nunca sai do Nest para quem não pode vê-lo:
-//   - 'completo': quem tem perfil_pesquisador_visualizar_sensivel ("Ver Dados Sensíveis do Pesquisador (CPF)", o admin)
-//     e, fora daqui, o próprio pesquisador (o chamador confere o dono);
-//   - 'mascarado' ("***.456.789-**"): quem trabalha com contas no painel, com usuario_visualizar_atendimento ou
-//     usuario_visualizar_sensivel (Curador e Suporte, por exemplo): conferem a pessoa sem ver o número inteiro;
-//   - 'oculto' (null na resposta): todo o resto, inclusive o visitante.
+// Quanto do CPF a conta logada vê (o CPF inteiro nunca sai para quem não pode): completo com
+// perfil_pesquisador_visualizar_sensivel (e o próprio pesquisador, conferido pelo chamador); mascarado
+// ("***.456.789-**") com usuario_visualizar_atendimento ou _sensivel; oculto (null) para o resto.
 export type NivelAcessoCpf = 'completo' | 'mascarado' | 'oculto';
 
 export async function nivelAcessoCpf(db: Kysely<DB>): Promise<NivelAcessoCpf> {

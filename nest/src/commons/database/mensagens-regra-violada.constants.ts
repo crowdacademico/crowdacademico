@@ -1,11 +1,5 @@
-// Regra do banco (CHECK, 23514) violada: o Postgres informa o nome da constraint em `erro.constraint`, e o filtro
-// global (postgres-exception.filter.ts) monta o 400 com a mensagem daqui e, quando há `campo`, com
-// `campos: { <campo>: [mensagem] }`, para o formulário mostrar o erro embaixo do campo certo. Mesmo formato de
-// mensagens-duplicidade.constants.ts. `campo` é o nome da propriedade no corpo da requisição (camelCase, como no DTO).
-//
-// Só as regras que uma tela consegue atingir. As internas (sessão, notificação, log, tokens) ficam de fora: se uma
-// delas falhar, é defeito do sistema, e a mensagem genérica do filtro basta. Constraint fora do mapa: mensagem
-// genérica.
+// CHECK violado (23514) pelo nome da constraint, no formato de mensagens-duplicidade.constants.ts. Só as regras
+// que uma tela alcança; as internas ficam com a mensagem genérica.
 export interface RegraConhecida {
   mensagem: string;
   campo?: string;

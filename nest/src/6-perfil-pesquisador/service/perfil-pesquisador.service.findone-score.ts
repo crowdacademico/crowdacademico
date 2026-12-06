@@ -2,12 +2,8 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { DatabaseService } from '../../commons/database/database.service';
 import { PerfilPesquisadorResponseScore } from '../dto/response/perfil-pesquisador.response-score';
 
-// Score/dimensões de um pesquisador: pol_score_select (04) é PÚBLICA de propósito (decisão de produto, ver
-// DOCUMENTACAO_BD.md/[04-I-3]: base do "Serasa do Pesquisador"), então nenhuma checagem de permissão aqui,
-// diferente do CPF. score_pesquisador tem UMA LINHA POR DIMENSÃO (UNIQUE (id_usuario, id_score_config)): cada
-// linha carrega score_total/id_rotulo repetidos (o mesmo valor agregado carimbado em toda linha por
-// recalcular_score_pesquisador(), 05), por isso o total/rótulo da resposta vêm de qualquer uma das linhas, não
-// de uma query separada.
+// Score de um pesquisador, público (pol_score_select, DOCUMENTACAO_BD.md [04-I-3]): sem checagem de permissão.
+// score_pesquisador tem uma linha por dimensão, e o total e o rótulo vêm repetidos em todas; a resposta usa a primeira.
 @Injectable()
 export class PerfilPesquisadorServiceFindOneScore {
   constructor(private readonly database: DatabaseService) {}

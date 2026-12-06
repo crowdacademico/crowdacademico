@@ -11,13 +11,8 @@ import type {
 } from '../type/campanha.type';
 import type { StatusCampanha } from '../constants/status-campanha.constants';
 
-// Espelha nest/src/12-campanha. GET é público no backend (pol_campanha_select mostra status
-// público/dono/relatorio_visualizar, ver 04_rls_policies.sql [04-E]); aqui sempre passamos authFetch mesmo
-// assim porque quem usa este arquivo é sempre o painel admin (logado), e o admin com relatorio_visualizar
-// enxerga todos os status, não só os públicos. `criar()` cria em nome de quem está logado (Minhas Campanhas);
-// `criarParaOutro()` é o endpoint de suporte/admin (ferramenta de teste). `remover()` só funciona
-// em campanha 'rascunho' (pol_campanha_delete, 04): depois de enviada para a fila, só dá para
-// rejeitar/encerrar, nunca apagar de vez.
+// Espelha nest/src/12-campanha. GET é público (pol_campanha_select, DOCUMENTACAO_BD.md [04-E]), mas vai com
+// authFetch para quem tem relatorio_visualizar ver todos os status. remover() só vale para rascunho.
 interface FiltroCampanha {
   status?: StatusCampanha;
   idAreaConhecimento?: number;
@@ -26,11 +21,7 @@ interface FiltroCampanha {
 }
 
 export const campanhaApi = {
-  // GET /campanha devolve { dados, total, pagina, tamanho } - `.dados`
-  // desembrulhado aqui, mesmo padrão de usuarioApi.listar. `tamanho: 500`
-  // por padrão (mesmo teto de segurança de paginacao.util.ts no backend)
-  // pra GenericTable continuar paginando no navegador, como já faz em
-  // toda outra tela.
+  // Desembrulha .dados; tamanho 500 é o teto de segurança do backend, e a GenericTable pagina no navegador.
   listar: (authFetch: AuthFetch, filtro?: FiltroCampanha): Promise<CampanhaResponse[]> =>
     authFetch(`/campanha${paraQueryString({ tamanho: TAMANHO_PAGINA_MAXIMO_API, ...filtro })}`)
       .then(tratarResposta<ResultadoPaginado<CampanhaResponse>>)

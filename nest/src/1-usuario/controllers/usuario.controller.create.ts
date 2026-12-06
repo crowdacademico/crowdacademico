@@ -3,11 +3,8 @@ import { AutorizacaoService } from '../../commons/seguranca/autorizacao.service'
 import { UsuarioRequestCreate } from '../dto/request/usuario.request-create';
 import { UsuarioServiceCreate } from '../service/usuario.service.create';
 
-// "Criar usuário" do painel: exige login (guarda global) e a permissão usuario_criar. Quem cria a própria conta
-// passa pelo POST /auth/cadastro, que também grava o aceite do Termo de Uso; esta rota não pode virar
-// @Publico(), senão um anônimo criaria conta por aqui pulando o aceite. A checagem da permissão fica aqui e não
-// no service porque o cadastro público reaproveita UsuarioServiceCreate sem ninguém logado (e a policy de INSERT
-// em usuario é WITH CHECK (true) pelo mesmo motivo, ver [04-D-2]).
+// "Criar usuário" do painel: exige login e usuario_criar. Não pode ser @Publico(): o cadastro público é
+// POST /auth/cadastro, que grava o aceite do Termo (a policy de INSERT é aberta por isso, DOCUMENTACAO_BD.md [04-D-2]).
 @Controller('usuario')
 export class UsuarioControllerCreate {
   constructor(

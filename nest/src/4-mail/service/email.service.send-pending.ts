@@ -16,6 +16,7 @@ import {
   ErroEnvioEmail,
   type EnvioEmailPort,
 } from '../ports/envio-email.port';
+import { mensagemDoErro } from '../../commons/logging/mensagem-do-erro.util';
 
 interface LinhaNotificacao {
   id_notificacao: number;
@@ -26,12 +27,8 @@ interface LinhaNotificacao {
 
 const LOTE_MAXIMO = 20;
 
-// Worker de e-mail: esvazia a fila de notificacao ([05-Q]). Um e-mail por vez: reserva no banco (transação curta, sem
-// segurar nada aberto durante o envio), monta o texto, manda pelo provedor e grava o resultado. Se o processo morrer no
-// meio, a reserva vence (email_lease_minutos) e outro ciclo retoma. Mesmo desenho do worker de repasse (23-pagamento).
-//
-// `PG_POOL` direto, nunca DatabaseService.getDb(): job agendado roda fora do pipeline HTTP. O link com token só é
-// decifrado na hora de montar o e-mail (montarMensagem) e nunca vai para log.
+// Esvazia a fila de notificacao (DOCUMENTACAO_BD.md [05-Q]), um e-mail por vez, com o desenho do worker de repasse:
+// reserva com lease, envia fora de transação e grava o resultado. O link com token só é decifrado na hora.
 @Injectable()
 export class EmailServiceSendPending {
   private readonly logger = new Logger(EmailServiceSendPending.name);
@@ -72,9 +69,7 @@ export class EmailServiceSendPending {
         this.logger.log(`${tratados} e-mail(s) tratado(s) neste ciclo.`);
       }
     } catch (erro) {
-      this.logger.error(
-        `Falha no worker de e-mail: ${erro instanceof Error ? erro.message : String(erro)}`,
-      );
+      this.logger.error(`Falha no worker de e-mail: ${mensagemDoErro(erro)}`);
     } finally {
       this.emExecucao = false;
     }
@@ -133,10 +128,7 @@ export class EmailServiceSendPending {
         mensagem.assunto,
         erro instanceof ErroEnvioEmail
           ? erro
-          : new ErroEnvioEmail(
-              erro instanceof Error ? erro.message : String(erro),
-              true,
-            ),
+          : new ErroEnvioEmail(mensagemDoErro(erro), true),
       );
     }
     return true;

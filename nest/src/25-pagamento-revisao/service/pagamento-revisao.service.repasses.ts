@@ -3,14 +3,13 @@ import {
   ForbiddenException,
   Inject,
   Injectable,
-  ServiceUnavailableException,
 } from '@nestjs/common';
 import { sql } from 'kysely';
 import { Pool } from 'pg';
 import { PG_POOL } from '../../commons/database/database.constants';
+import { consultarNoProvedor } from '../util/pagamento-revisao.util.consultar-provedor';
 import { DatabaseService } from '../../commons/database/database.service';
 import { executarTransacaoCurta } from '../../commons/database/transacao-curta.util';
-import { GatewayPagamentoErro } from '../../23-pagamento/ports/erro-gateway-pagamento';
 import {
   REPASSE_GATEWAY,
   type RepasseGatewayPort,
@@ -71,11 +70,8 @@ export class PagamentoRevisaoServiceRepasses {
     `.execute(this.database.getDb());
   }
 
-  // erro -> concluido quando o provedor confirma que a transferência foi concluída depois de o sistema marcar erro (o
-  // aviso chegou atrasado). Só com a confirmação do provedor, consultado na hora: todo repasse passa pelo processador
-  // de pagamento, e nenhum pagamento por fora é registrado. O banco marca as contribuições como repassadas, dá baixa
-  // nos avisos em revisão do repasse e audita. Rota sem a transação global (@SemTransacaoGlobal): o banco é lido e
-  // gravado em transações curtas, e a consulta ao provedor fica fora delas.
+  // Repasse em erro que o provedor confirma como concluído (aviso atrasado, DOCUMENTACAO_FINANCEIRO.md §8.2): só com
+  // a consulta ao provedor na hora, nunca pagamento por fora. A consulta fica fora das transações curtas.
   async marcarPago(
     idRepasse: number,
     observacao: string,
@@ -114,24 +110,12 @@ export class PagamentoRevisaoServiceRepasses {
       );
     }
 
-    let situacao: StatusRepasseGateway;
-    try {
-      situacao = (
-        await this.gateway.consultarTransferencia(repasse.id_transferencia_api)
-      ).status;
-    } catch (erro) {
-      if (
-        erro instanceof GatewayPagamentoErro &&
-        erro.codigo === 'NAO_ENCONTRADO'
-      ) {
-        throw new ConflictException(
-          'O provedor de pagamento não encontra esta transferência. Não dá para marcar como pago.',
-        );
-      }
-      throw new ServiceUnavailableException(
-        'Não foi possível consultar o provedor de pagamento agora. Tente de novo em instantes.',
-      );
-    }
+    const situacao = (
+      await consultarNoProvedor(
+        this.gateway.consultarTransferencia(repasse.id_transferencia_api),
+        'O provedor de pagamento não encontra esta transferência. Não dá para marcar como pago.',
+      )
+    ).status;
     if (situacao !== 'concluido') {
       throw new ConflictException(
         `O provedor de pagamento não confirma esta transferência (situação: ${SITUACAO_NO_PROVEDOR[situacao]}). Não dá para marcar como pago.`,

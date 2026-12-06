@@ -20,21 +20,10 @@ interface PesquisadorLinha extends Omit<PerfilPesquisadorResponse, 'tituloAcadem
   statusPesquisador: string;
 }
 
-// Aba "Pesquisadores": Alterar/Consultar/Excluir EM MODAL, reaproveitando os MESMOS modais de Usuário: as 3
-// ações agem sobre o USUÁRIO por trás da linha
-// (`ModalAlterarUsuario`/`ModalConsultarUsuario`/`ModalExcluirUsuario`, os MESMOS de `listar-usuarios.tsx`),
-// não sobre o perfil de pesquisador em si (mesmo raciocínio da Bancada do Pesquisador),
-// por isso não precisou de nenhum endpoint novo.
+// As ações agem sobre o usuário da linha, com os mesmos modais de listar-usuarios.tsx.
 export function ListarPesquisadores({ auth }: PropsPagina) {
   const {
-    alterando,
-    consultando,
-    excluindo,
-    fecharAlterando,
-    fecharConsultando,
-    fecharExcluindo,
-    chaveRecarga,
-    recarregar,
+    alterando, consultando, excluindo, fecharAlterando, fecharConsultando, fecharExcluindo, chaveRecarga, recarregar,
     acoesCompletas,
   } = useCrudModais<PesquisadorLinha>();
 
@@ -74,6 +63,12 @@ export function ListarPesquisadores({ auth }: PropsPagina) {
         listar={listarPesquisadores}
           chaveRecarga={chaveRecarga}
         acoes={acoesCompletas}
+        // A própria conta não se exclui pelo painel (o mesmo da lista de Usuários).
+        acaoIndisponivel={(linha, acao) =>
+          acao === 'excluir' && linha.idUsuario === auth.usuario?.idUsuario
+            ? 'Para excluir a sua própria conta, use Minha Conta > Privacidade.'
+            : undefined
+        }
         filtrosFacetados={[{ chave: 'statusPesquisador', rotulo: 'Situação' }]}
       />
       <BlocoLogAuditoria authFetch={auth.authFetch} tabela="perfil_pesquisador" chaveRecarga={chaveRecarga} />

@@ -12,14 +12,8 @@ function lerEscalaSalva(): number {
   return salva && salva >= ESCALA_MINIMA && salva <= ESCALA_MAXIMA ? salva : ESCALA_PADRAO;
 }
 
-// Botão A-/A+ no cabeçalho (acessibilidade: aumentar e diminuir fonte). Muda --escala-fonte (3-base.css,
-// aplicada no html inteiro) e guarda a escolha em localStorage: persiste entre sessões, mesmo padrão de
-// CHAVE_REFRESH_TOKEN em use-auth. Estado inicial já lê o valor salvo (useState(lerEscalaSalva), não um
-// useEffect que chama setState depois): evita o flash de "voltou para o tamanho padrão" que aconteceria se a
-// leitura ficasse para depois do primeiro render.
-//
-// Preferência de DISPOSITIVO via localStorage, não por conta: preferência pessoal por conta deveria ficar numa
-// tabela própria se um dia existir, e não em colunas soltas em `usuario` (o projeto já tem tabelas demais).
+// A-/A+ (acessibilidade): muda --escala-fonte (3-base.css) e guarda no localStorage, por dispositivo.
+// useState(lerEscalaSalva) lê antes do primeiro render, sem piscar o tamanho padrão.
 export function ControleFonte() {
   const [escala, setEscala] = useState(lerEscalaSalva);
 

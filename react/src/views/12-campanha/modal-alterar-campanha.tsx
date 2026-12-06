@@ -1,26 +1,23 @@
-import { useId, useState } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 import { BadgeStatusCampanha } from '../../components/crud/badge-status-campanha';
 import {
-  EXPLICACAO_MODELO_CAMPANHA,
   ROTULO_MODELO_CAMPANHA,
   STATUS_ACEITA_ATUALIZACAO,
   STATUS_MODELO_EDITAVEL,
   STATUS_PUBLICADA,
 } from '../../services/12-campanha/constants/status-campanha.constants';
-import { Tooltip } from '../../components/layout/tooltip';
-import type { ReactNode } from 'react';
 import { CampoFicha, SecaoFicha } from '../../components/crud/ficha-consulta';
 import { ModalFicha } from '../../components/crud/modal-ficha';
 import { CaixaAviso } from '../../components/crud/caixa-aviso';
-import { FiltroPartes } from '../../components/crud/filtro-partes';
-import type { ParteTela } from '../../components/crud/filtro-partes';
+import { FiltroPartes, type ParteTela } from '../../components/crud/filtro-partes';
 import { RodapeAcoes } from '../../components/crud/rodape-acoes';
 import { useErroToast } from '../../components/layout/toast/use-erro-toast';
 import { useToast } from '../../components/layout/toast/use-toast';
 import { Campo } from '../../components/input/campo';
 import { SeletorImagemCapaCampanha } from '../../components/input/seletor-imagem-capa-campanha';
 import { campanhaApi } from '../../services/12-campanha/api/campanha.api';
-
+import { formDaCampanha, type FormCampanha } from '../../services/12-campanha/util/form-campanha.util';
+import { CampoModeloCampanha } from './campo-modelo-campanha';
 import { useRegrasCampanha } from '../../services/12-campanha/hook/use-regras-campanha';
 import { ContadorCaracteres } from '../../components/input/contador-caracteres';
 import { InputDinheiro } from '../../components/input/input-dinheiro';
@@ -39,7 +36,6 @@ import type {
   CampanhaRequestUpdate,
   CampanhaResponse,
   HistoricoRejeicaoResponse,
-  ModeloCampanha,
 } from '../../services/12-campanha/type/campanha.type';
 import type { OrcamentoCampanhaResponse } from '../../services/13-orcamento-campanha/type/orcamento-campanha.type';
 import type { MarcoCronogramaResponse } from '../../services/14-marco-cronograma/type/marco-cronograma.type';
@@ -67,20 +63,6 @@ interface ModalAlterarCampanhaProps {
   aoFechar: () => void;
 }
 
-interface FormCampanha {
-  titulo: string;
-  idAreaConhecimento: string;
-  modelo: ModeloCampanha;
-  metaFinanceira: string;
-  descricao: string;
-  dataInicio: string;
-  dataFim: string;
-  videoApresentacaoUrl: string;
-  idImagemCapa: number | null;
-  imagemCapaUrl: string | null;
-  capaNoBanner: boolean;
-}
-
 type CampoTextoCampanha = Exclude<keyof FormCampanha, 'idImagemCapa' | 'imagemCapaUrl' | 'capaNoBanner'>;
 
 const ROTULO_CAMPO_BLOQUEADO: Record<string, string> = {
@@ -96,36 +78,13 @@ const ROTULO_CAMPO_BLOQUEADO: Record<string, string> = {
   dataFim: 'Fim',
 };
 
-// Orçamento e cronograma editáveis só no rascunho e na rejeitada: aguardando aprovação trava (91063, 21-11-2026) e,
+// Orçamento e cronograma editáveis só no rascunho e na rejeitada: aguardando aprovação trava (91063) e,
 // depois, o congelamento (fn_congela_*, 05). A completude é conferida de novo na aprovação, não só no envio.
 const STATUS_EDITAVEIS = new Set(['rascunho', 'rejeitado']);
 
-const paraForm = (campanha: CampanhaResponse): FormCampanha => ({
-  titulo: campanha.titulo,
-  idAreaConhecimento: String(campanha.idAreaConhecimento),
-  modelo: campanha.modelo,
-  metaFinanceira: String(campanha.metaFinanceira),
-  descricao: campanha.descricao ?? '',
-  dataInicio: campanha.dataInicio ? dataLocal(campanha.dataInicio) : '',
-  dataFim: campanha.dataFim ? dataLocal(campanha.dataFim) : '',
-  videoApresentacaoUrl: campanha.videoApresentacaoUrl ?? '',
-  idImagemCapa: campanha.idImagemCapa,
-  imagemCapaUrl: campanha.imagemCapaUrl,
-  capaNoBanner: campanha.capaNoBanner,
-});
-
-// Alterar campanha (dono, ou o admin pela Bancada da Campanha). Os campos que o banco trava agora
-// (fn_campanha_campos_bloqueados, via GET /campanha/:id) aparecem como texto de leitura, não como campo
-// desabilitado, com uma linha discreta dizendo quais são: a tela trava exatamente o que o banco recusaria, sem
-// lista própria. Orçamento e cronograma aparecem juntos, um embaixo do outro, e a coluna da direita é o resumo.
-//
-// Rejeitada: o histórico de rejeições vem no topo (é o que o pesquisador precisa ler para corrigir), junto com
-// os reenvios restantes e o prazo. Esgotados os reenvios, fica só leitura.
-//
-// "Enviar para aprovação" (rascunho) e "Corrigir e reenviar" (rejeitada) gravam o formulário ANTES de enviar,
-// senão uma alteração não salva se perderia em silêncio. Sem checagem de completude no front (o banco cobra e
-// o erro chega traduzido), com uma exceção: prazo vencido. Aí a tela oferece começar agora mantendo a duração,
-// sempre com confirmação explícita, nunca em silêncio (a data de início é o que o pesquisador divulga).
+// O que o banco trava (fn_campanha_campos_bloqueados) aparece como leitura. Rejeitada mostra no topo o histórico,
+// os reenvios e o prazo. Enviar e reenviar gravam o formulário antes; completude é do banco, exceto o prazo
+// vencido, em que a tela oferece começar agora mantendo a duração, com confirmação.
 export function ModalAlterarCampanha({
   auth,
   idCampanha,
@@ -170,24 +129,28 @@ export function ModalAlterarCampanha({
       return { campanha: campanhaBuscada, historico: historicoBuscado, resumoContribuicoes: resumoBuscado };
     },
     [idCampanha],
-    { aoChegar: ({ campanha: dados }) => setForm(paraForm(dados)), erros: errosDaTela },
+    { aoChegar: ({ campanha: dados }) => setForm(formDaCampanha(dados)), erros: errosDaTela },
   );
   const campanha: CampanhaResponse | null = dado?.campanha ?? null;
   const historico = dado?.historico ?? [];
   const resumoContribuicoes = dado?.resumoContribuicoes ?? null;
 
-  const rejeitadaSomenteLeitura = campanha?.status === 'rejeitado' && campanha.somenteLeitura;
-  const edicaoTravada = rejeitadaSomenteLeitura;
+  // Rejeitada sem reenvios: tudo vira leitura.
+  const edicaoTravada = campanha?.status === 'rejeitado' && campanha.somenteLeitura;
   const camposBloqueados = new Set(campanha?.camposBloqueados ?? []);
   const travado = (campo: string) => edicaoTravada || camposBloqueados.has(campo);
   const descreveBloqueio = (campo: string) => (camposBloqueados.has(campo) ? idAvisoBloqueio : undefined);
   const podeEditarItens = !edicaoTravada && campanha !== null && STATUS_EDITAVEIS.has(campanha.status);
+  // RF-046: o dono ainda mexe no cronograma da campanha aprovada que não começou ("Em breve"); o banco congela no
+  // início real (fn_congela_marco_cronograma).
+  const emBreve = campanha?.status === 'ativo' && campanha.dataInicio !== null && new Date(campanha.dataInicio) > new Date();
+  const podeEditarCronograma = podeEditarItens || (ehDono && emBreve);
   const podeEnviar = !edicaoTravada && (campanha?.status === 'rascunho' || campanha?.status === 'rejeitado');
   const modeloEditavel = campanha !== null && STATUS_MODELO_EDITAVEL.has(campanha.status) && !travado('modelo');
   const duracao = form ? duracaoEmDias(form.dataInicio, form.dataFim) : null;
   const hoje = hojeISO();
-  // Orçamento e cronograma completos (os critérios do "Pronta para aprovar?" do Revisar). Só muda a aparência do Enviar
-  // (DS-113): incompleta, ele fica apagado mas clicável, e o banco diz o que falta. O prazo vencido não entra aqui: o
+  // Orçamento e cronograma completos (os critérios do "Pronta para aprovar?" do Revisar). Só muda a aparência do Enviar:
+  // incompleta, ele fica apagado mas clicável, e o banco diz o que falta. O prazo vencido não entra aqui: o
   // clique no Enviar já oferece mudar as datas.
   const prontaParaEnviar =
     form !== null &&
@@ -400,7 +363,7 @@ export function ModalAlterarCampanha({
             </CaixaAviso>
           )}
 
-          {camposBloqueados.size > 0 && !rejeitadaSomenteLeitura && (
+          {camposBloqueados.size > 0 && !edicaoTravada && (
             <p id={idAvisoBloqueio} className={'paragrafo flex items-start gap-2 texto-fraco' + ve('dados')}>
               <i className="fa-solid fa-shield-halved mt-0.5 texto-marca" aria-hidden="true"></i>
               <span>
@@ -444,30 +407,7 @@ export function ModalAlterarCampanha({
                   {campoTexto('dataFim', 'Fim (previsto)', '', 'date', true)}
                   {/* O modelo só vira campo antes do envio e depois de uma rejeição; nos outros casos fica só o selo do topo. */}
                   {modeloEditavel && (
-                    <Campo
-                      rotulo={
-                        <>
-                          Modelo de financiamento <Tooltip texto={EXPLICACAO_MODELO_CAMPANHA} />
-                        </>
-                      }
-                      className="sm:col-span-2"
-                      obrigatorio
-                    >
-                      {({ atributos }) => (
-                        <select
-                          {...atributos}
-                          value={form.modelo}
-                          onChange={(evento) => setForm({ ...form, modelo: evento.target.value as ModeloCampanha })}
-                          className="input-padrao"
-                        >
-                          {(Object.keys(ROTULO_MODELO_CAMPANHA) as ModeloCampanha[]).map((modelo) => (
-                            <option key={modelo} value={modelo}>
-                              {ROTULO_MODELO_CAMPANHA[modelo]}
-                            </option>
-                          ))}
-                        </select>
-                      )}
-                    </Campo>
+                    <CampoModeloCampanha valor={form.modelo} aoMudar={(modelo) => setForm({ ...form, modelo })} />
                   )}
                   {travado('descricao') ? (
                     <CampoFicha rotulo="Descrição" valor={form.descricao} largura="cheia" />
@@ -566,6 +506,7 @@ export function ModalAlterarCampanha({
                     auth={auth}
                     idCampanha={idCampanha}
                     podeEditar={podeEditarItens}
+                    podeEditarCronograma={podeEditarCronograma}
                     dataInicioCampanha={form.dataInicio}
                     aoCarregar={(itens, marcos) => {
                       setOrcamento(itens);
@@ -576,7 +517,8 @@ export function ModalAlterarCampanha({
 
                 {ehDono && (
                   <div className={ve('recompensas').trim()}>
-                    <SecaoRecompensasCampanha auth={auth} idCampanha={idCampanha} podeGerenciar />
+                    {/* Rejeitada sem reenvios (somente leitura): o mural só se lê, como o resto da campanha. */}
+                    <SecaoRecompensasCampanha auth={auth} idCampanha={idCampanha} podeGerenciar={!edicaoTravada} />
                   </div>
                 )}
 

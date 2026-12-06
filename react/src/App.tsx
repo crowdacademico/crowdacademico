@@ -1,7 +1,7 @@
 import { Navigate, Route, Routes, useLocation } from 'react-router';
 import { Layout } from './components/layout/layout';
 import { useAuth } from './services/3-auth/hook/use-auth';
-import { podeVerRota, ROTAS, ROTAS_ADMIN, ROTAS_CONTA } from './services/router/rotas.constants';
+import { podeVerRota, primeiraTelaDoPainel, ROTAS, ROTAS_ADMIN, ROTAS_CONTA } from './services/router/rotas.constants';
 import { SemAcesso } from './components/layout/painel-admin/sem-acesso';
 import { AdminLayout } from './components/layout/painel-admin/admin-layout';
 import { campoTestes } from './services/router/campo-testes-opcional';
@@ -9,12 +9,8 @@ import { LayoutPublico } from './components/layout/layout-publico';
 import { TituloDaPagina } from './components/layout/titulo-da-pagina';
 import type { ReactNode } from 'react';
 
-// useAuth() chamado uma vez só, aqui em cima: os layouts e cada página recebem o mesmo `auth`
-// por prop, nunca cada um com sua própria sessão. Rotas vêm de services/router/rotas.constants (fonte única,
-// compartilhada com o breadcrumb e o menu lateral): adicionar uma página nova é só acrescentar uma linha lá,
-// não mexer aqui.
-//
-// A Home pública usa "/"; o painel administrativo mantém sua rota própria em "/admin/dashboard".
+// useAuth() uma vez só: layouts e páginas recebem o mesmo auth por prop. As rotas vêm de
+// services/router/rotas.constants (também do breadcrumb e do menu).
 function App() {
   const auth = useAuth();
 
@@ -26,8 +22,8 @@ function App() {
         {ROTAS.map(({ caminho, elemento: Elemento }) => (
           <Route key={caminho} path={caminho} element={<Elemento auth={auth} />} />
         ))}
-        {/* Minha Conta (área do usuário, fora do painel) no MESMO layout público: antes ficava no layout da restrita,
-            e o cabeçalho trocava de repente ao entrar nela. Continua exigindo login. */}
+        {/* Minha Conta (área do usuário, fora do painel) no MESMO layout público, para o cabeçalho não trocar ao entrar
+            nela. Exige login. */}
         {ROTAS_CONTA.map(({ caminho, elemento: Elemento }) => (
           <Route
             key={caminho}
@@ -48,11 +44,14 @@ function App() {
         <Route path="/admin/minha-conta" element={<Navigate to="/minha-conta/perfil" replace />} />
         <Route path="/admin/minha-conta/:aba" element={<Navigate to="/minha-conta/perfil" replace />} />
         <Route path="/admin" element={<AdminLayout auth={auth} />}>
+          {/* /admin sozinho: a primeira tela que a conta pode usar (o Dashboard, para quem tem). O AdminLayout só
+              chega aqui com a sessão carregada, então as permissões já são as certas. */}
+          <Route index element={<Navigate to={primeiraTelaDoPainel(auth.permissoes)} replace />} />
           {/* Endereços antigos (as telas ganharam o nome que aparece no menu): link salvo continua funcionando. */}
           <Route path="configuracoes" element={<Navigate to="/admin/parametros-sistema" replace />} />
           <Route path="encerramentos" element={<Navigate to="/admin/pedidos-encerramento" replace />} />
 
-          {/* Tela que as permissões da conta não liberam (Rota.permissoes): o aviso no lugar da tela vazia (17-11-2026). */}
+          {/* Tela que as permissões da conta não liberam (Rota.permissoes): o aviso no lugar da tela vazia. */}
           {ROTAS_ADMIN.map((rota) => {
             const { caminhoRelativo, elemento: Elemento } = rota;
             return (
@@ -88,8 +87,11 @@ function ExigirLogin({
   auth: ReturnType<typeof useAuth>;
   children: ReactNode;
 }) {
+  // O endereço pedido vai junto: o link de um e-mail (ex.: /minha-conta/financeiro) volta para lá depois do login,
+  // como no painel (AdminLayout).
+  const local = useLocation();
   if (auth.carregando) return null;
-  if (!auth.usuario) return <Navigate to="/login" replace />;
+  if (!auth.usuario) return <Navigate to="/login" replace state={{ voltarPara: local.pathname + local.search }} />;
   return children;
 }
 

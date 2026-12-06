@@ -6,6 +6,7 @@ import {
   type ResultadoEnvioEmail,
 } from '../../ports/envio-email.port';
 import type { Remetente } from '../remetente';
+import { mensagemDoErro } from '../../../commons/logging/mensagem-do-erro.util';
 
 export interface ConfiguracaoSmtp {
   host: string;
@@ -45,10 +46,7 @@ export class SmtpEmailAdapter implements EnvioEmailPort {
     try {
       await this.transporte.verify();
     } catch (erro) {
-      throw new ErroEnvioEmail(
-        `SMTP: ${erro instanceof Error ? erro.message : String(erro)}`,
-        true,
-      );
+      throw new ErroEnvioEmail(`SMTP: ${mensagemDoErro(erro)}`, true);
     }
   }
 
@@ -69,10 +67,7 @@ export class SmtpEmailAdapter implements EnvioEmailPort {
       // 5xx do servidor de e-mail = recusa definitiva (endereço inexistente, autenticação errada); o resto (rede,
       // tempo esgotado, 4xx temporário) vale tentar de novo.
       const recuperavel = codigo === undefined || codigo < 500;
-      throw new ErroEnvioEmail(
-        `SMTP: ${erro instanceof Error ? erro.message : String(erro)}`,
-        recuperavel,
-      );
+      throw new ErroEnvioEmail(`SMTP: ${mensagemDoErro(erro)}`, recuperavel);
     }
   }
 }

@@ -1,14 +1,8 @@
 import { useEffect, useState } from 'react';
 import { identificarVideo } from '../util/video-incorporado.util';
 
-// A imagem que representa a campanha (28-11-2026), num lugar só: o cartão da Home, do Explorar e do perfil e o fundo
-// do banner da página da campanha. A campanha tem capa OU vídeo, nunca os dois (CK_CAMPANHA_VIDEO_OU_IMAGEM_CAPA, 01);
-// quando tem vídeo, o quadro parado dele faz o papel de capa. Ordem: a capa enviada; o quadro do vídeo; nada (a tela
-// mostra o frasco). É só imagem: o clique no cartão continua abrindo a página da campanha, nunca o vídeo.
-//
-// YouTube: o quadro tem endereço fixo a partir do código do vídeo (i.ytimg.com), sem chave e sem nada guardado.
-// Vimeo: não tem endereço fixo; o navegador pergunta ao oEmbed público do próprio Vimeo, uma vez por vídeo (o
-// resultado fica guardado enquanto a página está aberta). Se o Vimeo não responder, fica o frasco.
+// A imagem da campanha (cartões e banner): a capa ou, com vídeo, o quadro dele; sem nenhum, o frasco. YouTube tem
+// endereço fixo (i.ytimg.com); o Vimeo é perguntado ao oEmbed público uma vez por vídeo.
 
 interface CampanhaComImagem {
   imagemCapaUrl?: string | null;

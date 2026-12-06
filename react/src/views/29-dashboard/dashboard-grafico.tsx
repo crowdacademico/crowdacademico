@@ -9,11 +9,8 @@ import {
   formatarNumeroCompacto,
 } from '../../services/constant/util/formatacao.util';
 
-// O gráfico do Dashboard (16-11-2026), no padrão da tela inicial da Stripe: o total do período em destaque, a comparação
-// com o período anterior e a linha ao longo do tempo. Desenhado à mão em SVG (sem biblioteca de gráficos no projeto),
-// seguindo o guia de visualização: uma série só, numa cor só (a da marca), linha de 2px, grade discreta, sem legenda (o
-// título diz o que é), e a camada de passar o mouse (linha vertical + ponto + caixinha com o valor do dia). A tabela
-// "Ver os números" é a versão para quem não enxerga o gráfico.
+// Gráfico em SVG, sem biblioteca: total do período, comparação com o anterior e a linha no tempo, uma cor só.
+// "Ver os números" é a versão em tabela.
 
 type Metrica = 'arrecadado' | 'apoios' | 'cadastros';
 
@@ -23,7 +20,7 @@ const METRICAS: { chave: Metrica; rotulo: string; moeda: boolean }[] = [
   { chave: 'cadastros', rotulo: 'Cadastros', moeda: false },
 ];
 
-// Atalhos de período e o "Personalizado" (16-11-2026, Lucas: escolher início e fim). `comparacao` já vem com a contração
+// Atalhos de período e o "Personalizado" (escolher início e fim). `comparacao` já vem com a contração
 // certa ("aos", "ao"), para a frase "em relação aos 30 dias anteriores".
 type Atalho = '7d' | '30d' | '12m' | 'personalizado';
 
@@ -163,7 +160,7 @@ function GraficoLinha({
                 x2={MARGEM.esquerda + larguraPlot}
                 y1={y(teto * fracao)}
                 y2={y(teto * fracao)}
-                style={{ stroke: 'var(--cor-borda)' }}
+                className="grafico-linha__grade"
                 strokeDasharray={fracao === 0 ? undefined : '3 4'}
               />
               <text
@@ -171,8 +168,7 @@ function GraficoLinha({
                 y={y(teto * fracao)}
                 textAnchor="end"
                 dominantBaseline="middle"
-                className="legenda"
-                style={{ fill: 'var(--cor-texto-fraco)' }}
+                className="legenda grafico-linha__rotulo"
               >
                 {formatarNumeroCompacto(teto * fracao)}
               </text>
@@ -184,23 +180,22 @@ function GraficoLinha({
               x={x(i)}
               y={ALTURA - 8}
               textAnchor={i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle'}
-              className="legenda"
-              style={{ fill: 'var(--cor-texto-fraco)' }}
+              className="legenda grafico-linha__rotulo"
             >
               {formatarDataEixo(pontos[i].inicio, mensal)}
             </text>
           ))}
-          <path d={area} style={{ fill: 'color-mix(in srgb, var(--cor-marca) 14%, transparent)' }} />
-          <path d={linha} fill="none" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" style={{ stroke: 'var(--cor-marca)' }} />
+          <path d={area} className="grafico-linha__area" />
+          <path d={linha} fill="none" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" className="grafico-linha__linha" />
           {pontoAtivo && ativo !== null && (
             <g>
-              <line x1={x(ativo)} x2={x(ativo)} y1={MARGEM.cima} y2={base} style={{ stroke: 'var(--cor-texto-fraco)' }} strokeDasharray="2 3" />
+              <line x1={x(ativo)} x2={x(ativo)} y1={MARGEM.cima} y2={base} className="grafico-linha__guia" strokeDasharray="2 3" />
               <circle
                 cx={x(ativo)}
                 cy={y(pontoAtivo.valor)}
                 r={5}
                 strokeWidth={2}
-                style={{ fill: 'var(--cor-marca)', stroke: 'var(--cor-fundo-cartao)' }}
+                className="grafico-linha__ponto"
               />
             </g>
           )}

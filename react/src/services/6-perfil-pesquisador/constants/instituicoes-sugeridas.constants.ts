@@ -1,10 +1,5 @@
-// Lista de instituições do campo Instituição (21-11-2026): a lista da tela de acesso CAFe dos Periódicos CAPES
-// (https://www.periodicos.capes.gov.br/index.php/acesso-cafe.html), copiada como está lá: "SIGLA - NOME", em
-// maiúsculas, em ordem pela sigla (pedido do Lucas). Quem digita a sigla ou um pedaço do nome acha, e o formato único
-// puxa a pessoa a escolher a sugestão em vez de inventar outra grafia. Soma-se às instituições que os pesquisadores já
-// digitaram (GET /perfil-pesquisador/instituicoes). Não é lista fechada: o campo continua aceitando texto livre, e a grafia
-// digitada à mão só vira sugestão para os outros quando pelo menos 2 perfis a usam (28-11-2026, parâmetro
-// instituicao_minimo_usos_sugestao). O seed usa o mesmo formato.
+// Instituições da tela de acesso CAFe dos Periódicos CAPES, no formato "SIGLA - NOME". Somam-se às digitadas
+// por pelo menos instituicao_minimo_usos_sugestao perfis. O campo continua aceitando texto livre.
 export const INSTITUICOES_INICIAIS: readonly string[] = [
   'A.C.CAMARGO - A.C.CAMARGO CANCER CENTER',
   'AEB - AGÊNCIA ESPACIAL BRASILEIRA',

@@ -1,11 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { MENSAGEM_NOME_CURTO, NOME_MINIMO_CARACTERES } from '../../services/constant/constants/minimos.constants';
 import { MensagemErro } from '../../components/crud/mensagem-erro';
 import { BotaoDividido } from '../../components/crud/botao-dividido';
 import { gerarHtmlExportacao } from '../../services/1-usuario/util/exportacao-html.util';
 import type { ExportacaoDados } from '../../services/1-usuario/type/exportacao-dados.type';
 import { RodapeAcoes } from '../../components/crud/rodape-acoes';
-import type { FormEvent } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router';
 import { LayoutAreaUsuario } from '../../components/layout/layout-area-usuario';
 import { CapaMinhaConta } from './capa-minha-conta';
@@ -33,7 +32,7 @@ import {
 } from '../../services/6-perfil-pesquisador/constants/status-pesquisador.constants';
 import { formatarCpfExibicao, formatarDataHora } from '../../services/constant/util/formatacao.util';
 import { useEnvio } from '../../services/constant/hook/use-envio';
-import { useErrosFormulario } from '../../services/constant/hook/use-erros-formulario';
+import { useBuscar } from '../../services/constant/hook/use-buscar';import { useErrosFormulario } from '../../services/constant/hook/use-erros-formulario';
 import type { PropsPagina } from '../../services/router/pagina.type';
 import { ModalUpgradePesquisador } from '../6-perfil-pesquisador/modal-upgrade-pesquisador';
 import { Carregando } from '../../components/layout/carregando';
@@ -43,6 +42,7 @@ import type { PerfilPesquisadorResponse } from '../../services/6-perfil-pesquisa
 import type { TipoVinculo, TituloAcademico } from '../../services/6-perfil-pesquisador/constants/status-pesquisador.constants';
 import type { SuspensaoResponseDto } from '../../services/constant/type/suspensao.type';
 import { EstadoVazio } from '../../components/crud/estado-vazio';
+import { suspensaoVigente } from '../../services/constant/util/suspensao.util';
 import { BadgeStatusPesquisador } from '../../components/crud/badge-status-pesquisador';
 import { SecaoRecebimento } from '../24-conta-recebimento/secao-recebimento';
 import { SENHA_MINIMO_CARACTERES } from '../../services/3-auth/constants/senha.constants';
@@ -51,15 +51,8 @@ import { LinksAcademicosDoUsuario } from '../7-link-academico/links-academicos-d
 import { CamposVinculoPerfil } from '../6-perfil-pesquisador/campos-vinculo-perfil';
 import { AbaMinhasAtividades } from './aba-minhas-atividades';
 
-// Minha Conta: não é um formulário só, é uma área com seções independentes, cada uma salva por conta própria.
-//
-// SEM seção "Preferências" de propósito: preferência pessoal (tema/fonte) por conta exigiria uma tabela própria
-// para guardar isso direito (o projeto já tem tabelas demais). Tema/fonte são ajustáveis só pelos botões do
-// cabeçalho (ControleTema/ControleFonte), preferência de DISPOSITIVO via localStorage, sem ligação nenhuma com
-// a conta logada.
-//
-// Estrutura (14-11-2026): o esqueleto comum da área do usuário (LayoutAreaUsuario, o mesmo do Estúdio): cartão de
-// as seções no menu lateral, a capa (CapaMinhaConta: foto, saudação, números) no topo do conteúdo, cada seção uma rota (/minha-conta/:aba), e o conteúdo num cartão à direita.
+// Seções independentes no LayoutAreaUsuario, cada uma uma rota (/minha-conta/:aba). Tema e fonte não ficam
+// aqui: são do cabeçalho, por dispositivo.
 const ABAS_MINHA_CONTA = [
   { chave: 'perfil', rotulo: 'Perfil', icone: 'fa-user' },
   { chave: 'seguranca', rotulo: 'Segurança', icone: 'fa-shield-halved' },
@@ -115,15 +108,9 @@ export function MinhaConta({ auth }: PropsPagina) {
   );
 }
 
-
 // Perfil básico e dados acadêmicos do pesquisador aparecem na mesma aba. A edição abre em ModalFicha.
 interface AbaPerfilProps {
   auth: Pick<UseAuthReturn, 'usuario' | 'authFetch' | 'atualizarUsuarioLocal' | 'renovarSessaoAgora'>;
-}
-
-interface DadosAtualizarPerfil {
-  nome: string;
-  idImagemPerfil?: number | null;
 }
 
 function AbaPerfil({ auth }: AbaPerfilProps) {
@@ -161,8 +148,7 @@ function AbaPerfil({ auth }: AbaPerfilProps) {
       })
       .finally(() => setCarregandoPerfil(false));
   }, [auth.authFetch, auth.usuario]);
-  const suspensoAte = suspensao?.suspensoAte ?? null;
-  const suspensoAgora = suspensoAte !== null && new Date(suspensoAte) > new Date();
+  const suspensoAte = suspensaoVigente(suspensao);
 
   return (
     <div className="px-6 sm:px-8 py-8 space-y-6">
@@ -181,7 +167,7 @@ function AbaPerfil({ auth }: AbaPerfilProps) {
           </SecaoFicha>
           {auth.usuario?.ehPesquisador && perfil && (
             <>
-              {suspensoAgora && (
+              {suspensoAte && (
                 <div className="rounded-lg border borda-forte fundo-erro p-4">
                   <p className="paragrafo enfase texto-erro">
                     Seu poder de pesquisador está suspenso até {formatarDataHora(suspensoAte)}
@@ -259,7 +245,7 @@ interface ModalEditarPerfilProps {
 function ModalEditarPerfil({ auth, perfil, aoFechar, aoAtualizar }: ModalEditarPerfilProps) {
   const usuario = auth.usuario;
   const [nome, setNome] = useState(usuario?.nome ?? '');
-  // Só quem ainda não confirmou o e-mail troca o endereço aqui (22-11-2026): digitou errado no cadastro e o link nunca
+  // Só quem ainda não confirmou o e-mail troca o endereço aqui: digitou errado no cadastro e o link nunca
   // chega. E-mail confirmado continua só leitura.
   const podeTrocarEmail = usuario?.emailVerificado === false;
   const [email, setEmail] = useState(usuario?.email ?? '');
@@ -305,9 +291,10 @@ function ModalEditarPerfil({ auth, perfil, aoFechar, aoAtualizar }: ModalEditarP
         mostrar('Enviamos um link de confirmação para o e-mail novo.');
       }
       if (nome.trim() !== usuario.nome || fotoNova !== undefined) {
-        const dados: DadosAtualizarPerfil = { nome: nome.trim() };
-        if (fotoNova !== undefined) dados.idImagemPerfil = fotoNova.id;
-        usuarioAtualizado = await usuarioApi.atualizar(auth.authFetch, usuario.idUsuario, dados);
+        usuarioAtualizado = await usuarioApi.atualizar(auth.authFetch, usuario.idUsuario, {
+          nome: nome.trim(),
+          ...(fotoNova !== undefined ? { idImagemPerfil: fotoNova.id } : {}),
+        });
       }
       if (academicoAlterado) {
         perfilAtualizado = await perfilPesquisadorApi.atualizarProprio(auth.authFetch, {
@@ -418,6 +405,34 @@ function iconePorDispositivo(userAgent: string | null): string {
   return 'fa-desktop';
 }
 
+// "Chrome no Windows", como as listas de sessões do Google e do GitHub: o user-agent inteiro é ilegível. A ordem importa
+// (o Edge e o Opera também dizem "Chrome"; o Chrome também diz "Safari").
+const NAVEGADORES: [RegExp, string][] = [
+  [/edg\//, 'Edge'],
+  [/opr\/|opera/, 'Opera'],
+  [/samsungbrowser/, 'Samsung Internet'],
+  [/firefox|fxios/, 'Firefox'],
+  [/chrome|crios|chromium/, 'Chrome'],
+  [/safari/, 'Safari'],
+];
+const SISTEMAS: [RegExp, string][] = [
+  [/windows/, 'Windows'],
+  [/android/, 'Android'],
+  [/iphone/, 'iPhone'],
+  [/ipad/, 'iPad'],
+  [/mac os x|macintosh/, 'macOS'],
+  [/cros/, 'ChromeOS'],
+  [/linux/, 'Linux'],
+];
+
+function descreverDispositivo(userAgent: string | null): string {
+  const ua = (userAgent ?? '').toLowerCase();
+  const navegador = NAVEGADORES.find(([padrao]) => padrao.test(ua))?.[1];
+  const sistema = SISTEMAS.find(([padrao]) => padrao.test(ua))?.[1];
+  if (navegador && sistema) return `${navegador} no ${sistema}`;
+  return navegador ?? sistema ?? 'Dispositivo desconhecido';
+}
+
 // Segurança da conta: troca de senha em modal e gerenciamento de sessões.
 interface AbaSegurancaProps {
   auth: Pick<UseAuthReturn, 'usuario' | 'authFetch'>;
@@ -474,19 +489,15 @@ function AbaSeguranca({ auth }: AbaSegurancaProps) {
     });
   };
 
-  const [sessoes, setSessoes] = useState<AuthResponseSessions[] | null>(null);
+  // Falha ao listar vira lista vazia ("Nenhuma sessão ativa encontrada."), sem aviso de erro.
+  const { dado: sessoes, recarregar: carregarSessoes } = useBuscar(
+    () => sessaoApi.listar(auth.authFetch).catch((): AuthResponseSessions[] => []),
+    [auth.authFetch],
+  );
   const [encerrando, setEncerrando] = useState<number | null>(null);
   // Colapsada por padrão: imagine um usuário com 10, 20, 30 sessões abertas. Expandida, a lista ainda ganha
   // scroll próprio (max-h-64): nunca empurra a página.
   const [sessoesAbertas, setSessoesAbertas] = useState(false);
-
-  const carregarSessoes = () => {
-    sessaoApi
-      .listar(auth.authFetch)
-      .then(setSessoes)
-      .catch(() => setSessoes([]));
-  };
-  useEffect(carregarSessoes, [auth.authFetch]);
 
   const aoEncerrarUma = async (idSessao: number) => {
     setEncerrando(idSessao);
@@ -578,8 +589,8 @@ function AbaSeguranca({ auth }: AbaSegurancaProps) {
                         `truncate` num flex container com 2 filhos corta a linha inteira sem dar espaço para
                         o badge ("Esta sessão" sumia). Mesma família de min-w-0/break-words em CampoFicha. */}
                     <p className="texto-forte flex items-center gap-2 min-w-0">
-                      <span className="truncate min-w-0">
-                        {sessao.userAgent ?? 'Dispositivo desconhecido'}
+                      <span className="truncate min-w-0" title={sessao.userAgent ?? undefined}>
+                        {descreverDispositivo(sessao.userAgent)}
                       </span>
                       {sessao.atual && (
                         <span className="badge badge-sucesso shrink-0">Esta sessão</span>
@@ -683,11 +694,8 @@ function AbaSeguranca({ auth }: AbaSegurancaProps) {
   );
 }
 
-// 5. PRIVACIDADE - última aba de propósito (ação destrutiva nunca na
-// primeira). Exportar dados (LGPD Art. 18) baixa o pacote de GET
-// /usuario/eu/exportar-dados como arquivo JSON; excluir conta reaproveita
-// excluir_conta_usuario() (03_funcoes_seguranca.sql, [03-O]), que já
-// valida que só o próprio dono (ou quem tem usuario_excluir) pode chamar.
+// Privacidade por último. Exportar dados (LGPD) baixa o JSON; excluir conta usa excluir_conta_usuario()
+// (DOCUMENTACAO_BD.md [03-O]).
 interface AbaPrivacidadeProps {
   auth: Pick<UseAuthReturn, 'usuario' | 'authFetch' | 'logout'>;
 }
@@ -695,15 +703,15 @@ interface AbaPrivacidadeProps {
 function AbaPrivacidade({ auth }: AbaPrivacidadeProps) {
   const navigate = useNavigate();
   const [confirmacao, setConfirmacao] = useState('');
-  const [excluindo, setExcluindo] = useState(false);
   const { erro, reportarErro, limparErro } = useErroToast({ mostraTexto: true });
+  const { ocupado: excluindo, executar: executarExcluindo } = useEnvio(reportarErro, limparErro);
 
   const confirmado = auth.usuario && confirmacaoConfere(confirmacao, auth.usuario.email);
   const { mostrar } = useToast();
   const { erro: erroExportar, reportarErro: reportarErroExportar } = useErroToast({ mostraTexto: true });
   const { ocupado: exportando, executar: executarExportando } = useEnvio(reportarErroExportar);
 
-  // Exportar em HTML (para ler, o padrão) ou JSON (para levar a outro serviço), 21-11-2026. O pacote fica guardado
+  // Exportar em HTML (para ler, o padrão) ou JSON (para levar a outro serviço). O pacote fica guardado
   // na tela depois da primeira busca: o segundo formato reaproveita, sem esbarrar no limite de uma exportação por hora.
   const [pacoteExportado, setPacoteExportado] = useState<ExportacaoDados | null>(null);
   const aoExportar = async (formato: 'html' | 'json') => {
@@ -725,20 +733,14 @@ function AbaPrivacidade({ auth }: AbaPrivacidadeProps) {
     });
   };
 
-  const aoExcluir = async () => {
-    if (!auth.usuario) {
-      return;
-    }
-    limparErro();
-    setExcluindo(true);
-    try {
-      await usuarioApi.remover(auth.authFetch, auth.usuario.idUsuario);
+  const aoExcluir = () => {
+    const usuario = auth.usuario;
+    if (!usuario) return;
+    void executarExcluindo(async () => {
+      await usuarioApi.remover(auth.authFetch, usuario.idUsuario);
       void auth.logout();
       void navigate('/');
-    } catch (erroRequisicao) {
-      reportarErro(erroRequisicao);
-      setExcluindo(false);
-    }
+    });
   };
 
   return (

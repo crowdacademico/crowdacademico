@@ -1,14 +1,14 @@
-import { ForbiddenException, Inject, Injectable, Logger } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 import { Cron } from '@nestjs/schedule';
 import { Pool } from 'pg';
 import { PG_POOL } from '../../commons/database/database.constants';
-import { DatabaseService } from '../../commons/database/database.service';
-import { sql } from 'kysely';
+import { AutorizacaoService } from '../../commons/seguranca/autorizacao.service';
 import type { TarifasProvedor } from '../dto/tarifas-provedor.dto';
 import {
   COBRANCA_GATEWAY,
   type CobrancaGatewayPort,
 } from '../ports/cobranca-gateway.port';
+import { mensagemDoErro } from '../../commons/logging/mensagem-do-erro.util';
 
 export interface ResultadoSincronizacaoTarifas {
   provedor: string;
@@ -19,12 +19,9 @@ export interface ResultadoSincronizacaoTarifas {
   tarifas: TarifasProvedor | null;
 }
 
-// Sincroniza as tarifas com o provedor (16-11-2026). O VALOR COBRADO sempre bate (a cobrança é corrigida pelo líquido que
-// o provedor informa, asaas-cobranca.adapter.ts); o que ficava velho era o valor MOSTRADO antes de pagar (modal Apoiar,
-// Transparência), que sai dos parâmetros de configuracoes. No cartão (percentual + fixa) nenhuma cobrança revela as duas
-// partes, e todo desconto do provedor vence um dia (no sandbox, em 17-01-2027). Roda todo dia às 5h e no botão
-// "Sincronizar com o provedor" de Parâmetros (POST /pagamento/tarifas/sincronizar, permissão configuracao_gerenciar). Quem
-// grava é sincronizar_tarifas_provedor (05): só o que mudou, e a troca fica no log de auditoria.
+// Traz para configuracoes as tarifas atuais do provedor, que são o valor MOSTRADO antes de pagar (modal Apoiar,
+// Transparência); o valor cobrado já se corrige sozinho (asaas-cobranca.adapter.ts). Roda todo dia às 5h e no botão
+// "Sincronizar com o provedor" de Parâmetros. Quem grava é sincronizar_tarifas_provedor (05), só o que mudou.
 @Injectable()
 export class PagamentoServiceSyncFees {
   private readonly logger = new Logger(PagamentoServiceSyncFees.name);
@@ -32,7 +29,7 @@ export class PagamentoServiceSyncFees {
   constructor(
     @Inject(PG_POOL) private readonly pool: Pool,
     @Inject(COBRANCA_GATEWAY) private readonly gateway: CobrancaGatewayPort,
-    private readonly database: DatabaseService,
+    private readonly autorizacao: AutorizacaoService,
   ) {}
 
   @Cron('0 5 * * *')
@@ -46,23 +43,17 @@ export class PagamentoServiceSyncFees {
       }
     } catch (erro) {
       this.logger.warn(
-        `Não foi possível sincronizar as tarifas com o provedor: ${erro instanceof Error ? erro.message : String(erro)}`,
+        `Não foi possível sincronizar as tarifas com o provedor: ${mensagemDoErro(erro)}`,
       );
     }
   }
 
   // O botão de Parâmetros: confere a permissão na sessão de quem clicou e sincroniza.
   async sincronizarPeloPainel(): Promise<ResultadoSincronizacaoTarifas> {
-    const pode = await sql<{
-      pode: boolean;
-    }>`SELECT public.tem_permissao('configuracao_gerenciar') AS pode`.execute(
-      this.database.getDb(),
+    await this.autorizacao.exigirPermissao(
+      'configuracao_gerenciar',
+      'Só quem gerencia os parâmetros sincroniza as tarifas.',
     );
-    if (!pode.rows[0]?.pode) {
-      throw new ForbiddenException(
-        'Só quem gerencia os parâmetros sincroniza as tarifas.',
-      );
-    }
     return this.sincronizar();
   }
 

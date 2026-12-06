@@ -1,6 +1,7 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { distinguir404ou403 } from '../../commons/database/distinguir-404-ou-403.util';
 import { DatabaseService } from '../../commons/database/database.service';
+import { camposParaAtualizar } from '../../commons/database/campos-para-atualizar.util';
 import {
   MENSAGEM_SEM_PERMISSAO_MODELO_MENSAGEM,
   camposDoTipo,
@@ -39,14 +40,11 @@ export class ModeloMensagemServiceUpdate {
       if (erro) throw new BadRequestException(erro);
     }
 
-    const campos = {
-      ...(dto.titulo !== undefined ? { titulo: dto.titulo.trim() } : {}),
-      ...(dto.corpo !== undefined ? { corpo: dto.corpo.trim() } : {}),
-      ...(dto.ativo !== undefined ? { ativo: dto.ativo } : {}),
-    };
-    if (Object.keys(campos).length === 0) {
-      throw new BadRequestException('Nenhum campo para atualizar.');
-    }
+    const campos = camposParaAtualizar({
+      titulo: dto.titulo?.trim(),
+      corpo: dto.corpo?.trim(),
+      ativo: dto.ativo,
+    });
 
     const linha = await db
       .updateTable('modelo_mensagem')

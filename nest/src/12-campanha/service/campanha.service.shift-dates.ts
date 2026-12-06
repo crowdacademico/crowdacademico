@@ -4,14 +4,8 @@ import { DatabaseService } from '../../commons/database/database.service';
 import { CampanhaServiceFindOne } from './campanha.service.findone';
 import { CampanhaResponse } from '../dto/response/campanha.response';
 
-// Reagenda as datas de uma campanha em rascunho ou rejeitada mantendo a
-// duração (ver REQUISITOS_V7, prazo vencido no envio). Tudo é decidido no
-// banco: deslizar_datas_campanha() (05, [05-K-2]) confere que é o dono e o
-// status, move data_inicio, data_fim E os marcos do cronograma numa
-// instrução só, na ordem certa (a trigger do marco não dispara por escrita em
-// campanha). Erros (não é o dono, campanha sem data de início, rejeitada sem
-// reenvios) chegam já traduzidos pelo PostgresExceptionFilter, por isso não há
-// try/catch aqui.
+// Reagenda rascunho ou rejeitada mantendo a duração. deslizar_datas_campanha() (DOCUMENTACAO_BD.md [05-K-2]) confere
+// dono e status e move as datas e os marcos de uma vez; os erros chegam traduzidos pelo PostgresExceptionFilter.
 @Injectable()
 export class CampanhaServiceShiftDates {
   constructor(

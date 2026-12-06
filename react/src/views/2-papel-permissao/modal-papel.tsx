@@ -16,11 +16,7 @@ interface ModalConsultarPapelProps {
   aoFechar: () => void;
 }
 
-// Consultar: mostra as permissões concedidas ao papel, lidas ao vivo da matriz Papel × Permissão (mesmas 2
-// chamadas de matriz-papel-permissao.tsx/modal-detalhe-permissao.tsx), nunca hardcoded. `PapelResponse` traz
-// `idPapel`/`nome`/`codigo`/`descricao`. Cada badge abre o MESMO
-// `ModalDetalhePermissao` que a tabela de Permissões usa no botão "Saiba mais": zero lógica de detalhe
-// duplicada.
+// Permissões do papel, ao vivo da matriz; cada badge abre o mesmo ModalDetalhePermissao da tabela.
 export function ModalConsultarPapel({ auth, papel, aoFechar }: ModalConsultarPapelProps) {
   const [permissoes, setPermissoes] = useState<PermissaoResponse[] | null>(null);
   const [permissaoDetalhada, setPermissaoDetalhada] = useState<PermissaoResponse | null>(null);
@@ -41,9 +37,7 @@ export function ModalConsultarPapel({ auth, papel, aoFechar }: ModalConsultarPap
       <ModalFicha
         titulo={papel.nome}
         aoFechar={aoFechar}
-        rodape={
-          <RodapeAcoes aoCancelar={aoFechar} rotuloCancelar="Fechar" />
-        }
+        rodape={<RodapeAcoes aoCancelar={aoFechar} rotuloCancelar="Fechar" />}
       >
         <SecaoFicha titulo="Dados">
           <CampoFicha rotulo="id" valor={papel.idPapel} />

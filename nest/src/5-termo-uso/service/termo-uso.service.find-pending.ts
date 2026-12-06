@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { sql } from 'kysely';
 import { DatabaseService } from '../../commons/database/database.service';
+import { TermoUsoConverter } from '../dto/converter/termo-uso.converter';
 import { TermoUsoResponseActive } from '../dto/response/termo-uso.response-active';
 
 // RF-015: o termo que a tela de aceite mostra, decidido pelo banco (fn_termo_uso_pendente, 03): o da conta primeiro
@@ -33,11 +34,6 @@ export class TermoUsoServiceFindPending {
     if (!termo) {
       throw new NotFoundException('Nenhum termo esperando aceite.');
     }
-    return {
-      idTermo: termo.id_termo,
-      tipo: termo.tipo,
-      versao: termo.versao,
-      conteudo: termo.conteudo,
-    };
+    return TermoUsoConverter.paraResponseAtivo(termo);
   }
 }

@@ -1,8 +1,7 @@
 // Lista FECHADA de tipos aceitos - SVG nunca entra aqui de propósito: um
 // SVG pode conter <script> embutido, então aceitar upload de SVG num site
 // com login é abrir um vetor de roubo de sessão pra qualquer visitante que
-// abrir o arquivo. Ver doc de arquitetura, seção "O risco de segurança de
-// verdade desse módulo".
+// abrir o arquivo (§8.4).
 export const TIPOS_MIME_PERMITIDOS = [
   'image/jpeg',
   'image/png',
@@ -23,13 +22,7 @@ export const EXTENSAO_POR_MIME: Record<TipoMimePermitido, string> = {
   'application/pdf': 'pdf',
 };
 
-// Tetos de sanidade por tipo: DEFAULT, usado só quando a chave correspondente não existir/estiver inativa em
-// `configuracoes` (ver ConfiguracaoValorService, commons/configuracao). Configurável pelo Painel Admin: mesmo
-// espírito de tudo que saiu de hardcoded para `configuracoes` (prazo de campanha, limite de denúncia etc.).
-//
-// Os valores abaixo são só o PONTO DE PARTIDA (8MB imagem / 5MB documento); o valor de VERDADE, em produção, é
-// o que estiver em `configuracoes` (ver seed, chaves
-// ARQUIVO_TAMANHO_MAXIMO_IMAGEM_BYTES/ARQUIVO_TAMANHO_MAXIMO_DOCUMENTO_BYTES).
+// Só o padrão: o teto real vem de configuracoes (ConfiguracaoValorService), e este vale se a chave faltar.
 export const TAMANHO_MAXIMO_BYTES_POR_MIME_PADRAO: Record<
   TipoMimePermitido,
   number
@@ -45,11 +38,7 @@ export const TAMANHO_MAXIMO_BYTES_POR_MIME_PADRAO: Record<
 // corrompido/de poucos bytes.
 export const TAMANHO_MINIMO_BYTES_PADRAO = 100;
 
-// Chaves de `configuracoes` que sobrescrevem os padrões acima - uma só
-// pra cada mime "família" (imagem cobre os 3 tipos de imagem aceitos;
-// documento cobre PDF hoje, nome genérico de propósito, pro dia que
-// outro tipo de documento entrar na lista fechada de TIPOS_MIME_
-// PERMITIDOS não precisar de uma chave nova).
+// Uma chave de configuracoes por família de tipo (imagem, documento).
 export const CHAVE_CONFIG_TAMANHO_MINIMO = 'arquivo_tamanho_minimo_bytes';
 const CHAVE_CONFIG_TAMANHO_MAXIMO_IMAGEM =
   'arquivo_tamanho_maximo_imagem_bytes';
@@ -64,16 +53,8 @@ export function chaveConfigTamanhoMaximo(tipoMime: TipoMimePermitido): string {
     : CHAVE_CONFIG_TAMANHO_MAXIMO_IMAGEM;
 }
 
-// Teto absoluto usado só na validação de forma do DTO de iniciar-upload
-// (`@Max`, síncrono, sem acesso a banco) - existe só pra rejeitar valores
-// absurdos (ex.: alguém mandando "tamanhoBytes": 999999999999) antes de
-// qualquer lógica de negócio rodar. O teto de VERDADE, por tipo, é lido
-// de `configuracoes` no service (ver arquivo.service.start-upload.ts) -
-// por isso este aqui É FIXO e propositalmente bem mais folgado que
-// qualquer TAMANHO_MAXIMO_BYTES_POR_MIME_PADRAO: se um admin configurar
-// um teto MAIOR que o padrão pelo Painel Admin, a validação do DTO não
-// pode ser o que barra isso antes mesmo do service conferir o valor de
-// configuracoes de verdade.
+// Teto fixo do @Max do DTO, só contra valor absurdo; o real, por tipo, vem de configuracoes no service. Fica bem
+// acima dos padrões para não barrar um teto maior configurado pelo admin.
 export const TAMANHO_MAXIMO_BYTES_ABSOLUTO = 100 * 1024 * 1024;
 
 // Bytes suficientes pra conferir a assinatura mágica de todos os 4 tipos
@@ -88,15 +69,8 @@ export const COTA_BYTES_POR_USUARIO_PADRAO = 50 * 1024 * 1024;
 export const CHAVE_CONFIG_COTA_BYTES_POR_USUARIO =
   'arquivo_cota_bytes_por_usuario';
 
-// Rate limit de upload: duas proteções complementares, mesmo espírito de
-// `limite_tentativas_login`/`bloqueio_login_minutos` (banco, [03-O]) e `limite_denuncias_24h`:
-// 1. Quantidade máxima de uploads CONFIRMADOS dentro de uma janela de tempo (evita um usuário legítimo mas
-// descuidado, ou um script, enchendo a conta de arquivos rápido demais; complementar à cota de bytes, que
-// sozinha não impede MUITOS arquivos pequenos).
-// 2. Intervalo mínimo entre um upload confirmado e o próximo início de upload: barra rajada (ex.: um script
-// chamando iniciar-upload em loop), sem incomodar o uso humano normal (uma pessoa nunca sobe dois arquivos com
-// menos de alguns segundos de diferença).
-// Os dois são checados em iniciar-upload.ts, contra `arquivo.criado_em`.
+// Limite de upload: no máximo N confirmados por janela (a cota de bytes não barra muitos arquivos pequenos) e um
+// intervalo mínimo entre um e o próximo (barra script em loop). Conferidos em iniciar-upload contra arquivo.criado_em.
 export const LIMITE_UPLOADS_JANELA_PADRAO = 20;
 export const JANELA_LIMITE_UPLOADS_MINUTOS_PADRAO = 24 * 60;
 export const INTERVALO_MINIMO_SEGUNDOS_PADRAO = 5;
@@ -108,11 +82,8 @@ export const CHAVE_CONFIG_JANELA_LIMITE_UPLOADS_MINUTOS =
 export const CHAVE_CONFIG_INTERVALO_MINIMO_SEGUNDOS =
   'arquivo_intervalo_minimo_segundos';
 
-// Contextos de upload: cada um usa um teto de redimensionamento/qualidade diferente em confirmar-upload.ts,
-// porque nenhuma tela do sistema mostra avatar maior que uns 96-128px de verdade (512px já é folga generosa
-// para tela retina) enquanto uma capa de campanha em destaque pode ocupar a largura inteira de um monitor
-// comum. Lista FECHADA de propósito, mesmo espírito de TIPOS_MIME_PERMITIDOS: um contexto novo precisa de
-// decisão de produto (qual teto?), nunca deveria "vazar" um valor arbitrário vindo do cliente.
+// Cada contexto tem um teto de redimensionamento em confirmar-upload (avatar pequeno, capa na largura da tela).
+// Lista fechada: o cliente não escolhe um valor arbitrário.
 export const CONTEXTOS_ARQUIVO = ['avatar', 'campanha', 'atualizacao'] as const;
 export type ContextoArquivo = (typeof CONTEXTOS_ARQUIVO)[number];
 

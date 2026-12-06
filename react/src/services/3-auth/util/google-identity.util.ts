@@ -1,4 +1,4 @@
-// O Google Identity Services (18-11-2026): o ID do cliente, o carregamento do script e o logout. Fica fora de
+// O Google Identity Services: o ID do cliente, o carregamento do script e o logout. Fica fora de
 // botao-google.tsx porque arquivo de componente só exporta componente (Fast Refresh do Vite).
 // Sem VITE_GOOGLE_CLIENT_ID o botão não existe: nada de botão falso.
 export const ID_CLIENTE = import.meta.env.VITE_GOOGLE_CLIENT_ID?.trim() ?? '';
@@ -62,7 +62,7 @@ export function carregarGoogle(): Promise<GoogleIdentity> {
   return carregando;
 }
 
-// Logout (18-11-2026): avisa o Google para nunca escolher a conta sozinho na próxima vez, a recomendação do próprio
+// Logout: avisa o Google para nunca escolher a conta sozinho na próxima vez, a recomendação do próprio
 // Google para quem sai. O botão ainda pode mostrar "Continuar como <nome>" (quem desenha é o Google, enquanto o navegador
 // estiver logado na conta Google), mas só entra com um clique. O CrowdAcadêmico não guarda conta nem senha do Google; num
 // computador compartilhado, quem sai precisa sair também do Google, como em qualquer site com login do Google.

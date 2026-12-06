@@ -15,9 +15,8 @@ const modulos = import.meta.env.DEV
 
 export const campoTestes = Object.values(modulos).at(0);
 
-// Só o Guia de Estilo, no BUILD (o site publicado), quando o serviço do site no Render tem VITE_MOSTRAR_GUIA_ESTILO=true
-// (28-11-2026). O Vite troca as duas condições por constantes no build: sem a variável, o Guia nem entra no pacote. Em
-// desenvolvimento não carrega: o Guia já vem no Campo de Testes acima.
+// Só o Guia de Estilo, no build do site publicado com VITE_MOSTRAR_GUIA_ESTILO=true. Sem a variável, o Vite tira o
+// Guia do pacote. Em desenvolvimento ele já vem no Campo de Testes acima.
 interface PluginGuiaEstilo {
   ROTA_GUIA_ESTILO: Rota;
 }

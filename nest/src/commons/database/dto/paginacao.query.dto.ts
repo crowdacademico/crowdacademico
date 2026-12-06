@@ -1,11 +1,8 @@
 import { Type } from 'class-transformer';
 import { IsInt, IsOptional, Min } from 'class-validator';
 
-// Query string sempre chega como string ("?tamanho=20") - @Type(() => Number)
-// converte antes do class-validator rodar (precisa de `transform: true` no
-// ValidationPipe global, já ligado em main.ts). Os dois campos são
-// opcionais: ausentes, `paginar()` (paginacao.util.ts) aplica os padrões de
-// segurança dele sozinho.
+// Query string chega como texto: @Type(() => Number) converte (transform: true no ValidationPipe). Ausentes,
+// paginar() aplica os padrões.
 export class PaginacaoQueryDto {
   @IsOptional()
   @Type(() => Number)

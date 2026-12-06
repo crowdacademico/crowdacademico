@@ -3,6 +3,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { camposParaAtualizar } from '../../commons/database/campos-para-atualizar.util';
 import { distinguir404ou403 } from '../../commons/database/distinguir-404-ou-403.util';
 import { DatabaseService } from '../../commons/database/database.service';
 import { TipoLinkConverter } from '../dto/converter/tipo-link.converter';
@@ -20,20 +21,13 @@ export class TipoLinkServiceUpdate {
   ): Promise<TipoLinkResponse> {
     const db = this.database.getDb();
 
-    // regex é NULLABLE - `null` explícito no corpo limpa o campo (não
-    // precisa validar como regex, só passa null adiante). dominio é NOT
-    // NULL DEFAULT '{}' - não aceita `null` (ver comentário no DTO); pra
-    // "limpar" o corpo manda array vazio, que já passa direto sem
-    // validação especial nenhuma aqui.
+    // null limpa o regex. dominio não aceita null; para limpar, vem array vazio.
     if (dto.regex !== undefined && dto.regex !== null) {
       validarRegex(dto.regex);
     }
 
-    // CK_TIPO_LINK_ALGUM_ESCOPO (01): só precisa checar o resultado FINAL
-    // se algum dos 3 campos de escopo veio no corpo - combinando com o
-    // que já está gravado pros que não vieram, pra não deixar um UPDATE
-    // parcial desligar os 3 de uma vez (ex.: PATCH só com
-    // `permitePerfil: false` num tipo que já tinha os outros dois FALSE).
+    // Se algum escopo veio, confere o resultado final com o que já está gravado, para um PATCH parcial não
+    // desligar os três.
     const algumEscopoNoCorpo =
       dto.permitePerfil !== undefined || dto.permiteAtualizacao !== undefined;
 
@@ -61,21 +55,14 @@ export class TipoLinkServiceUpdate {
       }
     }
 
-    const campos = {
-      ...(dto.nome !== undefined ? { nome: dto.nome } : {}),
-      ...(dto.ativo !== undefined ? { ativo: dto.ativo } : {}),
-      ...(dto.regex !== undefined ? { regex: dto.regex } : {}),
-      ...(dto.dominio !== undefined ? { dominio: dto.dominio } : {}),
-      ...(dto.permitePerfil !== undefined
-        ? { permite_perfil: dto.permitePerfil }
-        : {}),
-      ...(dto.permiteAtualizacao !== undefined
-        ? { permite_atualizacao: dto.permiteAtualizacao }
-        : {}),
-    };
-    if (Object.keys(campos).length === 0) {
-      throw new BadRequestException('Nenhum campo para atualizar.');
-    }
+    const campos = camposParaAtualizar({
+      nome: dto.nome,
+      ativo: dto.ativo,
+      regex: dto.regex,
+      dominio: dto.dominio,
+      permite_perfil: dto.permitePerfil,
+      permite_atualizacao: dto.permiteAtualizacao,
+    });
 
     const linha = await db
       .updateTable('tipo_link')

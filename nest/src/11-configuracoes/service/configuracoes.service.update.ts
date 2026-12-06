@@ -1,4 +1,5 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
+import { camposParaAtualizar } from '../../commons/database/campos-para-atualizar.util';
 import { distinguir404ou403 } from '../../commons/database/distinguir-404-ou-403.util';
 import { DatabaseService } from '../../commons/database/database.service';
 import { ConfiguracoesConverter } from '../dto/converter/configuracoes.converter';
@@ -15,15 +16,12 @@ export class ConfiguracoesServiceUpdate {
   ): Promise<ConfiguracoesResponse> {
     const db = this.database.getDb();
 
-    const campos = {
-      ...(dto.valor !== undefined ? { valor: dto.valor } : {}),
-      ...(dto.descricao !== undefined ? { descricao: dto.descricao } : {}),
-      ...(dto.ativo !== undefined ? { ativo: dto.ativo } : {}),
-      ...(dto.publica !== undefined ? { publica: dto.publica } : {}),
-    };
-    if (Object.keys(campos).length === 0) {
-      throw new BadRequestException('Nenhum campo para atualizar.');
-    }
+    const campos = camposParaAtualizar({
+      valor: dto.valor,
+      descricao: dto.descricao,
+      ativo: dto.ativo,
+      publica: dto.publica,
+    });
 
     const linha = await db
       .updateTable('configuracoes')

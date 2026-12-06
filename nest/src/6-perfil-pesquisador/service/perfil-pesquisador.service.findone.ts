@@ -6,7 +6,7 @@ import {
   nivelAcessoCpf,
 } from '../util/perfil-pesquisador.util.acesso-cpf';
 import { DatabaseService } from '../../commons/database/database.service';
-import { PERFIL_PESQUISADOR_COLUNAS_SELECT_QUALIFICADAS } from '../constants/perfil-pesquisador.constants';
+import { consultarPerfilComNomeEFoto } from '../util/perfil-pesquisador.util.consulta';
 import { PerfilPesquisadorConverter } from '../dto/converter/perfil-pesquisador.converter';
 import { PerfilPesquisadorResponse } from '../dto/response/perfil-pesquisador.response';
 
@@ -18,34 +18,14 @@ export class PerfilPesquisadorServiceFindOne {
     private readonly armazenamento: ArmazenamentoService,
   ) {}
 
-  // `idUsuarioAutenticado` vem de request.user.idUsuario - usado só pra
-  // decidir se quem pediu é o próprio dono (dono sempre vê o próprio CPF,
-  // sem precisar da permissão de sensível, mesma lógica de "ver o próprio
-  // e-mail"). pol_perfil_select (04) usa public.usuario_visivel(), não
-  // filtra por dono - QUALQUER sessão pode consultar o perfil de QUALQUER
-  // pesquisador (perfil de pesquisador é público de propósito, é o que
-  // aparece na página de campanha/perfil). O que muda por dono/permissão é
-  // só se o CPF cifrado é decifrado na resposta ou vira `null`.
+  // Perfil é público; o login só decide o CPF: o dono sempre vê o próprio, e os outros conforme a permissão.
   async executar(
     idUsuarioAlvo: number,
     idUsuarioAutenticado: number | null,
   ): Promise<PerfilPesquisadorResponse> {
     const db = this.database.getDb();
 
-    const linha = await db
-      .selectFrom('perfil_pesquisador')
-      .leftJoin(
-        'usuario',
-        'usuario.id_usuario',
-        'perfil_pesquisador.id_usuario',
-      )
-      .leftJoin('arquivo as foto', (join) =>
-        join
-          .onRef('foto.id_arquivo', '=', 'usuario.id_imagem_perfil')
-          .on('foto.ativo', '=', true),
-      )
-      .select(PERFIL_PESQUISADOR_COLUNAS_SELECT_QUALIFICADAS)
-      .select(['usuario.nome as nome', 'foto.chave as foto_chave'])
+    const linha = await consultarPerfilComNomeEFoto(db)
       .where('perfil_pesquisador.id_usuario', '=', idUsuarioAlvo)
       .executeTakeFirst();
 

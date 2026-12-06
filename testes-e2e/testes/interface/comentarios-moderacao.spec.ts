@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { entrarPelaTela, ipNovo } from '../apoio';
 
-// Tela Comentários da moderação (18-11-2026): só para o caso excepcional de um comentário perigoso. O moderador oculta,
+// Tela Comentários da moderação: só para o caso excepcional de um comentário perigoso. O moderador oculta,
 // o comentário fica "Oculto" e só a moderação o mostra de novo. O teste desfaz o que fez, para não mudar o banco.
 
 const COMENTARIO = 'Triagem por celular pode chegar onde não há oftalmologista';

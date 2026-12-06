@@ -21,7 +21,7 @@ interface SecaoAceitesTermoProps {
 }
 
 // Aceites do Termo de Uso de uma pessoa (Consultar e Alterar Usuário): só o ÚLTIMO aceite de cada tipo, um embaixo
-// do outro, "Conta e contribuições" primeiro e o de pesquisador depois, se houver (decisão do Lucas: o histórico
+// do outro, "Conta e contribuições" primeiro e o de pesquisador depois, se houver (o histórico
 // inteiro não ajuda aqui). A lista vem do mais novo para o mais antigo, então o primeiro de cada tipo é o último
 // aceite. Clicar num aceite abre o texto daquela versão no modal de termo do Criar conta.
 export function SecaoAceitesTermo({ auth, termosAceitos, aoErro, comTitulo = true }: SecaoAceitesTermoProps) {

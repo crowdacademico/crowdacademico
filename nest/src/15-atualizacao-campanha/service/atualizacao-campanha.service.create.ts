@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { DatabaseService } from '../../commons/database/database.service';
+import { recusaDaRlsVira403 } from '../../commons/database/codigo-postgres.util';
 import { ATUALIZACAO_CAMPANHA_COLUNAS_SELECT } from '../constants/atualizacao-campanha.constants';
 import { AtualizacaoCampanhaConverter } from '../dto/converter/atualizacao-campanha.converter';
 import { AtualizacaoCampanhaRequestCreate } from '../dto/request/atualizacao-campanha.request-create';
@@ -25,7 +26,14 @@ export class AtualizacaoCampanhaServiceCreate {
         conteudo: dto.conteudo,
       })
       .returning(ATUALIZACAO_CAMPANHA_COLUNAS_SELECT)
-      .executeTakeFirstOrThrow();
+      .executeTakeFirstOrThrow()
+      // pol_atualizacao_insert (04): só o dono da campanha, com o perfil de pesquisador ativo. A campanha fora da
+      // situação certa tem a mensagem própria (91019).
+      .catch(
+        recusaDaRlsVira403(
+          'Só o dono da campanha, com o perfil de pesquisador ativo, publica atualizações. Se o seu perfil estiver suspenso, o motivo e o prazo aparecem em Minha Conta > Perfil.',
+        ),
+      );
 
     const idsArquivos = dto.idsArquivos ?? [];
     if (idsArquivos.length > 0) {

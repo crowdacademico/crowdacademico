@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { useLocation, useNavigationType } from 'react-router';
 
-// DS-108: página nova abre no topo. Mudou o caminho por um clique (link, menu, botão), a tela volta ao topo; no Voltar e
+// página nova abre no topo. Mudou o caminho por um clique (link, menu, botão), a tela volta ao topo; no Voltar e
 // no Avançar do navegador (POP), quem decide a posição é o próprio navegador. Só o caminho conta: filtro, busca e
 // página da tabela mudam a URL sem mudar o caminho e não mexem na posição.
 export function useTopoAoTrocarDePagina() {
@@ -16,7 +16,7 @@ export function useTopoAoTrocarDePagina() {
   }, [pathname, tipo]);
 }
 
-// DS-109: o que fica preso no topo ao rolar (cabeçalho e trilha "Início > ...", marcados com data-topo-fixo) tem a
+// o que fica preso no topo ao rolar (cabeçalho e trilha "Início > ...", marcados com data-topo-fixo) tem a
 // altura medida pelo navegador e guardada em --altura-topo-fixo (3-base.css). Medida, não escrita à mão: o A+/A- e a
 // quebra de linha mudam a altura. Quem precisa ficar logo abaixo deles (o menu lateral do painel) usa o token.
 export function useAlturaTopoFixo() {

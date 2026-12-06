@@ -22,21 +22,9 @@ export class PagamentoControllerWebhook {
     private readonly saque: PagamentoServiceAuthorizeWithdrawal,
   ) {}
 
-  // @Publico(): quem chama é o gateway, não um usuário logado. A autenticidade é verificada pelo
-  // WebhookVerifierPort dentro do service, ANTES de qualquer acesso ao banco (para o Asaas, o cabeçalho
-  // `asaas-access-token`, PR-10).
-  //
-  // @SemTransacaoGlobal(): sem sessão, sem RLS, sem BEGIN em volta. O service reconsulta o gateway no meio do
-  // caminho, o que não pode ficar dentro de uma transação aberta (ver sem-transacao-global.decorator.ts).
-  //
-  // Sem @Throttle de propósito: o tráfego é do gateway, em rajadas legítimas (um evento por pagamento). O que protege
-  // é a verificação de autenticidade, que é a primeira coisa a rodar e não toca no banco.
-  //
-  // @HttpCode(200): o Asaas só considera o evento entregue com HTTP 200 exato; 201, 204 e qualquer 3xx/4xx/5xx contam
-  // como falha (docs.asaas.com, "Penalização de filas"). O padrão de POST no Nest é 201, por isso o decorator.
-  //
-  // `:provedor` na URL (e não fixo em "asaas"): a rota continua valendo quando outro provedor entrar. O service
-  // responde 404 se não for o provedor configurado.
+  // @Publico(): quem chama é o gateway; a autenticidade é conferida no service antes de tocar no banco.
+  // @SemTransacaoGlobal(): o service reconsulta o gateway no meio. Sem @Throttle: as rajadas são legítimas.
+  // @HttpCode(200): o Asaas só dá o evento por entregue com 200 exato. Provedor diferente do configurado dá 404.
   @Post(':provedor')
   @HttpCode(200)
   @Publico()

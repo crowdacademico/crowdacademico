@@ -6,7 +6,7 @@ import {
   NotificacaoInternaResponse,
   NotificacaoInternaResumo,
 } from '../dto/response/notificacao-interna.response';
-import { montarParagrafos, montarTexto } from '../util/montar-texto-modelo';
+import { montarParagrafos, montarTitulo } from '../util/montar-texto-modelo';
 
 interface LinhaAviso {
   id_notificacao: number;
@@ -36,9 +36,7 @@ export class NotificacaoInternaServiceFindAll {
     return resultado.rows.map((linha) => ({
       idNotificacao: linha.id_notificacao,
       tipoEvento: linha.tipo_evento,
-      titulo: montarTexto(linha.titulo ?? linha.tipo_evento, linha.dados)
-        .replace(/\s+/g, ' ')
-        .trim(),
+      titulo: montarTitulo(linha.titulo ?? linha.tipo_evento, linha.dados),
       mensagem: montarParagrafos(linha.corpo ?? '', linha.dados).join(' '),
       criadoEm: linha.criado_em,
       lidaEm: linha.lida_em,

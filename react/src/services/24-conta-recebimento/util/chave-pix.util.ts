@@ -1,6 +1,7 @@
 import type { TipoChavePix } from '../../constant/type/enums-do-banco.gerado';
+import { cnpjValido, cpfValido } from '../../constant/util/validacao.util';
 
-// Máscara e conferência da chave Pix pelo tipo (16-11-2026, pedido da Alexia): o campo só aceita o que o tipo permite,
+// Máscara e conferência da chave Pix pelo tipo: o campo só aceita o que o tipo permite,
 // já formatado enquanto digita, como o CPF do gov.br. As MESMAS regras de nest/src/24-conta-recebimento/util/
 // chave-pix.util.ts (normalizarChavePix), que continua sendo quem decide: lá a chave é normalizada (só dígitos no
 // CPF/CNPJ, +55 no telefone) antes de ir ao diretório Pix, então a pontuação daqui não atrapalha.
@@ -44,26 +45,6 @@ export function mascararChavePix(tipo: TipoChavePix, valor: string): string {
       return blocos(hexa, [8, 4, 4, 4, 12], ['-', '-', '-', '-']);
     }
   }
-}
-
-function digitoVerificador(base: string, pesos: number[]): number {
-  const soma = base.split('').reduce((total, d, i) => total + Number(d) * pesos[i], 0);
-  const resto = soma % 11;
-  return resto < 2 ? 0 : 11 - resto;
-}
-
-function cpfValido(cpf: string): boolean {
-  if (!/^\d{11}$/.test(cpf) || /^(\d)\1+$/.test(cpf)) return false;
-  const d1 = digitoVerificador(cpf.slice(0, 9), [10, 9, 8, 7, 6, 5, 4, 3, 2]);
-  const d2 = digitoVerificador(cpf.slice(0, 9) + d1, [11, 10, 9, 8, 7, 6, 5, 4, 3, 2]);
-  return cpf.endsWith(`${d1}${d2}`);
-}
-
-function cnpjValido(cnpj: string): boolean {
-  if (!/^\d{14}$/.test(cnpj) || /^(\d)\1+$/.test(cnpj)) return false;
-  const d1 = digitoVerificador(cnpj.slice(0, 12), [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2]);
-  const d2 = digitoVerificador(cnpj.slice(0, 12) + d1, [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2]);
-  return cnpj.endsWith(`${d1}${d2}`);
 }
 
 // O que está errado na chave, ou null. Vazia não é erro aqui (quem chama decide se é obrigatória).

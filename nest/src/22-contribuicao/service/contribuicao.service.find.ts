@@ -16,12 +16,8 @@ interface LinhaContribuicao {
   termo_aceito_em: Date | null;
 }
 
-// GET /contribuicao/:id. Quem contribuiu COM conta consulta pelo login; quem contribuiu SEM conta, pelo tokenSessao que
-// recebeu ao contribuir (header X-Token-Sessao), nunca pelo id sequencial sozinho: é o que impede enumerar contribuições
-// de terceiros. Quem decide quem enxerga o quê é a RLS (pol_contribuicao_select / pol_contribuicao_anon_select, 04): o
-// service só monta a sessão e consulta. Contribuição que não existe e contribuição de outra pessoa dão a MESMA resposta
-// (404), sem revelar existência. `PG_POOL` + transação curta porque a rota é @SemTransacaoGlobal() (pública, sem login
-// obrigatório: o interceptor global não monta a sessão do token).
+// Com conta, consulta pelo login; sem conta, pelo X-Token-Sessao, nunca só pelo id (impede enumerar). A RLS decide,
+// e contribuição de outra pessoa dá o mesmo 404 da inexistente.
 @Injectable()
 export class ContribuicaoServiceFind {
   constructor(@Inject(PG_POOL) private readonly pool: Pool) {}

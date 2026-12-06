@@ -1,24 +1,18 @@
 import { Generated, Selectable } from 'kysely';
-// Tipos do Kysely, escritos à mão espelhando arquivos_banco_dados/01_extensoes_enums_tabelas.sql, só das
-// tabelas que os módulos já construídos usam. É este arquivo que a aplicação usa, não o gerado.
-//
-// db.types.generated.ts (ao lado) é o espelho automático do banco inteiro, gerado pelo kysely-codegen a partir
-// dos arquivos 01 a 08; serve de referência e de conferência. Uma suíte de teste do banco compara os dois e falha
-// se este arquivo tiver coluna que não existe, tipo diferente ou lista de valores diferente da do banco.
-// Diferença aceita: colunas com DEFAULT e sem NOT NULL (criado_em, ativo...) o banco aceita nulo, e aqui ficam
-// "nunca nulo" porque a aplicação nunca grava nulo nelas.
+// Tipos do Kysely escritos à mão, só das tabelas usadas (DOCUMENTACAO_BACKEND.md §2.6). db.types.generated.ts é
+// o espelho automático, e uma suíte do banco compara os dois. Coluna com DEFAULT fica "nunca nula" aqui.
 export interface UsuarioTable {
   id_usuario: Generated<number>;
   nome: string;
   email: string;
-  // NULL na conta criada pelo Google que ainda não tem senha (18-11-2026).
+  // NULL na conta criada pelo Google que ainda não tem senha.
   senha_hash: string | null;
   id_imagem_perfil: number | null;
   criado_em: Generated<Date>;
   deletado: Generated<boolean>;
   deletado_em: Date | null;
   deletado_por: number | null;
-  // Prazo de carência (22-11-2026): preenchida quando a exclusão vira definitiva (finalizar_exclusoes_vencidas, 03).
+  // Prazo de carência: preenchida quando a exclusão vira definitiva (finalizar_exclusoes_vencidas, 03).
   anonimizado_em: Date | null;
   email_verificado: Generated<boolean>;
   tentativas_login_falhas: Generated<number>;
@@ -30,7 +24,7 @@ export interface UsuarioTable {
   suspenso_ate: Date | null;
   motivo_suspensao: string | null;
   suspenso_por: number | null;
-  // Login com Google (18-11-2026). Fica aqui para o espelho bater com o banco, mas o Nest não lê nem escreve a coluna
+  // Login com Google. Fica aqui para o espelho bater com o banco, mas o Nest não lê nem escreve a coluna
   // (fora dos GRANTs de coluna): só entrar_com_google(), no banco.
   google_sub: string | null;
 }
@@ -109,12 +103,7 @@ export interface ConfiguracoesTable {
   publica: Generated<boolean>;
 }
 
-// CK_LOG_AUDITORIA_OPERACAO (01) não é CREATE TYPE ... AS ENUM (é CHECK direto na coluna), mas o mesmo
-// raciocínio de TIPOS_MOTIVO_DENUNCIA acima se aplica: array em runtime, tipo derivado dele. Sem isso,
-// `operacao` seria `string` solto aqui, enquanto o tipo em
-// react/src/services/28-log-auditoria/type/log-auditoria.type.ts restringe a esses 4 valores: se a constraint
-// um dia ganhasse um 5º valor, nada nos dois lados avisaria. Os 4 valores são os de CK_LOG_AUDITORIA_OPERACAO
-// em 01_extensoes_enums_tabelas.sql.
+// CK_LOG_AUDITORIA_OPERACAO é CHECK, não ENUM, mas segue o padrão: array em runtime e tipo derivado dele.
 export const OPERACOES_LOG_AUDITORIA = [
   'INSERT',
   'UPDATE',
@@ -139,12 +128,8 @@ export interface LogAuditoriaTable {
   ocorrido_em: Generated<Date>;
 }
 
-// Espelham 01_extensoes_enums_tabelas.sql, tabelas termos_de_uso/usuario_termo (módulo 5-termo-uso).
-//
-// `tipo`: o sistema sempre tem 1 versão vigente de cada termo: 'cadastro' (o termo da conta, que cobre também as
-// contribuições e é aceito de novo a cada uma, em aceite_termo_contribuicao) e 'upgrade_pesquisador'. `Generated` porque a coluna tem DEFAULT 'cadastro' no banco (para as versões
-// anteriores à coluna), mas todo INSERT novo passa `tipo` explícito, mesmo espírito de `ativo`, que também é
-// `Generated` e mesmo assim sempre especificado.
+// Uma versão vigente por tipo: cadastro (a conta, e reaceito a cada contribuição) e upgrade_pesquisador. tipo é
+// Generated pelo DEFAULT, mas todo INSERT o passa explícito.
 export const TIPOS_TERMO = ['cadastro', 'upgrade_pesquisador'] as const;
 export type TipoTermo = (typeof TIPOS_TERMO)[number];
 
@@ -187,13 +172,8 @@ export interface AreaConhecimentoTable {
   ativo: Generated<boolean>;
 }
 
-// Espelha 01_extensoes_enums_tabelas.sql (tabela tipo_link). `codigo` é a chave estável lida por
-// calcular_score_perfil_academico() (05_regras_negocio.sql [05-I-2]); os 3 `permite_*` são os escopos de uso,
-// com CK_TIPO_LINK_ALGUM_ESCOPO garantindo pelo menos um TRUE.
-// `dominio` é array nativo do Postgres (VARCHAR(255)[]): node-postgres/Kysely já devolve isso como `string[]`
-// puro, sem parsing manual. `regex`/`dominio` são NULLABLE de propósito: array vazio é truthy em JS/TS, então
-// "sem restrição" fica mais seguro como ausência de valor (ver comentário completo em
-// 01_extensoes_enums_tabelas.sql [01-B]).
+// codigo é a chave lida por calcular_score_perfil_academico() (DOCUMENTACAO_BD.md [05-I-2]). dominio é array do
+// Postgres (vem como string[]), NOT NULL com padrão vazio; regex é opcional.
 export interface TipoLinkTable {
   id_tipolink: Generated<number>;
   codigo: string;
@@ -205,19 +185,11 @@ export interface TipoLinkTable {
   permite_atualizacao: Generated<boolean>;
 }
 
-// CREATE TYPE tipo_motivo_denuncia AS ENUM ('campanha', 'perfil') - 01. Mesmo
-// raciocínio de TIPOS_CONFIGURACAO acima: array em runtime pra
-// MotivoDenunciaRequestCreate/MotivoDenunciaRequestUpdate validarem
-// com @IsIn(TIPOS_MOTIVO_DENUNCIA) sem duplicar a lista, o tipo é derivado
-// dele.
+// Array em runtime para o @IsIn dos DTOs de motivo; o tipo é derivado dele.
 export const TIPOS_MOTIVO_DENUNCIA = ['campanha', 'perfil'] as const;
 export type TipoMotivoDenuncia = (typeof TIPOS_MOTIVO_DENUNCIA)[number];
 
-// Espelha 01_extensoes_enums_tabelas.sql (tabela motivo_denuncia). `tipo` decide se o motivo serve para
-// denúncia de campanha ou de perfil: trg_valida_tipo_motivo_denuncia (05_regras_negocio.sql [05-K-1]) barra em
-// denuncia.id_motivo qualquer motivo cujo `tipo` não bate com o alvo escolhido (id_campanha_alvo x
-// id_pesquisador_alvo).
-// CREATE TYPE status_encerramento AS ENUM (...) - 01. Array em runtime para o @IsIn do filtro da lista.
+// Array em runtime para o @IsIn do filtro da lista.
 export const STATUS_ENCERRAMENTO = [
   'pendente',
   'aprovado',
@@ -284,17 +256,15 @@ export interface DenunciaTable {
 
 export interface MotivoDenunciaTable {
   id_motivo: Generated<number>;
-  // NOT NULL: `descricao` é o único identificador legível do motivo (`codigo` saiu do catálogo, não era lido
-  // por nenhuma trigger/função, diferente de `papel.codigo`/`tipo_link.codigo`).
+  // NOT NULL: `descricao` é o único identificador legível do motivo (o catálogo não tem `codigo`,
+  // diferente de `papel`/`tipo_link`).
   descricao: string;
   tipo: TipoMotivoDenuncia;
   ativo: Generated<boolean>;
 }
 
-// Espelha 01_extensoes_enums_tabelas.sql (tabela perfil_pesquisador). cpf_criptografado/cpf_hash são STRING
-// aqui (Kysely não sabe que um é cifra e o outro é HMAC: isso é responsabilidade de
-// commons/seguranca/cpf-cifra.util.ts, nunca do tipo da coluna). Ver DOCUMENTACAO_BD.md para o raciocínio
-// completo por trás dos dois.
+// Espelha perfil_pesquisador. cpf_criptografado e cpf_hash são string; cifra e HMAC ficam em
+// commons/seguranca/cpf-cifra.util.ts (DOCUMENTACAO_BD.md [01-D]).
 export const TIPOS_VINCULO = ['institucional', 'independente'] as const;
 export type TipoVinculo = (typeof TIPOS_VINCULO)[number];
 
@@ -382,11 +352,8 @@ export interface ScorePesquisadorTable {
   motivo: string | null;
 }
 
-// Espelham 01_extensoes_enums_tabelas.sql [01-E] CAMPANHA (módulos 12-campanha, 13-orcamento-campanha,
-// 14-marco-cronograma, 15-atualizacao-campanha, 16-seguir, 17-comentario, 18-recompensa). Campos
-// DECIMAL (meta_financeira, valor_bruto_arrecadado, taxa_plataforma, valor, valor_minimo) são `string` aqui,
-// nunca `number`, mesmo cuidado de ScoreConfigTable.peso (node-postgres devolve DECIMAL como string para não
-// perder precisão); convertidos para number só no converter de cada módulo.
+// Tabelas de campanha (DOCUMENTACAO_BD.md [01-E]). DECIMAL vem como string do node-postgres e só vira number
+// no converter de cada módulo.
 export const MODELOS_CAMPANHA = ['all-or-nothing', 'flexivel'] as const;
 export type ModeloCampanha = (typeof MODELOS_CAMPANHA)[number];
 
@@ -425,11 +392,7 @@ export interface CampanhaTable {
   criado_em: Generated<Date>;
 }
 
-// Só o INSERT é usado por enquanto (CampanhaServiceReject, 12-campanha)
-// - não tem módulo/pasta própria ainda (21-historico-rejeicao segue vazia,
-// ver ordem de prioridade combinada), mas o texto de justificativa da
-// rejeição só existe aqui, então o endpoint de rejeitar campanha precisa
-// gravar aqui mesmo sem o resto do CRUD (findall/findone) existir ainda.
+// O motivo da rejeição só existe aqui; o histórico sobrevive à exclusão da campanha.
 export interface HistoricoRejeicaoTable {
   id_rejeicao: Generated<number>;
   // Sem FK para campanha: o histórico sobrevive à exclusão da campanha. Por isso dono e título são gravados
@@ -640,9 +603,8 @@ export interface RecompensaTable {
   criado_em: Generated<Date>;
 }
 
-// Satélites de atualizacao_campanha/recompensa (01-F/01-G), dobrados dentro dos módulos
-// 15-atualizacao-campanha/18-recompensa (decisão registrada em HISTORICO_PROXIMOS_MODULOS.md, em informacoes/HISTORICO: nenhuma das 4 tem pasta
-// numerada própria, o roteiro não as lista como módulo individual).
+// Satélites de atualizacao_campanha/recompensa ([01-F]/[01-G]), dobrados dentro dos módulos
+// 15-atualizacao-campanha/18-recompensa: nenhuma das 4 tem pasta numerada própria.
 export interface LinkAtualizacaoTable {
   id_link_atualizacao: Generated<number>;
   id_atualizacao: number;
@@ -651,11 +613,7 @@ export interface LinkAtualizacaoTable {
   url: string;
 }
 
-// Espelha 01_extensoes_enums_tabelas.sql (tabela arquivo). `chave` (não `url`): guarda só o caminho do objeto
-// dentro do bucket (ex. "publico/<uuid>.jpg"), nunca o endereço completo; a URL pública é montada em runtime
-// por commons/storage (montarUrlPublica), a partir de STORAGE_PUBLIC_BASE_URL. Isso permite trocar de provedor
-// de armazenamento (os provedores S3-compatíveis falam o mesmo protocolo) sem nenhum UPDATE em massa nesta
-// tabela.
+// chave, não URL: a URL é montada com STORAGE_PUBLIC_BASE_URL, então trocar de provedor não exige UPDATE.
 export interface ArquivoTable {
   id_arquivo: Generated<number>;
   chave: string;
@@ -680,12 +638,7 @@ export interface ArquivoAtualizacaoTable {
 export interface VerificacaoEmailTable {
   id_verificacao: Generated<number>;
   id_usuario: number;
-  // Apesar do nome da coluna, NÃO é bcrypt (que teria salt aleatório por
-  // linha - impossível de achar por igualdade direta). É um hash
-  // determinístico (SHA-256) do token em texto puro que só existe no link
-  // enviado - confirmar_email_por_token() (03_funcoes_seguranca.sql,
-  // [03-O]) faz `WHERE token_hash = p_token_hash`, igualdade simples, só
-  // funciona com hash determinístico.
+  // SHA-256, não bcrypt: confirmar_email_por_token() busca por igualdade.
   token_hash: string;
   criado_em: Generated<Date>;
   expira_em: Date;

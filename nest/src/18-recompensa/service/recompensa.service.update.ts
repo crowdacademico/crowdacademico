@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { camposParaAtualizar } from '../../commons/database/campos-para-atualizar.util';
 import { distinguir404ou403 } from '../../commons/database/distinguir-404-ou-403.util';
 import { DatabaseService } from '../../commons/database/database.service';
 import { RecompensaConverter } from '../dto/converter/recompensa.converter';
@@ -17,15 +18,19 @@ export class RecompensaServiceUpdate {
     const linha = await this.database
       .getDb()
       .updateTable('recompensa')
-      .set({
-        ...(dto.descricao !== undefined && {
-          descricao: dto.descricao?.trim() || null,
+      .set(
+        camposParaAtualizar({
+          descricao:
+            dto.descricao !== undefined
+              ? dto.descricao?.trim() || null
+              : undefined,
+          valor_minimo:
+            dto.valorMinimo !== undefined
+              ? dto.valorMinimo.toFixed(2)
+              : undefined,
+          ativo: dto.ativo,
         }),
-        ...(dto.valorMinimo !== undefined && {
-          valor_minimo: dto.valorMinimo.toFixed(2),
-        }),
-        ...(dto.ativo !== undefined && { ativo: dto.ativo }),
-      })
+      )
       .where('id_recompensa', '=', idRecompensa)
       .returningAll()
       .executeTakeFirst();

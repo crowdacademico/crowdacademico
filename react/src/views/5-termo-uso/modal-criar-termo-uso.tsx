@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { pedirConfirmacao } from '../../components/crud/confirmacao';
 import { CaixaTextoLongo } from '../../components/crud/caixa-texto-longo';
 import { ModalFicha } from '../../components/crud/modal-ficha';
-import { ResumoAlteracoes } from '../../components/crud/resumo-alteracoes';
 import { RodapeAcoes } from '../../components/crud/rodape-acoes';
 import { useFecharComAviso } from '../../components/crud/use-alteracao-nao-salva';
 import { useErroToast } from '../../components/layout/toast/use-erro-toast';
@@ -29,11 +28,8 @@ interface ModalCriarTermoUsoProps {
   aoCriado: () => void;
 }
 
-// Publicar versão NOVA: nasce como rascunho (`ativo = false`); um administrador revisa e só depois a torna vigente
-// (botão "Tornar vigente" do Alterar). `tipo` não muda depois de criado (ver TermoUsoRequestUpdate).
-//
-// "Começar da vigente" copia o texto da versão vigente do tipo: uma versão nova quase sempre é a anterior
-// corrigida. As versões já usadas aparecem na dica e a repetida é barrada aqui, antes do banco recusar.
+// Versão nova nasce rascunho; vira vigente pelo Alterar. "Começar da vigente" copia o texto atual. Versão
+// repetida é barrada aqui.
 export function ModalCriarTermoUso({ auth, tipoInicial = 'cadastro', aoFechar, aoCriado }: ModalCriarTermoUsoProps) {
   const { mostrar } = useToast();
   const { erro, reportarErro, limparErro, errosCampo, limparErroCampo } = useErroToast({ mostraTexto: true });
@@ -92,20 +88,16 @@ export function ModalCriarTermoUso({ auth, tipoInicial = 'cadastro', aoFechar, a
       variasTelas
       aoFechar={fechar}
       rodape={
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <ResumoAlteracoes mudancas={mudancas} />
-          <div className="flex-1">
-            <RodapeAcoes
-              aoCancelar={fechar}
-              acao={{
-                rotulo: 'Publicar versão',
-                rotuloOcupado: 'Publicando...',
-                ocupado: enviando,
-                aoClicar: () => void aoCriar(),
-              }}
-            />
-          </div>
-        </div>
+        <RodapeAcoes
+          mudancas={mudancas}
+          aoCancelar={fechar}
+          acao={{
+            rotulo: 'Publicar versão',
+            rotuloOcupado: 'Publicando...',
+            ocupado: enviando,
+            aoClicar: () => void aoCriar(),
+          }}
+        />
       }
       erro={erro}
     >

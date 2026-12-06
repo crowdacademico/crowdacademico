@@ -3,11 +3,7 @@
 // de escopo.
 import { normalizarCpf } from './cpf-cifra.util';
 
-// Peso inicial 10 pro primeiro dígito verificador (soma multiplicando os 9
-// primeiros dígitos por 10,9,8...2), peso inicial 11 pro segundo (soma
-// multiplicando os 10 primeiros - os 9 originais + o DV1 já calculado - por
-// 11,10,9...2). Mesma função serve pros dois cálculos, só muda o peso
-// inicial e a lista de dígitos de entrada.
+// Pesos de 10 a 2 nos 9 dígitos para o primeiro verificador, e de 11 a 2 nos 10 para o segundo.
 function calcularDigitoVerificador(
   digitos: number[],
   pesoInicial: number,

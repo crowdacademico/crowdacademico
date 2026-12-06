@@ -17,15 +17,7 @@ import { useErrosFormulario } from '../../services/constant/hook/use-erros-formu
 import type { UseAuthReturn } from '../../services/3-auth/hook/use-auth';
 import type { AreaConhecimentoResponse } from '../../services/8-area-conhecimento/type/area-conhecimento.type';
 
-// Consultar/Alterar/Excluir em modal: recebem a linha (`area: AreaConhecimentoResponse`) inteira do chamador,
-// mesmo motivo de modal-motivo-denuncia.tsx. Criar fica em arquivo separado.
-//
-// `nomePaiExibido`: listar-areas-conhecimento.tsx transforma `nomePai` para as 9 raízes ("Base, <nome>", para o
-// filtro por faceta reconhecer a própria linha) antes de entregar a linha ao GenericTable, e é essa linha
-// TRANSFORMADA que chega aqui via `aoConsultar`/`aoAlterar`/`aoExcluir`. Mostrar `area.nomePai` direto exibiria
-// "Base, ..." para uma raiz, errado para o contexto do modal: a mesma lógica que a própria coluna da tabela usa
-// (`renderizar`, ver listar-areas-conhecimento.tsx) decide o texto certo a partir de `idPai`, não de `nomePai`
-// cru.
+// A linha chega com o nomePai transformado ("Base, ..."); o nome exibido sai do idPai, como na coluna.
 function nomePaiExibido(area: AreaConhecimentoResponse): string | null {
   return area.idPai === null ? null : area.nomePai;
 }
@@ -47,9 +39,7 @@ export function ModalConsultarAreaConhecimento({ area, aoFechar }: ModalConsulta
         </span>,
       ]}
       aoFechar={aoFechar}
-      rodape={
-        <RodapeAcoes aoCancelar={aoFechar} rotuloCancelar="Fechar" />
-      }
+      rodape={<RodapeAcoes aoCancelar={aoFechar} rotuloCancelar="Fechar" />}
     >
       <SecaoFicha titulo="Dados">
         <CampoFicha rotulo="id" valor={area.idAreaConhecimento} />

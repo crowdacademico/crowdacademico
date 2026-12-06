@@ -3,7 +3,7 @@ import { usuarioApi } from '../../services/1-usuario/api/usuario.api';
 import type { UseAuthReturn } from '../../services/3-auth/hook/use-auth';
 
 interface SecaoModeracaoProps {
-  auth: Pick<UseAuthReturn, 'authFetch'>;
+  auth: Pick<UseAuthReturn, 'authFetch' | 'permissoes'>;
   idUsuario: number | string;
   aoMudar?: (estado: EstadoSuspensao | null) => void;
 }
@@ -23,6 +23,7 @@ export function SecaoModeracao({ auth, idUsuario, aoMudar }: SecaoModeracaoProps
       suspender={(ate, motivo) => usuarioApi.suspender(auth.authFetch, idUsuario, ate, motivo)}
       revogar={() => usuarioApi.revogarSuspensao(auth.authFetch, idUsuario)}
       aoMudar={aoMudar}
+      podeAlterar={auth.permissoes.includes('usuario_suspender')}
     />
   );
 }

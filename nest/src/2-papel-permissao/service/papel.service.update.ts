@@ -1,14 +1,9 @@
-import {
-  ForbiddenException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { distinguir404ou403 } from '../../commons/database/distinguir-404-ou-403.util';
 import { DatabaseService } from '../../commons/database/database.service';
-import { CODIGO_PG_RLS_VIOLATION } from '../../commons/database/postgres-exception.filter';
 import { PapelRequestUpdate } from '../dto/request/papel.request-update';
 import { PapelResponse } from '../dto/response/papel.response';
-import { temCodigoPostgres } from '../../commons/database/codigo-postgres.util';
+import { recusaDaRlsVira403 } from '../../commons/database/codigo-postgres.util';
 
 @Injectable()
 export class PapelServiceUpdate {
@@ -22,49 +17,37 @@ export class PapelServiceUpdate {
     idPapel: number,
     dto: PapelRequestUpdate,
   ): Promise<PapelResponse> {
-    try {
-      const linha = await this.database
-        .getDb()
-        .updateTable('papel')
-        .set({ nome: dto.nome, descricao: dto.descricao?.trim() || null })
-        .where('id_papel', '=', idPapel)
-        .returningAll()
-        .executeTakeFirst();
-
-      if (!linha) {
-        // pol_papel_update (04): exige tem_permissao('papel_gerenciar'). 0
-        // linhas afetadas sem erro é a RLS filtrando - diferencia de "não
-        // existe" (só há uma condição no WHERE, o id).
-        return await distinguir404ou403(
-          this.database.getDb(),
-          'papel',
-          { id_papel: idPapel },
-          `Papel ${idPapel} não encontrado.`,
-          'Você não tem permissão para renomear papéis.',
-        );
-      }
-
-      return {
-        idPapel: linha.id_papel,
-        nome: linha.nome,
-        codigo: linha.codigo,
-        descricao: linha.descricao,
-        ordemExibicao: linha.ordem_exibicao,
-      };
-    } catch (erro) {
-      if (
-        erro instanceof NotFoundException ||
-        erro instanceof ForbiddenException
-      ) {
-        throw erro;
-      }
+    const db = this.database.getDb();
+    const linha = await db
+      .updateTable('papel')
+      .set({ nome: dto.nome, descricao: dto.descricao?.trim() || null })
+      .where('id_papel', '=', idPapel)
+      .returningAll()
+      .executeTakeFirst()
       // Nome duplicado segue para o filtro global (mensagens-duplicidade.constants.ts).
-      if (temCodigoPostgres(erro, CODIGO_PG_RLS_VIOLATION)) {
-        throw new ForbiddenException(
-          'Você não tem permissão para renomear papéis.',
-        );
-      }
-      throw erro;
+      .catch(
+        recusaDaRlsVira403('Você não tem permissão para renomear papéis.'),
+      );
+
+    if (!linha) {
+      // pol_papel_update (04): exige tem_permissao('papel_gerenciar'). 0
+      // linhas afetadas sem erro é a RLS filtrando - diferencia de "não
+      // existe" (só há uma condição no WHERE, o id).
+      return await distinguir404ou403(
+        db,
+        'papel',
+        { id_papel: idPapel },
+        `Papel ${idPapel} não encontrado.`,
+        'Você não tem permissão para renomear papéis.',
+      );
     }
+
+    return {
+      idPapel: linha.id_papel,
+      nome: linha.nome,
+      codigo: linha.codigo,
+      descricao: linha.descricao,
+      ordemExibicao: linha.ordem_exibicao,
+    };
   }
 }

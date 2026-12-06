@@ -1,4 +1,5 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
+import { camposParaAtualizar } from '../../commons/database/campos-para-atualizar.util';
 import { distinguir404ou403 } from '../../commons/database/distinguir-404-ou-403.util';
 import { DatabaseService } from '../../commons/database/database.service';
 import { MotivoDenunciaConverter } from '../dto/converter/motivo-denuncia.converter';
@@ -15,14 +16,11 @@ export class MotivoDenunciaServiceUpdate {
   ): Promise<MotivoDenunciaResponse> {
     const db = this.database.getDb();
 
-    const campos = {
-      ...(dto.descricao !== undefined ? { descricao: dto.descricao } : {}),
-      ...(dto.tipo !== undefined ? { tipo: dto.tipo } : {}),
-      ...(dto.ativo !== undefined ? { ativo: dto.ativo } : {}),
-    };
-    if (Object.keys(campos).length === 0) {
-      throw new BadRequestException('Nenhum campo para atualizar.');
-    }
+    const campos = camposParaAtualizar({
+      descricao: dto.descricao,
+      tipo: dto.tipo,
+      ativo: dto.ativo,
+    });
 
     const linha = await db
       .updateTable('motivo_denuncia')

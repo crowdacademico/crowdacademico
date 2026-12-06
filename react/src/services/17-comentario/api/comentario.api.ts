@@ -4,9 +4,8 @@ import type { ResultadoPaginado } from '../../constant/type/paginacao.type';
 import { desembrulharPaginado, TAMANHO_PAGINA_MAXIMO_API } from '../../constant/type/paginacao.type';
 import type { ComentarioMeuResponse, ComentarioModeracaoResponse, ComentarioResponse } from '../type/comentario.type';
 
-// Espelha nest/src/17-comentario. Quem pode o quê é decidido pelo banco (pol_comentario_*, 04): o dono da campanha
-// endossa, exclui (sai da lista dele, fica guardado para a moderação, e o autor pode comentar de novo) e exclui e
-// bloqueia (também guardado, e o autor não comenta mais naquela campanha). Só a moderação apaga de vez (21-11-2026). O autor não é avisado de nenhuma dessas ações (RF-094).
+// Espelha nest/src/17-comentario. Quem pode o quê é o banco (pol_comentario_*, 04): o dono da campanha endossa, exclui
+// ou exclui e bloqueia (o comentário fica guardado para a moderação); só a moderação apaga de vez. O autor não é avisado.
 export const comentarioApi = {
   listarMinhas: (authFetch: AuthFetch): Promise<ComentarioMeuResponse[]> =>
     authFetch(`/comentario/minhas?tamanho=${TAMANHO_PAGINA_MAXIMO_API}`)
@@ -39,12 +38,12 @@ export const comentarioApi = {
   // O autor altera o próprio texto (RF-100: só enquanto não estiver endossado; o banco confere).
   alterarConteudo: (authFetch: AuthFetch, id: number, conteudo: string): Promise<ComentarioResponse> =>
     authFetch(`/comentario/${id}`, { method: 'PATCH', body: JSON.stringify({ conteudo }) }).then(tratarResposta<ComentarioResponse>),
-  // Exclusão lógica (21-11-2026): sai do ar e do endosso, e fica guardado para a moderação.
+  // Exclusão lógica: sai do ar e do endosso, e fica guardado para a moderação.
   excluir: (authFetch: AuthFetch, id: number): Promise<void> =>
     authFetch(`/comentario/${id}`, { method: 'PATCH', body: JSON.stringify({ ativo: false, endossado: false }) })
       .then(tratarResposta<ComentarioResponse>)
       .then(() => undefined),
-  // Moderação (18-11-2026): todos os comentários, de todas as campanhas, o mais novo primeiro.
+  // Moderação: todos os comentários, de todas as campanhas, o mais novo primeiro.
   listarModeracao: (authFetch: AuthFetch): Promise<ComentarioModeracaoResponse[]> =>
     authFetch('/comentario/moderacao?limite=500').then(tratarResposta<ComentarioModeracaoResponse[]>),
   // Ocultar tira do ar e tira o endosso (sai da página pública); mostrar de novo devolve sem endosso (o dono da

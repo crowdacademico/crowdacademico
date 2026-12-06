@@ -1,12 +1,8 @@
 import { useId, useState } from 'react';
 import { formatarMoeda } from '../../services/constant/util/formatacao.util';
 
-// Ajuda das etapas Orçamento e Cronograma do Criar Campanha (21-11-2026, teste com usuários: a professora entendeu os
-// Dados, que são da campanha, mas não o Orçamento e o Cronograma, que são do PROJETO de pesquisa). Padrão de mercado
-// (Kickstarter e Catarse nas etapas de criação, "rich tooltip" do Material Design): uma frase fixa dizendo para que
-// serve a etapa e um "Ver exemplo" que abre um exemplo pronto em miniatura. O exemplo é desenhado aqui mesmo (não é
-// imagem): segue o tema claro/escuro e o tamanho de fonte da pessoa. É o mesmo projeto nas duas etapas, para a pessoa
-// ver orçamento e cronograma da mesma pesquisa.
+// Ajuda das etapas Orçamento e Cronograma (são do projeto, não da campanha): uma frase e um "Ver exemplo"
+// desenhado aqui, que segue tema e fonte. O mesmo projeto nas duas etapas.
 
 const EXEMPLO_ORCAMENTO = [
   { categoria: 'Viagens', descricao: 'Deslocamento entre as nascentes', valor: 4000 },

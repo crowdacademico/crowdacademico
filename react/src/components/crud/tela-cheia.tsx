@@ -1,5 +1,4 @@
-import { useRef } from 'react';
-import type { ReactNode } from 'react';
+import { useRef, type ReactNode } from 'react';
 import { useFocoPreso } from '../../services/constant/hook/use-foco-preso';
 
 interface TelaCheiaProps {

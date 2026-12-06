@@ -1,5 +1,4 @@
-import { Fragment } from 'react';
-import type { ReactNode } from 'react';
+import { Fragment, type ReactNode } from 'react';
 import { BadgeBooleano } from '../badge-booleano';
 import {
   formatarData,
@@ -33,11 +32,8 @@ const compararNumero = (a: unknown, b: unknown): number => {
   return Number(a) - Number(b);
 };
 
-// E-mail, chave técnica e código são uma "palavra" só (`suporte.sistema@crowdacademico.com.br`,
-// `orcamento_min_itens`): sem ponto de quebra, a coluna não encolhe e a tabela inteira passa a rolar de lado.
-// `<wbr>` depois de `@` e `_` só é usado quando falta espaço de verdade, e a quebra cai sempre num ponto
-// natural, nunca no meio de uma palavra. Depois de `.` não: o e-mail viraria 3 linhas (`admin@`,
-// `crowdacademico.`, `com.br`) em vez de 2.
+// <wbr> depois de @ e _ para e-mail e chave técnica poderem quebrar; depois de ponto não, ou o e-mail viraria
+// três linhas.
 export function comQuebrasNaturais(texto: string): ReactNode {
   const partes = texto.split(/(?<=[@_])/);
   if (partes.length === 1) {

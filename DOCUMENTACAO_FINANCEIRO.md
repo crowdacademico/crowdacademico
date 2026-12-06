@@ -102,15 +102,15 @@ O sistema não conhece o Asaas: conhece três "tomadas" (ports, em `nest/src/23-
 
 ### 2.4 Como a pessoa apoia (área pública)
 
-Decidido em 16-11-2026 (Lucas). Arquivos: `react/src/views/publico/modal-apoiar.tsx`, `painel-pix.tsx`, `apoio-confirmado.tsx` e `apoio-em-andamento.ts`.
+Arquivos: `react/src/views/publico/modal-apoiar.tsx`, `painel-pix.tsx`, `apoio-confirmado.tsx` e `apoio-em-andamento.ts`.
 
-1. Na página da campanha, **Apoiar esta pesquisa** (ou "Apoiar e entrar no mural", no cartão do Mural dos apoiadores) abre o modal **Apoiar**. A pessoa escolhe o valor e vê se ele alcança o mínimo do **Mural dos apoiadores** (RF-103 a RF-105, desde 22-11-2026; antes eram recompensas por tipo), a tarifa estimada e o total. **Formas de pagamento (heurísticas de Nielsen):** o que a pessoa não pode resolver some: na campanha Tudo ou Nada só aparece o Pix, com uma caixa explicando por quê (o valor pode precisar voltar inteiro, e só o Pix volta sozinho); meio desligado pela plataforma não aparece. O que ela pode resolver aparece apagado, com o caminho: sem conta, cartão e boleto ficam com "Requer conta" e o link para entrar. A ciência do modelo flexível (RF-041) e o aceite dos Termos também ficam no modal.
+1. Na página da campanha, **Apoiar esta pesquisa** (ou "Apoiar e entrar no mural", no cartão do Mural dos apoiadores) abre o modal **Apoiar**. A pessoa escolhe o valor e vê se ele alcança o mínimo do **Mural dos apoiadores** (RF-103 a RF-105), a tarifa estimada e o total. **Formas de pagamento (heurísticas de Nielsen):** o que a pessoa não pode resolver some: na campanha Tudo ou Nada só aparece o Pix, com uma caixa explicando por quê (o valor pode precisar voltar inteiro, e só o Pix volta sozinho); meio desligado pela plataforma não aparece. O que ela pode resolver aparece apagado, com o caminho: sem conta, cartão e boleto ficam com "Requer conta" e o link para entrar. A ciência do modelo flexível (RF-041) e o aceite dos Termos também ficam no modal.
 2. **Pix:** "Gerar Pix" cria a contribuição e o **QR aparece no próprio modal** (`PainelPix`): imagem, "copia e cola", contagem até expirar (RF-085) e, como alternativa, a mesma cobrança na página do Asaas. A situação é consultada a cada 15 s, e o modal vira "Obrigado pelo apoio!" quando o aviso do Asaas confirma.
 3. **Cartão e boleto:** "Ir para o pagamento" cria a contribuição e leva a pessoa à página do Asaas (o cartão é digitado lá; o sistema nunca vê o número). Antes de sair, o endereço da página vira `/apoio-confirmado`, para o "voltar" do navegador cair no acompanhamento. Com `ASAAS_URL_RETORNO` preenchida no Nest, o Asaas devolve a pessoa a essa tela sozinho (só com o domínio cadastrado na conta do Asaas; vazia em desenvolvimento, ver `asaas.config.ts`).
 4. **`/apoio-confirmado`** mostra o apoio em andamento desta aba: o mesmo QR do Pix (depois de fechar o modal ou dar F5), ou a situação do cartão e do boleto. O apoio fica guardado na aba (sessionStorage), com o token que deixa quem apoiou sem conta consultar a própria contribuição; o token nunca vai na URL.
 5. Quem confirma o pagamento é sempre o aviso do provedor (webhook); as telas só mostram.
 
-- **QR de teste no sandbox:** em produção o QR é obrigatório (sem ele a cobrança é cancelada e a pessoa vê o erro). No **sandbox**, se o Asaas não gerar o QR da cobrança (em 15/16-11-2026 ele respondia "erro desconhecido" e a página dele dava 504), o Nest devolve um **QR de teste** (`pixDeTesteSandbox`, `simulado: true`), desenhado na tela a partir de um texto que diz o que é. A tela avisa: "pague pelo **Confirmar pagamento** do painel do Asaas". No sandbox nenhum QR dinâmico é pagável de qualquer jeito (ver `.Tutorial-plataforma-pagamento-sandbox.md`): o QR só deixa a tela igual à de produção. A espera pelo QR no sandbox é de 8 s, não 20.
+- **QR de teste no sandbox:** em produção o QR é obrigatório (sem ele a cobrança é cancelada e a pessoa vê o erro). No **sandbox**, se o Asaas não gerar o QR da cobrança (às vezes ele responde "erro desconhecido"), o Nest devolve um **QR de teste** (`pixDeTesteSandbox`, `simulado: true`), desenhado na tela a partir de um texto que diz o que é. A tela avisa: "pague pelo **Confirmar pagamento** do painel do Asaas". No sandbox nenhum QR dinâmico é pagável de qualquer jeito (ver `.Tutorial-plataforma-pagamento-sandbox.md`): o QR só deixa a tela igual à de produção. A espera pelo QR no sandbox é de 8 s, não 20.
 - **Caso-limite:** o provedor de teste (`fake.local`) não sai do site: o Pix aparece no modal e o cartão vai direto ao acompanhamento; o pagamento de mentira é feito pela T5.
 - **Caso-limite:** erro com resposta do servidor (valor abaixo do mínimo, campanha encerrada, falha do provedor, que o Nest já cancelou) deixa corrigir e tentar de novo; só a falta de resposta (rede caiu no meio) bloqueia o botão, porque a cobrança pode ter sido criada.
 - O endereço antigo `/checkout?idCampanha=...` (e `/apoiar`) só redireciona para a campanha com o modal aberto.
@@ -187,6 +187,7 @@ Decidido por `destino_dinheiro_campanha()` (05), no mesmo instante em que a camp
 3. A tarefa de repasse (a cada 5 minutos, `pagamento.service.transfer-pending.ts`) pede a transferência ao provedor, mas só depois da **carência** (seção 6.1). Antes de executar, o provedor pergunta ao sistema (validação de saque, seção 8), e o sistema só aprova se o valor e a chave de destino forem os do repasse.
 4. O aviso de transferência concluída marca o repasse como `concluido` e as contribuições como `repassado`.
 5. Falha (banco recusou, sem saldo, rede): nova tentativa com espera que dobra a cada vez (`repasse_backoff_base_minutos` até `repasse_backoff_max_minutos`), até `repasse_max_tentativas`. Depois disso o repasse fica em `erro` e aparece em **Repasses em Atenção** (seção 8).
+   - **Passageira ou definitiva:** quem decide é o adapter (`asaas-http.client.ts`). Rede, saldo insuficiente e o **limite Pix noturno** (o Banco Central limita o Pix das 20h às 6h; código `LIMITE_HORARIO`) são passageiros: o sistema tenta de novo sozinho, e a espera que dobra passa das 6h bem antes de acabarem as tentativas. Qualquer outra recusa é definitiva e vai direto para `erro`. A mesma regra vale para a devolução (seção 7): recusa definitiva vai na hora para reembolso manual; o limite noturno, não.
 
 ### 6.1 Carência
 
@@ -194,7 +195,7 @@ Decidido por `destino_dinheiro_campanha()` (05), no mesmo instante em que a camp
 
 - Cada repasse espera `repasse_carencia_dias` (padrão 15), contados de `repasse.criado_em` (o fechamento da campanha, ou a liberação do cartão). Para testar na hora, o parâmetro pode ficar em 0.
 - **Por quê:** o dinheiro ainda pode voltar depois de pago: estorno, contestação de cartão e a devolução por fraude do Pix (MED, que a vítima pode pedir em até 80 dias). Se voltar antes do repasse, sai do valor dele (as contribuições são reconferidas na hora de transferir); depois, a plataforma pagaria a conta. É o mesmo princípio do Catarse, que repassa 15 dias depois do fim da campanha (Termos de Uso, item 7.4).
-- **Caso-limite:** a carência cobre só o começo da janela do MED (80 dias) e da contestação de cartão; o que voltar depois do repasse cai em revisão manual, e o ressarcimento pelo pesquisador ainda não está no Termo do Pesquisador (ver PENDENCIAS).
+- **Caso-limite:** a carência cobre só o começo da janela do MED (80 dias) e da contestação de cartão; o que voltar depois do repasse cai em revisão manual, e o ressarcimento pelo pesquisador ainda não está no Termo do Pesquisador.
 
 ### 6.2 Quem paga a transferência
 
@@ -229,17 +230,17 @@ A parte paga com cartão só entra no repasse quando o provedor libera o dinheir
 Alguém devolve pelo painel do provedor e registra em **Reembolsos Manuais** como fez (a observação é obrigatória, 90034). O registro só é aceito com a confirmação do provedor: o Nest consulta a cobrança (`consultarCobranca`) e exige que o já devolvido nela (só devoluções concluídas) cubra o valor da contribuição. Sem a devolução no provedor, cobrança que ele não encontra ou contribuição sem cobrança: 409, com o quanto o provedor mostra; provedor fora do ar: 503. Não existe devolução "por Pix por fora". O valor é sempre o inteiro da contribuição (só leitura na tela; o banco recusa outro, 90035).
 
 - **Por quê:** todo dinheiro passa pelo processador de pagamento, e registrar como devolvido um dinheiro que não voltou esconderia uma dívida com quem apoiou.
-- **Caso-limite:** a contribuição que o provedor não consegue mais devolver (Pix depois do prazo, boleto sem os dados bancários de quem pagou) fica em reembolso manual até a decisão "Devolução que ninguém consegue receber" (PENDENCIAS). A contribuição 35 do seed não tem cobrança de verdade por trás, então o registro dela é recusado: a demonstração mostra a proteção.
+- **Caso-limite:** a contribuição que o provedor não consegue mais devolver (Pix depois do prazo, boleto sem os dados bancários de quem pagou) fica em reembolso manual até uma decisão sobre a devolução que ninguém consegue receber. A contribuição 35 do seed não tem cobrança de verdade por trás, então o registro dela é recusado: a demonstração mostra a proteção.
 
-### 7.2 Quem apoiou pode desistir (feito em 14-11-2026)
+### 7.2 Quem apoiou pode desistir
 
 **Em palavras simples:** quem apoiou com conta pode desistir da contribuição paga em até 7 dias depois de contribuir e recebe o valor de volta. A tarifa do meio de pagamento fica com o provedor: a plataforma nunca arca com nada.
 
 - **A regra:** `desistir_contribuicao()` (`DOCUMENTACAO_BD.md`, [05-K-2-L]), prazo em `desistencia_prazo_dias` (7), contado da contribuição. Vale em qualquer momento da campanha, inclusive depois do fim, e **a campanha não muda de status**. A contribuição vai para `a_devolver` e segue o caminho de qualquer devolução (esta seção 7); o repasse pendente desconta sozinho o que deixou de estar confirmado (`reservar_proximo_repasse`). Como a carência do repasse (15 dias) é maior que o prazo de desistência, o dinheiro ainda não saiu; se o repasse já estiver em transferência, a desistência é recusada (91061). Quem desiste perde as recompensas daquela contribuição.
 - **Onde:** "Desistir do apoio" na Minha Conta, aba Financeiro (`POST /contribuicao/:id/desistir`). Quem apoiou sem conta desiste pelo suporte, com o protocolo (o aviso está na tela de confirmação do apoio).
 - **Fundamento legal:** Código de Defesa do Consumidor (Lei 8.078/1990), art. 49: "O consumidor pode desistir do contrato, no prazo de 7 dias a contar de sua assinatura ou do ato de recebimento do produto ou serviço, sempre que a contratação de fornecimento de produtos e serviços ocorrer fora do estabelecimento comercial".
-- **Por que a regra do Catarse saiu (decisão do Lucas, 14-11-2026):** a regra estudada em 24-10-2026 (campanha ainda arrecadando, pelo menos 2 dias úteis até o fim e sem derrubar o financiamento) podia negar uma desistência que o CDC garante nos 7 dias. Vale só o prazo do CDC.
-- **Falta:** o texto do Termo de Uso sobre a desistência, que o Administrador escreve numa versão nova pelo painel (`informacoes/.PENDENCIAS e correcoes.md`).
+- **Por que não a regra do Catarse:** ela (campanha ainda arrecadando, pelo menos 2 dias úteis até o fim e sem derrubar o financiamento) podia negar uma desistência que o CDC garante nos 7 dias. Vale só o prazo do CDC.
+- **Falta:** o texto do Termo de Uso sobre a desistência, que o Administrador escreve numa versão nova pelo painel.
 
 ---
 
@@ -321,9 +322,9 @@ Tabela `configuracoes`, editáveis no painel, grupo "Pagamentos".
 ## 10. O que foi testado
 
 - **Banco (suítes de teste locais, com o Postgres em WASM):** máquina de estados, tarifa, destino do dinheiro, filas, cartão e encerramento antecipado.
-- **Ponta a ponta (`testes-e2e/`, 16-11-2026):** o apoio com Pix pelo provedor de teste, do QR até "Obrigado pelo apoio!", e a contribuição abaixo do mínimo recusada sem chamar o provedor (CT-13).
-- **Ambiente de testes do Asaas (17 e 18-10-2026):** Pix pago e confirmado pelo aviso; tarifa real corrigida sozinha; chave Pix do pesquisador conferida pelo CPF; repasse autorizado pelo sistema e concluído; falha de transferência e reenfileiramento; aviso perdido recuperado pela conferência; transferência e devolução pedidas **por fora do sistema** recusadas; e a **devolução concluída de verdade**, com o dinheiro voltando a uma segunda conta de testes. A lista completa, com o que não deu para testar e por quê, está na Parte 12 do tutorial.
-- **Ainda falta:** o cartão no ambiente de testes (depende de liberar a criação de campanha flexível) e o teste de R$ 1 em produção no dia do deploy (PENDENCIAS, "No dia do deploy").
+- **Ponta a ponta (`testes-e2e/`):** o apoio com Pix pelo provedor de teste, do QR até "Obrigado pelo apoio!", e a contribuição abaixo do mínimo recusada sem chamar o provedor (CT-13).
+- **Ambiente de testes do Asaas:** Pix pago e confirmado pelo aviso; tarifa real corrigida sozinha; chave Pix do pesquisador conferida pelo CPF; repasse autorizado pelo sistema e concluído; falha de transferência e reenfileiramento; aviso perdido recuperado pela conferência; transferência e devolução pedidas **por fora do sistema** recusadas; e a **devolução concluída de verdade**, com o dinheiro voltando a uma segunda conta de testes. A lista completa, com o que não deu para testar e por quê, está na Parte 12 do tutorial.
+- **Ainda falta:** o cartão no ambiente de testes (depende de liberar a criação de campanha flexível) e o teste de R$ 1 em produção no dia do deploy.
 
 ---
 
@@ -332,4 +333,3 @@ Tabela `configuracoes`, editáveis no painel, grupo "Pagamentos".
 - **O ambiente de testes não devolve Pix de pagador inventado.** O Pix pago pelo botão "Confirmar pagamento" vem de um pagador fictício, e o banco simulado recusa a devolução ("O tipo desta transação não permite que ela seja estornada"). O sistema trata como qualquer devolução que não sai: tenta de novo e, esgotadas as tentativas, manda para reembolso manual.
 - **Túnel no computador.** Enquanto o Nest roda no computador, o provedor só alcança o webhook por um túnel (`npm run tunel`, com endereço fixo do ngrok). Depois do deploy o sistema tem endereço próprio e o túnel deixa de existir.
 - **Tarifas do provedor mudam.** Os valores atuais (Pix recebido R$ 0,99 em promoção até 17-01-2027, depois R$ 1,99; transferência Pix R$ 2,00) vêm da conta. A tarifa de receber se corrige sozinha; `taxa_minima_repasse` precisa ser revista no painel se a tarifa de transferência mudar.
-- O que ainda está em aberto no dinheiro fica no `informacoes/.PENDENCIAS e correcoes.md`, seção de Pagamento.

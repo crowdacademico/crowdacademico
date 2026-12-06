@@ -80,6 +80,22 @@ function paraComentarioLinha(comentario: ComentarioMeuResponse): ComentarioLinha
   };
 }
 
+// A coluna "campanha" com o título levando à página dela (Campanhas que sigo, Comentários que fiz).
+function colunaCampanhaComLink<T extends { tituloCampanha: string; idCampanha: number }>() {
+  return {
+    chave: 'tituloCampanha',
+    rotulo: 'campanha',
+    tipo: 'nome',
+    umaLinha: true,
+    renderizar: (linha: T) => (
+      <span className="crud-tabela__nome">
+        <TextoResumido texto={linha.tituloCampanha} link={`/campanha/${linha.idCampanha}`} />
+      </span>
+    ),
+    textoExibido: (linha: T) => linha.tituloCampanha,
+  } as const;
+}
+
 export function AbaMinhasAtividades({ auth }: AbaMinhasAtividadesProps) {
   const [chaveRecargaCampanhas, setChaveRecargaCampanhas] = useState(0);
   const [chaveRecargaPesquisadores, setChaveRecargaPesquisadores] = useState(0);
@@ -132,18 +148,7 @@ export function AbaMinhasAtividades({ auth }: AbaMinhasAtividadesProps) {
         titulo="Campanhas que sigo"
         nivelTitulo={2}
         colunas={[
-          {
-            chave: 'tituloCampanha',
-            rotulo: 'campanha',
-            tipo: 'nome',
-            umaLinha: true,
-            renderizar: (linha) => (
-              <span className="crud-tabela__nome">
-                <TextoResumido texto={linha.tituloCampanha} link={`/campanha/${linha.idCampanha}`} />
-              </span>
-            ),
-            textoExibido: (linha) => linha.tituloCampanha,
-          },
+          colunaCampanhaComLink<CampanhaSeguindo>(),
           { chave: 'status', rotulo: 'situação', tipo: 'status', renderizar: renderizarStatus, textoExibido: textoStatus },
           { chave: 'seguidoEm', rotulo: 'seguindo desde', tipo: 'dataHora' },
         ]}
@@ -189,7 +194,7 @@ export function AbaMinhasAtividades({ auth }: AbaMinhasAtividadesProps) {
             chave: 'situacao',
             rotulo: 'situação',
             tipo: 'status',
-            // A pílula abre o desfecho (21-11-2026).
+            // A pílula abre o desfecho.
             renderizar: (linha) => (
               <BadgeClicavel classe={linha.classeSituacao} rotulo={linha.situacao} dica="Ver o que aconteceu" aoClicar={() => setVendoDenuncia(linha)} />
             ),
@@ -205,7 +210,7 @@ export function AbaMinhasAtividades({ auth }: AbaMinhasAtividadesProps) {
         <ModalMinhaDenuncia denuncia={vendoDenuncia} alvo={vendoDenuncia.alvo} aoFechar={() => setVendoDenuncia(null)} />
       )}
 
-      {/* Denúncias recebidas (decisão de 14-11-2026): junto das enviadas, aqui em Minhas atividades, não mais em Segurança. */}
+      {/* Denúncias recebidas: junto das enviadas, aqui em Minhas atividades. */}
       {auth.usuario?.ehPesquisador && <SecaoContestacaoScore authFetch={auth.authFetch} />}
 
       {auth.usuario?.ehPesquisador && (
@@ -213,18 +218,7 @@ export function AbaMinhasAtividades({ auth }: AbaMinhasAtividadesProps) {
           titulo="Comentários que fiz"
           nivelTitulo={2}
           colunas={[
-            {
-              chave: 'tituloCampanha',
-              rotulo: 'campanha',
-              tipo: 'nome',
-              umaLinha: true,
-              renderizar: (linha) => (
-                <span className="crud-tabela__nome">
-                  <TextoResumido texto={linha.tituloCampanha} link={`/campanha/${linha.idCampanha}`} />
-                </span>
-              ),
-              textoExibido: (linha) => linha.tituloCampanha,
-            },
+            colunaCampanhaComLink<ComentarioLinha>(),
             { chave: 'conteudo', rotulo: 'comentário', tipo: 'texto', umaLinha: true },
             {
               chave: 'situacao',

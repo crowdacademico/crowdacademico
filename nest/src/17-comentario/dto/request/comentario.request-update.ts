@@ -6,11 +6,8 @@ import {
   MaxLength,
 } from 'class-validator';
 
-// `ativo` incluso pro autor conseguir ocultar o próprio comentário (ou
-// moderador com comentario_moderar ocultar/reverter qualquer um) -
-// fn_bloqueia_reversao_moderacao_comentario (05, [05-K-3]) barra o autor
-// de reverter uma ocultação feita pela moderação, sem precisar de nada
-// extra aqui: a trigger já resolve isso no banco.
+// ativo: o autor oculta o próprio comentário e a moderação oculta ou reverte qualquer um; o autor não desfaz
+// a ocultação da moderação (DOCUMENTACAO_BD.md [05-K-3]).
 export class ComentarioRequestUpdate {
   @IsOptional()
   @IsString()
@@ -30,7 +27,7 @@ export class ComentarioRequestUpdate {
   @IsBoolean()
   ativo?: boolean;
 
-  // "Excluir e bloquear" do dono da campanha (21-11-2026): só o dono ou a moderação (fn_comentario_bloqueio, 92046).
+  // "Excluir e bloquear" do dono da campanha: só o dono ou a moderação (fn_comentario_bloqueio, 92046).
   @IsOptional()
   @IsBoolean()
   bloqueado?: boolean;

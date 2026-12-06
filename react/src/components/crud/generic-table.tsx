@@ -1,10 +1,9 @@
-import { useLayoutEffect, useMemo, useRef } from 'react';
+import { useLayoutEffect, useMemo, useRef, type ReactNode } from 'react';
 import { MensagemErro } from './mensagem-erro';
 import { TextoResumido } from './texto-resumido';
 import { LinhasVazias } from './linhas-vazias';
 import { quantasLinhasVazias, useLinhasVazias } from './use-linhas-vazias';
 import { EstadoVazio, type ConteudoEstadoVazio } from './estado-vazio';
-import type { ReactNode } from 'react';
 import { useSearchParams } from 'react-router';
 import { TIPOS_COLUNA, type NomeTipoColuna } from './colunas/tipos-coluna';
 import { DISTRIBUICAO_COLUNAS } from './colunas/distribuicao';
@@ -17,6 +16,7 @@ import { paginarClientSide } from '../../services/constant/util/paginacao.util';
 import { RodapePaginacao } from '../pagination/rodape-paginacao';
 import { TAMANHOS_PAGINA } from '../pagination/tamanhos-pagina.constants';
 import { normalizarBusca } from '../../services/constant/util/busca.util';
+import { textoSeguro } from '../../services/constant/util/formatacao.util';
 import { useBuscar } from '../../services/constant/hook/use-buscar';
 
 // `object`, não `Record<string, unknown>`: toda linha real é uma interface nomeada espelhando um DTO do Nest
@@ -36,7 +36,7 @@ interface Coluna<T extends Linha> {
   renderizar?: (linha: T) => ReactNode;
   // Com `renderizar`: o TEXTO que a célula mostra (o rótulo da pílula, "Saiba mais" do botão). É ele que a tabela mede,
   // em todas as linhas da lista, para a largura da coluna não mudar ao virar a página; sem isto ela mede o valor
-  // guardado (`linha[chave]`), que pode ser bem diferente do que aparece (DS-104).
+  // guardado (`linha[chave]`), que pode ser bem diferente do que aparece.
   textoExibido?: (linha: T) => string;
   // Texto que pode ser longo (alvo, título de campanha): uma linha só, com "ler tudo" que expande a linha.
   umaLinha?: boolean;
@@ -96,9 +96,6 @@ const VAZIO_FILTRO: ConteudoEstadoVazio = {
   texto: 'Tente outro termo ou limpe os filtros.',
 };
 
-// Piso de largura de nome/texto pelo conteúdo: o maior valor da lista inteira em `ch` (+2 de respiro), limitado
-// por `--coluna-piso-maximo` (5-crud.css), que diminui em tela estreita para a coluna poder quebrar a linha.
-// O texto que a coluna mostra numa linha: o `textoExibido` quando a coluna desenha outra coisa, senão o valor formatado.
 // O elemento que desenha o texto de uma célula (o rótulo dentro da pílula ou do botão), para medir na fonte dele.
 function elementoDoTexto(celula: Element): Element {
   const caminhante = document.createTreeWalker(celula, NodeFilter.SHOW_TEXT, {
@@ -107,38 +104,27 @@ function elementoDoTexto(celula: Element): Element {
   return caminhante.nextNode()?.parentElement ?? celula;
 }
 
+// O texto que a coluna mostra numa linha: o `textoExibido` quando a coluna desenha outra coisa, senão o valor formatado.
 function textoDaColuna<T extends Linha>(coluna: Coluna<T>, linha: T): string {
   return coluna.textoExibido ? coluna.textoExibido(linha) : TIPOS_COLUNA[coluna.tipo].texto(linha[coluna.chave]);
 }
 
+// Em letras: o maior entre o título da coluna e o texto de cada linha (o piso das colunas nome e texto, em `pisos`).
 function maiorTexto<T extends Linha>(coluna: Coluna<T>, linhas: T[]): number {
-  let maior = coluna.rotulo.length;
-  linhas.forEach((linha) => {
-    maior = Math.max(maior, textoDaColuna(coluna, linha).length);
-  });
-  return maior;
+  return linhas.reduce((maior, linha) => Math.max(maior, textoDaColuna(coluna, linha).length), coluna.rotulo.length);
 }
 
-// Tabela genérica de LISTAGEM (leitura, filtro, ordenação, paginação) usada pelo painel admin: cada módulo novo
-// do Nest com listagem simples vira só uma entrada de colunas aqui, não uma tela nova escrita do zero.
-//
-// Criar/Alterar/Excluir NÃO acontecem embutidos nesta tabela: abrem modal no componente pai via `acoes` (ver
-// comentário da prop, acima). Sem `acoes` (catálogos só-leitura como Permissões), não aparece coluna de Ações
-// nenhuma.
-//
-// O botão "Ver log" + painel de auditoria NÃO moram aqui: são `BlocoLogAuditoria`, componente irmão colocado
-// pelas telas que precisam logo abaixo do `<GenericTable>`, não uma prop daqui.
-//
-// TESTE PARA QUALQUER PROP NOVA que alguém for tentado a adicionar aqui: uma prop pertence a ESTE componente se
-// uma tela que não é "do tipo dele" (uma tela sem tabela nenhuma) conseguiria viver sem ela.
-// `filtrosFacetados` passa nesse teste: são configuração de TABELA. Um bloco de log não passa: é
-// outra funcionalidade (dados/paginação/visual próprios) que só por acaso aparece embaixo de uma
-// tabela. "Quantas telas já usam a prop" NÃO é o teste.
-//
-// SEGUNDO TESTE, complementar (o teste acima só decide ENTRADA, não SAÍDA): se uma tela que NÃO PODE usar este
-// componente ainda assim precisa de algo que hoje mora aqui dentro, isto é um IRMÃO, não um miolo, como o
-// `BlocoLogAuditoria`, o rodapé de paginação e a barra de filtros
-// (ver `components/pagination/rodape-paginacao.tsx` e `components/search/barra-filtros.tsx`).
+// Os valores de uma célula de faceta: vários separados por ", " (a coluna "papel" de ListarUsuarios) ou um só.
+function valoresDaCelula(valor: unknown): string[] {
+  return textoSeguro(valor)
+    .split(',')
+    .map((parte) => parte.trim())
+    .filter(Boolean);
+}
+
+// Tabela de listagem do painel (filtro, ordenação, paginação). Criar, alterar e excluir abrem modal pelo pai
+// (acoes). Prop nova só entra se for configuração de tabela; o que uma tela sem tabela também precisaria é
+// componente irmão (BlocoLogAuditoria, rodapé de paginação, barra de filtros).
 
 export function GenericTable<T extends Linha>({
   titulo,
@@ -155,15 +141,8 @@ export function GenericTable<T extends Linha>({
   acoesEmColuna,
   linhaApagada,
   grupoAlinhamento,
-  // Filtros por faceta: array de `{ chave, rotulo, ordem? }`. Genérico: funciona para QUALQUER coluna com
-  // valores discretos (ex.: papel, impacto), e as opções de cada dropdown são derivadas sozinhas a partir dos
-  // valores que já aparecem em `linha[chave]` (célula com vários valores separada por ", ", mesma convenção da
-  // coluna "papel" de ListarUsuarios; célula de valor único também funciona, vira uma lista de 1 token). Cada
-  // faceta é independente (marcar em uma não mexe nas outras) e se combinam com E entre si (dentro da mesma
-  // faceta é OU); o padrão de cada uma é "Todos" (nenhuma opção marcada = sem filtro nenhum, mostra tudo).
-  // `ordem` (opcional, por faceta): lista com a ordem exata desejada (ex.: papel do menor para o maior poder);
-  // sem isso, cai no alfabético (pt-BR). Valor que aparecer nos dados mas não estiver em `ordem` vai para o
-  // final da lista, não desaparece.
+  // Facetas: as opções saem dos valores da coluna (vários separados por ", "). Entre facetas é E, dentro de uma é
+  // OU; nada marcado = tudo. ordem define a sequência; sem ela, alfabética, e o que não estiver nela vai ao fim.
   filtrosFacetados,
   vazio,
 }: GenericTableProps<T>) {
@@ -171,21 +150,18 @@ export function GenericTable<T extends Linha>({
   const emColuna = acoesEmColuna?.flatMap((coluna) => coluna.acoes) ?? [];
   const temAcoes = Object.keys(acoes ?? {}).some((acao) => !emColuna.some((a) => a === acao));
   const totalColunas = colunas.length + (acoesEmColuna?.length ?? 0) + (temAcoes ? 1 : 0);
-  // DS-45: toda tabela tem UMA coluna `nome` (a principal, que fica com a sobra de largura). Sem ela, a sobra vai
+  // toda tabela tem UMA coluna `nome` (a principal, que fica com a sobra de largura). Sem ela, a sobra vai
   // para a coluna id. Só em desenvolvimento, como erro no console, para os roteiros de tela acusarem.
   if (import.meta.env.DEV) {
     const colunasNome = colunas.filter((coluna) => coluna.tipo === 'nome').length;
     if (colunasNome !== 1) {
-      console.error(`[GenericTable] "${titulo}": a tabela precisa de exatamente 1 coluna do tipo 'nome' (tem ${colunasNome}). Ver DS-45.`);
+      console.error(`[GenericTable] "${titulo}": a tabela precisa de exatamente 1 coluna do tipo 'nome' (tem ${colunasNome}).`);
     }
   }
   const { dado, carregando, erro } = useBuscar(listar, [listar, chaveRecarga], { mostraTexto: true });
   const linhas = useMemo(() => dado ?? [], [dado]);
-  // Filtro/página/ordenação/faceta vivem na URL (query string), não em useState local: uma navegação que
-  // desmontasse a página de listagem resetaria o filtro escolhido, e useState não sobrevive a isso. `{ replace:
-  // true }` em toda escrita: cada clique em filtro/página/ordenação SUBSTITUI a entrada atual do histórico em
-  // vez de empilhar uma nova.
-  // Nomes reservados na URL: q, pagina, tamanho, ordenar, dir: evitar faceta com uma dessas `chave`.
+  // Filtro, página e ordenação na URL, com replace (não empilha histórico). Reservados: q, pagina, tamanho,
+  // ordenar, dir.
   const [searchParams, setSearchParams] = useSearchParams();
 
   const atualizarParametros = (atualizacoes: Record<string, string | number | null | undefined>) => {
@@ -219,48 +195,27 @@ export function GenericTable<T extends Linha>({
   );
   // Seleção de cada faceta, independente: { [chave]: string[] }. Faceta
   // sem entrada aqui (ou array vazio) = "Todos" pra ela.
-  const selecoesPorFaceta = useMemo(() => {
-    const resultado: Record<string, string[]> = {};
-    (filtrosFacetados ?? []).forEach((faceta) => {
-      const valor = searchParams.get(faceta.chave);
-      resultado[faceta.chave] = valor ? valor.split(',').filter(Boolean) : [];
-    });
-    return resultado;
-  }, [searchParams, filtrosFacetados]);
+  const selecoesPorFaceta = useMemo(
+    (): Record<string, string[]> =>
+      Object.fromEntries(
+        (filtrosFacetados ?? []).map((faceta) => [faceta.chave, (searchParams.get(faceta.chave) ?? '').split(',').filter(Boolean)]),
+      ),
+    [searchParams, filtrosFacetados],
+  );
 
-  // Opções de CADA dropdown de faceta - derivadas dos dados que já
-  // chegaram (não da lista FILTRADA, senão as opções desapareceriam/
-  // reapareceriam conforme a pessoa digita no campo de busca ou marca
-  // outra faceta, confuso). Sempre a partir de `linhas` inteira. Com
-  // `ordem` na faceta, respeita essa ordem (ex.: papel do menor pro maior
-  // poder, impacto de baixo pro alto); sem isso, alfabético (pt-BR).
-  // `{ [chave]: string[] }`, uma entrada por faceta.
-  const opcoesPorFaceta = useMemo(() => {
-    const resultado: Record<string, string[]> = {};
-    (filtrosFacetados ?? []).forEach((faceta) => {
-      const valores = new Set<string>();
-      linhas.forEach((linha) => {
-        String(linha[faceta.chave] ?? '')
-          .split(',')
-          .map((valor) => valor.trim())
-          .filter(Boolean)
-          .forEach((valor) => valores.add(valor));
-      });
-      const lista = [...valores];
-      const ordem = faceta.ordem;
-      if (ordem) {
-        const posicao = (valor: string): number => {
-          const indice = ordem.indexOf(valor);
-          return indice === -1 ? ordem.length : indice;
-        };
-        lista.sort((a, b) => posicao(a) - posicao(b) || a.localeCompare(b, 'pt-BR'));
-      } else {
-        lista.sort((a, b) => a.localeCompare(b, 'pt-BR'));
-      }
-      resultado[faceta.chave] = lista;
-    });
-    return resultado;
-  }, [linhas, filtrosFacetados]);
+  // Opções de cada faceta a partir da lista inteira, não da filtrada, para não sumirem enquanto a pessoa filtra.
+  const opcoesPorFaceta = useMemo(
+    (): Record<string, string[]> =>
+      Object.fromEntries(
+        (filtrosFacetados ?? []).map(({ chave, ordem = [] }) => {
+          // Fora de `ordem` (ou sem `ordem`): tudo empata na mesma posição e decide o alfabético.
+          const posicao = (valor: string) => (ordem.includes(valor) ? ordem.indexOf(valor) : ordem.length);
+          const valores = [...new Set(linhas.flatMap((linha) => valoresDaCelula(linha[chave])))];
+          return [chave, valores.sort((a, b) => posicao(a) - posicao(b) || a.localeCompare(b, 'pt-BR'))];
+        }),
+      ),
+    [linhas, filtrosFacetados],
+  );
 
   // Faceta com pelo menos 1 seleção marcada (as com array vazio/ausente
   // contam como "Todos", não filtram nada) - usado tanto no filtro quanto
@@ -272,8 +227,7 @@ export function GenericTable<T extends Linha>({
   // Filtro é só client-side (a lista inteira já veio do backend) - resolve
   // "achar uma linha no meio de 28" (Configurações já tem esse tanto), mas
   // não resolve buscar num universo de milhares sem baixar tudo primeiro -
-  // isso exigiria busca no próprio backend (LIMIT/OFFSET + WHERE), fora do
-  // escopo desta rodada.
+  // isso exigiria busca no próprio backend (LIMIT/OFFSET + WHERE).
   const linhasFiltradas = useMemo(() => {
     let base = linhas;
 
@@ -283,12 +237,7 @@ export function GenericTable<T extends Linha>({
     (filtrosFacetados ?? []).forEach((faceta) => {
       const selecionados = selecoesPorFaceta[faceta.chave];
       if (selecionados.length > 0) {
-        base = base.filter((linha) => {
-          const valoresDaLinha = String(linha[faceta.chave] ?? '')
-            .split(',')
-            .map((valor) => valor.trim());
-          return valoresDaLinha.some((valor) => selecionados.includes(valor));
-        });
+        base = base.filter((linha) => valoresDaCelula(linha[faceta.chave]).some((valor) => selecionados.includes(valor)));
       }
     });
 
@@ -332,13 +281,8 @@ export function GenericTable<T extends Linha>({
     });
   }, [linhasFiltradas, ordenacao, colunas]);
 
-  // `quebrarRotulo`: um rótulo como "e-mail verificado" quebraria pelo espaço sobrando na coluna, que pula
-  // toda vez que outra coisa muda por perto (Ações vira ícone, sidebar some), oscilando entre quebrado e
-  // inteiro. Em vez disso, uma quebra MANUAL antes da última palavra, escondida por padrão e só ligada abaixo
-  // de um breakpoint fixo de JANELA (`.crud-tabela__quebra-rotulo`, 5-crud.css): muda uma vez só, sempre no
-  // mesmo lugar. O `+ 1` do `slice` mantém o espaço na primeira metade; sem ele, com o <br> escondido, as duas
-  // metades ficariam coladas ("e-mailverificado") e o navegador quebraria no hífen. `.crud-tabela__rotulo-
-  // controlado` (nowrap) impede a quebra espontânea antes do breakpoint; o <br> explícito continua valendo.
+  // Quebra manual antes da última palavra do rótulo, ligada só abaixo de um tamanho fixo de janela: o cabeçalho
+  // muda uma vez, sempre no mesmo lugar. O + 1 do slice guarda o espaço, para não colar as metades.
   const classesCabecalho = (coluna: Coluna<T>) =>
     TIPOS_COLUNA[coluna.tipo].classe +
     (coluna.quebrarRotulo ? ' crud-tabela__rotulo-controlado' : '') +
@@ -391,11 +335,8 @@ export function GenericTable<T extends Linha>({
     return piso ? { minWidth: piso } : undefined;
   };
 
-  // Rolagem lateral (tabela maior que o cartão): id, nome e Ações ficam presos (position: sticky, 5-crud.css).
-  // O nome precisa saber a largura real da coluna id para grudar logo depois dela; os atributos
-  // `data-rola-esquerda`/`data-rola-direita` ligam a linha que separa a parte presa da que está rolando, só
-  // quando há algo escondido daquele lado. `useLayoutEffect`: mede antes de a tela ser pintada, para as colunas
-  // curtas não nascerem com uma largura e mudarem no quadro seguinte.
+  // Na rolagem lateral, id, nome e Ações ficam presos (sticky); data-rola-* liga a linha divisória. useLayoutEffect
+  // mede antes de pintar, para as colunas não mudarem no quadro seguinte.
   const wrapperRef = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const wrapper = wrapperRef.current;
@@ -406,11 +347,8 @@ export function GenericTable<T extends Linha>({
     const membro: MembroGrupo | null = grupoAlinhamento
       ? { curtas: new Map(), respiro: null, icone: false, atualizar: () => atualizar() }
       : null;
-    // Largura das colunas curtas medida em pixels de verdade (uma estimativa por número de letras sobrava ~20% e
-    // empurrava a tabela para a rolagem): o maior entre o cabeçalho, as células visíveis (inclui o badge
-    // Sim/Não) e o texto de todas as linhas da lista, na fonte da célula. As do mesmo tipo na mesma tabela ficam
-    // com a mesma largura (as 4 Sim/Não de Tipos de Link, meta e arrecadado em Campanhas). Mede o CONTEÚDO, não a
-    // célula, então aplicar o resultado não muda a próxima medição.
+    // Largura das curtas medida em pixels: o maior entre cabeçalho, células e o texto de todas as linhas. Mede o
+    // conteúdo, não a célula, então aplicar não muda a próxima medição.
     const medirCurtas = () => {
       // `[data-medir]`: a peça da célula diz o que conta para a largura (ex.: o valor, e não a barra embaixo dele, que
       // ocupa a coluna inteira e, medida, travaria a coluna na largura atual).

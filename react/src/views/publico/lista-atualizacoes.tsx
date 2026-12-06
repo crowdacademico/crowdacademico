@@ -12,13 +12,13 @@ interface ListaAtualizacoesProps {
   atualizacoes: AtualizacaoCampanhaResponse[];
   // Perfil do pesquisador: cada atualização mostra de qual campanha é (título com link).
   tituloCampanha?: (idCampanha: number) => string | undefined;
-  // Perfil (21-11-2026): a campanha já terminou; a pílula avisa ao lado do título dela.
+  // Perfil: a campanha já terminou; a pílula avisa ao lado do título dela.
   campanhaEncerrada?: (idCampanha: number) => boolean;
 }
 
 // Arquivo de imagem enviado como anexo (o link e o PDF não são imagem).
 const ehImagem = (anexo: AnexoAtualizacao) => anexo.tipo === 'arquivo' && (anexo.tipoMime ?? '').startsWith('image/');
-// Link de YouTube ou Vimeo (os tipos de link de vídeo, 22-11-2026): toca na própria atualização.
+// Link de YouTube ou Vimeo (os tipos de link de vídeo): toca na própria atualização.
 const videoDoAnexo = (anexo: AnexoAtualizacao) => (anexo.tipo === 'link' ? enderecoVideoIncorporado(anexo.url) : null);
 const vaiNaLista = (anexo: AnexoAtualizacao) => !ehImagem(anexo) && videoDoAnexo(anexo) === null;
 
@@ -31,8 +31,7 @@ export function ListaAtualizacoes({ atualizacoes, tituloCampanha, campanhaEncerr
         return (
           <li key={atualizacao.idAtualizacao}>
             <article className="fundo-cartao border borda-padrao rounded-xl p-6">
-              {/* "Campanha encerrada" no canto superior direito do card (23-11-2026); antes ficava solta no fim da linha
-                  da data e quebrava torta no celular. */}
+              {/* "Campanha encerrada" no canto superior direito do card, para não quebrar torta no celular. */}
               <div className="flex items-start justify-between gap-3">
                 <h3 className="subtitulo min-w-0">{atualizacao.titulo}</h3>
                 {campanha && campanhaEncerrada?.(atualizacao.idCampanha) && <span className="badge badge-neutro shrink-0">Campanha encerrada</span>}
@@ -48,7 +47,7 @@ export function ListaAtualizacoes({ atualizacoes, tituloCampanha, campanhaEncerr
                 )}
               </p>
               <p className="paragrafo texto-padrao mt-4 whitespace-pre-wrap">{atualizacao.conteudo}</p>
-              {/* As imagens aparecem na própria atualização, como num blog (22-11-2026); antes eram só um link. Clicar abre a
+              {/* As imagens aparecem na própria atualização, como num blog. Clicar abre a
                   imagem inteira numa aba nova. PDF e links continuam na lista abaixo. */}
               {atualizacao.anexos.some(ehImagem) && (
                 <div className="mt-5 grid gap-3 sm:grid-cols-2">
@@ -105,8 +104,8 @@ interface ModalAtualizacoesProps {
   aoFechar: () => void;
 }
 
-// Atualizações da campanha num modal, estilo blog (ideia da Alexia, 14-11-2026): rápido de abrir e de ler sem sair
-// da página da campanha. O dono publica dali mesmo (28-11-2026), sem ir ao Estúdio.
+// Atualizações da campanha num modal, estilo blog: rápido de abrir e de ler sem sair
+// da página da campanha. O dono publica dali mesmo, sem ir ao Estúdio.
 export function ModalAtualizacoes({ titulo, atualizacoes, erro, aoNovaAtualizacao, aoFechar }: ModalAtualizacoesProps) {
   return (
     <ModalFicha

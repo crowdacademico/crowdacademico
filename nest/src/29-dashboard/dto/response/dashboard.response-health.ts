@@ -1,4 +1,4 @@
-// GET /dashboard/saude (aba Saúde do Dashboard, 16-11-2026): os serviços de fora de que o sistema depende, conferidos
+// GET /dashboard/saude (aba Saúde do Dashboard): os serviços de fora de que o sistema depende, conferidos
 // na hora. `ok` = respondeu e aceitou a credencial; `mensagem` = o motivo da falha (vazia quando ok; sem chave nem senha);
 // `ms` = quanto demorou (cada verificação tem limite de tempo, para a tela não travar).
 export interface VerificacaoServicoExterno {

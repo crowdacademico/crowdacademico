@@ -1,20 +1,12 @@
 import { Link, matchPath, useLocation } from 'react-router';
-import { ROTAS, ROTAS_ADMIN, ROTAS_CONTA } from '../../services/router/rotas.constants';
-import type { Rota } from '../../services/router/rotas.constants';
+import { ROTAS, ROTAS_ADMIN, ROTAS_CONTA, type Rota } from '../../services/router/rotas.constants';
 
 // Rótulos vêm de services/router/rotas.constants.ts (ROTAS + ROTAS_CONTA + ROTAS_ADMIN)
 // - mesma fonte que App.tsx usa pras rotas e admin-menu.constants.ts usa
 // pro menu lateral, nunca uma lista própria separada.
 const TODAS_AS_ROTAS: Rota[] = [...ROTAS, ...ROTAS_CONTA, ...ROTAS_ADMIN];
 
-// Aparece embaixo do cabeçalho em toda página cujo rotuloBreadcrumb não seja null: só um jeito rápido de
-// voltar. A aba padrão do admin (/admin/dashboard) tem rotuloBreadcrumb: null de propósito: mostrar "Início >
-// Dashboard" ali seria redundante com o próprio link "Início".
-//
-// Cadeia de ancestrais ("Início > Usuários > Alterar Usuário"): cada rota de detalhe
-// (Alterar/Consultar/Excluir/Criar, ver rotas.constants.ts) aponta para o `caminho` absoluto da própria
-// listagem via `paiCaminho`; sobe essa cadeia até não ter mais pai (a maioria das rotas, sem aninhamento, já
-// para na 1ª volta).
+// Aparece quando rotuloBreadcrumb não é null (o dashboard não tem). A cadeia sobe por paiCaminho até a raiz.
 export function Breadcrumb({ noCabecalho = false }: { noCabecalho?: boolean }) {
   const location = useLocation();
 

@@ -1,17 +1,6 @@
-// Tradução code -> rótulo amigável: os valores de `permissao.nome` são o identificador estável usado por
-// tem_permissao() no banco (03_funcoes_seguranca.sql), nunca devem ser renomeados lá; aqui é só a CAMADA DE
-// EXIBIÇÃO. Puramente uma tabela de tradução: sem coluna nova no banco, sem endpoint novo (quem tem `nome`, tem
-// o rótulo). Mesma ordem por domínio de 07_seed_dados.sql [07-B-2]/[07-C-2] (A,B,C,D,E,F,H,I,L), só para
-// facilitar achar um item aqui.
-//
-// Cada entrada carrega, além do nome amigável, um resumo curto (para a coluna "Descrição" da tabela
-// Permissões), um texto mais longo dividido em "o que faz"/"por que existe" (para o modal de detalhe por linha)
-// e uma classificação de impacto (badge do modal). Propositalmente NÃO carrega "quem usa hoje": isso é lido AO
-// VIVO da matriz Papel × Permissão (papelPermissaoApi), não hardcoded neste dicionário, senão desatualizaria
-// sozinho toda vez que alguém conceder/revogar pela tela.
-//
-// Se uma permissão nova nascer sem entrada aqui, todo helper abaixo cai para o próprio `nome` cru (ou um objeto
-// mínimo equivalente): nunca quebra, só fica menos bonito até alguém lembrar de adicionar a tradução.
+// Rótulo, resumo, explicação e impacto de cada permissão, só para exibição: permissao.nome é a chave lida por
+// tem_permissao() e não muda. Quem tem cada permissão vem ao vivo da matriz Papel × Permissão. Permissão sem
+// entrada aqui aparece pelo nome cru.
 type ImpactoPermissao = 'baixo' | 'médio' | 'alto';
 
 interface DetalhePermissao {
@@ -22,12 +11,7 @@ interface DetalhePermissao {
   impacto: ImpactoPermissao | null;
 }
 
-// `Partial<Record<...>>`, não `Record<...>` puro: o dicionário é fechado (só as permissões documentadas
-// abaixo), mas quem chama passa `permissao.nome` vindo direto do banco, e um nome novo, semeado mas ainda não
-// documentado aqui, é um caso real, não hipotético. `Record<string, T>` faria o TypeScript mentir que TODA
-// chave string tem valor, marcando o fallback das duas funções abaixo como "morto"
-// (`no-unnecessary-condition`); `Partial` deixa o tipo honesto (`DetalhePermissao | undefined`) e o fallback é
-// uma proteção legítima.
+// Partial: uma permissão semeada e ainda não descrita aqui é caso real, e o fallback precisa existir.
 export const DETALHE_PERMISSAO: Partial<Record<string, DetalhePermissao>> = {
   // A - Visão Geral & Configuração Inicial
   relatorio_visualizar: {
@@ -265,7 +249,7 @@ export const DETALHE_PERMISSAO: Partial<Record<string, DetalhePermissao>> = {
     nome: 'Ver Repasses',
     resumo: 'Ver todos os repasses ao pesquisador, só leitura.',
     oQueFaz: 'Mostra a lista de todos os repasses (valor, taxa, situação, quando saiu), de todas as campanhas. Não aprova nem mexe em nada: o repasse sai sozinho, pela tarefa agendada, depois da carência.',
-    porQueExiste: 'Quem audita o dinheiro (o Revisor) precisa ver o que saiu para cada pesquisador. Até 18-11-2026 se chamava repasse_aprovar, um nome enganoso: ninguém aprova repasse à mão.',
+    porQueExiste: 'Quem audita o dinheiro (o Revisor) precisa ver o que saiu para cada pesquisador. Ninguém aprova repasse à mão.',
     impacto: 'médio',
   },
   campanha_criar_para_outro: {

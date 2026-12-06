@@ -21,12 +21,7 @@ function montarCurl(chamada: RegistroChamada): string {
   if (chamada.corpoEnviado) {
     partes.push(`-d '${JSON.stringify(chamada.corpoEnviado)}'`);
   }
-  // Sem o Bearer de propósito: o token do ator não fica gravado no
-  // Registro de Chamadas (só o corpo, método, caminho e resultado), então
-  // não tem como reconstruir o cURL 100% autenticado a partir daqui. É
-  // uma limitação consciente, não um esquecimento: gravar token de sessão
-  // num log que fica na tela o tempo todo seria pior que não ter o cURL
-  // pronto.
+  // Sem o Bearer: o token não fica gravado num registro que fica na tela, então o cURL sai sem autenticação.
   return partes.join(' \\\n  ');
 }
 
@@ -114,10 +109,7 @@ export function RegistroChamadas({ filtro }: RegistroChamadasProps = {}) {
                     type="button"
                     className="btn btn-secondary btn-pequeno mt-2"
                     onClick={() => {
-                      // `navigator.clipboard` (`no-unnecessary-condition`): o tipo do lib.dom.d.ts afirma
-                      // sempre presente, mas a Clipboard API de verdade só existe em contexto seguro
-                      // (HTTPS/localhost) e falta em navegador mais antigo: proteção real contra o ambiente,
-                      // não código morto.
+                      // A Clipboard API só existe em HTTPS ou localhost, apesar do tipo.
                       // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
                       void navigator.clipboard?.writeText(montarCurl(chamada));
                     }}

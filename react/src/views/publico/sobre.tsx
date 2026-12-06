@@ -2,7 +2,7 @@ import { Link } from 'react-router';
 import { CabecalhoPagina } from '../../components/layout/cabecalho-pagina';
 import { useAlturaIgual } from '../../components/layout/use-altura-igual';
 
-// Sobre (15-11-2026): página de IDENTIDADE do projeto (por que existe, para quem, o que defende). A mecânica da
+// Sobre: página de IDENTIDADE do projeto (por que existe, para quem, o que defende). A mecânica da
 // plataforma (curadoria, prazos, repasse) mora em Como funciona; os números, em Taxas e transparência.
 const PROBLEMAS = [
   {
@@ -52,7 +52,7 @@ const PRINCIPIOS = [
   },
 ] as const;
 
-// Quem criou a plataforma (21-11-2026), em faixas: a foto ao lado das informações, como as páginas "Sobre" e
+// Quem criou a plataforma, em faixas: a foto ao lado das informações, como as páginas "Sobre" e
 // "Equipe" de muitos sites. As duas faixas têm sempre a mesma altura (grade de linhas iguais) e as fotos o mesmo
 // tamanho (400x500, WebP, ~10 KB; ver react/public/imagens). Campo vazio não aparece.
 interface Criador {
@@ -134,14 +134,14 @@ function FaixaCriador({ criador }: { criador: Criador }) {
 
 export function Sobre() {
   // Cartões do mesmo bloco com a mesma altura (auto-rows-fr) e os títulos com a altura do mais alto do bloco, para os
-  // parágrafos começarem juntos em todos os cartões, inclusive em linhas diferentes (22-11-2026).
+  // parágrafos começarem juntos em todos os cartões, inclusive em linhas diferentes.
   const blocoProblemas = useAlturaIgual<HTMLDivElement>('h3');
   const blocoPrincipios = useAlturaIgual<HTMLDivElement>('h3');
   const blocoPublico = useAlturaIgual<HTMLDivElement>('h3');
   return (
     <div className="pagina-publica fundo-pagina min-h-full py-16">
       <div className="largura-site w-full">
-        {/* Largura única da área pública (DSP-34, 22-11-2026): títulos, parágrafos, as faixas de "Quem fez" e o cartão final
+        {/* Largura única da área pública: títulos, parágrafos, as faixas de "Quem fez" e o cartão final
             usam o trilho inteiro; só os blocos de cartões ficam centralizados numa largura de 896 px. */}
         <CabecalhoPagina
           className="mb-14"

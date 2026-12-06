@@ -6,12 +6,7 @@ import {
   MaxLength,
 } from 'class-validator';
 
-// `nome` e `descricao` - nunca `codigo` (a coluna estável que as triggers de RBAC
-// leem, ver papel.codigo em 01_extensoes_enums_tabelas.sql [01-B]). Não
-// existe campo `codigo` aqui de propósito: mesmo que alguém tentasse
-// mandar no corpo da requisição, o `whitelist: true` do ValidationPipe
-// global (main.ts) descarta qualquer campo que não esteja neste DTO antes
-// de chegar no service.
+// Só nome e descricao, nunca codigo, que é o que as triggers de RBAC leem (DOCUMENTACAO_BD.md [01-B]).
 export class PapelRequestUpdate {
   @IsString()
   @IsNotEmpty()

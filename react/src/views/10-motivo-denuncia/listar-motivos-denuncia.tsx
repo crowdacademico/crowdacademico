@@ -22,32 +22,17 @@ const ORDEM_TIPO = ['campanha', 'perfil'];
 // MODAIS (modal-motivo-denuncia.tsx/modal-criar-motivo-denuncia.tsx), mesmo padrão de listar-usuarios.tsx.
 export function ListarMotivosDenuncia({ auth }: PropsPagina) {
   const {
-    criando,
-    abrirCriando,
-    fecharCriando,
-    alterando,
-    consultando,
-    excluindo,
-    fecharAlterando,
-    fecharConsultando,
-    fecharExcluindo,
-    chaveRecarga,
-    recarregar,
-    acoesCompletas,
+    criando, abrirCriando, fecharCriando, alterando, consultando, excluindo, fecharAlterando, fecharConsultando,
+    fecharExcluindo, chaveRecarga, recarregar, acoesCompletas,
   } = useCrudModais<MotivoDenunciaResponse>();
 
-  const listarMotivos = useCallback(
-    () => motivoDenunciaApi.listar(auth.authFetch),
-    [auth.authFetch],
-  );
+  const listarMotivos = useCallback(() => motivoDenunciaApi.listar(auth.authFetch), [auth.authFetch]);
 
   return (
     <div className="admin-content-painel">
       <GenericTable<MotivoDenunciaResponse>
         titulo="Motivos de Denúncia"
-        acaoTopo={
-          <BotaoCriar aoClicar={abrirCriando} />
-        }
+        acaoTopo={<BotaoCriar aoClicar={abrirCriando} />}
         colunas={[
           { chave: 'idMotivo', rotulo: 'id', tipo: 'id' },
           { chave: 'descricao', rotulo: 'descrição', tipo: 'nome' },

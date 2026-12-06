@@ -18,17 +18,12 @@ import {
   type AsaasTransfer,
   TIPO_CHAVE_PIX_ASAAS,
 } from './asaas.types';
+import { telefoneSemCodigoDoPais } from '../../util/pagamento.util.chave-pix';
 
 // Formato da chave Pix que o Asaas espera: CPF/CNPJ só dígitos; telefone SEM +55 (DDD + número, 10 ou 11 dígitos, "Ex:
 // 4799999999"); e-mail e chave aleatória como estão. O sistema guarda o telefone como "+55DDDNUMERO".
 export function chaveParaAsaas(tipo: TipoChavePix, chave: string): string {
-  if (tipo === 'telefone') {
-    const digitos = chave.replace(/\D/g, '');
-    return digitos.length > 11 && digitos.startsWith('55')
-      ? digitos.slice(2)
-      : digitos;
-  }
-  return chave;
+  return tipo === 'telefone' ? telefoneSemCodigoDoPais(chave) : chave;
 }
 
 export function statusRepasseDeDominio(status: string): StatusRepasseGateway {
@@ -44,14 +39,10 @@ export function statusRepasseDeDominio(status: string): StatusRepasseGateway {
   }
 }
 
-// Transferência Pix para a chave do pesquisador (POST /transfers) + consulta de titularidade de chave (DICT).
-//
-// IDEMPOTÊNCIA: o Asaas não tem chave de idempotência. A chave do sistema (repasse.chave_idempotencia) vai em
-// `externalReference` e, ANTES de pedir uma transferência, procura-se nas transferências recentes uma com essa referência
-// (GET /transfers, até ASAAS_BUSCA_TRANSFERENCIA_PAGINAS páginas de 100). Existindo, devolve-a sem criar outra. Combinado
-// com a validação de saque por webhook (só aprova uma transferência por repasse), é o que impede pagar o mesmo repasse duas
-// vezes depois de um timeout ou de uma queda do processo. VERIFICAR NO SANDBOX: se a listagem não aceitar o filtro
-// `dateCreated[ge]` (usado para limitar a busca), a busca refaz a chamada sem ele.
+// Transferência Pix ao pesquisador (POST /transfers) e consulta de titularidade da chave (DICT). O Asaas não tem
+// idempotência: a chave vai em externalReference, e antes de transferir procura-se uma com essa referência; junto
+// com a validação de saque, impede pagar o mesmo repasse duas vezes. Se o filtro dateCreated[ge] for recusado, a
+// busca refaz sem ele.
 export class AsaasRepasseAdapter implements RepasseGatewayPort {
   readonly provedor = NOME_PROVEDOR;
 

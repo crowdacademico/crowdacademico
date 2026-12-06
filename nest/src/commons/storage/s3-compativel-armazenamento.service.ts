@@ -17,30 +17,12 @@ import type {
   UploadPreAssinado,
 } from './storage.service.interface';
 
-// Implementação ÚNICA para qualquer provedor que fale o protocolo S3: Supabase Storage (provedor ATUAL, ver
-// nest/.env.example e o .env real: STORAGE_ENDPOINT aponta para o endpoint S3 do Supabase), Cloudflare R2,
-// Backblaze B2, AWS S3 de verdade, ou MinIO num ambiente self-hosted. Nenhum desses precisa de código
-// diferente: só de variáveis de ambiente diferentes (endpoint, região, bucket, credenciais). Migrar para R2 no
-// futuro (Supabase free dá 1GB de storage + 5GB de egress/mês contra os 10GB de storage + egress ilimitado do
-// R2) é só trocar STORAGE_ENDPOINT e as credenciais no .env, sem tocar em uma linha de TypeScript.
-//
-// Bibliotecas: @aws-sdk/client-s3 + @aws-sdk/s3-request-presigner: SDK oficial da AWS, mas nada aqui é
-// exclusivo da AWS; é o cliente HTTP que fala o protocolo, apontado para QUALQUER endpoint compatível (é assim
-// que B2 e R2 documentam a própria compatibilidade S3).
+// Serve qualquer provedor que fale S3 (Supabase Storage, R2, B2, AWS, MinIO): trocar é só mudar STORAGE_* no
+// .env. Usa o SDK da AWS apenas como cliente do protocolo.
 @Injectable()
 export class S3CompativelArmazenamentoService implements ArmazenamentoService {
-  // Client/config são construídos SOB DEMANDA (getter privado abaixo), não
-  // no constructor. MOTIVO (bug real encontrado em produção, ver conversa
-  // que originou este ajuste): StorageModule é @Global() e registrado no
-  // AppModule - o Nest instancia esse provider já na INICIALIZAÇÃO do
-  // servidor, mesmo que nenhuma rota de arquivo tenha sido chamada ainda.
-  // Se as variáveis STORAGE_* faltarem no .env (ex.: time ainda decidindo
-  // entre B2/R2/Supabase Storage, como aconteceu aqui), lançar erro no
-  // construtor derrubava o processo Nest INTEIRO no boot - login, e
-  // qualquer outra rota que nada tem a ver com arquivo, parava de
-  // funcionar junto. Validação preguiçosa: só estoura (e só nesse
-  // momento) quando alguém de fato tenta usar upload/leitura de arquivo,
-  // com o resto do sistema funcionando normalmente até lá.
+  // Client e config montados sob demanda, não no constructor: o provider nasce no boot, e STORAGE_* faltando no
+  // .env derrubaria o Nest inteiro. Assim, só a rota de arquivo falha.
   private clienteCache: S3Client | null = null;
   private bucketCache: string | null = null;
   private urlPublicaBaseCache: string | null = null;
@@ -161,20 +143,17 @@ export class S3CompativelArmazenamentoService implements ArmazenamentoService {
     chave: string,
     quantidadeBytes: number,
   ): Promise<Buffer> {
-    const resposta = await this.client.send(
-      new GetObjectCommand({
-        Bucket: this.bucket,
-        Key: chave,
-        Range: `bytes=0-${quantidadeBytes - 1}`,
-      }),
-    );
-    const bytes = await resposta.Body?.transformToByteArray();
-    return Buffer.from(bytes ?? []);
+    return this.lerBytes(chave, `bytes=0-${quantidadeBytes - 1}`);
   }
 
   async lerObjetoCompleto(chave: string): Promise<Buffer> {
+    return this.lerBytes(chave);
+  }
+
+  // GET do objeto inteiro, ou só do trecho `range` ("bytes=0-15").
+  private async lerBytes(chave: string, range?: string): Promise<Buffer> {
     const resposta = await this.client.send(
-      new GetObjectCommand({ Bucket: this.bucket, Key: chave }),
+      new GetObjectCommand({ Bucket: this.bucket, Key: chave, Range: range }),
     );
     const bytes = await resposta.Body?.transformToByteArray();
     return Buffer.from(bytes ?? []);

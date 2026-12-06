@@ -197,7 +197,7 @@ export function InterativosGlobais() {
           <button type="button" className="btn btn-danger" onClick={() => mostrar('Algo deu errado', 'Exemplo de aviso de erro.', 'erro')}>
             Toast de erro
           </button>
-          {/* Fila de avisos (DS-50): o novo entra embaixo, até 3 na tela. */}
+          {/* Fila de avisos: o novo entra embaixo, até 3 na tela. */}
           <button
             type="button"
             className="btn btn-secondary"
@@ -232,7 +232,7 @@ export function InterativosGlobais() {
       {modalAberto && (
         <ModalFicha
           titulo="Exemplo de modal"
-          ajuda="Exemplo do ⓘ de ajuda: a explicação longa fica aqui, não num subtítulo (DS-32)."
+          ajuda="Exemplo do ⓘ de ajuda: a explicação longa fica aqui, não num subtítulo."
           aoFechar={() => setModalAberto(false)}
           rodape={<RodapeAcoes aoCancelar={() => setModalAberto(false)} rotuloCancelar="Fechar" />}
         >

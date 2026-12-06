@@ -1,10 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import { sql } from 'kysely';
 import { DatabaseService } from '../../commons/database/database.service';
-import { SolicitacaoEncerramentoConverter } from '../dto/converter/solicitacao-encerramento.converter';
 import { SolicitacaoEncerramentoRequestDecide } from '../dto/request/solicitacao-encerramento.request-decide';
 import { SolicitacaoEncerramentoResponse } from '../dto/response/solicitacao-encerramento.response';
-import { consultaSolicitacaoComDetalhes } from './solicitacao-encerramento.util.with-details';
+import { buscarSolicitacaoComDetalhes } from './solicitacao-encerramento.util.with-details';
 
 // decidir_solicitacao_encerramento() (03): aprova (e encerra a campanha) ou rejeita (com justificativa) um pedido
 // pendente, gravando quem decidiu e quando (RF-069, RF-070).
@@ -20,9 +19,6 @@ export class SolicitacaoEncerramentoServiceDecide {
     await sql`SELECT public.decidir_solicitacao_encerramento(${id}, ${dto.aprovar}, ${dto.justificativa?.trim() ?? null})`.execute(
       db,
     );
-    const linha = await consultaSolicitacaoComDetalhes(db)
-      .where('solicitacao_encerramento.id_solicitacao_encerramento', '=', id)
-      .executeTakeFirstOrThrow();
-    return SolicitacaoEncerramentoConverter.paraResponseDto(linha);
+    return buscarSolicitacaoComDetalhes(db, id);
   }
 }

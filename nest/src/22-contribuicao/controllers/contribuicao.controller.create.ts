@@ -11,16 +11,8 @@ import { ContribuicaoServiceCreate } from '../service/contribuicao.service.creat
 export class ContribuicaoControllerCreate {
   constructor(private readonly service: ContribuicaoServiceCreate) {}
 
-  // @Publico(): contribuir NÃO exige conta (RF-077). O AuthGuardJwt continua resolvendo `request.user` quando vem
-  // Bearer válido, então quem está logado contribui com o próprio id (e pode marcar `anonima`).
-  //
-  // @SemTransacaoGlobal(): a rota espera o gateway de pagamento no meio; ver o service e
-  // DOCUMENTACAO_BACKEND.md §2.2-B. Consequência: não há `getDb()` aqui, o service usa PG_POOL e monta a própria
-  // sessão (executarTransacaoCurta).
-  //
-  // @Throttle: cada chamada pode criar uma cobrança no gateway, e rota pública sem limite é combustível para
-  // abuso (criar milhares de cobranças/contribuições pendentes). Declara o PRÓPRIO limite (regra do projeto, ver
-  // app.module.ts), por IP, mais folgado fora de produção para testar à vontade.
+  // @Publico(): contribuir não exige conta (RF-077); logado, contribui com o próprio id. @SemTransacaoGlobal(): espera
+  // o gateway (DOCUMENTACAO_BACKEND.md §2.2-B). @Throttle por IP: cada chamada cria uma cobrança.
   @Throttle({
     default: {
       limit: process.env.NODE_ENV === 'production' ? 10 : 60,

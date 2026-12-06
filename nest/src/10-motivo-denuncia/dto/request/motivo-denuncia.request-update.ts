@@ -21,12 +21,7 @@ export class MotivoDenunciaRequestUpdate {
   @MaxLength(255)
   descricao?: string;
 
-  // Editável (diferente de `codigo`): não existe trigger no banco que
-  // trave a troca de `tipo` depois de criado (só
-  // trg_valida_tipo_motivo_denuncia, que valida no INSERT/UPDATE de
-  // `denuncia`, não de `motivo_denuncia`) - mudar o `tipo` de um motivo já
-  // usado por denúncias antigas não invalida essas linhas retroativamente,
-  // só passa a valer pras denúncias novas a partir daqui.
+  // Trocar o tipo de um motivo já usado não invalida denúncias antigas: só vale para as novas.
   @IsOptional()
   @IsIn(TIPOS_MOTIVO_DENUNCIA)
   tipo?: TipoMotivoDenuncia;

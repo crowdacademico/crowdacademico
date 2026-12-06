@@ -21,11 +21,7 @@ export class CampanhaServiceFindOne {
       .where('campanha.id_campanha', '=', id)
       .executeTakeFirst();
 
-    // pol_campanha_select (04) já filtra campanha 'rascunho'/
-    // 'aguardando_aprovacao'/'rejeitado'/'encerrado_moderacao' fora do alcance de quem não é dono
-    // nem tem relatorio_visualizar - "não encontrada" cobre tanto o caso
-    // de não existir quanto o de existir mas estar fora da visão de quem
-    // pediu (não vaza a existência de campanha ainda não aprovada).
+    // "Não encontrada" também cobre a campanha que existe mas a RLS esconde, para não vazar campanha não aprovada.
     if (!linha) {
       throw new NotFoundException('Campanha não encontrada.');
     }
@@ -117,14 +113,9 @@ export class CampanhaServiceFindOne {
     );
   }
 
-  // Números do ciclo de rejeição e reenvio (ver REQUISITOS_V7). A conta inteira
-  // mora no banco, em fn_campanha_situacao_reenvio (05, [05-K-2-B]): a MESMA
-  // função que a trigger de transição e o job de expirar rejeitadas usam, então
-  // a tela mostra exatamente o que o banco vai decidir (antes esta classe
-  // refazia a conta em TypeScript, com os padrões 3 e 30 repetidos aqui).
-  // É SECURITY DEFINER: os números saem exatos para quem já enxerga a campanha
-  // (dono e quem tem relatorio_visualizar), mesmo sem acesso à tabela de
-  // histórico, que a RLS restringe.
+  // Números do ciclo de rejeição e reenvio, vindos de fn_campanha_situacao_reenvio (DOCUMENTACAO_BD.md [05-K-2-B]),
+  // a mesma função da trigger e do job: a tela mostra o que o banco vai decidir. É SECURITY DEFINER, então o número
+  // sai exato para quem vê a campanha mesmo sem acesso ao histórico de rejeições.
   private async preencherReenvios(resposta: CampanhaResponse): Promise<void> {
     const resultado = await sql<{
       reenvios_restantes: number;

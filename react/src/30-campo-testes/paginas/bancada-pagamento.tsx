@@ -42,6 +42,15 @@ const ROTULO_NO_PROVEDOR: Record<string, string> = {
 };
 
 const rotuloNoProvedor = (status: string | null) => (status === null ? '-' : (ROTULO_NO_PROVEDOR[status] ?? status));
+// A coluna "no provedor" das duas tabelas (contribuições e repasses): o que o provedor diz da cobrança ou do repasse.
+const colunaNoProvedor = <T extends { noProvedor: string | null }>() =>
+  ({
+    chave: 'noProvedor',
+    rotulo: 'no provedor',
+    tipo: 'texto',
+    renderizar: (linha: T) => rotuloNoProvedor(linha.noProvedor),
+    textoExibido: (linha: T) => rotuloNoProvedor(linha.noProvedor),
+  }) as const;
 // O cartão diz se o dinheiro já foi liberado pelo provedor; os outros meios, só o nome.
 const rotuloMeio = (linha: ContribuicaoBancada) =>
   linha.meioPagamento === 'cartao_credito'
@@ -49,7 +58,7 @@ const rotuloMeio = (linha: ContribuicaoBancada) =>
       ? 'Cartão (liberado)'
       : 'Cartão (a liberar)'
     : ROTULO_MEIO_PAGAMENTO[linha.meioPagamento];
-// Na coluna "meio", só o nome do meio (a coluna reserva o maior rótulo da lista, DS-104); se o dinheiro do cartão já
+// Na coluna "meio", só o nome do meio (a coluna reserva o maior rótulo da lista); se o dinheiro do cartão já
 // foi liberado vai no ⓘ ao lado. A ficha do Consultar continua com o rótulo inteiro (rotuloMeio).
 const DICA_CARTAO_LIBERADO = 'O provedor já liberou o dinheiro deste cartão.';
 const DICA_CARTAO_A_LIBERAR = 'O provedor ainda não liberou o dinheiro deste cartão.';
@@ -209,13 +218,7 @@ export function BancadaPagamento({ auth }: PropsPagina) {
               renderizar: (linha) => <BadgeStatusContribuicao status={linha.status} />,
               textoExibido: (linha) => ROTULO_STATUS_CONTRIBUICAO[linha.status],
             },
-            {
-              chave: 'noProvedor',
-              rotulo: 'no provedor',
-              tipo: 'texto',
-              renderizar: (linha) => rotuloNoProvedor(linha.noProvedor),
-              textoExibido: (linha) => rotuloNoProvedor(linha.noProvedor),
-            },
+            colunaNoProvedor(),
           ]}
           chavePrimaria="idContribuicao"
           listar={listarContribuicoes}
@@ -267,13 +270,7 @@ export function BancadaPagamento({ auth }: PropsPagina) {
               renderizar: (linha) => <BadgeStatusRepasse status={linha.status} aguardandoConta={linha.aguardandoConta} />,
               textoExibido: (linha) => rotuloSituacaoRepasse(linha.status, linha.aguardandoConta),
             },
-            {
-              chave: 'noProvedor',
-              rotulo: 'no provedor',
-              tipo: 'texto',
-              renderizar: (linha) => rotuloNoProvedor(linha.noProvedor),
-              textoExibido: (linha) => rotuloNoProvedor(linha.noProvedor),
-            },
+            colunaNoProvedor(),
           ]}
           chavePrimaria="idRepasse"
           listar={listarRepasses}

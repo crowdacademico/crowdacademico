@@ -24,8 +24,8 @@ export async function dadosPixAsaas(
   };
 }
 
-// QR de TESTE, só no sandbox, quando o Asaas não consegue gerar o QR da cobrança (em 15/16-11-2026 o sandbox respondia
-// "erro desconhecido" e a página dele dava 504). O sandbox nunca deixa pagar um QR dinâmico de qualquer jeito: o pagamento
+// QR de TESTE, só no sandbox, quando o Asaas não consegue gerar o QR da cobrança (o sandbox às vezes
+// responde "erro desconhecido"). O sandbox nunca deixa pagar um QR dinâmico de qualquer jeito: o pagamento
 // de teste é o botão "Confirmar pagamento" do painel do Asaas. Este QR só deixa a tela igual à de produção. O texto dele
 // diz o que é, caso alguém o leia num app de banco.
 export function pixDeTesteSandbox(

@@ -6,7 +6,7 @@ import { MetricasEstudio } from './metricas-estudio';
 import { LayoutAreaUsuario } from '../../components/layout/layout-area-usuario';
 import { AvisoSoPesquisador } from '../../components/crud/aviso-so-pesquisador';
 import { BotaoCriar } from '../../components/crud/botao-criar';
-import { GenericTable } from '../../components/crud/generic-table';
+import { GenericTable, type GenericTableProps } from '../../components/crud/generic-table';
 import { CampoFicha, SecaoFicha } from '../../components/crud/ficha-consulta';
 import { BadgeClicavel } from '../../components/crud/badge-clicavel';
 import { MensagemErro } from '../../components/crud/mensagem-erro';
@@ -31,10 +31,14 @@ import { useCrudModais } from '../../services/constant/hook/use-crud-modais';
 import { useEnvio } from '../../services/constant/hook/use-envio';
 import { useBuscar } from '../../services/constant/hook/use-buscar';
 import { useConfiguracoes } from '../../services/11-configuracoes/hook/use-configuracoes';
-import { formatarDataHora } from '../../services/constant/util/formatacao.util';
+import { formatarDataHora, formatarMoeda } from '../../services/constant/util/formatacao.util';
 import { comentarioApi } from '../../services/17-comentario/api/comentario.api';
 import type { ComentarioResponse } from '../../services/17-comentario/type/comentario.type';
-import { rotuloSituacaoAtualizacao } from '../../services/15-atualizacao-campanha/constants/atualizacao-campanha.constants';
+import {
+  motivoAtualizacaoNaoEditavel,
+  rotuloSituacaoAtualizacao,
+  textoMotivoModeracao,
+} from '../../services/15-atualizacao-campanha/constants/atualizacao-campanha.constants';
 import { atualizacaoCampanhaApi } from '../../services/15-atualizacao-campanha/api/atualizacao-campanha.api';
 import type { AtualizacaoCampanhaResponse } from '../../services/15-atualizacao-campanha/type/atualizacao-campanha.type';
 import { recompensaApi } from '../../services/18-recompensa/api/recompensa.api';
@@ -47,7 +51,6 @@ import type { PropsPagina } from '../../services/router/pagina.type';
 import type { CampanhaResponse } from '../../services/12-campanha/type/campanha.type';
 import { contaRecebimentoApi } from '../../services/24-conta-recebimento/api/conta-recebimento.api';
 import type { RepasseResponse } from '../../services/24-conta-recebimento/type/conta-recebimento.type';
-import { formatarMoeda } from '../../services/constant/util/formatacao.util';
 import { renderizarArrecadado, renderizarStatus, textoStatus } from '../12-campanha/colunas-campanha';
 import { ModalAlterarCampanha } from '../12-campanha/modal-alterar-campanha';
 import { ModalConsultarCampanha } from '../12-campanha/modal-consultar-campanha';
@@ -56,10 +59,6 @@ import { ModalExcluirCampanha } from '../12-campanha/modal-excluir-campanha';
 import { ModalRecompensa } from '../18-recompensa/modal-recompensa';
 import { ModalAtualizacao } from '../15-atualizacao-campanha/modal-atualizacao';
 import { ModalConsultarAtualizacao } from '../15-atualizacao-campanha/modal-consultar-atualizacao';
-import {
-  motivoAtualizacaoNaoEditavel,
-  textoMotivoModeracao,
-} from '../../services/15-atualizacao-campanha/constants/atualizacao-campanha.constants';
 import { ModalExcluirAtualizacao } from '../15-atualizacao-campanha/modal-excluir-atualizacao';
 
 type SecaoEstudio = 'campanhas' | 'recompensas' | 'atualizacoes' | 'comentarios' | 'contribuicoes';
@@ -112,13 +111,13 @@ function ConteudoEstudio({ auth, secao }: PropsPagina & { secao: SecaoEstudio })
     { mostraTexto: true },
   );
   const statusPesquisador = useSituacaoPesquisador(auth.authFetch, auth.usuario);
-  // Sem chave Pix confirmada, o repasse espera calado (16-11-2026): o Estúdio avisa quem já tem campanha.
+  // Sem chave Pix confirmada, o repasse espera calado: o Estúdio avisa quem já tem campanha.
   const { dado: contaPix, carregando: carregandoPix, erro: erroPix } = useBuscar(
     () => contaRecebimentoApi.buscar(auth.authFetch),
     [auth.authFetch],
   );
   const faltaChavePix = (campanhas?.length ?? 0) > 0 && !carregandoPix && !erroPix && !contaPix?.titularidadeVerificada;
-  // Sem nenhum link acadêmico (21-11-2026): os links contam na pontuação (o banco recalcula o score quando um link
+  // Sem nenhum link acadêmico: os links contam na pontuação (o banco recalcula o score quando um link
   // muda) e dão credibilidade ao perfil. Aviso fixo no topo, e não uma dica escondida num ⓘ: quem não sabe que deveria
   // cadastrar não passaria o mouse. Some sozinho quando o primeiro link entra.
   const { dado: links } = useBuscar(
@@ -174,7 +173,9 @@ function ConteudoEstudio({ auth, secao }: PropsPagina & { secao: SecaoEstudio })
               </CaixaAviso>
             </div>
           )}
-          {carregando ? (
+          {/* Só na primeira carga: ao recarregar, a lista antiga fica até chegar a nova, e o modal aberto (como o de
+              criar campanha, que salva o rascunho no primeiro "Próximo") não é desmontado. */}
+          {carregando && campanhas === null ? (
             <p className="paragrafo texto-fraco" role="status">Carregando campanhas...</p>
           ) : campanhas === null ? (
             <div className="space-y-3">
@@ -215,7 +216,7 @@ interface CampanhaLinha extends Omit<CampanhaResponse, 'status'> {
 // Campanha que já terminou (bloco "Campanhas encerradas" do Estúdio).
 const STATUS_ENCERRADA: ReadonlySet<CampanhaResponse['status']> = new Set(['sucesso', 'nao_atingido', 'encerrado', 'encerrado_moderacao']);
 
-// Alterar e Excluir que não se aplicam à campanha (21-11-2026): o ícone fica apagado, com o motivo na dica.
+// Alterar e Excluir que não se aplicam à campanha: o ícone fica apagado, com o motivo na dica.
 // Excluir só no rascunho (o banco também só aceita esse). Alterar não vale enquanto a curadoria analisa nem depois
 // de encerrada. Na campanha ativa o Alterar continua: é onde o dono pede o encerramento antecipado.
 function motivoAcaoCampanhaIndisponivel(linha: CampanhaLinha, acao: string): string | undefined {
@@ -271,9 +272,9 @@ function PainelCampanhas({
     criando, abrirCriando, fecharCriando, alterando, consultando, excluindo,
     fecharAlterando, fecharConsultando, fecharExcluindo, chaveRecarga, recarregar, acoesCompletas,
   } = useCrudModais<CampanhaLinha>();
-  // Dois blocos (Lucas e Alexia, 14-11-2026): Ativas e Encerradas. Rascunho, em análise e rejeitada ficam nas
+  // Dois blocos: Ativas e Encerradas. Rascunho, em análise e rejeitada ficam nas
   // Ativas "por enquanto", apagadas (ainda não estão no ar). Colunas enxutas: id, vídeo, lançamento, meta e modalidade
-  // saíram (estão no Consultar); a meta já aparece no % e na barra do arrecadado.
+  // ficam no Consultar; a meta já aparece no % e na barra do arrecadado.
   const campanhasAtivas = useMemo(() => campanhas.filter((campanha) => !STATUS_ENCERRADA.has(campanha.status)), [campanhas]);
   const campanhasEncerradas = useMemo(() => campanhas.filter((campanha) => STATUS_ENCERRADA.has(campanha.status)), [campanhas]);
   const listarAtivas = useCallback(
@@ -290,33 +291,32 @@ function PainelCampanhas({
     aoMudarCampanhas();
   };
 
-  const colunaCampanha = { chave: 'titulo', rotulo: 'campanha', tipo: 'nome', umaLinha: true } as const;
-  const colunaSituacao = { chave: 'status', rotulo: 'situação', tipo: 'status', renderizar: renderizarStatus, textoExibido: textoStatus } as const;
-  const colunasDinheiro = [
-    { chave: 'valorBrutoArrecadado', rotulo: 'arrecadado', tipo: 'dinheiro', renderizar: renderizarArrecadado },
-    { chave: 'metaFinanceira', rotulo: 'meta', tipo: 'dinheiro', rotuloCentralizado: true },
-  ] as const;
+  // O que as duas tabelas (Ativas e Encerradas) têm igual.
+  const tabelaComum = {
+    nivelTitulo: 2,
+    colunas: [
+      { chave: 'titulo', rotulo: 'campanha', tipo: 'nome', umaLinha: true },
+      { chave: 'status', rotulo: 'situação', tipo: 'status', renderizar: renderizarStatus, textoExibido: textoStatus },
+      { chave: 'valorBrutoArrecadado', rotulo: 'arrecadado', tipo: 'dinheiro', renderizar: renderizarArrecadado },
+      { chave: 'metaFinanceira', rotulo: 'meta', tipo: 'dinheiro', rotuloCentralizado: true },
+    ],
+    chavePrimaria: 'idCampanha',
+    grupoAlinhamento: 'estudio-campanhas',
+    chaveRecarga,
+    acoes: acoesCompletas,
+    acaoIndisponivel: motivoAcaoCampanhaIndisponivel,
+    filtrosFacetados: [{ chave: 'status', rotulo: 'Situação', ordem: ORDEM_ROTULOS_STATUS_CAMPANHA }],
+  } satisfies Partial<GenericTableProps<CampanhaLinha>>;
 
   return (
     <>
       <GenericTable<CampanhaLinha>
+        {...tabelaComum}
         titulo="Campanhas ativas"
-        nivelTitulo={2}
         ajuda={`No ar e em captação. Rascunhos, campanhas em análise e rejeitadas aparecem aqui mais apagadas, porque ainda não estão no ar. Doadores, valor líquido, repasse e taxa retida: em Consultar.`}
         acaoTopo={podeCriar && <BotaoCriar rotulo="Nova campanha" aoClicar={abrirCriando} />}
-        colunas={[
-          colunaCampanha,
-          colunaSituacao,
-          ...colunasDinheiro,
-        ]}
-        chavePrimaria="idCampanha"
         listar={listarAtivas}
-        grupoAlinhamento="estudio-campanhas"
-        chaveRecarga={chaveRecarga}
-        acoes={acoesCompletas}
-        acaoIndisponivel={motivoAcaoCampanhaIndisponivel}
         linhaApagada={(linha) => linha.statusOriginal !== 'ativo'}
-        filtrosFacetados={[{ chave: 'status', rotulo: 'Situação', ordem: ORDEM_ROTULOS_STATUS_CAMPANHA }]}
         vazio={{
           icone: 'fa-flask',
           titulo: 'Nenhuma campanha ativa.',
@@ -327,21 +327,10 @@ function PainelCampanhas({
       />
       <div className="mt-10">
         <GenericTable<CampanhaLinha>
+          {...tabelaComum}
           titulo="Campanhas encerradas"
-          nivelTitulo={2}
           ajuda={`Campanhas que já terminaram: com sucesso, sem atingir a meta, encerradas antes do prazo ou pela moderação. Doadores, valor líquido, repasse e taxa retida: em Consultar.`}
-          colunas={[
-            colunaCampanha,
-            colunaSituacao,
-            ...colunasDinheiro,
-          ]}
-          chavePrimaria="idCampanha"
           listar={listarEncerradas}
-          grupoAlinhamento="estudio-campanhas"
-          chaveRecarga={chaveRecarga}
-          acoes={acoesCompletas}
-          acaoIndisponivel={motivoAcaoCampanhaIndisponivel}
-          filtrosFacetados={[{ chave: 'status', rotulo: 'Situação', ordem: ORDEM_ROTULOS_STATUS_CAMPANHA }]}
           vazio={{ icone: 'fa-flag-checkered', titulo: 'Nenhuma campanha encerrada ainda.' }}
         />
       </div>
@@ -375,7 +364,7 @@ interface RecompensaLinha extends RecompensaResponse {
   situacao: string;
 }
 
-// A aba Recompensas do Estúdio: o Mural dos apoiadores de cada campanha (22-11-2026, RF-103 a RF-105). Uma recompensa por
+// A aba Recompensas do Estúdio: o Mural dos apoiadores de cada campanha (RF-103 a RF-105). Uma recompensa por
 // campanha; "Nova recompensa" oferece o mural numa campanha que ainda não tem.
 function PainelRecompensas({ auth, campanhas }: { auth: PropsPagina['auth']; campanhas: CampanhaResponse[] }) {
   const [chaveRecarga, setChaveRecarga] = useState(0);
@@ -541,7 +530,7 @@ function PainelAtualizacoes({ auth, campanhas }: { auth: PropsPagina['auth']; ca
             tipo: 'status',
             renderizar: (linha) => (
               <div className="inline-flex flex-wrap items-center gap-2">
-                {/* Excluída pela moderação: a pílula abre o motivo (21-11-2026). */}
+                {/* Excluída pela moderação: a pílula abre o motivo. */}
                 {linha.ocultadaModeracao ? (
                   <BadgeClicavel classe="badge-erro" rotulo={linha.situacao} dica="Ver por que foi excluída" aoClicar={() => setVendoMotivo(linha)} />
                 ) : (
@@ -574,7 +563,7 @@ function PainelAtualizacoes({ auth, campanhas }: { auth: PropsPagina['auth']; ca
           excluir: (linha) => setExcluindo(linha),
         }}
         acaoIndisponivel={(linha, acao) => {
-          // Excluída pela moderação ou campanha encerrada: nem Alterar (21-11-2026; o banco recusa com 91064).
+          // Excluída pela moderação ou campanha encerrada: nem Alterar (o banco recusa com 91064).
           if (acao === 'alterar') {
             const motivo = motivoAtualizacaoNaoEditavel(linha, linha.campanhaAceita);
             if (motivo) return motivo;
@@ -694,7 +683,7 @@ function PainelComentarios({ auth, campanhas }: { auth: PropsPagina['auth']; cam
           ajuda={`Consulte os comentários recebidos e escolha até ${limiteEndossos} por campanha para endossar.`}
           colunas={[
             { chave: 'tituloCampanha', rotulo: 'campanha', tipo: 'nome', umaLinha: true },
-            { chave: 'autor', rotulo: 'apoiador', tipo: 'texto', umaLinha: true },
+            { chave: 'autor', rotulo: 'autor', tipo: 'texto', umaLinha: true },
             { chave: 'criadoEm', rotulo: 'data', tipo: 'data' },
             {
               chave: 'endosso',
@@ -726,18 +715,9 @@ function PainelComentarios({ auth, campanhas }: { auth: PropsPagina['auth']; cam
             <CampoFicha rotulo="Enviado em" valor={formatarDataHora(consultando.criadoEm)} />
             <CampoFicha rotulo="Endosso" valor={consultando.endosso} />
           </div>
-          {/* O texto aparece como no Alterar (22-11-2026): o cartão do bloco Endosso, apagado quando não está endossado. */}
+          {/* O texto aparece como no Alterar: o cartão do bloco Endosso, apagado quando não está endossado. */}
           <div className="mt-5">
-            <p className="rotulo mb-2">{consultando.endossado ? 'Prévia na página da campanha' : 'Comentário (não aparece na página da campanha)'}</p>
-            <div className={consultando.endossado ? undefined : 'opacity-60'}>
-              <CartaoEndosso
-                nome={consultando.nomePesquisador}
-                foto={consultando.fotoPesquisador}
-                idPesquisador={consultando.idPesquisador}
-                conteudo={consultando.conteudo}
-                previa
-              />
-            </div>
+            <PreviaEndosso comentario={consultando} endossado={consultando.endossado} />
           </div>
         </ModalFicha>
       )}
@@ -823,24 +803,31 @@ function ModalEndossoComentario({
             </span>
           </span>
         </label>
-        <div>
-          <p className="rotulo mb-2">{endossado ? 'Prévia na página da campanha' : 'Comentário (não aparece na página da campanha)'}</p>
-          <div className={endossado ? undefined : 'opacity-60'}>
-            <CartaoEndosso
-              nome={comentario.nomePesquisador}
-              foto={comentario.fotoPesquisador}
-              idPesquisador={comentario.idPesquisador}
-              conteudo={comentario.conteudo}
-              previa
-            />
-          </div>
-        </div>
+        <PreviaEndosso comentario={comentario} endossado={endossado} />
       </div>
     </ModalFicha>
   );
 }
 
-// Só as pagas (21-11-2026): as que entram no arrecadado, a mesma regra de resumo_contribuicoes_campanha (05).
+// O cartão do comentário como aparece no bloco Endosso da campanha; apagado quando não está (ou não vai ficar) endossado.
+function PreviaEndosso({ comentario, endossado }: { comentario: ComentarioLinha; endossado: boolean }) {
+  return (
+    <div>
+      <p className="rotulo mb-2">{endossado ? 'Prévia na página da campanha' : 'Comentário (não aparece na página da campanha)'}</p>
+      <div className={endossado ? undefined : 'opacity-60'}>
+        <CartaoEndosso
+          nome={comentario.nomePesquisador}
+          foto={comentario.fotoPesquisador}
+          idPesquisador={comentario.idPesquisador}
+          conteudo={comentario.conteudo}
+          previa
+        />
+      </div>
+    </div>
+  );
+}
+
+// Só as pagas: as que entram no arrecadado, a mesma regra de resumo_contribuicoes_campanha (05).
 // Aguardando pagamento, vencida e devolvida não são apoio recebido; devolvida sai da lista e da contagem.
 const STATUS_CONTRIBUICAO_PAGA: ReadonlySet<ContribuicaoRecebida['status']> = new Set(['confirmado', 'repassado']);
 
@@ -895,7 +882,7 @@ function PainelContribuicoes({ auth, campanhas }: { auth: PropsPagina['auth']; c
           titulo: campanhas.length ? 'Nenhuma contribuição recebida.' : 'Cadastre uma campanha para receber contribuições.',
         }}
       />
-      {/* O Consultar é da contribuição (21-11-2026), não da campanha: quem apoiou, quanto, onde e como. */}
+      {/* O Consultar é da contribuição, não da campanha: quem apoiou, quanto, onde e como. */}
       {consultando && (
         <ModalFicha
           titulo={`Contribuição de ${consultando.apoiador}`}

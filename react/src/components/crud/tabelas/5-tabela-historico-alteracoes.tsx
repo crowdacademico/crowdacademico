@@ -7,17 +7,9 @@ import { TIPOS_COLUNA } from '../colunas/tipos-coluna';
 import { LinhasVazias } from '../linhas-vazias';
 import { useLinhasVazias } from '../use-linhas-vazias';
 
-// Últimas alterações de uma tabela do banco (log_auditoria), mais recente primeiro. Só leitura. Usada pelo
-// painel "Ver log" (components/crud/log-auditoria-painel.tsx), que busca e pagina.
-//
-// Campo alterado, De e Para saem do próprio log, que guarda a linha inteira antes e depois. Toda linha nasce com a
-// mesma altura (larguras fixas e uma linha só): numa alteração de vários campos aparece o primeiro e um "+N" em cada
-// uma das três colunas, que expande a linha com todos, alinhados. Criar e excluir não têm "de/para" (a linha inteira nasce
-// ou some). Coluna sensível (senha, CPF) nunca é gravada no log: aparece como "(protegido)".
-//
-// O nome da coluna sai em português (`nomeDaColuna`), e o valor como a pessoa leria: "Sim"/"Não" no lugar de
-// true/false, data no formato brasileiro, e situação, tipo e dinheiro como a tela mostra (`valorDaColuna`, pela tabela
-// e coluna). Os outros valores (texto, número, o id de outro registro) aparecem como foram gravados.
+// Alterações de uma tabela (log_auditoria), mais recente primeiro, para o painel "Ver log". Linhas da mesma
+// altura: com vários campos, aparece o primeiro e um "+N" que expande. Coluna sensível aparece como "(protegido)".
+// Nome da coluna em português (nomeDaColuna) e valor como a tela mostra (valorDaColuna).
 
 // A coluna "id" com a mesma classe da coluna id das outras tabelas (largura e centralizada). Chave composta aparece
 // como "8,3".

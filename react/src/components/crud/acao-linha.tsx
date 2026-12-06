@@ -1,11 +1,8 @@
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
 
-// Ícone + texto (escondido via CSS quando a coluna aperta) + dica de hover: um botão da coluna Ações. Só
-// `<button>`: a variante `<Link to=...>` (páginas de verdade, `rotaBase`) não tem consumidor desde que a
-// migração CRUD→Modal terminou.
-// 'escolher': confirmar/salvar (ex.: Salvar da edição na linha, components/crud/tabelas/tabela-editavel.tsx).
-// 'aviso' e 'erro': ícone nessas cores (ex.: o cadeado do Upgrade; o coração e a bandeira do Campo de Testes).
+// Botão da coluna Ações: ícone, texto (some quando a coluna aperta) e dica. escolher = confirmar; aviso e erro
+// só mudam a cor do ícone.
 type VarianteAcaoLinha = 'alterar' | 'excluir' | 'escolher' | 'aviso' | 'erro' | 'neutra';
 
 interface AcaoLinhaProps {

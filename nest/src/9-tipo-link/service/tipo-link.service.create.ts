@@ -1,14 +1,9 @@
-import {
-  BadRequestException,
-  ForbiddenException,
-  Injectable,
-} from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
 import { DatabaseService } from '../../commons/database/database.service';
-import { CODIGO_PG_RLS_VIOLATION } from '../../commons/database/postgres-exception.filter';
 import { TipoLinkConverter } from '../dto/converter/tipo-link.converter';
 import { TipoLinkRequestCreate } from '../dto/request/tipo-link.request-create';
 import { TipoLinkResponse } from '../dto/response/tipo-link.response';
-import { temCodigoPostgres } from '../../commons/database/codigo-postgres.util';
+import { recusaDaRlsVira403 } from '../../commons/database/codigo-postgres.util';
 
 @Injectable()
 export class TipoLinkServiceCreate {
@@ -37,43 +32,34 @@ export class TipoLinkServiceCreate {
     }
 
     const db = this.database.getDb();
-    try {
-      const linha = await db
-        .insertInto('tipo_link')
-        .values({
-          codigo: dto.codigo,
-          nome: dto.nome,
-          ...(dto.ativo !== undefined ? { ativo: dto.ativo } : {}),
-          regex: dto.regex ?? null,
-          // Omitido = cai no DEFAULT '{}' do banco (mesma lógica de
-          // `ativo` acima) - dominio não aceita `null`, então não tem
-          // fallback `?? null` aqui.
-          ...(dto.dominio !== undefined ? { dominio: dto.dominio } : {}),
-          permite_perfil: permitePerfil,
-          permite_atualizacao: permiteAtualizacao,
-        })
-        .returningAll()
-        .executeTakeFirstOrThrow();
-
-      return TipoLinkConverter.paraResponseDto(linha);
-    } catch (erro) {
+    const linha = await db
+      .insertInto('tipo_link')
+      .values({
+        codigo: dto.codigo,
+        nome: dto.nome,
+        ...(dto.ativo !== undefined ? { ativo: dto.ativo } : {}),
+        regex: dto.regex ?? null,
+        // Omitido = cai no DEFAULT '{}' do banco (mesma lógica de
+        // `ativo` acima) - dominio não aceita `null`, então não tem
+        // fallback `?? null` aqui.
+        ...(dto.dominio !== undefined ? { dominio: dto.dominio } : {}),
+        permite_perfil: permitePerfil,
+        permite_atualizacao: permiteAtualizacao,
+      })
+      .returningAll()
+      .executeTakeFirstOrThrow()
       // Código ou nome duplicado seguem para o filtro global (mensagens-duplicidade.constants.ts).
-      if (temCodigoPostgres(erro, CODIGO_PG_RLS_VIOLATION)) {
-        throw new ForbiddenException(
+      .catch(
+        recusaDaRlsVira403(
           'Você não tem permissão para cadastrar tipo de link.',
-        );
-      }
-      throw erro;
-    }
+        ),
+      );
+
+    return TipoLinkConverter.paraResponseDto(linha);
   }
 }
 
-// Exportada e reaproveitada por tipo-link.service.update.ts (mesma
-// checagem nos dois lugares que aceitam `regex` no corpo). Confere que a
-// string é um regex de verdade, não só um formato de texto qualquer -
-// sem isso, um padrão inválido gravado aqui só quebraria mais tarde,
-// longe daqui, quando 7-link-academico tentasse USAR esse regex pra
-// validar uma URL.
+// Também usada no update: um regex inválido gravado aqui só quebraria depois, ao validar um link.
 export function validarRegex(padrao: string): void {
   try {
     new RegExp(padrao);

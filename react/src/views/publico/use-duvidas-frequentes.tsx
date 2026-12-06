@@ -3,8 +3,8 @@ import { Link } from 'react-router';
 import { useConfiguracoes } from '../../services/11-configuracoes/hook/use-configuracoes';
 import { formatarMoeda } from '../../services/constant/util/formatacao.util';
 
-// Perguntas frequentes: FONTE ÚNICA (15-11-2026). A página /perguntas-frequentes mostra todas; a Home mostra só as
-// marcadas com `naHome`, com o MESMO texto. Antes a Home tinha 3 respostas escritas à mão, que ficavam velhas.
+// Perguntas frequentes: FONTE ÚNICA. A página /perguntas-frequentes mostra todas; a Home mostra só as
+// marcadas com `naHome`, com o MESMO texto.
 // Revisadas contra o banco (05): desistir_contribuicao, mural_apoiadores, destino_dinheiro_campanha e as regras
 // de meio de pagamento. Números de negócio vêm das configurações públicas, nunca escritos aqui.
 export interface DuvidaFrequente {

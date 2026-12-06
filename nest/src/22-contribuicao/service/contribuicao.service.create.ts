@@ -1,7 +1,6 @@
 import { randomUUID } from 'crypto';
 import {
   BadGatewayException,
-  ForbiddenException,
   HttpException,
   Inject,
   Injectable,
@@ -11,7 +10,7 @@ import {
   UnprocessableEntityException,
 } from '@nestjs/common';
 import { Pool } from 'pg';
-import { CODIGO_TERMO_PENDENTE } from '../../3-auth/guards/auth.guard.require-auth';
+import { erroTermoPendente } from '../../3-auth/guards/auth.guard.require-auth';
 import type { UsuarioAutenticado } from '../../commons/auth/usuario-autenticado.interface';
 import { PG_POOL } from '../../commons/database/database.constants';
 import { executarTransacaoCurta } from '../../commons/database/transacao-curta.util';
@@ -36,6 +35,10 @@ import {
 } from '../dto/converter/contribuicao.converter';
 import { ContribuicaoRequestCreate } from '../dto/request/contribuicao.request-create';
 import { ContribuicaoResponseCreate } from '../dto/response/contribuicao.response-create';
+import {
+  mensagemDoErro,
+  pilhaDoErro,
+} from '../../commons/logging/mensagem-do-erro.util';
 
 interface LinhaCampanha {
   titulo: string;
@@ -46,20 +49,10 @@ interface LinhaCampanha {
   boleto_vencimento_dias?: string | number | null;
 }
 
-// POST /contribuicao. A rota é @SemTransacaoGlobal() (ver sem-transacao-global.decorator.ts): chamar o gateway de
-// pagamento pode levar segundos, e fazer isso com um client do pool preso numa transação aberta esgotaria o pool.
-// Por isso o trabalho é em TRÊS passos, cada banco-curto separado do gateway:
-//
-//   1. transação curta: grava a contribuição como 'pendente' e COMITA. O comite vem antes do gateway de propósito:
-//      se o processo morrer logo depois, sobra uma 'pendente' (estado válido e recuperável), nunca um pagamento
-//      sem registro nenhum no nosso lado;
-//   2. gateway, FORA de qualquer transação (nenhum client do pool está em uso neste momento);
-//   3. transação curta: registra o id da cobrança via atualizar_status_contribuicao() (05, [05-K-2]).
-//
-// Regras de negócio que NÃO são checadas aqui, porque o banco já as garante e o PostgresExceptionFilter as traduz:
-// campanha ativa e dentro do prazo (91016/91017), valor mínimo configurável (90014), all-or-nothing só PIX (90007).
-// O que se checa aqui antes do INSERT é só o que dá para dizer ao usuário antes de gravar lixo (campanha
-// inexistente) e o que o banco não sabe (termo pendente, que é do guard).
+// Sem transação global, porque o gateway pode levar segundos: (1) grava a contribuição pendente e comita; (2) chama
+// o gateway fora de transação; (3) registra a cobrança (atualizar_status_contribuicao, DOCUMENTACAO_BD.md [05-K-2]).
+// Se o processo cair entre 1 e 2, sobra uma pendente, nunca um pagamento sem registro. Prazo, valor mínimo e meio
+// de pagamento são regras do banco.
 @Injectable()
 export class ContribuicaoServiceCreate {
   private readonly logger = new Logger(ContribuicaoServiceCreate.name);
@@ -78,12 +71,7 @@ export class ContribuicaoServiceCreate {
     // Rota @Publico() (contribuir não exige conta, RF-077): o guard de autenticação não roda a checagem de termo
     // pendente nela. Quem ESTÁ logado e com termo pendente recebe o mesmo 403 de qualquer outra rota.
     if (usuario?.termoPendente) {
-      throw new ForbiddenException({
-        statusCode: 403,
-        codigo: CODIGO_TERMO_PENDENTE,
-        message:
-          'Há uma versão nova do Termo de Uso. Leia e aceite para continuar usando a plataforma.',
-      });
+      throw erroTermoPendente();
     }
 
     const idUsuario = usuario?.idUsuario ?? null;
@@ -195,13 +183,13 @@ export class ContribuicaoServiceCreate {
       // cobrança no gateway e deixamos o rastro no log com os dois ids, para o suporte caso o cancelamento também falhe.
       this.logger.error(
         `Cobrança criada no gateway mas não vinculada: contribuicao=${contribuicao.id_contribuicao} provedor=${this.gateway.provedor} cobranca=${cobranca.idCobranca}`,
-        erro instanceof Error ? erro.stack : String(erro),
+        pilhaDoErro(erro),
       );
       await this.gateway
         .cancelarCobranca(cobranca.idCobranca)
         .catch((falha: unknown) =>
           this.logger.error(
-            `Não foi possível cancelar a cobrança não vinculada ${cobranca.idCobranca}: ${falha instanceof Error ? falha.message : String(falha)}`,
+            `Não foi possível cancelar a cobrança não vinculada ${cobranca.idCobranca}: ${mensagemDoErro(falha)}`,
           ),
         );
       await this.marcarComoErro(contribuicao.id_contribuicao, idUsuario);
@@ -227,7 +215,7 @@ export class ContribuicaoServiceCreate {
     } catch (erro) {
       this.logger.error(
         `Não foi possível marcar a contribuição ${idContribuicao} como 'erro'; ela segue 'pendente'.`,
-        erro instanceof Error ? erro.stack : String(erro),
+        pilhaDoErro(erro),
       );
     }
   }
@@ -253,7 +241,7 @@ export class ContribuicaoServiceCreate {
     } else {
       this.logger.error(
         `Erro inesperado ao criar cobrança da contribuição ${idContribuicao}`,
-        erro instanceof Error ? erro.stack : String(erro),
+        pilhaDoErro(erro),
       );
     }
     return new BadGatewayException(MENSAGEM_COBRANCA_FALHOU);

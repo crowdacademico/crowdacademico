@@ -5,12 +5,7 @@ import { DatabaseService } from '../../commons/database/database.service';
 export class AuthServiceEndSession {
   constructor(private readonly database: DatabaseService) {}
 
-  // Encerra UMA sessão - sempre `.where('id_usuario', '=', idUsuario)`
-  // junto do id_sessao, nunca só o id_sessao sozinho: sem isso, qualquer
-  // usuário logado poderia encerrar a sessão de QUALQUER outra pessoa só
-  // adivinhando um id_sessao sequencial (sessao não tem RLS por dono, ver
-  // comentário em auth.service.findall-sessions.ts). 404 (não 403) se a
-  // sessão não existir OU não for sua - não vaza se o id existe.
+  // Sempre com id_usuario junto do id_sessao (sessao não tem RLS por dono). De outra pessoa ou inexistente: 404.
   async executarUma(idUsuario: number, idSessao: number): Promise<void> {
     const resultado = await this.database
       .getDb()

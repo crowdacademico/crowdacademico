@@ -1,5 +1,4 @@
-import { useEffect, useState } from 'react';
-import type { FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router';
 import { useToast } from '../../components/layout/toast/use-toast';
 import { ModalDenunciar } from '../19-denuncia/modal-denunciar';
@@ -130,7 +129,7 @@ export function CartaoAcoesCampanha({ auth, campanha }: AcoesCampanhaProps) {
         <p className="legenda -mt-3 texto-fraco">Entre na sua conta para seguir e receber as novidades desta campanha.</p>
       )}
 
-      {/* Compartilhar (16-11-2026): a fileira de ícones redondos de quase todo site de financiamento coletivo e de notícia.
+      {/* Compartilhar: a fileira de ícones redondos de quase todo site de financiamento coletivo e de notícia.
           Os logos das redes se reconhecem sem texto; o nome vai na dica do mouse e para o leitor de tela. No celular, o
           primeiro botão abre o compartilhar do próprio aparelho (todas as redes e apps dele). */}
       <div className="border-t borda-padrao pt-5">
@@ -175,7 +174,7 @@ export function CartaoAcoesCampanha({ auth, campanha }: AcoesCampanhaProps) {
       {!ehDono && STATUS_ACEITA_DENUNCIA.has(campanha.status) && (
         <div className="border-t borda-padrao pt-4">
           {denunciada ? (
-            <p className="legenda texto-fraco" role="status">Denúncia registrada. A moderação vai analisar.</p>
+            <p className="legenda texto-fraco">Você já denunciou esta campanha.</p>
           ) : auth.autenticado ? (
             <button type="button" onClick={() => setDenunciando(true)} className="text-sm texto-fraco hover:underline">
               <i className="fa-solid fa-flag mr-2" aria-hidden="true" />
@@ -206,11 +205,8 @@ export function CartaoAcoesCampanha({ auth, campanha }: AcoesCampanhaProps) {
   );
 }
 
-// RF-096 e RF-100: pesquisador comenta campanha de OUTRO pesquisador, um comentário por campanha, com limite
-// configurável. Mora no modal Comentar da página da campanha (22-11-2026). Com o comentário já feito, mostra a prévia
-// (o mesmo cartão do bloco Endosso, como no Alterar Comentário do Estúdio) e deixa alterar o texto e apagar (exclusão
-// lógica: o comentário sai do ar e a vaga volta) só enquanto não estiver endossado (RF-100; o banco também recusa). As regras finais (perfil ativo,
-// campanha aceita comentário, um por campanha) são do banco: aqui só se evita o envio óbvio errado.
+// RF-096 e RF-100: um comentário por campanha de outro pesquisador. Alterar e apagar só antes do endosso; as
+// regras finais são do banco.
 export function FormComentarCampanha({ auth, campanha }: AcoesCampanhaProps) {
   const { mostrar } = useToast();
   const limite = useConfiguracoes().obterNumero('limite_caracteres_comentario', 500);
@@ -312,6 +308,12 @@ export function FormComentarCampanha({ auth, campanha }: AcoesCampanhaProps) {
     } finally {
       setEnviando(false);
     }
+  }
+
+  // Excluído e bloqueado pelo dono da campanha: no lugar da caixa, um aviso neutro (o banco recusaria o envio, 91065).
+  const bloqueado = !carregandoMeus && meus.lista.some((item) => item.idCampanha === campanha.idCampanha && item.bloqueado);
+  if (bloqueado) {
+    return <p className="legenda texto-fraco">Você não pode mais comentar nesta campanha.</p>;
   }
 
   const mostrandoFormulario = !carregandoMeus && (!meuComentario || alterando);

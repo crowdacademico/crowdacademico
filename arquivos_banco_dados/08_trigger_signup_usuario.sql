@@ -9,11 +9,8 @@
 --               responsabilidade do backend, não parte do bootstrap 01→07)
 -- ----------------------------------------------------------------------------
 --  Descrição:
---  Substitui o antigo trigger de signup via Supabase Auth (ver histórico em
---  DOCUMENTACAO_BD.md). Com autenticação própria, nunca mais existe um INSERT
---  em auth.users para disparar um trigger - o NestJS chama esta função
---  manualmente, dentro da mesma transação do signup, logo após inserir a
---  linha em usuario.
+--  O NestJS chama esta função na mesma transação do signup, logo após inserir a
+--  linha em usuario (autenticação própria, sem auth.users do Supabase; ver DOCUMENTACAO_BD.md).
 --
 --  [08-D-1] atribuir_papel_padrao() - atribui o papel 'usuario' ao cadastro novo
 -- ============================================================================

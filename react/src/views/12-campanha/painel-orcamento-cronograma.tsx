@@ -1,8 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { TabelaItensOrcamento } from '../../components/crud/tabelas/3-tabela-itens-orcamento';
-import type { DadosItemOrcamento } from '../../components/crud/tabelas/3-tabela-itens-orcamento';
-import { TabelaMarcosCronograma } from '../../components/crud/tabelas/4-tabela-marcos-cronograma';
-import type { DadosMarco } from '../../components/crud/tabelas/4-tabela-marcos-cronograma';
+import { TabelaItensOrcamento, type DadosItemOrcamento } from '../../components/crud/tabelas/3-tabela-itens-orcamento';
+import { TabelaMarcosCronograma, type DadosMarco } from '../../components/crud/tabelas/4-tabela-marcos-cronograma';
 import { useErroToast } from '../../components/layout/toast/use-erro-toast';
 import { orcamentoCampanhaApi } from '../../services/13-orcamento-campanha/api/orcamento-campanha.api';
 import { marcoCronogramaApi } from '../../services/14-marco-cronograma/api/marco-cronograma.api';
@@ -10,25 +8,22 @@ import type { UseAuthReturn } from '../../services/3-auth/hook/use-auth';
 import type { OrcamentoCampanhaResponse } from '../../services/13-orcamento-campanha/type/orcamento-campanha.type';
 import type { MarcoCronogramaResponse } from '../../services/14-marco-cronograma/type/marco-cronograma.type';
 
-// Orçamento e cronograma de UMA campanha: lista, adiciona, altera e exclui itens. Usado por Minhas Campanhas
-// (o pesquisador) e pela Bancada da Campanha, que passa um `authFetch` que também registra as chamadas.
-// Quem barra item inválido é o banco (valor, data de marco antes do início, limite de itens, campanha já
-// congelada): o erro aparece na tela, nunca some calado. As tabelas moram em components/crud/tabelas/ (3 e 4);
-// aqui fica só buscar e salvar.
+// Orçamento e cronograma de uma campanha (Minhas Campanhas e Bancada). O banco barra item inválido, e o erro
+// aparece. As tabelas moram em components/crud/tabelas/.
 
 interface PainelOrcamentoCronogramaProps {
   auth: Pick<UseAuthReturn, 'authFetch'>;
   idCampanha: number;
   podeEditar: boolean;
+  // O cronograma pode ficar editável sem o orçamento: depois da aprovação, até a campanha começar (RF-046,
+  // fn_congela_marco_cronograma). Sem isto, vale o `podeEditar`.
+  podeEditarCronograma?: boolean;
   // `aoCarregar`: callback opcional que devolve os dados toda vez que este painel (re)carrega, para quem usa (o
   // modal de Alterar) manter as CONTAGENS em dia sem duplicar adicionar/remover. Só o Alterar passa isto, o
   // Consultar não precisa.
   aoCarregar?: (orcamento: OrcamentoCampanhaResponse[], cronograma: MarcoCronogramaResponse[]) => void;
-  // `abaFixa`: mostra só uma das duas partes (Orçamento e Cronograma são etapas diferentes de Criar Campanha).
-  // Sem isto (Consultar e Alterar Campanha), as duas aparecem juntas, cada uma com o seu título: nada escondido atrás
-  // de botões de trocar. Lado a lado, com uma linha entre elas, quando o espaço do painel passa de 48rem (`@3xl`); senão,
-  // uma embaixo da outra. Conta o espaço do PAINEL, não da tela: no Consultar e no Alterar ele tem a largura toda do
-  // modal (lado a lado); no celular, nunca cabe.
+  // abaFixa mostra só uma parte (etapas do Criar). Sem ela, as duas aparecem; lado a lado quando o painel passa de
+  // 48rem (@3xl, conta o painel, não a tela).
   abaFixa?: 'orcamento' | 'cronograma';
   // `dataInicioCampanha`: mínimo da data prevista de um marco (ver 4-tabela-marcos-cronograma.tsx).
   dataInicioCampanha?: string;
@@ -40,6 +35,7 @@ export function PainelOrcamentoCronograma({
   auth,
   idCampanha,
   podeEditar,
+  podeEditarCronograma = podeEditar,
   aoCarregar,
   abaFixa,
   dataInicioCampanha,
@@ -114,7 +110,7 @@ export function PainelOrcamentoCronograma({
             {titulo('Cronograma')}
             <TabelaMarcosCronograma
               marcos={cronograma}
-              podeEditar={podeEditar}
+              podeEditar={podeEditarCronograma}
               dataInicioCampanha={dataInicioCampanha}
               minimoMarcos={minimoMarcos}
               aoAdicionar={(dados: DadosMarco) => executar(() => marcoCronogramaApi.criar(auth.authFetch, { idCampanha, ...dados }))}

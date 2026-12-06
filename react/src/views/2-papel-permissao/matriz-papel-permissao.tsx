@@ -17,19 +17,8 @@ import { MensagemErro } from '../../components/crud/mensagem-erro';
 import type { AuthFetch } from '../../services/3-auth/type/auth.type';
 import type { PapelResponse, PermissaoResponse } from '../../services/2-papel-permissao/type/papel-permissao.type';
 
-// Matriz Papel × Permissão: mostra em muito menos espaço o que uma tabela de linhas repetindo "admin | admin |
-// ..." (~40 linhas) mostraria. Não usa GenericTable: é um formato fundamentalmente diferente (matriz, não lista
-// de linha+ações).
-//
-// Clicável: cada célula concede/revoga a permissão daquele papel, via `papelPermissaoApi.atribuir/remover` (RLS
-// exige a permissão 'papel_gerenciar', ver [04-B-1] em 04_rls_policies.sql), para o administrador nunca
-// precisar mexer no banco.
-//
-// Linhas/colunas vêm do CATÁLOGO COMPLETO (`papelApi`/`permissaoApi`), não só das combinações já concedidas
-// (`papelPermissaoApi.listar`): senão um papel ou permissão sem nenhum vínculo hoje (ex.: 'usuario',
-// 'pesquisador') nunca apareceria para o admin conceder a primeira permissão a ele pelo painel.
-// `papel`/`permissao` em si continuam só-leitura: criar um papel ou permissão novos (não só conceder uma
-// combinação já existente) é decisão maior, fora de escopo aqui.
+// Matriz Papel × Permissão: cada célula concede ou revoga (papel_gerenciar, DOCUMENTACAO_BD.md [04-B-1]).
+// Linhas e colunas vêm do catálogo completo, para papel ou permissão sem vínculo também aparecer.
 const TEXTO_TOOLTIP_MATRIZ =
   'Todo papel e toda permissão cadastrados aparecem aqui, mesmo sem ' +
   "nenhum vínculo ainda (ex.: 'usuario'/'pesquisador' começam sem nenhuma " +

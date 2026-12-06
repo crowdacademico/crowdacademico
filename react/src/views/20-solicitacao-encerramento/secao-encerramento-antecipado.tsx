@@ -25,13 +25,9 @@ interface SecaoEncerramentoAntecipadoProps {
   aoEncerrada: () => void;
 }
 
-// Encerrar a campanha antes do prazo, no Alterar do dono. Duas ações:
-// - Cancelar o projeto: encerra na hora, sem administrador, só quando não há dinheiro em jogo (nenhuma contribuição
-//   pendente nem confirmada; o banco recusa as outras, 91043). Apagado quando já há valor arrecadado. Abre a
-//   janelinha de confirmação (DS-87): não dá para desfazer.
-// - Encerrar antes do prazo: pedido ao administrador, em qualquer modelo. Aprovado, o dinheiro vai para o pesquisador
-//   no flexível ou no tudo-ou-nada que bateu a meta, e volta para quem apoiou no tudo-ou-nada sem a meta. Até a
-//   decisão a campanha segue recebendo apoio, e o pedido pendente pode ser cancelado.
+// Encerrar antes do prazo, no Alterar do dono. Cancelar o projeto encerra na hora, só sem dinheiro em jogo
+// (91043), com confirmação. Encerrar antes do prazo é pedido ao admin; até a decisão a campanha segue recebendo
+// e o pedido pode ser cancelado.
 export function SecaoEncerramentoAntecipado({ authFetch, idCampanha, valorArrecadado, aoEncerrada }: SecaoEncerramentoAntecipadoProps) {
   const [pedidos, setPedidos] = useState<SolicitacaoEncerramentoResponse[] | null>(null);
   const [justificativa, setJustificativa] = useState('');

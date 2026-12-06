@@ -1,23 +1,12 @@
-import { useEffect } from 'react';
-import type { RefObject } from 'react';
+import { useEffect, type RefObject } from 'react';
 
-// Dropdown/faceta/combobox que fecha ao clicar fora dele (usado por sino-atividade.tsx, menu-usuario.tsx,
-// generic-table.tsx). Mesmo padrão em
-// todos: listener de `mousedown` no documento (não `click`, para fechar ANTES do próximo clique completar),
-// comparando o alvo do clique com um container via `ref.contains()`, sem depender de foco (funciona clicando em
-// qualquer coisa não-focável também, ex.: texto dentro de um <label>).
-//
-// `aberto`/`aoFechar` genéricos de propósito: não é sempre um `boolean` (GenericTable usa uma CHAVE de faceta,
-// `string | null`, não um booleano); o chamador decide a condição `aberto` e a ação `aoFechar` de acordo com o
-// próprio estado, o hook não precisa saber a forma exata.
-//
-// Deps do efeito são só `[aberto]`, de propósito: `ref`/callback de fechar são sempre um `useRef`/`setState`
-// estáveis nos casos reais. Um `aoFechar` recriado a cada render (ex.: `() => setX(false)` inline) não recria a
-// inscrição do listener a cada render, só quando `aberto` muda de verdade.
+// Fecha ao clicar fora: mousedown no documento comparado com ref.contains(), sem depender de foco. aberto e
+// aoFechar são do chamador (a faceta usa uma chave, não boolean). Deps só [aberto]. comEsc fecha também no Esc.
 export function useFecharAoClicarFora(
   ref: RefObject<HTMLElement | null>,
   aberto: boolean,
   aoFechar: () => void,
+  comEsc = false,
 ): void {
   useEffect(() => {
     if (!aberto) return undefined;
@@ -26,8 +15,15 @@ export function useFecharAoClicarFora(
         aoFechar();
       }
     };
+    const aoApertarEsc = (evento: KeyboardEvent) => {
+      if (evento.key === 'Escape') aoFechar();
+    };
     document.addEventListener('mousedown', aoClicarFora);
-    return () => document.removeEventListener('mousedown', aoClicarFora);
+    if (comEsc) document.addEventListener('keydown', aoApertarEsc);
+    return () => {
+      document.removeEventListener('mousedown', aoClicarFora);
+      document.removeEventListener('keydown', aoApertarEsc);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [aberto]);
 }

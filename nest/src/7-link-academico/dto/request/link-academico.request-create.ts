@@ -8,8 +8,8 @@ import {
 } from 'class-validator';
 
 // id_usuario NUNCA vem daqui - sempre de request.user.idUsuario (mesmo
-// padrão de todo endpoint "meu" já existente). rotulo é opcional (RF-014/
-// RF-016/RF-018 - sem rótulo, o front cai pro nome do tipo_link).
+// padrão de todo endpoint "meu" já existente). rotulo é opcional (RF-022:
+// sem rótulo, o front mostra o nome do tipo_link).
 export class LinkAcademicoRequestCreate {
   @IsInt()
   idTipoLink: number;

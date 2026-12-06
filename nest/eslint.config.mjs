@@ -28,31 +28,17 @@ export default tseslint.config(
   {
     rules: {
       '@typescript-eslint/no-explicit-any': 'off',
-      // PROMOVIDAS de 'warn' pra 'error' (14-09-2026) - já estavam com ZERO
-      // ocorrências reais no nest/src mesmo como 'warn' (confirmado rodando
-      // eslint src antes de promover), então não havia nenhum código pra
-      // corrigir - só a rede de segurança estava mais fraca que precisava
-      // (um floating promise ou argumento sem tipo novo só apareceria como
-      // aviso, não quebraria o build). Mesma severidade que o react/ já usa
-      // pras duas desde a auditoria de 07/08-09-2026.
+      // Erro, não aviso: um floating promise ou argumento sem tipo novo quebra o build. Mesma severidade do react/.
       '@typescript-eslint/no-floating-promises': 'error',
       '@typescript-eslint/no-unsafe-argument': 'error',
-      // ADOTADA (14-09-2026) - mesma regra já ligada no react/ desde
-      // 12-09-2026. As 22 ocorrências achadas foram conferidas uma a uma
-      // (não só apagadas por confiar no lint): 14 eram código morto de
-      // verdade, provado pelo próprio tipo do Kysely (`executeTakeFirst()`
-      // de INSERT/UPDATE/DELETE nunca resolve pra `undefined`) - removidas.
-      // As outras 8 são proteção legítima contra um `unknown`/tipo de
-      // biblioteca que mente (cast `as` numa fronteira genuinamente aberta,
-      // ou `ClsService.get<T>()` cujo próprio JSDoc admite "or undefined"
-      // apesar do tipo dizer `T`) - mantidas com `eslint-disable-next-line`
-      // comentado. Detalhe completo em DOCUMENTACAO_LINT.md.
+      // Exceção só onde o tipo da biblioteca mente (ex.: `ClsService.get<T>()`), com `eslint-disable-next-line`
+      // comentado. Ver DOCUMENTACAO_LINT.md.
       '@typescript-eslint/no-unnecessary-condition': 'error',
       "prettier/prettier": ["error", { endOfLine: "auto" }],
     },
   },
   {
-    // FRONTEIRA DO PROVEDOR (plano de pagamentos, PR-10): o nome do gateway e o formato do JSON dele existem SÓ dentro de
+    // FRONTEIRA DO PROVEDOR: o nome do gateway e o formato do JSON dele existem SÓ dentro de
     // src/23-pagamento/adapters/asaas. Fora dali, nada importa de lá nem escreve o nome numa string (o resto do sistema fala
     // com as portas, nunca com o provedor). Única exceção: pagamento.module.ts, que escolhe o adapter pela variável
     // PAYMENT_PROVIDER. Trocar de gateway = criar outra pasta de adapter e um case novo ali. Comentários não contam.

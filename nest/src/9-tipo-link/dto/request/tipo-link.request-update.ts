@@ -9,12 +9,8 @@ import {
 } from 'class-validator';
 import { TextoLimpo } from '../../../commons/validacao/transformacoes.decorator';
 
-// Sem `codigo`, de propósito - mesma razão de `area_conhecimento.
-// codigoCnpq`/`papel.codigo`: é a chave estável que
-// calcular_score_perfil_academico() (05_regras_negocio.sql [05-I-2]) lê
-// pra reconhecer Lattes/ORCID; editável só travaria RBAC/score em
-// silêncio se alguém renomeasse por engano. `nome` (rótulo livre) e todo
-// o resto podem mudar sem risco nenhum.
+// Sem codigo: é a chave que calcular_score_perfil_academico() lê para reconhecer Lattes e ORCID
+// (DOCUMENTACAO_BD.md [05-I-2]); renomear quebraria o score em silêncio.
 export class TipoLinkRequestUpdate {
   @TextoLimpo()
   @IsOptional()

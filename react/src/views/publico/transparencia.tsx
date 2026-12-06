@@ -7,11 +7,8 @@ type Meio = 'pix' | 'cartao' | 'boleto';
 
 const arredondar = (valor: number) => Math.round(valor * 100) / 100;
 
-// RF-063: página pública de Transparência, sem login: taxa vigente da plataforma, tarifa de cada meio de pagamento e
-// um simulador. Os números vêm das configurações públicas (as mesmas que o banco usa), nunca escritos aqui; os
-// padrões abaixo só valem enquanto elas carregam. As contas espelham o banco (05):
-//   - tarifa: fn_contribuicao_define_taxa_pagamento (Pix e boleto fixos; cartão = (valor + fixa) / (1 - %), para cima);
-//   - o que chega ao pesquisador: liquido_repasse (taxa percentual, nunca menos que taxa_minima_repasse por repasse).
+// RF-063: taxa, tarifas e simulador, com os números das configurações públicas. As contas espelham
+// fn_contribuicao_define_taxa_pagamento e liquido_repasse (DOCUMENTACAO_FINANCEIRO.md §9).
 export function Transparencia() {
   const { obterNumero, obterConfiguracao } = useConfiguracoes();
   const taxaPlataforma = obterNumero('taxa_plataforma_padrao', 5);

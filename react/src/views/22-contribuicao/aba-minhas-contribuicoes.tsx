@@ -21,7 +21,7 @@ interface ContribuicaoLinha extends MinhaContribuicao {
 }
 
 // Aba Contribuições da Minha Conta (RF-009, RF-089, RF-105): o histórico de contribuições da própria conta, com a
-// coluna Mural: se a pessoa está no Mural dos apoiadores da campanha (a recompensa, 22-11-2026). Mora em 22-contribuicao (o dono do dado). Contribuir é
+// coluna Mural: se a pessoa está no Mural dos apoiadores da campanha (a recompensa). Mora em 22-contribuicao (o dono do dado). Contribuir é
 // pelo modal Apoiar da página pública da campanha (modal-apoiar.tsx); a T5 do Campo de Testes também cria, para testes.
 export function AbaMinhasContribuicoes({ auth }: { auth: Pick<UseAuthReturn, 'authFetch'> }) {
   const [consultando, setConsultando] = useState<ContribuicaoLinha | null>(null);

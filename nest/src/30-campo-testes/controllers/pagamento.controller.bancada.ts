@@ -20,11 +20,8 @@ import {
   type TarefaBancada,
 } from '../service/pagamento.service.bancada';
 
-// Bancada de pagamento do Campo de Testes (T05). Uma ferramenta só, por isso um controller só: ver o estado, agir
-// como o provedor e rodar as tarefas automáticas na hora. Qualquer conta logada usa (o Campo de Testes não existe em
-// produção): o estado e as ações leem contribuição e repasse pela sessão de quem chamou, então a RLS decide o que
-// cada um alcança (o usuário comum, as próprias contribuições; o pesquisador, os repasses das próprias campanhas; o
-// admin, tudo). As tarefas são as mesmas que o sistema roda sozinho de tempos em tempos.
+// Bancada de pagamento: ver o estado, agir como o provedor e rodar as tarefas na hora. Qualquer conta logada usa,
+// e a RLS decide o que cada uma alcança.
 @Controller('campo-testes/pagamento')
 export class PagamentoControllerBancada {
   constructor(private readonly service: PagamentoServiceBancada) {}

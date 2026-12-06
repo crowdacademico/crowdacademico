@@ -1,10 +1,5 @@
-// LGPD Art. 18 (portabilidade/acesso), RF-016: exportação de dados. Um objeto por seção, cada seção como array
-// (mesmo vazio, nunca ausente): fica claro a quem lê o JSON o que foi verificado e não tinha nada, contra o que
-// nem foi incluído de propósito.
-//
-// O QUE NÃO ENTRA, de propósito (dado de TERCEIRO, não do titular): denúncias feitas CONTRA ele
-// (revelaria/permitiria deduzir quem denunciou), comentários de OUTRAS pessoas nas campanhas dele, log de
-// auditoria (carrega identidade de quem administrou, não do titular).
+// Exportação de dados (LGPD art. 18, RF-017): cada seção é um array, mesmo vazio. Dado de terceiro fica de fora
+// (denúncias contra o titular, comentários de outros, log de auditoria).
 export class UsuarioResponseExportData {
   geradoEm: Date;
   secoesIncluidas: string[];
@@ -70,7 +65,7 @@ export class UsuarioResponseExportData {
 
   // Só os comentários que ELE escreveu (id_pesquisador = titular) - nunca
   // os que recebeu de outros pesquisadores em campanhas dele.
-  // Títulos e nomes (21-11-2026): para a versão HTML da exportação ser legível. null quando a campanha ou o
+  // Títulos e nomes: para a versão HTML da exportação ser legível. null quando a campanha ou o
   // pesquisador não está mais visível (excluído ou fora do ar).
   comentariosEscritos: Array<{
     idCampanha: number;
@@ -107,9 +102,7 @@ export class UsuarioResponseExportData {
     versao: string | null;
     aceitoEm: Date;
   }>;
-  // Histórico de rejeições das campanhas do titular. SEM o administrador que
-  // rejeitou: registro que identifica quem executou a ação fica de fora da
-  // exportação (mesmo critério de denúncias e afins, ver REQUISITOS_V7).
+  // Rejeições das campanhas do titular, sem o administrador que rejeitou (dado de terceiro, como nas denúncias).
   historicoRejeicoes: Array<{
     idCampanha: number;
     tituloCampanha: string;

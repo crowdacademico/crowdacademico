@@ -1,15 +1,6 @@
-// Grupo de alinhamento (prop `grupoAlinhamento` da GenericTable, opcional): tabelas com as MESMAS colunas, uma embaixo
-// da outra (Estúdio > Campanhas ativas e encerradas), passam a ter as colunas na mesma posição. Sem o grupo, cada
-// tabela mede o próprio conteúdo e as duas nunca coincidem (DS-104). Tabela sem a prop nem passa por aqui.
-//
-// O que o grupo divide entre as tabelas, sem nenhuma largura escrita à mão:
-// - colunas curtas: cada uma fica com a MAIOR largura medida daquela coluna entre as tabelas do grupo;
-// - respiro das colunas do meio: o MENOR entre as tabelas (o maior empurraria a tabela mais cheia para a rolagem);
-// - ações só em ícone: se uma tabela precisou, todas ficam assim.
-// O nome continua com a sobra; com o resto igual, ele também fica igual.
-//
-// As medidas são do CONTEÚDO (não da célula), então aplicar o resultado não muda a próxima medição: quando uma tabela
-// publica um valor novo, as outras medem de novo uma vez e o grupo para.
+// Tabelas com as mesmas colunas, uma embaixo da outra, passam a alinhar: cada curta fica com a maior largura do
+// grupo, o respiro com o menor, e se uma precisou de ações só em ícone, todas ficam assim. Medindo o conteúdo,
+// o grupo estabiliza depois de uma rodada.
 export interface MembroGrupo {
   // Largura de conteúdo de cada coluna curta (chave da coluna -> px, sem respiro).
   curtas: Map<string, number>;

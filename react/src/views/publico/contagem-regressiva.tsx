@@ -1,10 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 
-// RF-061: a campanha "Em breve" mostra a contagem regressiva até o início. Dias e horas; no último dia, horas e
-// minutos. Atualiza a cada segundo só na última hora (antes disso, a cada 30 s: o número que aparece não muda mais
-// rápido que isso). Ao chegar a zero, chama `aoComecar` uma vez (a página recarrega a campanha, que passa a aceitar
-// apoios). role="timer" não anuncia cada mudança ao leitor de tela (aria-live implícito "off"); o texto inteiro fica
-// legível quando a pessoa chega nele.
+// RF-061: contagem até o início (dias e horas; no último dia, horas e minutos), a cada 30 s e a cada segundo na
+// última hora. No zero, chama aoComecar uma vez. role="timer" não anuncia cada mudança.
 
 function partes(ms: number) {
   const totalMinutos = Math.max(0, Math.floor(ms / 60_000));

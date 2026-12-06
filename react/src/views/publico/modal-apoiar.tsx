@@ -16,7 +16,7 @@ import { contribuicaoPublicaApi } from '../../services/22-contribuicao/api/contr
 import type { MeioApoioPublico } from '../../services/22-contribuicao/type/contribuicao-publica.type';
 import type { UseAuthReturn } from '../../services/3-auth/hook/use-auth';
 import { ErroHttp } from '../../services/constant/api/http.util';
-import { formatarMoeda } from '../../services/constant/util/formatacao.util';
+import { formatarDataHora, formatarMoeda } from '../../services/constant/util/formatacao.util';
 import { guardarApoio, lerApoio, useSituacaoApoio, type ApoioEmAndamento } from './apoio-em-andamento';
 import { BotaoSimularPagamento } from './botao-simular-pagamento';
 import { PainelPix } from './painel-pix';
@@ -56,14 +56,8 @@ function ehProvedorTeste(link: string | undefined): boolean {
   }
 }
 
-// "Apoiar esta pesquisa" (16-11-2026, decisões do Lucas): a pessoa escolhe o valor e a forma de pagamento e vê o total.
-// - Pix: "Gerar Pix" mostra o QR, o "copia e cola" e a contagem aqui mesmo (PainelPix), e a situação atualiza sozinha.
-// - Cartão e boleto: a pessoa vai para a página do Asaas (o cartão é digitado lá; o sistema nunca vê o número). A volta
-//   cai em /apoio-confirmado (ver apoio-em-andamento.ts).
-// Todas as formas aparecem sempre; as que não valem para aquela pessoa e campanha ficam apagadas, com o motivo.
-//
-// As regras continuam no banco (trigger de contribuição, 05): valor mínimo, Tudo ou Nada só Pix, sem conta só Pix, faixa e
-// interruptor do cartão, interruptor do boleto. Aqui elas só decidem o que mostrar, para a pessoa não esbarrar num erro.
+// Pix mostra o QR aqui (PainelPix); cartão e boleto vão à página do Asaas e voltam em /apoio-confirmado. Formas
+// que não valem ficam apagadas, com o motivo; as regras são do banco.
 export function ModalApoiar({ auth, campanha, recompensa, valorInicial, aoFechar }: ModalApoiarProps) {
   const navigate = useNavigate();
   const { obterNumero, obterConfiguracao } = useConfiguracoes();
@@ -81,7 +75,7 @@ export function ModalApoiar({ auth, campanha, recompensa, valorInicial, aoFechar
   const flexivel = campanha.modelo === 'flexivel';
   // Entrar na conta a partir do modal volta para cá, com o modal aberto e o mesmo valor.
   const voltarAoApoio = `/campanha/${campanha.idCampanha}?apoiar=1`;
-  // Formas de pagamento (heurísticas de Nielsen, 16-11-2026, Lucas): o que a pessoa NÃO pode resolver some (campanha Tudo
+  // Formas de pagamento (heurísticas de Nielsen): o que a pessoa NÃO pode resolver some (campanha Tudo
   // ou Nada, meio desligado pela plataforma), e a Tudo ou Nada ganha uma explicação explícita de por que é só Pix; o que
   // ela PODE resolver (entrar na conta) aparece apagado, com o caminho. As regras continuam no banco
   // (validar_contribuicao_all_or_nothing e fn_valida_contribuicao_valor_minimo, 05).
@@ -113,7 +107,7 @@ export function ModalApoiar({ auth, campanha, recompensa, valorInicial, aoFechar
   const [cienteFlexivel, setCienteFlexivel] = useState(false);
   const [aceitouTermos, setAceitouTermos] = useState(false);
   const [anonima, setAnonima] = useState(false);
-  // O Termo de Uso abre num modal por cima (o mesmo do Cadastro), não numa aba nova (16-11-2026, Lucas): "Li e concordo"
+  // O Termo de Uso abre num modal por cima (o mesmo do Cadastro), não numa aba nova: "Li e concordo"
   // marca a caixa. undefined = ainda não buscado; null = não deu para carregar.
   const [termoAberto, setTermoAberto] = useState(false);
   const [termo, setTermo] = useState<TermoUsoResponseActive | null | undefined>(undefined);
@@ -138,7 +132,7 @@ export function ModalApoiar({ auth, campanha, recompensa, valorInicial, aoFechar
   // Pix gerado: o modal passa a mostrar o QR e a situação.
   const [apoioPix, setApoioPix] = useState<ApoioEmAndamento | null>(null);
   const situacao = useSituacaoApoio(auth.authFetch, apoioPix);
-  // Pix desta campanha gerado antes, nesta aba, e ainda no prazo (16-11-2026, Lucas): a pessoa fechou o modal sem querer e
+  // Pix desta campanha gerado antes, nesta aba, e ainda no prazo: a pessoa fechou o modal sem querer e
   // clicou em Apoiar de novo. O modal oferece o mesmo QR antes do formulário. Só aparece depois de o servidor confirmar que
   // ele segue aguardando (pode ter sido pago ou vencido enquanto isso). Novo apoio não cancela o antigo: o Pix não pago vence
   // sozinho (pix_validade_horas) e nunca entra no arrecadado.
@@ -307,7 +301,7 @@ export function ModalApoiar({ auth, campanha, recompensa, valorInicial, aoFechar
             </div>
           ) : naoConcluido ? (
             <CaixaAviso titulo="O pagamento não foi concluído" tom="aviso">
-              <p>Nenhum valor foi cobrado por este Pix. Feche e apoie de novo, se quiser.</p>
+              <p>Nenhum valor foi cobrado por este Pix. Se quiser, gere outro abaixo.</p>
             </CaixaAviso>
           ) : (
             <>
@@ -330,15 +324,29 @@ export function ModalApoiar({ auth, campanha, recompensa, valorInicial, aoFechar
               </p>
             </>
           )}
-          <p className="legenda texto-fraco text-center">
-            {/* Sem o id da contribuição na área pública (29-11-2026): ele só aparece no e-mail de apoio confirmado e na
-                Minha Conta. */}
-            Se fechar esta janela, o Pix continua valendo:{' '}
-            <Link to="/apoio-confirmado" className="link-texto">
-              ver o apoio em andamento
-            </Link>
-            .
-          </p>
+          {/* Uma frase para cada estado: esperando, o Pix continua valendo; pago, o recibo; vencido, gerar outro.
+              Sem o id da contribuição na área pública: ele só aparece no recibo, no e-mail e na Minha Conta. */}
+          {confirmado ? (
+            <p className="legenda texto-fraco text-center">
+              <Link to="/apoio-confirmado" className="link-texto">
+                Ver o recibo
+              </Link>
+            </p>
+          ) : naoConcluido ? (
+            <div className="text-center">
+              <button type="button" className="btn btn-primary" onClick={() => setApoioPix(null)}>
+                Apoiar de novo
+              </button>
+            </div>
+          ) : (
+            <p className="legenda texto-fraco text-center">
+              Se fechar esta janela, o Pix continua valendo:{' '}
+              <Link to="/apoio-confirmado" className="link-texto">
+                ver o apoio em andamento
+              </Link>
+              .
+            </p>
+          )}
         </SecaoFicha>
       </ModalFicha>
     );
@@ -375,7 +383,7 @@ export function ModalApoiar({ auth, campanha, recompensa, valorInicial, aoFechar
           <CaixaAviso titulo="Você tem um Pix aguardando pagamento" tom="info" icone="fa-qrcode">
             <p>
               Pix de {formatarMoeda(pixPendente.valorCobrado)} gerado em{' '}
-              {new Date(pixPendente.criadoEm).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}.{' '}
+              {formatarDataHora(pixPendente.criadoEm, true)}.{' '}
               <button type="button" onClick={() => setApoioPix(pixPendente)} className="link-texto link-texto--cor-herdada">
                 Ver o QR e pagar
               </button>
@@ -538,7 +546,7 @@ export function ModalApoiar({ auth, campanha, recompensa, valorInicial, aoFechar
             Aceite a versão nova dos Termos de Uso na sua conta antes de apoiar.
           </p>
         )}
-        {/* Apoio liberado sem e-mail confirmado (22-11-2026): travar o momento do dinheiro afasta quem quer apoiar.
+        {/* Apoio liberado sem e-mail confirmado: travar o momento do dinheiro afasta quem quer apoiar.
             Em vez disso, a pessoa vê para onde vão o recibo e uma eventual devolução, e corrige se estiver errado. */}
         {auth.usuario?.emailVerificado === false && (
           <p className="legenda texto-fraco">
@@ -572,7 +580,7 @@ export function ModalApoiar({ auth, campanha, recompensa, valorInicial, aoFechar
         <ModalTermo
           titulo="Termo de Uso"
           versao={termo?.versao}
-          conteudo={termo === undefined ? null : (termo?.conteudo ?? null)}
+          conteudo={termo?.conteudo ?? null}
           carregando={termo === undefined}
           aoFechar={() => setTermoAberto(false)}
           rodape={

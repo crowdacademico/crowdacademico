@@ -1,5 +1,4 @@
-import { Component } from 'react';
-import type { ErrorInfo, ReactNode } from 'react';
+import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { useLocation } from 'react-router';
 
 // Limite de erro (o "ErrorBoundary" do React): um erro de renderização dentro de `children` mostra um aviso no
@@ -57,7 +56,7 @@ class LimiteErroInterno extends Component<LimiteErroInternoProps, LimiteErroInte
 
 // Ao trocar de tela, o aviso de erro some (senão ficaria preso ao navegar para outra), mas o que está dentro NÃO é
 // recriado: o limite de fora envolve o painel inteiro, e recriar desmontaria o menu lateral (que perderia a própria
-// rolagem, DS-109) e tudo o mais a cada clique.
+// rolagem) e tudo o mais a cada clique.
 export function LimiteErro({ children }: LimiteErroProps) {
   const { pathname } = useLocation();
   return <LimiteErroInterno pathname={pathname}>{children}</LimiteErroInterno>;

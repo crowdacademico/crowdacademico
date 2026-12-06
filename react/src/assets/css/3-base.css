@@ -4,7 +4,7 @@
    2-tipografia.css. */
 :root {
   /* Medidas do campo de formulário (.input-padrao, 4-componentes.css). Na raiz para servir também a quem precisa da
-     mesma altura do campo (a lista, DS-117; um botão ao lado do campo, .altura-de-campo). Quem quer um campo mais
+     mesma altura do campo (a lista; um botão ao lado do campo, .altura-de-campo). Quem quer um campo mais
      baixo troca a variável no próprio elemento (a tabela editável, 5-crud.css). */
   --campo-espaco-vertical: 0.875rem;
   --campo-borda: 2px;
@@ -62,6 +62,13 @@
   --largura-texto-curto: 28rem; /* parágrafo curto centralizado: aviso de espaço reservado */
   --largura-coluna-rodape: 20rem; /* colunas de texto do rodapé do site, em tela larga */
   --largura-legenda-foto: 10rem; /* aviso embaixo da foto de perfil, na largura dela */
+  --largura-coluna-apoio: 25rem; /* coluna do Apoiar na página da campanha, em tela larga */
+  --largura-vitrine: 120rem; /* seções de campanhas da página inicial (Projetos e Em breve) */
+  /* Espaço e número grande das telas públicas (vindos do Projeto de Interface; só os que alguma regra lê). */
+  --espaco-6: 1.5rem;
+  --espaco-8: 2rem;
+  --font-size-numero-kpi: 1.75rem;
+  --font-size-numero-destaque: 2.5rem;
 
   --transition-normal: all 0.2s ease;
 
@@ -69,9 +76,9 @@
      texto e espaçamento crescem juntos, como um zoom. 1 = 100%. */
   --escala-fonte: 1;
   /* Altura do que fica preso no topo ao rolar (cabeçalho + trilha "Início > ..."), medida pelo navegador
-     (useAlturaTopoFixo, DS-109): nunca escrever o número à mão. 0 só até a primeira medida. */
+     (useAlturaTopoFixo): nunca escrever o número à mão. 0 só até a primeira medida. */
   --altura-topo-fixo: 0px;
-  /* Altura do menu lateral parado (DS-109): do fim do topo preso até o fim da tela. */
+  /* Altura do menu lateral parado: do fim do topo preso até o fim da tela. */
   --altura-menu-lateral: calc(100dvh - var(--altura-topo-fixo));
 }
 

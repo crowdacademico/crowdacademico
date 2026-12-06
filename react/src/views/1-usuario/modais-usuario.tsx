@@ -11,7 +11,7 @@ interface UsuarioParaExcluir {
 }
 
 interface ModaisUsuarioProps {
-  auth: Pick<UseAuthReturn, 'authFetch'>;
+  auth: Pick<UseAuthReturn, 'authFetch' | 'permissoes'>;
   alterando: { idUsuario: number } | null;
   consultando: { idUsuario: number } | null;
   excluindo: UsuarioParaExcluir | null;

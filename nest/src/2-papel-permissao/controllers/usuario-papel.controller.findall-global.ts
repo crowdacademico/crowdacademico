@@ -1,17 +1,11 @@
 import { Controller, Get } from '@nestjs/common';
-import { UsuarioPapelServiceFindAllGlobal } from '../service/usuario-papel.service.findall-global';
+import { UsuarioPapelServiceFindAll } from '../service/usuario-papel.service.findall';
 
-// GET /usuario-papel (sem :idUsuario) não conflita com o findall filtrado (GET /usuario-papel/:idUsuario)
-// porque o Nest casa rota por número de segmentos: esta exige zero segmentos extras, a outra exige exatamente
-// um.
-//
-// Exige login (guarda global, não é @Publico()): a API não sabe de tela nenhuma ("só o admin chega neste painel" não protege a rota, só
-// a tela), e a lista mostra quem é administrador. O guard só impede o anônimo; a visibilidade por linha é da
-// RLS (pol_usuariopapel_select, 04): cada pessoa vê os próprios vínculos, e quem tem papel_gerenciar vê os de
-// todos.
+// Sem :idUsuario, não conflita com GET /usuario-papel/:idUsuario. Exige login; pol_usuariopapel_select (04) mostra
+// a cada um os próprios vínculos, e os de todos à administração e ao Suporte (DOCUMENTACAO_BD.md [04-D-4b]).
 @Controller('usuario-papel')
 export class UsuarioPapelControllerFindAllGlobal {
-  constructor(private readonly service: UsuarioPapelServiceFindAllGlobal) {}
+  constructor(private readonly service: UsuarioPapelServiceFindAll) {}
 
   @Get()
   listar() {

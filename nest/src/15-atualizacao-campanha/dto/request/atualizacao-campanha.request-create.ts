@@ -19,11 +19,8 @@ export class AtualizacaoCampanhaRequestLink {
   url: string;
 }
 
-// pol_atualizacao_insert (04) exige: id_campanha pertencer a quem está
-// autenticado E status_pesquisador='ativo'; trg_atualizacao_campanha_status
-// (05, [05-K-2]) só libera campanha com status 'ativo'/'sucesso'/
-// 'nao_atingido'. Nada disso duplicado aqui. Os anexos (RF-053) entram na mesma transação: os arquivos já
-// enviados pelo módulo 26-arquivo (fn_valida_posse_anexo confere que são de quem publica) e os links.
+// Dono, pesquisador ativo e status da campanha são conferidos no banco (DOCUMENTACAO_BD.md [05-K-2]). Os anexos
+// (RF-053) entram na mesma transação; fn_valida_posse_anexo confere que o arquivo é de quem publica.
 export class AtualizacaoCampanhaRequestCreate {
   @IsInt()
   idCampanha: number;

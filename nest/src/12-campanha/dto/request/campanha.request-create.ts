@@ -12,14 +12,8 @@ import {
 } from 'class-validator';
 import type { ModeloCampanha } from '../../../commons/database/db.types';
 
-// id_usuario NUNCA vem daqui (sempre request.user.idUsuario, mesmo padrão
-// de link-academico/perfil-pesquisador). status/aprovado_em/id_admin/
-// taxa_plataforma/valor_bruto_arrecadado também não - são geridos por
-// trigger (05_regras_negocio.sql, [05-K-2]) ou por endpoints de ação
-// dedicados (aprovar/rejeitar), nunca pelo create genérico. dataInicio/
-// dataFim opcionais (a trigger de prazo de negócio só valida quando os
-// dois vierem preenchidos - pode nascer sem data e ganhar depois via
-// update, antes de ir pra aprovação).
+// O dono é sempre quem está logado. Status, taxa e arrecadado são do banco ou das rotas de ação; as datas podem
+// vir depois, antes do envio para aprovação.
 export class CampanhaRequestCreate {
   @IsString()
   @MaxLength(255)

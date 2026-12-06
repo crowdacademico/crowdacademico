@@ -13,11 +13,7 @@ import {
 } from '../../constants/arquivo.constants';
 
 export class ArquivoRequestStartUpload {
-  // Só pra guardar em arquivo.nome_original e (se for PDF) montar o
-  // Content-Disposition - NUNCA usado pra decidir a chave do objeto no
-  // bucket (isso é sempre randomUUID, gerado no service). Se o front
-  // pudesse mandar o nome/tamanho do arquivo de verdade, a validação toda
-  // vira decoração.
+  // Só para arquivo.nome_original e o Content-Disposition do PDF; a chave no bucket é sempre um randomUUID.
   @IsString()
   @IsNotEmpty()
   @MaxLength(255)

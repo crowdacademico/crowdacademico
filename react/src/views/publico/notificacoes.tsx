@@ -75,7 +75,7 @@ export function Notificacoes({ auth }: PropsPagina) {
 
   return (
     <div className="fundo-pagina min-h-full py-16">
-      {/* Mesmo topo das outras páginas (22-11-2026): .largura-site, py-16 e o CabecalhoPagina, com a trilha Início >
+      {/* Mesmo topo das outras páginas: .largura-site, py-16 e o CabecalhoPagina, com a trilha Início >
           Notificações em cima do título. */}
       <div className="largura-site w-full">
         <CabecalhoPagina
@@ -112,9 +112,8 @@ export function Notificacoes({ auth }: PropsPagina) {
               const lida = notificacao.lidaEm !== null;
               return (
                 <li key={notificacao.idNotificacao}>
-                  {/* Layout de lista de e-mail/app (23-11-2026): o texto ocupa a largura toda do card e o "Marcar como
-                      lida" fica embaixo, junto da data. Antes o botão ficava na coluna da direita e espremia o texto no
-                      celular (uma palavra por linha). No celular (28-11-2026), o ícone fica só ao lado do título, e a
+                  {/* Layout de lista de e-mail/app: o texto ocupa a largura toda do card e o "Marcar como
+                      lida" fica embaixo, junto da data. No celular, o ícone fica só ao lado do título, e a
                       mensagem e a linha da data ocupam a largura toda; do sm em diante, o ícone volta a ser a coluna da
                       esquerda das três linhas. */}
                   <article className={`fundo-cartao border rounded-xl p-4 sm:p-5 ${lida ? 'borda-padrao' : 'border-(--cor-marca)'}`}>

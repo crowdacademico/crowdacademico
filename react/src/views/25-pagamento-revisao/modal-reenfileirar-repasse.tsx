@@ -28,13 +28,8 @@ interface ModalReenfileirarRepasseProps {
   somenteLeitura?: boolean;
 }
 
-// Repasse em erro, duas saídas, as duas auditadas com a observação e quem fez:
-//  - Reenfileirar: a causa (chave Pix errada, saldo na conta do provedor, etc.) foi corrigida FORA do sistema e o repasse
-//    volta para a fila (erro -> pendente, tentativas zeradas) para o sistema tentar a transferência de novo;
-//  - Marcar como pago: o provedor concluiu a transferência depois de o sistema marcar erro (o aviso chegou atrasado).
-//    erro -> concluido, sem nova transferência; reenfileirar aqui pagaria duas vezes. O Nest consulta o provedor na
-//    hora e recusa se ele não confirmar: não existe pagamento por fora do processador.
-// Repasse que só espera a chave Pix do pesquisador não tem ação (sai da lista sozinho quando a chave for verificada).
+// Repasse em erro: reenfileirar (a causa foi corrigida fora e o sistema tenta de novo) ou marcar como pago (o
+// provedor concluiu depois; o Nest confere). Ambos auditados (DOCUMENTACAO_FINANCEIRO.md §8.2).
 type AcaoRepasse = 'reenfileirar' | 'marcarPago';
 
 const CONFIRMACAO: Record<AcaoRepasse, { titulo: string; rotulo: string }> = {

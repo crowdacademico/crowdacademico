@@ -1,6 +1,5 @@
 import { useContext } from 'react';
-import { ConfiguracoesContext } from '../context/configuracoes-context';
-import type { ConfiguracoesContextValue } from '../context/configuracoes-context';
+import { ConfiguracoesContext, type ConfiguracoesContextValue } from '../context/configuracoes-context';
 
 export function useConfiguracoes(): ConfiguracoesContextValue {
   const contexto = useContext(ConfiguracoesContext);

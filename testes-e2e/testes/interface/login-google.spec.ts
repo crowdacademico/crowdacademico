@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { URL_SITE_COM_GOOGLE } from '../../playwright.config';
 import { ipNovo, URL_API } from '../apoio';
 
-// Login com Google (18-11-2026). O login de verdade (a janela do Google) não dá para automatizar; aqui fica o que é do
+// Login com Google. O login de verdade (a janela do Google) não dá para automatizar; aqui fica o que é do
 // sistema: o botão só existe com VITE_GOOGLE_CLIENT_ID (nada de botão falso), no login e no cadastro, e a API recusa um
 // token que não veio do Google. As regras da conta (vincular, criar, recusar) são da suíte PGlite 70 e dos testes do
 // Nest (auth.service.google.spec.ts).

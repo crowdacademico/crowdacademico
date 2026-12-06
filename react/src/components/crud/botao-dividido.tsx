@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
+import { useFecharAoClicarFora } from '../../services/constant/hook/use-fechar-ao-clicar-fora';
 
-// Botão dividido ("split button", 21-11-2026): o clique principal faz a ação padrão e a seta ao lado abre as outras
+// Botão dividido ("split button"): o clique principal faz a ação padrão e a seta ao lado abre as outras
 // opções (padrão de mercado: o "Merge" do GitHub, o "Fazer download" do Google Docs). Primeiro uso: Exportar meus
 // dados (HTML no clique principal; JSON na seta). O menu segue o visual do menu do perfil do pesquisador e fecha ao
 // clicar fora, com Esc ou ao escolher.
@@ -25,21 +26,7 @@ export function BotaoDividido({ rotulo, icone, aoClicar, opcoes, desabilitado = 
   const [aberto, setAberto] = useState(false);
   const caixaRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    if (!aberto) return;
-    const fecharFora = (evento: MouseEvent) => {
-      if (caixaRef.current && !caixaRef.current.contains(evento.target as Node)) setAberto(false);
-    };
-    const fecharEsc = (evento: KeyboardEvent) => {
-      if (evento.key === 'Escape') setAberto(false);
-    };
-    document.addEventListener('mousedown', fecharFora);
-    document.addEventListener('keydown', fecharEsc);
-    return () => {
-      document.removeEventListener('mousedown', fecharFora);
-      document.removeEventListener('keydown', fecharEsc);
-    };
-  }, [aberto]);
+  useFecharAoClicarFora(caixaRef, aberto, () => setAberto(false), true);
 
   return (
     <div ref={caixaRef} className="botao-dividido relative inline-flex">

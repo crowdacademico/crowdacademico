@@ -8,11 +8,7 @@ import { AuthResponseRegister } from '../dto/response/auth.response-register';
 import { AuthServiceEmailVerification } from './auth.service.email-verification';
 import { AuthServiceLogin } from './auth.service.login';
 
-// Cadastro público: reaproveita UsuarioServiceCreate (a MESMA criação que POST /usuario admin usa: hash de
-// senha + INSERT + atribuir_papel_padrao()) e soma o que só faz sentido aqui: gravar o aceite do termo ATIVO
-// (nunca um id vindo do cliente), gerar o token de verificação de e-mail, e já devolver tokens de sessão.
-// Diferente de "admin cria um usuário para outra pessoa": aqui é a própria pessoa se cadastrando, então termina
-// logada.
+// Reaproveita UsuarioServiceCreate e soma o aceite do termo ativo, o token de verificação de e-mail e a sessão.
 @Injectable()
 export class AuthServiceRegister {
   constructor(
@@ -48,25 +44,15 @@ export class AuthServiceRegister {
     // de produção (ver controller), para testar sem abrir a caixa de entrada.
     const token = await this.verificacaoEmail.emitir(usuario.idUsuario);
 
-    const { accessToken, refreshToken, aceitePendente } =
-      await this.authServiceLogin.emitirTokens(
-        usuario.idUsuario,
-        ip,
-        userAgent,
-        'login',
-      );
-    const papeis = await this.authServiceLogin.listarPapeis(usuario.idUsuario);
-    const permissoes = await this.authServiceLogin.listarPermissoes(
+    const tokens = await this.authServiceLogin.emitirTokens(
       usuario.idUsuario,
+      ip,
+      userAgent,
+      'login',
     );
 
     return {
-      accessToken,
-      refreshToken,
-      usuario,
-      papeis,
-      permissoes,
-      aceitePendente,
+      ...(await this.authServiceLogin.respostaDeSessao(usuario, tokens)),
       tokenVerificacaoEmailDev:
         process.env.NODE_ENV === 'production' ? null : token,
     };

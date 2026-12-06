@@ -9,7 +9,7 @@ import {
 import type { CampanhaResponse } from '../../services/12-campanha/type/campanha.type';
 import { useImagemCampanha } from '../../services/12-campanha/hook/use-imagem-campanha';
 import { formatarMoeda } from '../../services/constant/util/formatacao.util';
-import { diasAteInicio, diasRestantes, duracaoEmDias, formatarData, percentualArrecadado } from './util-campanhas';
+import { diasAteInicio, diasRestantes, duracaoDaCaptacao, formatarDataPublica, percentualArrecadado } from './util-campanhas';
 
 function iniciaisPesquisador(nome: string | null): string {
   if (!nome) {
@@ -35,7 +35,7 @@ export function CartaoCampanha({
   seguirDesabilitado?: boolean;
   aoAlternarSeguir?: (idCampanha: number, titulo: string) => void;
 }) {
-  // Capa, ou o quadro parado do vídeo quando a campanha tem vídeo (28-11-2026); sem nenhum, o frasco.
+  // Capa, ou o quadro parado do vídeo quando a campanha tem vídeo; sem nenhum, o frasco.
   const imagem = useImagemCampanha(campanha);
   const percentual = percentualArrecadado(campanha);
   const aguardandoInicio = emBreve(campanha);
@@ -44,7 +44,7 @@ export function CartaoCampanha({
   const reta = campanha.status === 'ativo' && diasAteFim !== null && diasAteFim <= 3;
   // RF-061: antes de começar, "Começa em N dias" e a DURAÇÃO da captação ("restantes" não faz sentido para quem lê).
   const diasParaComecar = aguardandoInicio ? diasAteInicio(campanha.dataInicio) : null;
-  const duracao = aguardandoInicio ? duracaoEmDias(campanha.dataInicio, campanha.dataFim) : null;
+  const duracao = aguardandoInicio ? duracaoDaCaptacao(campanha.dataInicio, campanha.dataFim) : null;
   const rotuloTempo = aguardandoInicio
     ? duracao === null
       ? 'Duração não informada'
@@ -53,7 +53,7 @@ export function CartaoCampanha({
     ? diasAteFim === null
       ? 'Prazo não informado'
       : `${diasAteFim} dia${diasAteFim === 1 ? '' : 's'} restante${diasAteFim === 1 ? '' : 's'}`
-    : `Encerrada em ${formatarData(campanha.dataFim)}`;
+    : `Encerrada em ${formatarDataPublica(campanha.dataFim)}`;
 
   return (
     <article className="cartao-campanha fundo-cartao border borda-padrao rounded-xl overflow-hidden">
@@ -134,7 +134,7 @@ export function CartaoCampanha({
                       : 'Início previsto'}
                   </span>
                   <span className="paragrafo-denso texto-herdado block">
-                    {campanha.dataInicio ? `Início em ${formatarData(campanha.dataInicio)}` : 'Data de início não informada'}
+                    {campanha.dataInicio ? `Início em ${formatarDataPublica(campanha.dataInicio)}` : 'Data de início não informada'}
                   </span>
                   <span className="paragrafo-denso texto-herdado">Meta: {formatarMoeda(campanha.metaFinanceira)}</span>
                 </div>
@@ -187,7 +187,7 @@ export function CartaoCampanha({
 }
 
 // `acao`: a saída do estado vazio (ex.: "Limpar filtros" quando o filtro não achou nada; Nielsen 9, ajudar a sair do erro).
-export function EstadoVazio({ children, acao }: { children: string; acao?: ReactNode }) {
+export function CaixaVaziaPublica({ children, acao }: { children: string; acao?: ReactNode }) {
   return (
     <div className="fundo-cartao border borda-padrao rounded-xl p-8 text-center">
       <p className="paragrafo texto-padrao">{children}</p>

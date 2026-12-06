@@ -9,15 +9,10 @@ import type {
   AuthResponseForgotPassword,
 } from '../type/auth.type';
 
-// Espelha 3-auth/controllers do nest (login/refresh/logout). Sem header Authorization aqui de propósito:
-// login/refresh/logout são as únicas 3 rotas que nunca precisam dele (é justamente o que elas emitem).
-//
-// Usa o `tratarResposta` compartilhado de http.util.ts (que lança `ErroHttp`, com `.status`), não um próprio:
-// `traduzirErro()` (usado por login-page.tsx, feito de propósito para reconhecer 429 do ThrottlerGuard) precisa
-// de `erro instanceof ErroHttp`; com um `Error` comum, todo erro de login (incluindo o 429 de "Muitas
-// tentativas") cairia sempre na mensagem genérica de "não foi possível falar com o servidor".
+// Login, refresh e logout não levam Authorization. Usa tratarResposta (ErroHttp), para traduzirErro reconhecer
+// o 429 de "Muitas tentativas".
 
-// `reativar` (22-11-2026): o clique em "Reativar minha conta" no modal de exclusão agendada repete o login com ele.
+// `reativar`: o clique em "Reativar minha conta" no modal de exclusão agendada repete o login com ele.
 export async function login(
   email: string,
   senha: string,
@@ -31,7 +26,7 @@ export async function login(
   return tratarResposta<AuthResponseLogin | AuthResponseExclusaoAgendada>(resposta);
 }
 
-// Login com Google (18-11-2026): o ID token que o botão do Google entregou. Mesma resposta do login por senha.
+// Login com Google: o ID token que o botão do Google entregou. Mesma resposta do login por senha.
 export async function entrarComGoogle(
   credential: string,
   reativar = false,
@@ -106,7 +101,7 @@ export async function verificarEmail(token: string): Promise<AuthResponseVerifyE
   return tratarResposta<AuthResponseVerifyEmail>(resposta);
 }
 
-// Bloqueio parcial do e-mail não confirmado (22-11-2026): a própria conta logada pede outro link de confirmação (o aviso
+// Bloqueio parcial do e-mail não confirmado: a própria conta logada pede outro link de confirmação (o aviso
 // do topo da página) ou corrige o e-mail ainda não confirmado (Minha Conta). O link novo vai para o endereço atual.
 export async function reenviarMinhaVerificacao(authFetch: AuthFetch): Promise<void> {
   const resposta = await authFetch('/auth/reenviar-minha-verificacao', { method: 'POST' });

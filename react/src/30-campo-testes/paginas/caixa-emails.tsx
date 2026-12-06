@@ -20,11 +20,8 @@ interface EmailLinha extends EmailDaCaixa {
   situacao: string;
 }
 
-// T6: a Caixa de E-mails. Lista TODOS os e-mails do banco desde a última limpeza (na fila, enviados, que falharam,
-// cancelados), e só o "Limpar a caixa" tira alguém dela (reiniciar o Nest não apaga nada). Consultar mostra o e-mail como
-// a pessoa vê: o que o provedor de teste recebeu ou, se ainda está na fila, o que vai sair. O card "Enviar os e-mails" é
-// a tarefa automática: desligada (o padrão no banco de demonstração), o e-mail espera na fila até o Rodar agora, que
-// manda também o que espera uma nova tentativa.
+// Caixa de E-mails: tudo desde a última limpeza. Consultar mostra o e-mail como a pessoa vê. O card "Enviar os
+// e-mails" é a tarefa automática; desligada, o e-mail espera na fila até o Rodar agora.
 export function CaixaEmails({ auth }: PropsPagina) {
   const [chaveRecarga, setChaveRecarga] = useState(0);
   const [aberto, setAberto] = useState<{ email: EmailDaCaixa; previa: PreviaDoEmail } | null>(null);

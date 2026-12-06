@@ -2,14 +2,8 @@ import { Body, Controller, Param, ParseIntPipe, Post } from '@nestjs/common';
 import { LinkAcademicoRequestCreate } from '../dto/request/link-academico.request-create';
 import { LinkAcademicoServiceCreate } from '../service/link-academico.service.create';
 
-// Endpoint separado do POST /link-academico self-service: o self-service SEMPRE cria em nome de quem está
-// logado (request.user.idUsuario), então Admin tentando adicionar link para OUTRO pesquisador selecionado
-// (Bancada do Pesquisador) criaria (ou falharia ao criar) em nome do próprio Admin; mesma classe de bug
-// corrigida em perfil-pesquisador (criar_perfil_pesquisador_para_outro). Reaproveita o MESMO
-// LinkAcademicoServiceCreate (já recebe idUsuario como parâmetro separado): só troca de onde esse id vem.
-// Gateado pela RLS (pol_link_insert, 04), não por uma função SECURITY DEFINER: reaproveita a mesma permissão
-// 'link_academico_gerenciar' que já libera UPDATE/DELETE de link de outra pessoa, nenhuma permissão nova foi
-// criada.
+// Link acadêmico em nome de OUTRO pesquisador (o POST /link-academico usa sempre quem está logado). Mesmo service,
+// só muda de onde vem o idUsuario; quem libera é a RLS (pol_link_insert) com 'link_academico_gerenciar'.
 @Controller('link-academico')
 export class LinkAcademicoControllerCreateForOther {
   constructor(private readonly service: LinkAcademicoServiceCreate) {}

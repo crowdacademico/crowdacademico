@@ -1,5 +1,4 @@
-import { useId, useRef, useState } from 'react';
-import type { ReactNode } from 'react';
+import { useId, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useFocoPreso } from '../../services/constant/hook/use-foco-preso';
 import { CaixaMarcacao } from '../input/caixa-marcacao';

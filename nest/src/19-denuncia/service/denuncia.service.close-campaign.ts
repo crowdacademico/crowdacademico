@@ -1,10 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import { sql } from 'kysely';
 import { DatabaseService } from '../../commons/database/database.service';
-import { DenunciaConverter } from '../dto/converter/denuncia.converter';
 import { DenunciaRequestCloseCampaign } from '../dto/request/denuncia.request-close-campaign';
 import { DenunciaResponse } from '../dto/response/denuncia.response';
-import { consultaDenunciaComDetalhes } from './denuncia.util.with-details';
+import { buscarDenunciaComDetalhes } from './denuncia.util.with-details';
 
 // encerrar_campanha_por_denuncia() (03): julga a denúncia procedente e encerra a campanha por moderação, as duas
 // coisas juntas (RF-118). Confere as permissões e as regras no banco; a campanha some da página pública pela
@@ -21,9 +20,6 @@ export class DenunciaServiceCloseCampaign {
     await sql`SELECT public.encerrar_campanha_por_denuncia(${id}, ${dto.justificativa.trim()})`.execute(
       db,
     );
-    const linha = await consultaDenunciaComDetalhes(db)
-      .where('denuncia.id_denuncia', '=', id)
-      .executeTakeFirstOrThrow();
-    return DenunciaConverter.paraResponseDto(linha);
+    return buscarDenunciaComDetalhes(db, id);
   }
 }

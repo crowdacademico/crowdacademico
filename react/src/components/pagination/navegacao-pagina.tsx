@@ -16,11 +16,8 @@ interface NavegacaoPaginaProps {
 
 type ItemPagina = number | 'reticencias-inicio' | 'reticencias-fim';
 
-// Paginação truncada (padrão de GOV.UK, Material UI e Ant Design): a primeira e a última página aparecem sempre
-// (é o "ir para o começo/fim", sem botões "Primeira"/"Última"), mais a atual e uma vizinha de cada lado; o resto
-// vira "…". Sempre 7 posições (ex.: 1 … 6 [7] 8 … 20; perto das pontas, 1 2 3 4 5 … 20), para os botões não
-// pularem de lugar ao trocar de página. Com até 7 páginas, aparecem todas. Mesmo cálculo do Material UI (uma
-// página fixa em cada ponta, uma vizinha de cada lado).
+// Paginação truncada, como no Material UI: primeira, última, a atual e uma vizinha de cada lado, sempre 7
+// posições, para os botões não pularem.
 function itensDaPaginacao(paginaAtual: number, totalPaginas: number): ItemPagina[] {
   if (totalPaginas <= 7) {
     return Array.from({ length: totalPaginas }, (_, indice) => indice + 1);
@@ -37,6 +34,24 @@ function itensDaPaginacao(paginaAtual: number, totalPaginas: number): ItemPagina
   ];
 }
 
+// Celular: até 4 páginas, todas; acima, a primeira, a atual e a última, com "…" onde há páginas escondidas (sem as
+// reticências, "1 3" parecia ter perdido a 2).
+function itensDoCelular(paginaAtual: number, totalPaginas: number): ItemPagina[] {
+  if (totalPaginas <= 4) {
+    return Array.from({ length: totalPaginas }, (_, indice) => indice + 1);
+  }
+  const meio = paginaAtual !== 1 && paginaAtual !== totalPaginas ? [paginaAtual] : [];
+  const primeiroDoMeio = meio[0] ?? totalPaginas;
+  const ultimoDoMeio = meio[0] ?? 1;
+  return [
+    1,
+    ...(primeiroDoMeio > 2 ? ['reticencias-inicio' as const] : []),
+    ...meio,
+    ...(ultimoDoMeio < totalPaginas - 1 && meio.length > 0 ? ['reticencias-fim' as const] : []),
+    totalPaginas,
+  ];
+}
+
 export function NavegacaoPagina({
   total,
   paginaAtual,
@@ -47,6 +62,26 @@ export function NavegacaoPagina({
   className,
 }: NavegacaoPaginaProps) {
   const itens = itensDaPaginacao(paginaAtual, totalPaginas);
+
+  const botoes = (lista: ItemPagina[]) =>
+    lista.map((item) =>
+      typeof item === 'number' ? (
+        <button
+          key={item}
+          type="button"
+          onClick={() => aoMudarPagina(item)}
+          aria-label={`Página ${item}`}
+          aria-current={item === paginaAtual ? 'page' : undefined}
+          className={'btn min-w-10 px-2 ' + (item === paginaAtual ? 'btn-primary' : 'btn-secondary')}
+        >
+          {item}
+        </button>
+      ) : (
+        <span key={item} className="px-1 texto-fraco select-none" aria-hidden="true">
+          …
+        </span>
+      ),
+    );
 
   return (
     <div
@@ -71,29 +106,9 @@ export function NavegacaoPagina({
           >
             Anterior
           </button>
-          {itens.map((item) =>
-            typeof item === 'number' ? (
-              <button
-                key={item}
-                type="button"
-                onClick={() => aoMudarPagina(item)}
-                aria-label={`Página ${item}`}
-                aria-current={item === paginaAtual ? 'page' : undefined}
-                className={
-                  'btn min-w-10 px-2 ' +
-                  (item === paginaAtual ? 'btn-primary' : 'btn-secondary') +
-                  // Celular: só a primeira, a atual e a última (1 … [7] … 20); as vizinhas voltam a partir do sm.
-                  (item !== 1 && item !== totalPaginas && item !== paginaAtual ? ' hidden sm:inline-flex' : '')
-                }
-              >
-                {item}
-              </button>
-            ) : (
-              <span key={item} className="px-1 texto-fraco select-none" aria-hidden="true">
-                …
-              </span>
-            ),
-          )}
+          {/* Computador: a paginação truncada inteira. Celular: a versão curta (itensDoCelular). */}
+          <span className="hidden sm:contents">{botoes(itens)}</span>
+          <span className="contents sm:hidden">{botoes(itensDoCelular(paginaAtual, totalPaginas))}</span>
           <button
             type="button"
             onClick={() => aoMudarPagina(Math.min(totalPaginas, paginaAtual + 1))}

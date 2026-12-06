@@ -13,11 +13,8 @@ interface BlocoLogAuditoriaProps {
   chaveRecarga?: number;
 }
 
-// Log de auditoria não é estrutura de tabela: é outra funcionalidade, com dados próprios, paginação própria e
-// visual próprio, que por acaso costuma aparecer embaixo de uma tabela. Por isso é um componente irmão,
-// colocado logo abaixo do `<GenericTable>` nas telas que precisam (mesmo `mt-4` que o botão "Ver log" tinha
-// dentro do GenericTable). O teste que importa não é "quantos usam", é "uma tela SEM tabela consegue mostrar
-// log de auditoria hoje?": embutido no GenericTable, não conseguia, sem montar um GenericTable falso.
+// Componente irmão da GenericTable, não prop dela: o log tem dados, paginação e visual próprios, e uma tela
+// sem tabela também pode mostrá-lo.
 export function BlocoLogAuditoria({ authFetch, tabela, chaveRecarga }: BlocoLogAuditoriaProps) {
   const [aberto, setAberto] = useState(false);
   const buscar = useCallback(

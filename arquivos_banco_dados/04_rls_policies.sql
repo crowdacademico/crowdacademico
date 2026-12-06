@@ -248,12 +248,14 @@ DROP POLICY IF EXISTS pol_perfil_update ON perfil_pesquisador;
 CREATE POLICY pol_perfil_update ON perfil_pesquisador FOR UPDATE TO app_nestjs USING (id_usuario = (SELECT public.id_usuario_atual()));
 
 -- [04-D-4b] usuario_papel (SELECT): cada pessoa vê os próprios papéis; quem tem papel_gerenciar ou a leitura
--- administrativa (relatorio_visualizar) vê os de todos (coluna "papel" da listagem de Usuários). Ler não exige
+-- administrativa (relatorio_visualizar) ou de atendimento (usuario_visualizar_atendimento, o Suporte) vê os de
+-- todos (coluna "papel" da listagem de Usuários). Ler não exige
 -- permissão de alterar.
 DROP POLICY IF EXISTS pol_usuariopapel_select ON usuario_papel;
 CREATE POLICY pol_usuariopapel_select ON usuario_papel FOR SELECT TO app_nestjs USING (
     id_usuario = (SELECT public.id_usuario_atual()) OR (SELECT public.tem_permissao('papel_gerenciar'))
     OR (SELECT public.tem_permissao('relatorio_visualizar'))
+    OR (SELECT public.tem_permissao('usuario_visualizar_atendimento'))
 );
 DROP POLICY IF EXISTS pol_usuariopapel_insert ON usuario_papel;
 CREATE POLICY pol_usuariopapel_insert ON usuario_papel FOR INSERT TO app_nestjs WITH CHECK ((SELECT public.tem_permissao('papel_atribuir')));
@@ -275,11 +277,12 @@ CREATE POLICY pol_termos_update ON termos_de_uso FOR UPDATE TO app_nestjs USING 
 DROP POLICY IF EXISTS pol_termos_delete ON termos_de_uso;
 CREATE POLICY pol_termos_delete ON termos_de_uso FOR DELETE TO app_nestjs USING ((SELECT public.tem_permissao('termos_uso_gerenciar')));
 
--- usuario_termo: cada usuário só vê e registra o próprio aceite.
+-- usuario_termo: cada usuário vê e registra o próprio aceite; o admin (usuario_visualizar_sensivel) e o
+-- atendimento (usuario_visualizar_atendimento) leem os de todos. A API nunca devolve o IP do aceite.
 -- Sem política de UPDATE/DELETE: aceite é um registro de auditoria,
 -- não deve ser alterável por ninguém (nem pelo próprio usuário).
 DROP POLICY IF EXISTS pol_usuario_termo_select ON usuario_termo;
-CREATE POLICY pol_usuario_termo_select ON usuario_termo FOR SELECT TO app_nestjs USING (id_usuario = (SELECT public.id_usuario_atual()) OR (SELECT public.tem_permissao('usuario_visualizar_sensivel')));
+CREATE POLICY pol_usuario_termo_select ON usuario_termo FOR SELECT TO app_nestjs USING (id_usuario = (SELECT public.id_usuario_atual()) OR (SELECT public.tem_permissao('usuario_visualizar_sensivel')) OR (SELECT public.tem_permissao('usuario_visualizar_atendimento')));
 DROP POLICY IF EXISTS pol_usuario_termo_insert ON usuario_termo;
 CREATE POLICY pol_usuario_termo_insert ON usuario_termo FOR INSERT TO app_nestjs WITH CHECK (id_usuario = (SELECT public.id_usuario_atual()));
 
@@ -388,7 +391,7 @@ CREATE POLICY pol_atualizacao_insert ON atualizacao_campanha FOR INSERT TO app_n
     EXISTS (SELECT 1 FROM campanha WHERE id_campanha = atualizacao_campanha.id_campanha AND id_usuario = (SELECT public.id_usuario_atual()))
     AND EXISTS (SELECT 1 FROM perfil_pesquisador WHERE id_usuario = (SELECT public.id_usuario_atual()) AND status_pesquisador = 'ativo')
 );
--- [04-E-2] atualizacao_campanha: substituição do antigo eh_admin() (ver DOCUMENTACAO_BD.md)
+-- [04-E-2] atualizacao_campanha: permissões no lugar de eh_admin() (ver DOCUMENTACAO_BD.md)
 DROP POLICY IF EXISTS pol_atualizacao_update ON atualizacao_campanha;
 CREATE POLICY pol_atualizacao_update ON atualizacao_campanha FOR UPDATE TO app_nestjs USING (
     EXISTS (SELECT 1 FROM campanha WHERE id_campanha = atualizacao_campanha.id_campanha AND id_usuario = (SELECT public.id_usuario_atual()))
@@ -482,7 +485,7 @@ CREATE POLICY pol_comentario_insert ON comentario FOR INSERT TO app_nestjs WITH 
     id_pesquisador = (SELECT public.id_usuario_atual())
     AND EXISTS (SELECT 1 FROM perfil_pesquisador WHERE id_usuario = (SELECT public.id_usuario_atual()) AND status_pesquisador = 'ativo')
 );
--- [04-E-4] comentario: histórico do bug de UPDATE (endosso) (ver DOCUMENTACAO_BD.md)
+-- [04-E-4] comentario: regra de UPDATE (endosso) (ver DOCUMENTACAO_BD.md)
 DROP POLICY IF EXISTS pol_comentario_update ON comentario;
 CREATE POLICY pol_comentario_update ON comentario FOR UPDATE TO app_nestjs USING (
     id_pesquisador = (SELECT public.id_usuario_atual())
@@ -501,8 +504,8 @@ CREATE POLICY pol_comentario_update ON comentario FOR UPDATE TO app_nestjs USING
           AND id_usuario = (SELECT public.id_usuario_atual())
     )
 );
--- Apagar de vez: só a moderação (21-11-2026, decisão do Lucas: "só a administração apaga de vez"). O dono da campanha
--- exclui e bloqueia com exclusão lógica (UPDATE de ativo e bloqueado): o comentário fica guardado para a moderação.
+-- Apagar de vez: só a moderação. O dono da campanha exclui e bloqueia por UPDATE (ativo, bloqueado), e o
+-- comentário fica guardado para a moderação.
 DROP POLICY IF EXISTS pol_comentario_delete ON comentario;
 CREATE POLICY pol_comentario_delete ON comentario FOR DELETE TO app_nestjs USING (
     (SELECT public.tem_permissao('comentario_moderar'))
@@ -528,7 +531,7 @@ DROP POLICY IF EXISTS pol_recompensa_update ON recompensa;
 CREATE POLICY pol_recompensa_update ON recompensa FOR UPDATE TO app_nestjs USING (
     EXISTS (SELECT 1 FROM campanha WHERE id_campanha = recompensa.id_campanha AND (id_usuario = (SELECT public.id_usuario_atual()) OR (SELECT public.tem_permissao('campanha_editar'))))
 );
--- Excluir (14-11-2026): mesma regra do UPDATE. Com alguém no Mural dos apoiadores, não sai (fn_recompensa_trava, 05).
+-- Excluir: mesma regra do UPDATE. Com alguém no Mural dos apoiadores, não sai (fn_recompensa_trava, 05).
 DROP POLICY IF EXISTS pol_recompensa_delete ON recompensa;
 CREATE POLICY pol_recompensa_delete ON recompensa FOR DELETE TO app_nestjs USING (
     EXISTS (SELECT 1 FROM campanha WHERE id_campanha = recompensa.id_campanha AND (id_usuario = (SELECT public.id_usuario_atual()) OR (SELECT public.tem_permissao('campanha_editar'))))

@@ -1,6 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react';
 import { esquecerEscolhaGoogle } from '../util/google-identity.util';
-import type { Dispatch, SetStateAction } from 'react';
 import { API_BASE_URL } from '../../constant/constants/api.constants';
 import * as authApi from '../api/auth.api';
 import type {
@@ -9,8 +8,10 @@ import type {
   AuthResponseLogin,
   AuthResponseRegister,
 } from '../type/auth.type';
+import type { UsuarioResponse } from '../../1-usuario/type/usuario.type';
+import { acompanharRequisicao } from '../../../components/layout/barra-carregamento/atividade-rede';
 
-// Prazo de carência da exclusão de conta (22-11-2026): a senha (ou o Google) conferiu, mas a própria pessoa tinha
+// Prazo de carência da exclusão de conta: a senha (ou o Google) conferiu, mas a própria pessoa tinha
 // excluído a conta e ainda está no prazo. Não abre sessão: a tela de login pega este erro e mostra o modal com a data
 // e o botão "Reativar minha conta", que repete o login com `reativar`. Em qualquer outra tela (o botão do Google no
 // cadastro), a mensagem explica o caminho.
@@ -30,17 +31,11 @@ function sessaoOuExclusaoAgendada(resultado: AuthResponseLogin | AuthResponseExc
   }
   return resultado;
 }
-import type { UsuarioResponse } from '../../1-usuario/type/usuario.type';
-import { acompanharRequisicao } from '../../../components/layout/barra-carregamento/atividade-rede';
 
 const CHAVE_REFRESH_TOKEN = 'crowdacademico.refreshToken';
 
-// "Manter conectado neste computador" (18-11-2026). A chave de renovação mora em uma de duas gavetas do navegador:
-//   - marcado: localStorage, que sobrevive a fechar o navegador e desligar o computador (como era sempre);
-//   - desmarcado (o padrão): sessionStorage, que o navegador apaga ao fechar. No computador da escola, quem senta
-//     depois não entra na conta de ninguém. Uma aba aberta à mão (não por um link do site) pede o login de novo.
-// A escolha vale até o Sair: a renovação continua gravando na mesma gaveta. O acesso ao storage fica em try/catch:
-// navegador com os dados do site bloqueados não pode derrubar o login (a sessão vale enquanto a página estiver aberta).
+// "Manter conectado": marcado guarda a renovação no localStorage; desmarcado, no sessionStorage, que o navegador
+// apaga ao fechar (computador compartilhado). Storage bloqueado não derruba o login (try/catch).
 function gaveta(manter: boolean): Storage {
   return manter ? localStorage : sessionStorage;
 }
@@ -78,7 +73,7 @@ export interface UseAuthReturn {
   usuario: UsuarioResponse | null;
   papeis: string[];
   // As permissões da conta (vêm do login e da renovação): o painel esconde do menu, da busca e da rota a tela que a
-  // conta não consegue usar (17-11-2026). Não é segurança: o banco recusa os dados de qualquer jeito.
+  // conta não consegue usar. Não é segurança: o banco recusa os dados de qualquer jeito.
   permissoes: string[];
   ehAdmin: boolean;
   podeAcessarPainelAdmin: boolean;
@@ -105,12 +100,8 @@ export interface UseAuthReturn {
   atualizarUsuarioLocal: Dispatch<SetStateAction<UsuarioResponse | null>>;
 }
 
-// Hook único de autenticação do painel admin (components/layout/painel-admin, views/3-auth,
-// views/1-usuario) - useAuth() é chamado uma vez em App.tsx e o resultado
-// desce por prop pra Header, Breadcrumb (indiretamente) e cada página.
-// Guarda o accessToken só em memória (nunca no storage - some ao fechar
-// a aba, de propósito) e o refreshToken no localStorage ou no sessionStorage, conforme o "Manter conectado" (ver
-// gaveta(), acima): nos dois, o F5 não pede login de novo.
+// Chamado uma vez em App.tsx. accessToken só em memória; refreshToken na gaveta do "Manter conectado", então
+// o F5 não pede login.
 export function useAuth(): UseAuthReturn {
   const [accessToken, setAccessToken] = useState<string | null>(null);
   const [usuario, setUsuario] = useState<UsuarioResponse | null>(null);
@@ -196,19 +187,8 @@ export function useAuth(): UseAuthReturn {
     [salvarSessao],
   );
 
-  // Um token de acesso expirado + uma tela que dispara várias requisições de uma vez (ex.: Alterar Usuário, que
-  // busca usuário + papéis + catálogo em paralelo) faria CADA requisição tentar renovar por conta própria, ao
-  // mesmo tempo. Renovar é de USO ÚNICO (auth.service.refresh.ts revoga a sessão antiga ao emitir a nova): a 1ª
-  // chamada a chegar no backend ganha, as outras recebem "refresh token inválido" (a sessão já tinha sido
-  // trocada) e cada uma dispararia seu próprio toast de erro.
-  //
-  // Por isso só existe UMA renovação em voo por vez: se uma já está acontecendo, quem chegar depois espera o
-  // resultado dela em vez de começar a sua própria (que perderia a corrida). refreshEmAndamentoRef guarda essa
-  // promise única; zera no final (sucesso ou falha), para liberar a PRÓXIMA vez que o token expirar de verdade.
-  //
-  // `refreshToken` vem por parâmetro (em vez de ler refreshTokenRef.current aqui dentro) para o TypeScript
-  // conseguir provar, no ponto de CHAMADA, que o valor não é nulo: dentro desta função o ref já teria voltado a
-  // ser `string | null` de qualquer forma.
+  // Uma renovação em voo por vez: o refresh é de uso único (auth.service.refresh.ts), e várias requisições com o
+  // token vencido brigariam. Quem chega depois espera a mesma promise; o ref zera no fim.
   const renovarSessao = useCallback(
     (refreshToken: string): Promise<AuthResponseLogin> => {
       if (!refreshEmAndamentoRef.current) {
@@ -234,17 +214,8 @@ export function useAuth(): UseAuthReturn {
     [salvarSessao],
   );
 
-  // Ao carregar a página: se sobrou um refresh token de uma visita anterior, tenta renovar em silêncio (senão
-  // sempre voltaria para a tela de login, mesmo com sessão ainda válida).
-  //
-  // Chama renovarSessao() (a MESMA promise compartilhada), não authApi.refresh(tokenSalvo) direto: fora da
-  // proteção descrita em renovarSessao, se alguma tela disparasse um GET no mesmo instante (accessToken ainda
-  // null, então authFetch levaria 401 e também tentaria renovar), as DUAS chamadas usariam o MESMO refresh
-  // token (uso único: renovar revoga o antigo). Quem perdesse a corrida receberia "refresh token inválido" e,
-  // como este efeito tratava qualquer erro com limparSessao() incondicional, ele podia apagar a sessão que a
-  // OUTRA chamada, vencedora, tinha acabado de salvar: um F5/link direto que deveria continuar logado às vezes
-  // voltava para a tela de login sem motivo aparente. Assim só existe UMA renovação de verdade nesta janela,
-  // não importa quantos lugares a peçam ao mesmo tempo.
+  // No carregamento, renova em silêncio pela mesma renovarSessao(), para um GET simultâneo não usar o mesmo
+  // refresh token e apagar a sessão que a outra chamada acabou de salvar.
   useEffect(() => {
     const refreshToken = refreshTokenRef.current;
     if (!refreshToken) {
@@ -269,8 +240,7 @@ export function useAuth(): UseAuthReturn {
     esquecerEscolhaGoogle();
     if (tokenAtual) {
       await authApi.logout(tokenAtual).catch(() => {
-        // Já limpamos localmente - sessão do lado do backend pode ficar
-        // pendente até expirar sozinha (30 dias), não é crítico pra um devtool.
+        // A sessão daqui já foi limpa; se o servidor não respondeu, a sessão de lá expira sozinha (30 dias).
       });
     }
   }, [limparSessao]);
@@ -281,13 +251,7 @@ export function useAuth(): UseAuthReturn {
   // admin usa pra falar com a API - nunca fetch() cru direto.
   const executarFetch = useCallback(
     async (caminho: string, opcoes: RequestInit): Promise<Response> => {
-      // `opcoes.headers` chega tipado como HeadersInit (Headers | Record<
-      // string, string> | [string, string][] | undefined) - usar a própria
-      // API Headers pra montar o resultado evita precisar de `as` só pra
-      // conseguir espalhar um objeto de tipo desconhecido. Nenhum chamador
-      // real passa headers hoje (conferido: nenhum X.api.ts manda `headers`
-      // pra authFetch), então o resultado é idêntico ao merge manual
-      // anterior em todo caso que já existe.
+      // Headers monta a partir de qualquer formato de HeadersInit, sem as.
       const montarHeaders = (token: string | null): Headers => {
         const headers = new Headers();
         headers.set('Content-Type', 'application/json');
@@ -337,16 +301,8 @@ export function useAuth(): UseAuthReturn {
     (caminho: string, opcoes: RequestInit = {}): Promise<Response> => {
       const metodo = (opcoes.method ?? 'GET').toUpperCase();
 
-      // DEDUP DE GET EM VOO: o <StrictMode> do React (main.tsx) dispara todo useEffect 2 vezes DE PROPÓSITO em
-      // desenvolvimento, para pegar bug de efeito sem limpeza, e nenhuma das nossas buscas cancela a anterior:
-      // toda tela que busca dado ao abrir (a maioria: listagem, log, consultar) viraria 2 requisições reais
-      // para o servidor e, se falhasse, 2 toasts ("Você precisa estar logado" aparecendo 2x).
-      //
-      // Só GET é deduplicado (create/update/remove nunca são, de propósito: são sempre 1 clique = 1 ação, nunca
-      // disparados por useEffect). Duas chamadas para o MESMO caminho ao mesmo tempo dividem a mesma resposta
-      // em vez de virarem 2 idas ao servidor; `.clone()` porque o corpo de um Response só pode ser lido uma
-      // vez, e cada quem pediu precisa da própria cópia para poder chamar `.json()`/`.text()` sem pisar no
-      // outro.
+      // GETs iguais em voo dividem a mesma resposta (clone para cada um): o StrictMode roda os efeitos duas vezes em
+      // desenvolvimento. Escrita nunca é deduplicada.
       if (metodo !== 'GET') {
         return acompanharRequisicao(executarFetch(caminho, opcoes));
       }

@@ -17,3 +17,7 @@
 # HTML do Playwright). O relatório em markdown (testes-e2e/resultados/) vai para o git.
 /testes-e2e/node_modules
 /testes-e2e/.estado
+
+# Suíte das regras do banco (testes-banco/): dependências e o resultado de cada rodada.
+/testes-banco/node_modules
+/testes-banco/resultados

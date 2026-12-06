@@ -9,7 +9,7 @@ export function rotuloSituacaoAtualizacao(
   return doDono ? 'Excluída por você' : 'Excluída pelo pesquisador';
 }
 
-// Por que o Alterar de uma atualização fica apagado (21-11-2026; o banco recusa com 91064, fn_atualizacao_trava_edicao).
+// Por que o Alterar de uma atualização fica apagado (o banco recusa com 91064, fn_atualizacao_trava_edicao).
 // `campanhaAceita`: a campanha está ativa, com sucesso ou não atingida (STATUS_ACEITA_ATUALIZACAO).
 export function motivoAtualizacaoNaoEditavel(atualizacao: { ocultadaModeracao: boolean }, campanhaAceita: boolean): string | undefined {
   if (atualizacao.ocultadaModeracao) return 'Excluída pela moderação: não pode ser alterada.';
@@ -17,8 +17,7 @@ export function motivoAtualizacaoNaoEditavel(atualizacao: { ocultadaModeracao: b
   return undefined;
 }
 
-// Motivo da exclusão pela moderação (Estúdio e Consultar). Excluídas antes de 21-11-2026 não têm motivo gravado (a
-// moderação ainda não escrevia).
+// Motivo da exclusão pela moderação (Estúdio e Consultar). Exclusão sem motivo gravado mostra o texto padrão.
 export function textoMotivoModeracao(atualizacao: { motivoModeracao: string | null }): string {
   return atualizacao.motivoModeracao ?? 'A moderação não registrou o motivo (exclusão anterior a 21/11/2026).';
 }

@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { MensagemErro } from '../../components/crud/mensagem-erro';
 import { ModalFicha } from '../../components/crud/modal-ficha';
-import { ResumoAlteracoes } from '../../components/crud/resumo-alteracoes';
 import { RodapeAcoes } from '../../components/crud/rodape-acoes';
 import { CaixaTextoLongo } from '../../components/crud/caixa-texto-longo';
 import { useFecharComAviso } from '../../components/crud/use-alteracao-nao-salva';
@@ -29,19 +28,8 @@ interface ModalAlterarTermoUsoProps {
   aoSalvar?: () => void;
 }
 
-// Modal de Alterar (mesmo padrão de ModalAlterarUsuario): substitui a página `/admin/termos-uso/:id/alterar`.
-// Regra de negócio: só edita conteúdo enquanto ninguém aceitou a versão (ver TermoUsoServiceUpdate no Nest).
-//
-// LISTBOX de versões existentes: abrir "Alterar" a partir do card mostra só a versão vigente daquele tipo, mas
-// ela pode já estar travada (alguém aceitou); o listbox deixa trocar, sem fechar o modal, para QUALQUER outra
-// versão do MESMO tipo (histórico incluso): útil quando a vigente está travada mas uma versão antiga, por
-// acaso, nunca foi aceita por ninguém e ainda pode ser corrigida.
-//
-// SEM campo "Versão" separado: 2 caixas de texto mostrando a mesma versão (o listbox e um input editável) não
-// faria sentido. `versao`/`tipo` são imutáveis; só `conteudo` se edita aqui.
-//
-// "Tornar vigente": ação separada de "Salvar" (editar conteúdo), chama `TermoUsoServiceActivate` no Nest (Criar
-// não ativa sozinho). Só aparece quando a versão selecionada AINDA NÃO é a vigente.
+// Só o conteúdo se edita, e só antes do primeiro aceite. O seletor troca para outra versão do mesmo tipo sem
+// fechar. "Tornar vigente" é ação separada e só aparece para versão que ainda não é a vigente.
 export function ModalAlterarTermoUso({
   auth,
   tipo,
@@ -103,38 +91,34 @@ export function ModalAlterarTermoUso({
       badges={selecionada && etiquetasTermoUso(selecionada)}
       aoFechar={fechar}
       rodape={
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <ResumoAlteracoes mudancas={sujo ? ['texto'] : []} />
-          <div className="flex-1">
-            <RodapeAcoes
-              aoCancelar={fechar}
-              acao={[
-                ...(somenteLeitura
-                  ? []
-                  : [
-                      {
-                        rotulo: 'Salvar',
-                        rotuloOcupado: 'Salvando...',
-                        ocupado: enviando,
-                        desabilitado: ativando || carregando || !termo || !sujo || !conteudo.trim(),
-                        aoClicar: () => void aoSalvarTexto(),
-                      },
-                    ]),
-                ...(termo && !termo.ativo
-                  ? [
-                      {
-                        rotulo: 'Tornar vigente',
-                        rotuloOcupado: 'Ativando...',
-                        ocupado: ativando,
-                        desabilitado: enviando,
-                        aoClicar: () => void aoTornarVigente(),
-                      },
-                    ]
-                  : []),
-              ]}
-            />
-          </div>
-        </div>
+        <RodapeAcoes
+          mudancas={sujo ? ['texto'] : []}
+          aoCancelar={fechar}
+          acao={[
+            ...(somenteLeitura
+              ? []
+              : [
+                  {
+                    rotulo: 'Salvar',
+                    rotuloOcupado: 'Salvando...',
+                    ocupado: enviando,
+                    desabilitado: ativando || carregando || !termo || !sujo || !conteudo.trim(),
+                    aoClicar: () => void aoSalvarTexto(),
+                  },
+                ]),
+            ...(termo && !termo.ativo
+              ? [
+                  {
+                    rotulo: 'Tornar vigente',
+                    rotuloOcupado: 'Ativando...',
+                    ocupado: ativando,
+                    desabilitado: enviando,
+                    aoClicar: () => void aoTornarVigente(),
+                  },
+                ]
+              : []),
+          ]}
+        />
       }
     >
       {/* Seletor à esquerda e, na mesma linha e centrada nele, a data de criação da versão. */}

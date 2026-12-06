@@ -1,18 +1,5 @@
-// Redimensiona/converte imagem NO NAVEGADOR antes do upload, via Canvas
-// API nativa (sem biblioteca, zero custo) - complementa, não substitui, o
-// processamento de verdade que o backend já faz com `sharp` em
-// confirmar-upload.ts (ver nest/src/26-arquivo/util/arquivo.processamento
-// -imagem.util.ts). O backend continua sendo a autoridade: o navegador
-// pode mentir, alguém pode chamar a API direto sem passar por aqui. O
-// ganho de fazer isso também no cliente é upload mais rápido numa conexão
-// ruim (foto de celular de 5MB vira umas centenas de KB antes de sair do
-// aparelho) e menos risco da URL pré-assinada (5 minutos de validade)
-// expirar no meio de um envio lento.
-//
-// Se qualquer coisa der errado (navegador sem suporte, imagem corrompida,
-// canvas "tainted"), cai pro arquivo ORIGINAL sem quebrar o upload - essa
-// função é só uma otimização de UX, nunca deve ser o motivo de um upload
-// falhar.
+// Reduz a imagem no navegador (Canvas) antes do upload: mais rápido e longe dos 5 min da URL. O backend
+// processa de novo (arquivo.util.image-processing.ts). Se algo falhar, devolve o original.
 
 // Espelha os tipos de imagem de nest/src/26-arquivo/constants/arquivo.constants.ts (TIPOS_IMAGEM_PERMITIDOS): sem import entre os
 // repositórios, mude os dois juntos. Exportada para o seletor de foto usar a mesma lista.

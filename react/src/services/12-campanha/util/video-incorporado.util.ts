@@ -1,10 +1,5 @@
-// RF-057: o vídeo de apresentação aparece INCORPORADO na página da campanha. A plataforma só guarda o endereço; o
-// vídeo é tocado pelo YouTube ou pelo Vimeo. Este arquivo lê os formatos comuns de endereço desses dois
-// (identificarVideo) e monta, a partir daí, o endereço de incorporação (o `src` do iframe) e o da miniatura que serve
-// de capa da campanha com vídeo (28-11-2026, imagem-campanha.util.ts). Qualquer outro endereço devolve null, e a
-// página continua mostrando o link para abrir o vídeo em outra aba.
-//
-// YouTube pelo domínio youtube-nocookie.com (modo de privacidade aprimorada: não grava cookie de quem só abre a página).
+// RF-057: lê endereços do YouTube e do Vimeo e monta o src do iframe e a miniatura (use-imagem-campanha.ts).
+// Outro endereço devolve null, e a página mostra o link. YouTube pelo youtube-nocookie.com (sem cookie).
 
 const ID_YOUTUBE = /^[\w-]{11}$/;
 const ID_VIMEO = /^\d+$/;

@@ -1,11 +1,7 @@
 import type { ReactNode } from 'react';
 import { SENHA_MINIMO_CARACTERES } from '../../services/3-auth/constants/senha.constants';
-// Medidor de força da senha nova: barra + requisitos marcados conforme cumpridos, enquanto a pessoa digita (não uma
-// mensagem de erro só depois de enviar). Usado no Cadastro e na troca de senha de Minha Conta.
-//
-// Os requisitos são só GUIA visual: o piso de verdade continua sendo o backend (SENHA_MINIMO_CARACTERES nos DTOs de cadastro e
-// de alteração de usuário). Não faz sentido bloquear o clique por maiúscula, número ou símbolo se o servidor aceitaria
-// com menos.
+// Força da senha enquanto a pessoa digita (Cadastro e Minha Conta). É só guia: o piso real é o do backend
+// (SENHA_MINIMO_CARACTERES), e o clique não é bloqueado por maiúscula ou símbolo.
 interface RequisitoSenha {
   chave: string;
   rotulo: string;

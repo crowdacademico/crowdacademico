@@ -21,11 +21,8 @@ interface ModalExcluirComentarioProps {
   aoExcluido: () => void;
 }
 
-// Excluir um comentário recebido, pelo dono da campanha. Os dois jeitos guardam o comentário para a moderação
-// (21-11-2026: só a moderação apaga de vez): excluir (o autor pode comentar de novo) ou excluir e bloquear (para ofensa,
-// ameaça ou spam; o autor não comenta mais nesta campanha). Bloquear nunca é automático: nem todo comentário excluído
-// é ofensivo. Com "Denunciar" marcado, só "Excluir e bloquear" vale: quem denuncia um comentário ofensivo não quer o
-// autor de volta. O autor não é avisado de nada.
+// O dono da campanha exclui um comentário recebido (a moderação guarda); bloquear também impede o autor de
+// comentar de novo. Com Denunciar marcado, só vale excluir e bloquear. O autor não é avisado.
 export function ModalExcluirComentario({ autor, conteudo, excluir, denunciar, aoFechar, aoExcluido }: ModalExcluirComentarioProps) {
   const { mostrar } = useToast();
   const { erro, reportarErro, limparErro } = useErroToast({ mostraTexto: true });
