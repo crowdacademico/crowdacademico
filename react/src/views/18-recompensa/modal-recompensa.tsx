@@ -4,6 +4,7 @@ import { ModalFicha } from '../../components/crud/modal-ficha';
 import { RodapeAcoes } from '../../components/crud/rodape-acoes';
 import { useFecharComAviso } from '../../components/crud/use-alteracao-nao-salva';
 import { Campo } from '../../components/input/campo';
+import { CampoEscolhaCampanha, type CampanhaParaEscolher } from '../12-campanha/campo-escolha-campanha';
 import { InputDinheiro } from '../../components/input/input-dinheiro';
 import { useErroToast } from '../../components/layout/toast/use-erro-toast';
 import { useToast } from '../../components/layout/toast/use-toast';
@@ -21,7 +22,7 @@ interface ModalRecompensaProps {
   // Já tem alguém no mural: o valor mínimo não muda e a recompensa não é desativada (o banco recusa, 91067).
   travada?: boolean;
   // Criar pelo Estúdio: a campanha é escolhida aqui dentro (só as que ainda não têm mural).
-  campanhasParaEscolher?: { idCampanha: number; titulo: string }[];
+  campanhasParaEscolher?: CampanhaParaEscolher[];
   aoFechar: () => void;
   aoSalva: () => void;
 }
@@ -87,23 +88,12 @@ export function ModalRecompensa({ auth, idCampanha, recompensa, travada = false,
           Quem somar, nas contribuições à campanha, pelo menos o valor mínimo aparece com o nome e a foto no Mural dos
           apoiadores da página da campanha. Quem apoiar como anônimo aparece sem nome.
         </p>
-        {!recompensa && campanhasParaEscolher && campanhasParaEscolher.length > 0 && (
-          <Campo obrigatorio rotulo="Campanha" className="sm:col-span-2">
-            {({ atributos }) => (
-              <select
-                {...atributos}
-                value={idCampanhaEscolhida}
-                onChange={(evento) => setIdCampanhaEscolhida(Number(evento.target.value))}
-                className="input-padrao"
-              >
-                {campanhasParaEscolher.map((campanha) => (
-                  <option key={campanha.idCampanha} value={campanha.idCampanha}>
-                    {campanha.titulo}
-                  </option>
-                ))}
-              </select>
-            )}
-          </Campo>
+        {!recompensa && campanhasParaEscolher && (
+          <CampoEscolhaCampanha
+            campanhas={campanhasParaEscolher}
+            valor={idCampanhaEscolhida}
+            aoMudar={setIdCampanhaEscolhida}
+          />
         )}
         <Campo
           obrigatorio

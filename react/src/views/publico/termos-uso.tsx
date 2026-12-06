@@ -6,6 +6,7 @@ import { useErroToast } from '../../components/layout/toast/use-erro-toast';
 import { termoUsoApi } from '../../services/5-termo-uso/api/termo-uso.api';
 import type { TermoUsoResponseActive } from '../../services/5-termo-uso/type/termo-uso.type';
 
+// A página pública do Termo de Uso vigente (/termos).
 export function TermosUso() {
   const [termo, setTermo] = useState<TermoUsoResponseActive | null>(null);
   const [carregando, setCarregando] = useState(true);

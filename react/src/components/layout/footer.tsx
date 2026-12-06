@@ -1,5 +1,6 @@
 import { Link, useLocation } from 'react-router';
 import { LogoMarca } from './logo-marca';
+import { subirSeForAMesmaPagina } from './subir-se-mesma-pagina';
 
 // Rodapé único do sistema, o mesmo no painel (layout.tsx) e na área pública (layout-publico.tsx).
 const COLUNAS = [
@@ -22,12 +23,6 @@ const COLUNAS = [
   },
 ];
 
-// Link para a página em que a pessoa já está: leva ao topo (sem animação para quem pede "reduzir movimento").
-function irAoTopo() {
-  const reduzir = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  window.scrollTo({ top: 0, behavior: reduzir ? 'auto' : 'smooth' });
-}
-
 export function Footer() {
   const { pathname } = useLocation();
   return (
@@ -36,7 +31,7 @@ export function Footer() {
           linha; celular: uma embaixo da outra. */}
       <div className="largura-site grid grid-cols-1 sm:grid-cols-2 gap-12 lg:flex lg:justify-between">
         <div className="lg:max-w-(--largura-coluna-rodape)">
-          <Link to="/" className="flex items-center gap-3 mb-5">
+          <Link to="/" className="flex items-center gap-3 mb-5" onClick={(evento) => subirSeForAMesmaPagina(evento, pathname, '/')}>
             <LogoMarca />
             <span className="titulo-secao texto-rodape-forte">CrowdAcadêmico</span>
           </Link>
@@ -57,12 +52,7 @@ export function Footer() {
                   <Link
                     to={to}
                     className="hover-texto-marca transition-colors flex items-center gap-2 whitespace-nowrap"
-                    onClick={(evento) => {
-                      if (pathname === to) {
-                        evento.preventDefault();
-                        irAoTopo();
-                      }
-                    }}
+                    onClick={(evento) => subirSeForAMesmaPagina(evento, pathname, to)}
                   >
                     <i className="fa-solid fa-angle-right icone-pequeno texto-rodape-apagado" aria-hidden="true" />
                     {rotulo}

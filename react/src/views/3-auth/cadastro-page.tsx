@@ -10,8 +10,7 @@ import { ModalTermo } from '../../components/crud/modal-termo';
 import { Link, Navigate, useNavigate } from 'react-router';
 import { Campo } from '../../components/input/campo';
 import { CampoCpf } from '../../components/input/campo-cpf';
-import { BotaoMostrarSenha } from '../../components/input/botao-mostrar-senha';
-import { MedidorSenha } from '../../components/input/medidor-senha';
+import { CaixaSenhaNova } from '../../components/input/caixa-senha-nova';
 import { CamposVinculoPerfil } from '../6-perfil-pesquisador/campos-vinculo-perfil';
 import { CamposChavePix } from '../24-conta-recebimento/campos-chave-pix';
 import { salvarChavePixDoNovoPesquisador } from '../24-conta-recebimento/salvar-chave-pix';
@@ -24,7 +23,7 @@ import type { PropsPagina } from '../../services/router/pagina.type';
 import type { TermoUsoResponseActive } from '../../services/5-termo-uso/type/termo-uso.type';
 import { useErrosFormulario } from '../../services/constant/hook/use-erros-formulario';
 import { cpfValido, emailValido } from '../../services/constant/util/validacao.util';
-import { SENHA_MINIMO_CARACTERES } from '../../services/3-auth/constants/senha.constants';
+import { SENHA_MINIMO_CARACTERES, PLACEHOLDER_SENHA } from '../../services/3-auth/constants/senha.constants';
 import { perfilPesquisadorApi } from '../../services/6-perfil-pesquisador/api/perfil-pesquisador.api';
 import type { TipoVinculo, TituloAcademico } from '../../services/6-perfil-pesquisador/constants/status-pesquisador.constants';
 
@@ -590,24 +589,16 @@ export function CadastroPage({ auth }: PropsPagina) {
           )}
 
           <Campo obrigatorio rotulo="Senha" erro={erroDe('senha')}>
-            {({ atributos, classeErro }) => (
-              <>
-                <div className="relative">
-                  <input
-                    {...atributos}
-                    type={mostrarSenha ? 'text' : 'password'}
-                    value={senha}
-                    onChange={(evento) => setSenha(evento.target.value)}
-                    onBlur={() => marcarTocado('senha')}
-                    className={'input-padrao pr-10' + classeErro}
-                    placeholder="••••••••"
-                    autoComplete="new-password"
-                  />
-                  <BotaoMostrarSenha mostrando={mostrarSenha} aoAlternar={() => setMostrarSenha((atual) => !atual)} />
-                </div>
-
-                <MedidorSenha senha={senha} />
-              </>
+            {(campo) => (
+              <CaixaSenhaNova
+                {...campo}
+                valor={senha}
+                aoMudar={setSenha}
+                aoSair={() => marcarTocado('senha')}
+                mostrando={mostrarSenha}
+                aoAlternarMostrar={() => setMostrarSenha((atual) => !atual)}
+                placeholder={PLACEHOLDER_SENHA}
+              />
             )}
           </Campo>
 
@@ -634,7 +625,7 @@ export function CadastroPage({ auth }: PropsPagina) {
                 onChange={(evento) => setConfirmarSenha(evento.target.value)}
                 onBlur={() => marcarTocado('confirmar')}
                 className={'input-padrao' + classeErro}
-                placeholder="••••••••"
+                placeholder={PLACEHOLDER_SENHA}
                 autoComplete="new-password"
               />
             )}

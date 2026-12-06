@@ -30,6 +30,7 @@ function PularParaConteudoPublico() {
   );
 }
 
+// A moldura da área pública: cabeçalho, barra de carregamento, aviso de e-mail não confirmado e rodapé.
 export function LayoutPublico({ auth }: LayoutPublicoProps) {
   useTopoAoTrocarDePagina();
   useAlturaTopoFixo();

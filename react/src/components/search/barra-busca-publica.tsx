@@ -8,6 +8,7 @@ interface BarraBuscaPublicaProps {
   campoClassName?: string;
 }
 
+// Explorar: a caixa de busca de projetos e de pesquisadores.
 export function BarraBuscaPublica({
   id,
   rotulo,

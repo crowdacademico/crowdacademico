@@ -2,13 +2,12 @@ import { useState, type FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { MensagemErro } from '../../components/crud/mensagem-erro';
 import { Campo } from '../../components/input/campo';
-import { BotaoMostrarSenha } from '../../components/input/botao-mostrar-senha';
-import { MedidorSenha } from '../../components/input/medidor-senha';
+import { CaixaSenhaNova } from '../../components/input/caixa-senha-nova';
 import { useErroToast } from '../../components/layout/toast/use-erro-toast';
 import { redefinirSenha } from '../../services/3-auth/api/auth.api';
 import { useEnvio } from '../../services/constant/hook/use-envio';
 import { useErrosFormulario } from '../../services/constant/hook/use-erros-formulario';
-import { SENHA_MINIMO_CARACTERES } from '../../services/3-auth/constants/senha.constants';
+import { SENHA_MINIMO_CARACTERES, PLACEHOLDER_SENHA } from '../../services/3-auth/constants/senha.constants';
 
 // "Esqueci minha senha", passo 2: a tela que o link abre (/redefinir-senha?token=...). Sem exigir sessão: o token
 // é a autorização. Depois de trocar, a conta sai de todos os aparelhos (o banco encerra as sessões), então a
@@ -79,22 +78,15 @@ export function RedefinirSenhaPage() {
               </Link>
             )}
             <Campo rotulo="Nova senha" erro={erroDe('senha')}>
-              {({ atributos, classeErro }) => (
-                <>
-                  <div className="relative">
-                    <input
-                      {...atributos}
-                      type={mostrarSenha ? 'text' : 'password'}
-                      value={senha}
-                      onChange={(evento) => setSenha(evento.target.value)}
-                      className={'input-padrao pr-10' + classeErro}
-                      placeholder="••••••••"
-                      autoComplete="new-password"
-                    />
-                    <BotaoMostrarSenha mostrando={mostrarSenha} aoAlternar={() => setMostrarSenha((atual) => !atual)} />
-                  </div>
-                  <MedidorSenha senha={senha} />
-                </>
+              {(campo) => (
+                <CaixaSenhaNova
+                  {...campo}
+                  valor={senha}
+                  aoMudar={setSenha}
+                  mostrando={mostrarSenha}
+                  aoAlternarMostrar={() => setMostrarSenha((atual) => !atual)}
+                  placeholder={PLACEHOLDER_SENHA}
+                />
               )}
             </Campo>
             <Campo
@@ -108,7 +100,7 @@ export function RedefinirSenhaPage() {
                   value={confirmar}
                   onChange={(evento) => setConfirmar(evento.target.value)}
                   className={'input-padrao' + classeErro}
-                  placeholder="••••••••"
+                  placeholder={PLACEHOLDER_SENHA}
                   autoComplete="new-password"
                 />
               )}

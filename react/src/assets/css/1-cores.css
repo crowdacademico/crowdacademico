@@ -32,9 +32,14 @@
   --cor-rodape-forte: #ffffff;
   --cor-rodape-apagado: #475569; /* slate-600 */
   --cor-rodape-borda: #1e293b; /* slate-800 */
+  /* A cor de cada rede no :hover do botão de compartilhar (a mesma nos dois temas). */
+  --cor-whatsapp: #1fa855;
+  --cor-facebook: #1877f2;
+  --cor-linkedin: #0a66c2;
   /* Fundo escuro translúcido atrás de modal e gaveta (o mesmo nos dois temas). */
   --cor-fundo-escurecido: rgba(0, 0, 0, 0.4);
 
+  /* Paleta crua (tons do Tailwind): só para montar os tokens por papel abaixo; o componente nunca usa direto. */
   --color-white: #ffffff;
 
   --color-slate-50: #f8fafc;
@@ -137,6 +142,9 @@
   --cor-faixa-2: var(--color-amber-600);
   --cor-faixa-3: var(--color-blue-600);
   --cor-faixa-4: var(--color-emerald-600);
+
+  /* A barra azul de progresso do cartão de campanha flexível (a do "tudo ou nada" é verde), igual nos dois temas. */
+  --cor-progresso-flexivel: var(--color-blue-600);
 }
 
 /* ========= TEMA ESCURO =========
@@ -183,6 +191,7 @@
    para não colidir com o Tailwind. O Tailwind não aplica variante (`hover:`) a estas classes, por isso o hover
    vem numa classe própria (`.hover-*`). */
 @layer components {
+  /* Fundos: o da página, o do cartão, o que fica por cima (menus, listas abertas) e o cinza sutil. */
   .fundo-pagina {
     background-color: var(--cor-fundo-pagina);
   }
@@ -236,6 +245,7 @@
     border-color: var(--cor-marca);
   }
 
+  /* Texto: forte (títulos), padrão (corpo) e fraco (legendas, datas, dicas). */
   .texto-forte {
     color: var(--cor-texto-forte);
   }
@@ -252,6 +262,7 @@
     color: var(--cor-texto-forte);
   }
 
+  /* Bordas: a padrão (cartões, tabelas) e a mais escura (divisórias de cabeçalho). */
   .borda-padrao {
     border-color: var(--cor-borda);
   }
@@ -265,6 +276,7 @@
     border-color: var(--cor-borda-erro);
   }
 
+  /* Cores de situação (sucesso e erro): bordas, fundos e textos de mensagens e selos. */
   .borda-sucesso {
     border-color: var(--cor-borda-sucesso);
   }
@@ -297,6 +309,7 @@
     background-color: var(--cor-fundo-erro-forte);
   }
 
+  /* Texto branco sobre fundo colorido (botão verde, fundo vermelho). */
   .texto-sobre-cor {
     color: var(--cor-texto-sobre-cor);
   }
@@ -334,10 +347,12 @@
     border-color: var(--cor-fundo-cartao);
   }
 
+  /* O vermelho escurece ao passar o mouse (o × de revogar papel, em Admin > Usuários > Alterar). */
   .hover-texto-erro:hover {
     color: var(--cor-texto-erro-forte);
   }
 
+  /* Aviso (amarelo) e informação (azul): fundo e texto das caixas de aviso e de dica. */
   .fundo-aviso {
     background-color: var(--cor-fundo-aviso);
   }

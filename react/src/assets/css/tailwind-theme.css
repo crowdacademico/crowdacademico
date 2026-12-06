@@ -30,12 +30,19 @@
 }
 
 @theme {
+  /* Verde da marca: bordas, ícones, foco e destaques. */
   --color-primary: #0f9b58;
+  /* Verde forte: o botão principal e o texto verde (passa no contraste com o branco). */
   --color-primary-dark: #0b7a45;
+  /* Fundo da página no tema claro. */
   --color-surface: #f8fafc;
+  /* Azul quase preto: o rodapé, o balão de dica e o botão da câmera do avatar. */
   --color-dark: #0f172a;
+  /* Inter: a letra de todo o texto do sistema. */
   --font-sans: 'Inter', sans-serif;
+  /* DM Serif Display: os títulos grandes das páginas e das seções. */
   --font-serif: 'DM Serif Display', serif;
+  /* IBM Plex Mono: o que se copia, como o protocolo do apoio e o Pix copia e cola. */
   --font-dado: 'IBM Plex Mono', ui-monospace, monospace;
   /* Largura em que o menu lateral do painel deixa de ser gaveta e vira coluna fixa: as telas usam `painel:` e
      `max-painel:` (admin-sidebar.tsx, admin-layout.tsx). O CSS do grid (6-admin-shell.css) repete o número uma

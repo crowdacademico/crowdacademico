@@ -22,6 +22,7 @@ function normalizarTexto(texto: string) {
   return texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 }
 
+// Explorar: o filtro de Área do conhecimento, com busca pelo nome da opção.
 export function GrupoFiltroExpansivel({
   titulo,
   opcoes,

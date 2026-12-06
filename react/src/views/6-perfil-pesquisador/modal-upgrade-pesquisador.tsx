@@ -90,6 +90,23 @@ export function ModalUpgradePesquisador({
   const [tipoChavePix, setTipoChavePix] = useState<TipoChavePix>('cpf');
   const [chavePix, setChavePix] = useState('');
   const proximoIdRascunho = useRef(-1);
+  // Valem para as duas tabelas de links pendentes: a de antes de criar o perfil e a dos que não salvaram depois.
+  const salvarLinkPendente = async (link: LinkAcademicoResponse, dados: LinkAcademicoRequestCreate) => {
+    if (enviando) return false;
+    setLinksPendentes((atuais) =>
+      atuais.map((pendente) =>
+        pendente.idLinkAcademico === link.idLinkAcademico
+          ? { ...pendente, url: dados.url, rotulo: dados.rotulo || null }
+          : pendente,
+      ),
+    );
+    return true;
+  };
+  const excluirLinkPendente = (link: LinkAcademicoResponse) => {
+    if (!enviando) {
+      setLinksPendentes((atuais) => atuais.filter((pendente) => pendente.idLinkAcademico !== link.idLinkAcademico));
+    }
+  };
   const limiteLinks = useConfiguracoes().obterNumero('limite_links_academicos_perfil', 5);
   const { dado: tiposLink } = useBuscar(() => tipoLinkApi.listar(auth.authFetch, { escopo: 'perfil' }), []);
   // Botões sempre clicáveis: clicando com algo faltando, o erro aparece no lugar certo (a caixa do aceite, o CPF, a
@@ -326,22 +343,8 @@ export function ModalUpgradePesquisador({
                     ]);
                     return true;
                   },
-                  aoSalvar: async (link, dados) => {
-                    if (enviando) return false;
-                    setLinksPendentes((atuais) =>
-                      atuais.map((pendente) =>
-                        pendente.idLinkAcademico === link.idLinkAcademico
-                          ? { ...pendente, url: dados.url, rotulo: dados.rotulo || null }
-                          : pendente,
-                      ),
-                    );
-                    return true;
-                  },
-                  aoExcluir: (link) => {
-                    if (!enviando) {
-                      setLinksPendentes((atuais) => atuais.filter((pendente) => pendente.idLinkAcademico !== link.idLinkAcademico));
-                    }
-                  },
+                  aoSalvar: salvarLinkPendente,
+                  aoExcluir: excluirLinkPendente,
                 }}
               />
             </div>
@@ -363,22 +366,8 @@ export function ModalUpgradePesquisador({
                 edicao={{
                   podeAdicionar: false,
                   aoAdicionar: async () => false,
-                  aoSalvar: async (link, dados) => {
-                    if (enviando) return false;
-                    setLinksPendentes((atuais) =>
-                      atuais.map((pendente) =>
-                        pendente.idLinkAcademico === link.idLinkAcademico
-                          ? { ...pendente, url: dados.url, rotulo: dados.rotulo || null }
-                          : pendente,
-                      ),
-                    );
-                    return true;
-                  },
-                  aoExcluir: (link) => {
-                    if (!enviando) {
-                      setLinksPendentes((atuais) => atuais.filter((pendente) => pendente.idLinkAcademico !== link.idLinkAcademico));
-                    }
-                  },
+                  aoSalvar: salvarLinkPendente,
+                  aoExcluir: excluirLinkPendente,
                 }}
               />
             </div>

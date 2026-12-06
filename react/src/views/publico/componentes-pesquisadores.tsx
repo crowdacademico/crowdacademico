@@ -6,6 +6,7 @@ interface PropsCartaoPesquisador {
   perfil: PerfilPesquisadorResponse;
 }
 
+// O cartão de pesquisador (Explorar > Pesquisadores).
 export function CartaoPesquisador({ perfil }: PropsCartaoPesquisador) {
   const nome = perfil.nome ?? 'Pesquisador da comunidade';
   const iniciais = nome
