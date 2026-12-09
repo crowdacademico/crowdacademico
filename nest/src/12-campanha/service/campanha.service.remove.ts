@@ -8,7 +8,7 @@ export class CampanhaServiceRemove {
 
   async executar(id: number): Promise<void> {
     const linha = await this.database
-      .getDb()
+      .obterBanco()
       .deleteFrom('campanha')
       .where('id_campanha', '=', id)
       .returning('id_campanha')
@@ -18,7 +18,7 @@ export class CampanhaServiceRemove {
       // pol_campanha_delete (04): só rascunho, do dono ou de quem tem campanha_editar; a rejeitada some sozinha quando
       // o prazo de reenvio vence. Campanha invisível para quem pediu dá 404, sem revelar que existe.
       await distinguir404ou403(
-        this.database.getDb(),
+        this.database.obterBanco(),
         'campanha',
         { id_campanha: id },
         'Campanha não encontrada.',

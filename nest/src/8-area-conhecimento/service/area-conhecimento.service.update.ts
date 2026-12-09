@@ -14,7 +14,7 @@ export class AreaConhecimentoServiceUpdate {
     idAreaConhecimento: number,
     dto: AreaConhecimentoRequestUpdate,
   ): Promise<AreaConhecimentoResponse> {
-    const db = this.database.getDb();
+    const db = this.database.obterBanco();
 
     const campos = camposParaAtualizar({ nome: dto.nome, ativo: dto.ativo });
 

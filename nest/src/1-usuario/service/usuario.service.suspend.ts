@@ -26,7 +26,7 @@ export class UsuarioServiceSuspend {
       'Você só pode ver a suspensão da sua própria conta.',
     );
     const linha = await this.database
-      .getDb()
+      .obterBanco()
       .selectFrom('usuario')
       .select(['suspenso_ate', 'motivo_suspensao', 'suspenso_por'])
       .where('id_usuario', '=', idUsuario)
@@ -45,12 +45,12 @@ export class UsuarioServiceSuspend {
     motivo: string,
   ): Promise<void> {
     await sql`SELECT public.suspender_usuario(${idUsuario}, ${ate}::timestamptz, ${motivo})`.execute(
-      this.database.getDb(),
+      this.database.obterBanco(),
     );
   }
 
   async revogar(idUsuario: number): Promise<void> {
-    const db = this.database.getDb();
+    const db = this.database.obterBanco();
     await sql`SELECT public.revogar_suspensao_usuario(${idUsuario})`.execute(
       db,
     );

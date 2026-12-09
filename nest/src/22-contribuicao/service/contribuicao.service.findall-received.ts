@@ -26,7 +26,7 @@ export class ContribuicaoServiceFindAllReceived {
   async executar(): Promise<ContribuicaoResponseReceived[]> {
     const resultado = await sql<LinhaContribuicaoRecebida>`
       SELECT * FROM public.contribuicoes_recebidas_pesquisador()
-    `.execute(this.database.getDb());
+    `.execute(this.database.obterBanco());
 
     return resultado.rows.map((linha) => ({
       idContribuicao: linha.id_contribuicao,

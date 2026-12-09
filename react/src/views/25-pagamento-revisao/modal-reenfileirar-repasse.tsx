@@ -17,11 +17,11 @@ import { useErrosFormulario } from '../../services/constant/hook/use-erros-formu
 import { formatarMoeda } from '../../services/constant/util/formatacao.util';
 import { CampoObservacaoRevisao } from './campo-observacao-revisao';
 import type { AuthFetch } from '../../services/3-auth/type/auth.type';
-import type { RepasseAtencaoResponse } from '../../services/25-pagamento-revisao/type/pagamento-revisao.type';
+import type { PagamentoRevisaoResponseTransferAttention } from '../../services/25-pagamento-revisao/type/pagamento-revisao.type';
 
 interface ModalReenfileirarRepasseProps {
   authFetch: AuthFetch;
-  repasse: RepasseAtencaoResponse;
+  repasse: PagamentoRevisaoResponseTransferAttention;
   aoFechar: () => void;
   aoReenfileirado: () => void;
   // Consultar (olho): só para ler, mesmo com o repasse em erro.

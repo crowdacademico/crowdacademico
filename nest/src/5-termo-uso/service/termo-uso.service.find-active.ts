@@ -14,7 +14,7 @@ export class TermoUsoServiceFindActive {
 
   async executar(tipo: TipoTermo): Promise<TermoUsoResponseActive> {
     const termo = await this.database
-      .getDb()
+      .obterBanco()
       .selectFrom('termos_de_uso')
       .select(['id_termo', 'tipo', 'versao', 'conteudo'])
       .where('tipo', '=', tipo)

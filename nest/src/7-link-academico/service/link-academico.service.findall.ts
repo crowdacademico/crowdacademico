@@ -14,7 +14,7 @@ export class LinkAcademicoServiceFindAll {
 
   async executar(idUsuarioAlvo: number): Promise<LinkAcademicoResponse[]> {
     const linhas = await this.database
-      .getDb()
+      .obterBanco()
       .selectFrom('link_academico')
       .select(LINK_ACADEMICO_COLUNAS_SELECT)
       .where('id_usuario', '=', idUsuarioAlvo)

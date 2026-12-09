@@ -24,16 +24,15 @@ import type { PropsPagina } from '../../services/router/pagina.type';
 import { comentarioApi } from '../../services/17-comentario/api/comentario.api';
 import type { ComentarioResponse } from '../../services/17-comentario/type/comentario.type';
 import { contribuicaoApi } from '../../services/22-contribuicao/api/contribuicao.api';
-import { formatarMoeda } from '../../services/constant/util/formatacao.util';
+import { formatarDataPublica, formatarMoeda } from '../../services/constant/util/formatacao.util';
 import { OrcamentoRosca } from './orcamento-rosca';
 import {
   campanhaAceitaApoios,
   diasRestantes,
   duracaoDaCaptacao,
-  formatarDataPublica,
-  ordenarAtualizacoes,
   percentualArrecadado,
-} from './util-campanhas';
+} from '../../services/12-campanha/util/campanha-publica.util';
+import { ordenarAtualizacoes } from '../../services/15-atualizacao-campanha/util/atualizacao-campanha.util';
 import { CartaoAcoesCampanha, FormComentarCampanha } from './acoes-campanha';
 import { ModalAtualizacoes } from './lista-atualizacoes';
 import { ModalAtualizacao } from '../15-atualizacao-campanha/modal-atualizacao';
@@ -45,7 +44,7 @@ import { definirTituloDaPagina } from '../../components/layout/definir-titulo-pa
 import { CartaoEndosso } from './cartao-endosso';
 import { ModalFicha } from '../../components/crud/modal-ficha';
 import { LinkAcademicoExterno } from './links-academicos';
-import { useLinksAcademicos } from './use-links-academicos';
+import { useLinksAcademicos } from '../../services/7-link-academico/hook/use-links-academicos';
 import { enderecoVideoIncorporado } from '../../services/12-campanha/util/video-incorporado.util';
 import { useImagemCampanha } from '../../services/12-campanha/hook/use-imagem-campanha';
 import { ContagemRegressiva } from './contagem-regressiva';

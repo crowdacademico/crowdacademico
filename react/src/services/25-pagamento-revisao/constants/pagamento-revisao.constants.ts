@@ -1,7 +1,7 @@
 import { listaCompleta } from '../../constant/util/lista-completa.util';
 import type { SituacaoRevisao } from '../type/pagamento-revisao.type';
 
-// Observação obrigatória de toda ação do painel (dto/request/pagamento-revisao.request-observacao.ts: de 3 a 1.000
+// Observação obrigatória de toda ação do painel (dto/request/pagamento-revisao.request-note.ts: de 3 a 1.000
 // caracteres). ⚠️ Espelho manual do Nest: se o DTO mudar, muda aqui junto. O texto é o rastro de uma decisão tomada
 // FORA do sistema (devolver no painel do provedor, corrigir uma chave Pix) e fica na auditoria financeira, com quem fez.
 export const OBSERVACAO_REVISAO_MINIMO = 3;

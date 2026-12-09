@@ -9,7 +9,7 @@ export class UsuarioPapelServiceRemove {
   async executar(idUsuario: number, idPapel: number): Promise<void> {
     // pol_usuariopapel_delete (04) exige tem_permissao('papel_gerenciar'): sem ela a RLS esconde a linha e a resposta é 403.
     await excluirOu404ou403(
-      this.database.getDb(),
+      this.database.obterBanco(),
       'usuario_papel',
       { id_usuario: idUsuario, id_papel: idPapel },
       'Este usuário não tem este papel.',

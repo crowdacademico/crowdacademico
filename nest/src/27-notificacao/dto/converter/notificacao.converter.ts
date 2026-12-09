@@ -4,7 +4,7 @@ import {
   montarParagrafos,
   montarTitulo,
   primeiroNome,
-} from '../../util/montar-texto-modelo';
+} from '../../util/modelo-mensagem.util.build-text';
 import { NotificacaoResponse } from '../response/notificacao.response';
 
 // O que vem de outras tabelas na lista do painel: o nome da conta e o modelo do canal do aviso (tela Mensagens).

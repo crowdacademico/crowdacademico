@@ -12,14 +12,14 @@ export async function dadosPixAsaas(
   expiraEm: Date,
   timeoutMs?: number,
 ): Promise<DadosPix> {
-  const qr = await http.requisitar<AsaasPixQrCode>(
+  const respostaQr = await http.requisitar<AsaasPixQrCode>(
     'GET',
     `/payments/${encodeURIComponent(idCobranca)}/pixQrCode`,
     { timeoutMs },
   );
   return {
-    copiaECola: qr.payload,
-    qrCodeBase64: qr.encodedImage,
+    copiaECola: respostaQr.payload,
+    qrCodeBase64: respostaQr.encodedImage,
     expiraEm,
   };
 }

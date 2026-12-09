@@ -12,7 +12,7 @@ export class MotivoDenunciaServiceCreate {
   async executar(
     dto: MotivoDenunciaRequestCreate,
   ): Promise<MotivoDenunciaResponse> {
-    const db = this.database.getDb();
+    const db = this.database.obterBanco();
     const linha = await db
       .insertInto('motivo_denuncia')
       .values({

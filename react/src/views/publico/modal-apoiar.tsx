@@ -17,7 +17,8 @@ import type { MeioApoioPublico } from '../../services/22-contribuicao/type/contr
 import type { UseAuthReturn } from '../../services/3-auth/hook/use-auth';
 import { ErroHttp } from '../../services/constant/api/http.util';
 import { formatarDataHora, formatarMoeda } from '../../services/constant/util/formatacao.util';
-import { guardarApoio, lerApoio, useSituacaoApoio, type ApoioEmAndamento } from './apoio-em-andamento';
+import { guardarApoio, lerApoio, type ApoioEmAndamento } from '../../services/22-contribuicao/util/apoio-em-andamento.util';
+import { useSituacaoApoio } from '../../services/22-contribuicao/hook/use-situacao-apoio';
 import { BotaoSimularPagamento } from './botao-simular-pagamento';
 import { PainelPix } from './painel-pix';
 

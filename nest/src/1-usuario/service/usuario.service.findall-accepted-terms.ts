@@ -9,7 +9,7 @@ export class UsuarioServiceFindAllAcceptedTerms {
 
   async executar(idUsuario: number): Promise<UsuarioResponseAcceptedTerm[]> {
     const linhas = await this.database
-      .getDb()
+      .obterBanco()
       .selectFrom('usuario_termo')
       .innerJoin(
         'termos_de_uso',

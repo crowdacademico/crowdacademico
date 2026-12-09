@@ -16,7 +16,7 @@ export class SeguirCampanhaServiceCreate {
     idUsuario: number,
   ): Promise<SeguirCampanhaResponse> {
     const linha = await this.database
-      .getDb()
+      .obterBanco()
       .insertInto('seguir_campanha')
       .values({
         id_usuario: idUsuario,

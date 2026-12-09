@@ -108,7 +108,8 @@ export function ModalAlterarCampanha({
   // Filtro com cara de aba (o mesmo do Consultar): as partes escondidas não são desmontadas, então nada do que está
   // sendo editado se perde ao trocar. Avisos do topo e a decisão da Bancada aparecem em todas as partes.
   const [parte, setParte] = useState<ParteAlterar>('geral');
-  const ve = (alvo: ParteAlterar) => (parte === 'geral' || parte === alvo ? '' : ' hidden');
+  // Esconde o bloco que não é da parte escolhida no seletor do topo ("Geral" mostra todos).
+  const classeDaParte = (alvo: ParteAlterar) => (parte === 'geral' || parte === alvo ? '' : ' hidden');
   const comDados = parte === 'geral' || parte === 'dados';
 
   // Campanha rejeitada traz junto o histórico de rejeições (o motivo aparece no topo do modal). O resumo das
@@ -364,7 +365,7 @@ export function ModalAlterarCampanha({
           )}
 
           {camposBloqueados.size > 0 && !edicaoTravada && (
-            <p id={idAvisoBloqueio} className={'paragrafo flex items-start gap-2 texto-fraco' + ve('dados')}>
+            <p id={idAvisoBloqueio} className={'paragrafo flex items-start gap-2 texto-fraco' + classeDaParte('dados')}>
               <i className="fa-solid fa-shield-halved mt-0.5 texto-marca" aria-hidden="true"></i>
               <span>
                 <strong className="texto-forte">Campos protegidos depois da aprovação</strong>, para proteger quem já
@@ -377,7 +378,7 @@ export function ModalAlterarCampanha({
             {/* Primeira faixa: os dados à esquerda e, à direita, a Auditoria. Embaixo, na largura toda (como no
                 Consultar), o orçamento e o cronograma, lado a lado quando cabem, e as seções do dono. */}
             <div className={'lg:col-span-2 space-y-6' + (comDados ? '' : ' hidden')}>
-              <div className={'space-y-6' + ve('dados')}>
+              <div className={'space-y-6' + classeDaParte('dados')}>
                 {/* Duas colunas: Título e Início na primeira linha, Área e Fim na segunda; Descrição e Vídeo na largura
                     toda. As datas ficam aqui, não numa seção "Período" à parte. */}
                 <SecaoFicha titulo="Informações da campanha">
@@ -492,7 +493,7 @@ export function ModalAlterarCampanha({
             <div className="lg:col-span-3 space-y-6">
               {/* Financeiro na linha inteira, como no Consultar (a mesma peça). A meta é campo enquanto a campanha não foi
                   aprovada; a situação já está no selo do topo do modal. */}
-              <div className={ve('dados').trim()}>
+              <div className={classeDaParte('dados').trim()}>
                 <SecaoFinanceiroCampanha
                   campanha={campanha}
                   meta={Number(form.metaFinanceira)}
@@ -501,7 +502,7 @@ export function ModalAlterarCampanha({
                 />
               </div>
                 {/* Uma linha divisória antes das tabelas, como no Consultar: começa outro assunto, depois do Financeiro. */}
-                <div className={ve('orcamento').trim() + (comDados ? ' pt-6 border-t borda-padrao' : '')}>
+                <div className={classeDaParte('orcamento').trim() + (comDados ? ' pt-6 border-t borda-padrao' : '')}>
                   <PainelOrcamentoCronograma
                     auth={auth}
                     idCampanha={idCampanha}
@@ -516,7 +517,7 @@ export function ModalAlterarCampanha({
                 </div>
 
                 {ehDono && (
-                  <div className={ve('recompensas').trim()}>
+                  <div className={classeDaParte('recompensas').trim()}>
                     {/* Rejeitada sem reenvios (somente leitura): o mural só se lê, como o resto da campanha. */}
                     <SecaoRecompensasCampanha auth={auth} idCampanha={idCampanha} podeGerenciar={!edicaoTravada} />
                   </div>
@@ -524,17 +525,17 @@ export function ModalAlterarCampanha({
 
                 {ehDono && STATUS_PUBLICADA.has(campanha.status) && (
                   <>
-                    <div className={ve('atualizacoes').trim()}>
+                    <div className={classeDaParte('atualizacoes').trim()}>
                       <SecaoAtualizacoesCampanha auth={auth} idCampanha={idCampanha} podePublicar={STATUS_ACEITA_ATUALIZACAO.has(campanha.status)} />
                     </div>
-                    <div className={ve('comentarios').trim()}>
+                    <div className={classeDaParte('comentarios').trim()}>
                       <SecaoComentariosRecebidos auth={auth} idCampanha={idCampanha} publicada />
                     </div>
                   </>
                 )}
 
                 {ehDono && campanha.status === 'ativo' && (
-                  <div className={ve('encerramento').trim()}>
+                  <div className={classeDaParte('encerramento').trim()}>
                     <SecaoEncerramentoAntecipado
                       authFetch={auth.authFetch}
                       idCampanha={idCampanha}

@@ -13,7 +13,7 @@ export class MarcoCronogramaServiceCreate {
     dto: MarcoCronogramaRequestCreate,
   ): Promise<MarcoCronogramaResponse> {
     const linha = await this.database
-      .getDb()
+      .obterBanco()
       .insertInto('marco_cronograma')
       .values({
         id_campanha: dto.idCampanha,

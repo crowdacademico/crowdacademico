@@ -23,7 +23,7 @@ export class ModeloMensagemServiceFindAll {
       MENSAGEM_SEM_PERMISSAO_MODELO_MENSAGEM,
     );
     const linhas = await this.database
-      .getDb()
+      .obterBanco()
       .selectFrom('modelo_mensagem')
       .selectAll()
       .orderBy('id_modelo_mensagem')

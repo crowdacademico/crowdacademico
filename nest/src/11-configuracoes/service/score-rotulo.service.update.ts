@@ -8,7 +8,7 @@ import { ScoreConfigServiceFindAll } from './score-config.service.findall';
 import {
   conferirIdsUnicos,
   conferirLinhas,
-} from './score-config.util.conferir-linhas';
+} from '../util/score-config.util.check-rows';
 
 const CODIGO_PG_EXCLUSAO = '23P01';
 
@@ -22,7 +22,7 @@ export class ScoreRotuloServiceUpdate {
   ) {}
 
   async executar(dto: ScoreRotuloRequestUpdate): Promise<ScoreConfigResponse> {
-    const db = this.database.getDb();
+    const db = this.database.obterBanco();
     conferirIdsUnicos(dto.faixas.map((faixa) => faixa.idRotulo));
     for (const faixa of dto.faixas) {
       if (faixa.scoreMinimo >= faixa.scoreMaximo) {

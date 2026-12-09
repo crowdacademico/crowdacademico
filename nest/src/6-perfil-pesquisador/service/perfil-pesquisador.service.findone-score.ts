@@ -9,7 +9,7 @@ export class PerfilPesquisadorServiceFindOneScore {
   constructor(private readonly database: DatabaseService) {}
 
   async executar(idUsuario: number): Promise<PerfilPesquisadorResponseScore> {
-    const db = this.database.getDb();
+    const db = this.database.obterBanco();
 
     const linhas = await db
       .selectFrom('score_pesquisador as sp')

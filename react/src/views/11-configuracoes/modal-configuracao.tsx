@@ -86,7 +86,7 @@ interface ModalAlterarConfiguracaoProps {
 }
 
 // `chave`/`tipo` não aparecem editáveis (só leitura) porque
-// AtualizarConfiguracaoRequestDto (Nest) não os aceita - imutáveis depois
+// ConfiguracoesRequestUpdate (Nest) não os aceita - imutáveis depois
 // de criada a linha, só valor/descricao/ativo/publica podem mudar.
 export function ModalAlterarConfiguracao({ auth, configuracao, aoFechar, aoAtualizado }: ModalAlterarConfiguracaoProps) {
   const { mostrar } = useToast();

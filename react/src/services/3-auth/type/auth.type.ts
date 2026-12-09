@@ -17,9 +17,9 @@ export interface AuthResponseLogin {
   aceitePendente: boolean;
 }
 
-// Espelha auth.response-exclusao-agendada.ts: o login devolve isto, no lugar da sessão, quando a própria
+// Espelha auth.response-scheduled-deletion.ts: o login devolve isto, no lugar da sessão, quando a própria
 // pessoa tinha excluído a conta e ainda está no prazo de carência. O hook transforma em ErroContaExclusaoAgendada.
-export interface AuthResponseExclusaoAgendada {
+export interface AuthResponseScheduledDeletion {
   exclusaoAgendada: true;
   exclusaoDefinitivaEm: string;
 }

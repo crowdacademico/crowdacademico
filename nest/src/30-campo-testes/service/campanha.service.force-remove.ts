@@ -11,7 +11,7 @@ export class CampanhaServiceForceRemove {
   async executar(id: number): Promise<void> {
     const resultado = await sql<{ forcar_exclusao_campanha: boolean }>`
       SELECT public.forcar_exclusao_campanha(${id})
-    `.execute(this.database.getDb());
+    `.execute(this.database.obterBanco());
     if (!resultado.rows[0].forcar_exclusao_campanha) {
       throw new NotFoundException('Campanha não encontrada.');
     }

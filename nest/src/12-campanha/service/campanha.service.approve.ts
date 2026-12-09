@@ -14,7 +14,7 @@ export class CampanhaServiceApprove {
 
   async executar(id: number, idAdmin: number): Promise<CampanhaResponse> {
     const linha = await this.database
-      .getDb()
+      .obterBanco()
       .updateTable('campanha')
       .set({
         status: 'ativo',
@@ -27,9 +27,13 @@ export class CampanhaServiceApprove {
       .executeTakeFirst();
 
     if (!linha) {
-      await exigirAguardandoAprovacao(this.database.getDb(), id, 'aprovar');
+      await exigirAguardandoAprovacao(
+        this.database.obterBanco(),
+        id,
+        'aprovar',
+      );
       return await distinguir404ou403(
-        this.database.getDb(),
+        this.database.obterBanco(),
         'campanha',
         { id_campanha: id },
         'Campanha não encontrada.',

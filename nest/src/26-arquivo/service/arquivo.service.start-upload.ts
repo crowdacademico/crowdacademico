@@ -11,7 +11,7 @@ import { DatabaseService } from '../../commons/database/database.service';
 import {
   bytesUsadosPelaConta,
   erroCotaExcedida,
-} from '../util/arquivo.util.cota';
+} from '../util/arquivo.util.quota';
 import {
   ARMAZENAMENTO_SERVICE,
   PASTA_PENDENTE,
@@ -83,7 +83,7 @@ export class ArquivoServiceStartUpload {
       COTA_BYTES_POR_USUARIO_PADRAO,
     );
     const bytesJaUsados = await bytesUsadosPelaConta(
-      this.database.getDb(),
+      this.database.obterBanco(),
       idUsuario,
     );
     if (bytesJaUsados >= cotaBytesPorUsuario) {
@@ -103,7 +103,7 @@ export class ArquivoServiceStartUpload {
     );
     const inicioJanela = new Date(Date.now() - janelaMinutos * 60_000);
     const uploadsNaJanela = await this.database
-      .getDb()
+      .obterBanco()
       .selectFrom('arquivo')
       .select((eb) => eb.fn.countAll().as('total'))
       .where('id_usuario_upload', '=', idUsuario)
@@ -122,7 +122,7 @@ export class ArquivoServiceStartUpload {
     );
     if (intervaloMinimoSegundos > 0) {
       const ultimoUpload = await this.database
-        .getDb()
+        .obterBanco()
         .selectFrom('arquivo')
         .select('criado_em')
         .where('id_usuario_upload', '=', idUsuario)

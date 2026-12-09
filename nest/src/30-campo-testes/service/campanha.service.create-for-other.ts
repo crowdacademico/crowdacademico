@@ -31,7 +31,7 @@ export class CampanhaServiceCreateForOther {
         ${dto.videoApresentacaoUrl ?? null},
         ${dto.idImagemCapa ?? null}::int
       )
-    `.execute(this.database.getDb());
+    `.execute(this.database.obterBanco());
     return this.findOne.executar(resultado.rows[0].criar_campanha_para_outro);
   }
 }

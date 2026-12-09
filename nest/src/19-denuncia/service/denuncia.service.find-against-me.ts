@@ -27,7 +27,7 @@ export class DenunciaServiceFindAgainstMe {
       contestada_em: Date | null;
       justificativa_contestacao: string | null;
     }>`SELECT * FROM public.denuncias_contra_mim()`.execute(
-      this.database.getDb(),
+      this.database.obterBanco(),
     );
     return resultado.rows.map((linha) => ({
       idDenuncia: linha.id_denuncia,

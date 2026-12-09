@@ -9,7 +9,7 @@ export class ContaRecebimentoServiceRemove {
 
   async executar(idUsuario: number): Promise<void> {
     const resultado = await this.database
-      .getDb()
+      .obterBanco()
       .updateTable('perfil_pesquisador')
       .set({
         tipo_chave_pix: null,

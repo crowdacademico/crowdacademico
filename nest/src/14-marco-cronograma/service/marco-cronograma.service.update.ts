@@ -15,7 +15,7 @@ export class MarcoCronogramaServiceUpdate {
     dto: MarcoCronogramaRequestUpdate,
   ): Promise<MarcoCronogramaResponse> {
     const linha = await this.database
-      .getDb()
+      .obterBanco()
       .updateTable('marco_cronograma')
       .set({
         titulo: dto.titulo,
@@ -29,7 +29,7 @@ export class MarcoCronogramaServiceUpdate {
 
     if (!linha) {
       return await distinguir404ou403(
-        this.database.getDb(),
+        this.database.obterBanco(),
         'marco_cronograma',
         { id_marco: id },
         'Marco de cronograma não encontrado.',

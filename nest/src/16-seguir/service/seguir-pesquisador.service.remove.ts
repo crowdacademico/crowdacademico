@@ -9,7 +9,7 @@ export class SeguirPesquisadorServiceRemove {
 
   async executar(idPesquisador: number, idUsuario: number): Promise<void> {
     const resultado = await this.database
-      .getDb()
+      .obterBanco()
       .deleteFrom('seguir_pesquisador')
       .where('id_pesquisador', '=', idPesquisador)
       .where('id_usuario', '=', idUsuario)

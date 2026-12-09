@@ -10,7 +10,7 @@ export class TipoLinkServiceRemove {
   constructor(private readonly database: DatabaseService) {}
 
   async executar(idTipolink: number): Promise<void> {
-    await excluirComContagemDeUso(this.database.getDb(), {
+    await excluirComContagemDeUso(this.database.obterBanco(), {
       tabela: 'tipo_link',
       coluna: 'id_tipolink',
       id: idTipolink,

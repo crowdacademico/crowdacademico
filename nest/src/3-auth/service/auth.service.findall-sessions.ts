@@ -14,7 +14,7 @@ export class AuthServiceFindAllSessions {
     idSessaoAtual: number,
   ): Promise<AuthResponseSessions[]> {
     const linhas = await this.database
-      .getDb()
+      .obterBanco()
       .selectFrom('sessao')
       .select([
         'id_sessao',

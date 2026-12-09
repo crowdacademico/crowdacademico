@@ -9,7 +9,7 @@ import {
 import { ModeloMensagemConverter } from '../dto/converter/modelo-mensagem.converter';
 import { ModeloMensagemRequestUpdate } from '../dto/request/modelo-mensagem.request-update';
 import { ModeloMensagemResponse } from '../dto/response/modelo-mensagem.response';
-import { validarModelo } from '../util/validar-modelo';
+import { validarModelo } from '../util/modelo-mensagem.util.validate';
 
 // Muda o texto ou liga/desliga o canal de um aviso. Vale para o próximo envio (e-mail) e a próxima leitura (sino); o
 // histórico do texto fica no registro de auditoria (gatilho de modelo_mensagem, 05).
@@ -21,7 +21,7 @@ export class ModeloMensagemServiceUpdate {
     idModeloMensagem: number,
     dto: ModeloMensagemRequestUpdate,
   ): Promise<ModeloMensagemResponse> {
-    const db = this.database.getDb();
+    const db = this.database.obterBanco();
     const atual = await db
       .selectFrom('modelo_mensagem')
       .select(['tipo_evento'])

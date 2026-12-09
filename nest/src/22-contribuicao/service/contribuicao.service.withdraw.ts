@@ -12,7 +12,7 @@ export class ContribuicaoServiceWithdraw {
 
   async executar(idContribuicao: number): Promise<void> {
     await sql`SELECT public.desistir_contribuicao(${idContribuicao}::int)`.execute(
-      this.database.getDb(),
+      this.database.obterBanco(),
     );
   }
 }

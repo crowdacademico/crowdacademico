@@ -6,13 +6,13 @@ import { ATUALIZACAO_CAMPANHA_COLUNAS_SELECT } from '../constants/atualizacao-ca
 import { AtualizacaoCampanhaConverter } from '../dto/converter/atualizacao-campanha.converter';
 import { AtualizacaoCampanhaRequestUpdate } from '../dto/request/atualizacao-campanha.request-update';
 import { AtualizacaoCampanhaResponse } from '../dto/response/atualizacao-campanha.response';
-import { AnexoAtualizacaoService } from './anexo-atualizacao.service';
+import { AnexoAtualizacaoServiceFindAll } from './anexo-atualizacao.service.findall';
 
 @Injectable()
 export class AtualizacaoCampanhaServiceUpdate {
   constructor(
     private readonly database: DatabaseService,
-    private readonly anexos: AnexoAtualizacaoService,
+    private readonly anexos: AnexoAtualizacaoServiceFindAll,
   ) {}
 
   async executar(
@@ -27,7 +27,7 @@ export class AtualizacaoCampanhaServiceUpdate {
     });
 
     const linha = await this.database
-      .getDb()
+      .obterBanco()
       .updateTable('atualizacao_campanha')
       .set(campos)
       .where('id_atualizacao', '=', id)
@@ -37,7 +37,7 @@ export class AtualizacaoCampanhaServiceUpdate {
     if (!linha) {
       // pol_atualizacao_update (04): dono da campanha OU atualizacao_moderar.
       return await distinguir404ou403(
-        this.database.getDb(),
+        this.database.obterBanco(),
         'atualizacao_campanha',
         { id_atualizacao: id },
         'Atualização de campanha não encontrada.',

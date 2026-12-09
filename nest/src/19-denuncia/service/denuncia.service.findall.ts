@@ -7,7 +7,7 @@ import {
 import { DenunciaConverter } from '../dto/converter/denuncia.converter';
 import { DenunciaRequestList } from '../dto/request/denuncia.request-list';
 import { DenunciaResponse } from '../dto/response/denuncia.response';
-import { consultaDenunciaComDetalhes } from './denuncia.util.with-details';
+import { consultaDenunciaComDetalhes } from '../util/denuncia.util.with-details';
 
 // pol_denuncia_select (04): quem tem denuncia_responder vê todas; os outros, só as próprias. Mais recentes primeiro.
 @Injectable()
@@ -17,7 +17,7 @@ export class DenunciaServiceFindAll {
   async executar(
     filtro: DenunciaRequestList,
   ): Promise<ResultadoPaginado<DenunciaResponse>> {
-    let query = consultaDenunciaComDetalhes(this.database.getDb());
+    let query = consultaDenunciaComDetalhes(this.database.obterBanco());
     if (filtro.tipo === 'campanha') {
       query = query.where('denuncia.id_campanha_alvo', 'is not', null);
     }

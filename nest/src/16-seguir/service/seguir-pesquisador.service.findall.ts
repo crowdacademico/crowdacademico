@@ -12,7 +12,7 @@ export class SeguirPesquisadorServiceFindAll {
 
   async executar(idUsuario: number): Promise<SeguirPesquisadorResponse[]> {
     const linhas = await this.database
-      .getDb()
+      .obterBanco()
       .selectFrom('seguir_pesquisador')
       .leftJoin(
         'usuario',

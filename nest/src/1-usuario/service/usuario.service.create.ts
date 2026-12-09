@@ -16,7 +16,7 @@ export class UsuarioServiceCreate {
 
   async executar(dto: UsuarioRequestCreate): Promise<UsuarioResponse> {
     const senhaHash = await bcrypt.hash(dto.senha, CUSTO_BCRYPT_SENHA);
-    const db = this.database.getDb();
+    const db = this.database.obterBanco();
 
     // INSERT + atribuir_papel_padrao() não precisam mais abrir transação
     // própria aqui - a requisição inteira já roda dentro de UMA transação

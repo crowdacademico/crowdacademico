@@ -120,23 +120,23 @@ function GraficoLinha({
 }) {
   const { ref, largura } = useLargura();
   const [ativo, setAtivo] = useState<number | null>(null);
-  const n = pontos.length;
+  const quantidade = pontos.length;
   const larguraPlot = Math.max(0, largura - MARGEM.esquerda - MARGEM.direita);
   const alturaPlot = ALTURA - MARGEM.cima - MARGEM.baixo;
   const teto = tetoRedondo(Math.max(...pontos.map((p) => p.valor), 0));
-  const x = (i: number) => MARGEM.esquerda + (n <= 1 ? larguraPlot / 2 : (i / (n - 1)) * larguraPlot);
-  const y = (valor: number) => MARGEM.cima + alturaPlot - (valor / teto) * alturaPlot;
+  const posicaoX = (i: number) => MARGEM.esquerda + (quantidade <= 1 ? larguraPlot / 2 : (i / (quantidade - 1)) * larguraPlot);
+  const posicaoY = (valor: number) => MARGEM.cima + alturaPlot - (valor / teto) * alturaPlot;
   const base = MARGEM.cima + alturaPlot;
 
-  const linha = pontos.map((p, i) => `${i === 0 ? 'M' : 'L'}${x(i).toFixed(1)},${y(p.valor).toFixed(1)}`).join(' ');
-  const area = n > 0 ? `${linha} L${x(n - 1).toFixed(1)},${base} L${x(0).toFixed(1)},${base} Z` : '';
-  const marcasX = n > 2 ? [0, Math.floor((n - 1) / 2), n - 1] : pontos.map((_, i) => i);
+  const linha = pontos.map((p, i) => `${i === 0 ? 'M' : 'L'}${posicaoX(i).toFixed(1)},${posicaoY(p.valor).toFixed(1)}`).join(' ');
+  const area = quantidade > 0 ? `${linha} L${posicaoX(quantidade - 1).toFixed(1)},${base} L${posicaoX(0).toFixed(1)},${base} Z` : '';
+  const marcasX = quantidade > 2 ? [0, Math.floor((quantidade - 1) / 2), quantidade - 1] : pontos.map((_, i) => i);
 
   const aoMover = (evento: React.PointerEvent<SVGSVGElement>) => {
-    if (n === 0 || larguraPlot <= 0) return;
+    if (quantidade === 0 || larguraPlot <= 0) return;
     const caixa = evento.currentTarget.getBoundingClientRect();
     const relativo = (evento.clientX - caixa.left - MARGEM.esquerda) / larguraPlot;
-    setAtivo(Math.min(n - 1, Math.max(0, Math.round(relativo * (n - 1)))));
+    setAtivo(Math.min(quantidade - 1, Math.max(0, Math.round(relativo * (quantidade - 1)))));
   };
 
   const pontoAtivo = ativo === null ? null : pontos[ativo];
@@ -158,14 +158,14 @@ function GraficoLinha({
               <line
                 x1={MARGEM.esquerda}
                 x2={MARGEM.esquerda + larguraPlot}
-                y1={y(teto * fracao)}
-                y2={y(teto * fracao)}
+                y1={posicaoY(teto * fracao)}
+                y2={posicaoY(teto * fracao)}
                 className="grafico-linha__grade"
                 strokeDasharray={fracao === 0 ? undefined : '3 4'}
               />
               <text
                 x={MARGEM.esquerda - 8}
-                y={y(teto * fracao)}
+                y={posicaoY(teto * fracao)}
                 textAnchor="end"
                 dominantBaseline="middle"
                 className="legenda grafico-linha__rotulo"
@@ -177,9 +177,9 @@ function GraficoLinha({
           {marcasX.map((i) => (
             <text
               key={i}
-              x={x(i)}
+              x={posicaoX(i)}
               y={ALTURA - 8}
-              textAnchor={i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle'}
+              textAnchor={i === 0 ? 'start' : i === quantidade - 1 ? 'end' : 'middle'}
               className="legenda grafico-linha__rotulo"
             >
               {formatarDataEixo(pontos[i].inicio, mensal)}
@@ -189,10 +189,10 @@ function GraficoLinha({
           <path d={linha} fill="none" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" className="grafico-linha__linha" />
           {pontoAtivo && ativo !== null && (
             <g>
-              <line x1={x(ativo)} x2={x(ativo)} y1={MARGEM.cima} y2={base} className="grafico-linha__guia" strokeDasharray="2 3" />
+              <line x1={posicaoX(ativo)} x2={posicaoX(ativo)} y1={MARGEM.cima} y2={base} className="grafico-linha__guia" strokeDasharray="2 3" />
               <circle
-                cx={x(ativo)}
-                cy={y(pontoAtivo.valor)}
+                cx={posicaoX(ativo)}
+                cy={posicaoY(pontoAtivo.valor)}
                 r={5}
                 strokeWidth={2}
                 className="grafico-linha__ponto"
@@ -206,7 +206,7 @@ function GraficoLinha({
           className="pointer-events-none absolute z-10 fundo-cartao border borda-padrao rounded-lg shadow-lg px-3 py-2 whitespace-nowrap"
           style={{
             top: 0,
-            left: Math.min(Math.max(x(ativo) - 70, 0), Math.max(0, largura - 140)),
+            left: Math.min(Math.max(posicaoX(ativo) - 70, 0), Math.max(0, largura - 140)),
           }}
         >
           <div className="legenda texto-fraco">{formatarDataEixo(pontoAtivo.inicio, mensal)}</div>

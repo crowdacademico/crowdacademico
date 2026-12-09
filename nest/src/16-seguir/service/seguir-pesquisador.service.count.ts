@@ -14,7 +14,7 @@ export class SeguirPesquisadorServiceCount {
   ): Promise<SeguidoresPesquisadorResponse> {
     const resultado = await sql<{ total: number }>`
       SELECT public.contar_seguidores_pesquisador(${idPesquisador}::int) AS total
-    `.execute(this.database.getDb());
+    `.execute(this.database.obterBanco());
     return { idPesquisador, seguidores: resultado.rows[0]?.total ?? 0 };
   }
 }

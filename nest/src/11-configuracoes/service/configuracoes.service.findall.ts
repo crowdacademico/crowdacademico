@@ -19,7 +19,7 @@ export class ConfiguracoesServiceFindAll {
     // vê) OR id_usuario = id_usuario_atual() (a própria preferência pessoal).
     // Anônimo só enxerga as globais.
     const query = this.database
-      .getDb()
+      .obterBanco()
       .selectFrom('configuracoes')
       .selectAll()
       .orderBy('id_config');

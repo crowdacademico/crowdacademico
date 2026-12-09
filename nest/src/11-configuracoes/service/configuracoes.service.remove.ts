@@ -10,7 +10,7 @@ export class ConfiguracoesServiceRemove {
     // pol_config_delete (04): mesmo critério do update (dono ou
     // 'configuracao_gerenciar').
     await excluirOu404ou403(
-      this.database.getDb(),
+      this.database.obterBanco(),
       'configuracoes',
       { id_config: idConfig },
       `Configuração ${idConfig} não encontrada`,

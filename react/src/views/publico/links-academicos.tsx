@@ -1,4 +1,4 @@
-import type { LinkAcademicoPublico } from './use-links-academicos';
+import type { LinkAcademicoPublico } from '../../services/7-link-academico/hook/use-links-academicos';
 
 // Um link externo: abre em outra aba, sem passar a página de origem (noopener noreferrer), e avisa o leitor de tela.
 export function LinkAcademicoExterno({ link, className = '' }: { link: LinkAcademicoPublico; className?: string }) {

@@ -10,7 +10,7 @@ export class TipoLinkServiceFindOne {
   async executar(idTipolink: number): Promise<TipoLinkResponse> {
     // pol_tipolink_select (04): USING(true) - mesma leitura pública do findall.
     const linha = await this.database
-      .getDb()
+      .obterBanco()
       .selectFrom('tipo_link')
       .selectAll()
       .where('id_tipolink', '=', idTipolink)

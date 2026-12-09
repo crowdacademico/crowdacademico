@@ -5,19 +5,19 @@ import { ATUALIZACAO_CAMPANHA_COLUNAS_SELECT } from '../constants/atualizacao-ca
 import { AtualizacaoCampanhaConverter } from '../dto/converter/atualizacao-campanha.converter';
 import { AtualizacaoCampanhaRequestCreate } from '../dto/request/atualizacao-campanha.request-create';
 import { AtualizacaoCampanhaResponse } from '../dto/response/atualizacao-campanha.response';
-import { AnexoAtualizacaoService } from './anexo-atualizacao.service';
+import { AnexoAtualizacaoServiceFindAll } from './anexo-atualizacao.service.findall';
 
 @Injectable()
 export class AtualizacaoCampanhaServiceCreate {
   constructor(
     private readonly database: DatabaseService,
-    private readonly anexos: AnexoAtualizacaoService,
+    private readonly anexos: AnexoAtualizacaoServiceFindAll,
   ) {}
 
   async executar(
     dto: AtualizacaoCampanhaRequestCreate,
   ): Promise<AtualizacaoCampanhaResponse> {
-    const db = this.database.getDb();
+    const db = this.database.obterBanco();
     const linha = await db
       .insertInto('atualizacao_campanha')
       .values({

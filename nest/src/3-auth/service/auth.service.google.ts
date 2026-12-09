@@ -6,8 +6,8 @@ import {
 } from '../constants/auth.constants';
 import { AuthRequestGoogle } from '../dto/request/auth.request-google';
 import { AuthResponseLogin } from '../dto/response/auth.response-login';
-import { AuthResponseExclusaoAgendada } from '../dto/response/auth.response-exclusao-agendada';
-import { entrarComGoogleNoBanco } from '../util/auth.util.entrar-com-google';
+import { AuthResponseScheduledDeletion } from '../dto/response/auth.response-scheduled-deletion';
+import { entrarComGoogleNoBanco } from '../util/auth.util.google-login';
 import { AuthServiceGoogleToken } from './auth.service.google-token';
 import { AuthServiceLogin } from './auth.service.login';
 
@@ -25,7 +25,7 @@ export class AuthServiceGoogle {
     dto: AuthRequestGoogle,
     ip: string | undefined,
     userAgent: string | undefined,
-  ): Promise<AuthResponseLogin | AuthResponseExclusaoAgendada> {
+  ): Promise<AuthResponseLogin | AuthResponseScheduledDeletion> {
     const dados = await this.googleToken.conferir(dto.credential);
     // Sem a confirmação do Google, o e-mail do token pode não ser da pessoa: entrar por ele abriria a conta de outra.
     if (!dados.emailVerificado) {
@@ -33,7 +33,7 @@ export class AuthServiceGoogle {
     }
 
     const idUsuario = await entrarComGoogleNoBanco(
-      this.database.getDb(),
+      this.database.obterBanco(),
       dados,
     );
     if (idUsuario === null) {

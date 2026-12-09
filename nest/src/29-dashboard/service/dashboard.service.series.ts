@@ -29,8 +29,10 @@ function dataIso(valor: Date | string): string {
 
 // Data "AAAA-MM-DD" válida de verdade (o formato o DTO já conferiu; aqui, se o dia existe: 2026-02-30 não).
 function dataValida(texto: string): boolean {
-  const d = new Date(`${texto}T00:00:00Z`);
-  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === texto;
+  const data = new Date(`${texto}T00:00:00Z`);
+  return (
+    !Number.isNaN(data.getTime()) && data.toISOString().slice(0, 10) === texto
+  );
 }
 
 // Os gráficos do Dashboard. Quem confere a permissão (relatorio_visualizar, 92011 -> 403) e soma é
@@ -68,7 +70,7 @@ export class DashboardServiceSeries {
 
     const resultado = await sql<LinhaSerie>`
       SELECT * FROM public.serie_metricas_dashboard(${inicio ?? null}::date, ${fim ?? null}::date, ${agrupar === 'mes'})
-    `.execute(this.database.getDb());
+    `.execute(this.database.obterBanco());
 
     const anterior = { arrecadado: 0, apoios: 0, cadastros: 0 };
     const pontos: DashboardResponseSeries['pontos'] = [];

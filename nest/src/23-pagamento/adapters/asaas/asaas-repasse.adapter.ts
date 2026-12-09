@@ -18,7 +18,7 @@ import {
   type AsaasTransfer,
   TIPO_CHAVE_PIX_ASAAS,
 } from './asaas.types';
-import { telefoneSemCodigoDoPais } from '../../util/pagamento.util.chave-pix';
+import { telefoneSemCodigoDoPais } from '../../util/pagamento.util.pix-key';
 
 // Formato da chave Pix que o Asaas espera: CPF/CNPJ só dígitos; telefone SEM +55 (DDD + número, 10 ou 11 dígitos, "Ex:
 // 4799999999"); e-mail e chave aleatória como estão. O sistema guarda o telefone como "+55DDDNUMERO".

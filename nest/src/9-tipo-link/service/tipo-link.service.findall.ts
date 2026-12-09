@@ -18,7 +18,7 @@ export class TipoLinkServiceFindAll {
     // pol_tipolink_select (04_rls_policies.sql [04-C-2]) é USING(true) -
     // catálogo público, lista mesmo sem login.
     let query = this.database
-      .getDb()
+      .obterBanco()
       .selectFrom('tipo_link')
       .selectAll()
       // Ordena por id (catálogos ordenam por ID, sempre). O seed insere na ordem

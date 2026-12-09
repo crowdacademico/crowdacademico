@@ -10,7 +10,7 @@ export class ConfiguracaoValorService {
   // Só configuração global. Chave ausente, inativa ou inválida devolve o padrão: nunca vira 500.
   async buscarNumero(chave: string, valorPadrao: number): Promise<number> {
     const linha = await this.database
-      .getDb()
+      .obterBanco()
       .selectFrom('configuracoes')
       .select('valor')
       .where('chave', '=', chave)

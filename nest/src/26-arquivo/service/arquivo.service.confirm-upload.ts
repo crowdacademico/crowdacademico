@@ -9,7 +9,7 @@ import { DatabaseService } from '../../commons/database/database.service';
 import {
   bytesUsadosPelaConta,
   erroCotaExcedida,
-} from '../util/arquivo.util.cota';
+} from '../util/arquivo.util.quota';
 import {
   ARMAZENAMENTO_SERVICE,
   PASTA_PENDENTE,
@@ -119,7 +119,7 @@ export class ArquivoServiceConfirmUpload {
     // compressão: checar antes seria injusto (rejeitaria upload que cabe de sobra depois de comprimido) e
     // checar depois de já ter gravado em publico/ deixaria arquivo órfão para trás se estourasse. Por isso fica
     // bem aqui: depois de processar, antes de gravar o resultado.
-    const db = this.database.getDb();
+    const db = this.database.obterBanco();
     const bytesJaUsados = await bytesUsadosPelaConta(db, idUsuario);
     const cotaBytesPorUsuario = await this.configuracaoValor.buscarNumero(
       CHAVE_CONFIG_COTA_BYTES_POR_USUARIO,

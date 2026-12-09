@@ -79,7 +79,7 @@ interface ModalAlterarTipoLinkProps {
   aoAtualizado: () => void;
 }
 
-// `codigo` não aparece editável (só leitura) porque AtualizarTipoLinkRequestDto
+// `codigo` não aparece editável (só leitura) porque TipoLinkRequestUpdate
 // (Nest) não o aceita - é a chave estável que calcular_score_perfil_
 // academico() lê pra reconhecer Lattes/ORCID.
 export function ModalAlterarTipoLink({ auth, tipo, aoFechar, aoAtualizado }: ModalAlterarTipoLinkProps) {

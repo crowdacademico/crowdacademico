@@ -14,7 +14,7 @@ export class ConfiguracoesServiceUpdate {
     idConfig: number,
     dto: ConfiguracoesRequestUpdate,
   ): Promise<ConfiguracoesResponse> {
-    const db = this.database.getDb();
+    const db = this.database.obterBanco();
 
     const campos = camposParaAtualizar({
       valor: dto.valor,

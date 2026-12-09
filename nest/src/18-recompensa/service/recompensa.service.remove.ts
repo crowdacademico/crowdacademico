@@ -8,7 +8,7 @@ export class RecompensaServiceRemove {
 
   async executar(idRecompensa: number): Promise<void> {
     const resultado = await this.database
-      .getDb()
+      .obterBanco()
       .deleteFrom('recompensa')
       .where('id_recompensa', '=', idRecompensa)
       .executeTakeFirst();

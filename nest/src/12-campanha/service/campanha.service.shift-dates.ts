@@ -18,7 +18,7 @@ export class CampanhaServiceShiftDates {
     novaDataInicio: string,
   ): Promise<CampanhaResponse> {
     await sql`SELECT public.deslizar_datas_campanha(${id}, ${novaDataInicio}::timestamptz)`.execute(
-      this.database.getDb(),
+      this.database.obterBanco(),
     );
     return this.findOne.executar(id);
   }

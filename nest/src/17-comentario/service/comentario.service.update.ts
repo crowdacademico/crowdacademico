@@ -15,7 +15,7 @@ export class ComentarioServiceUpdate {
     id: number,
     dto: ComentarioRequestUpdate,
   ): Promise<ComentarioResponse> {
-    const db = this.database.getDb();
+    const db = this.database.obterBanco();
 
     // ordem_endosso não é enviada: a trigger validar_comentario_endosso_autor (05) calcula ao endossar e zera ao remover.
     const campos = camposParaAtualizar({

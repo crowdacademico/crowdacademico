@@ -12,14 +12,14 @@ import {
   MENSAGEM_GOOGLE_TOKEN_INVALIDO,
 } from '../constants/auth.constants';
 import type { AuthResponseLogin } from '../dto/response/auth.response-login';
-import { entrarComGoogleNoBanco } from '../util/auth.util.entrar-com-google';
+import { entrarComGoogleNoBanco } from '../util/auth.util.google-login';
 import { AuthServiceGoogle } from './auth.service.google';
 import { AuthServiceGoogleToken } from './auth.service.google-token';
 import type { AuthServiceLogin } from './auth.service.login';
 
 // Google e banco falsos: as regras do banco são da suíte 70-login-com-google; aqui fica o token, o e-mail
 // confirmado e as barreiras do login. Fábricas, porque o Kysely é só ESM e o Jest daqui carrega CommonJS.
-jest.mock('../util/auth.util.entrar-com-google', () => ({
+jest.mock('../util/auth.util.google-login', () => ({
   entrarComGoogleNoBanco: jest.fn(),
 }));
 jest.mock('../../commons/database/database.service', () => ({
@@ -52,7 +52,7 @@ function montar(idCliente: string | null = ID_CLIENTE) {
     buscarExclusaoAgendada: jest.fn().mockResolvedValue(undefined),
     responderExclusaoAgendada: jest.fn(),
   };
-  const database = { getDb: jest.fn().mockReturnValue({}) };
+  const database = { obterBanco: jest.fn().mockReturnValue({}) };
   const googleToken = new AuthServiceGoogleToken(
     new ConfigService(idCliente ? { GOOGLE_CLIENT_ID: idCliente } : {}),
   );

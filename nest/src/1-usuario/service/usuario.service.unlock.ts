@@ -11,7 +11,7 @@ export class UsuarioServiceUnlock {
   // SECURITY DEFINER, exige a permissão 'usuario_desbloquear' internamente (checagem própria da função, não
   // RLS). É o único jeito de desbloquear, pelo painel, uma conta bloqueada por excesso de tentativas de login.
   async executar(idUsuario: number): Promise<void> {
-    const db = this.database.getDb();
+    const db = this.database.obterBanco();
     await sql`SELECT public.liberar_bloqueio_login(${idUsuario})`.execute(db);
     await exigirQueExista(
       db,

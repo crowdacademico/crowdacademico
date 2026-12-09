@@ -91,7 +91,7 @@ A pessoa faz `git add` e `git commit`, o husky chama o lint-staged, e ele roda o
 3. **A biblioteca promete mais do que entrega: mantém, com `eslint-disable-next-line` e o motivo escrito ao lado.** Exemplos:
    - `JSON.stringify()` é tipado como `string`, mas devolve `undefined` para função, símbolo e `undefined` (`textoSeguro()`, e o corpo de chamada em `registro-chamadas.tsx`);
    - `navigator.clipboard` é tipado como sempre presente, mas só existe em contexto seguro (botão "Copiar como cURL" de `registro-chamadas.tsx`);
-   - `ClsService.get<T>()` (`nestjs-cls`) é tipado como `T`, mas o próprio JSDoc admite `undefined` (`database.service.ts`, `getDb()` chamado fora do pipeline HTTP);
+   - `ClsService.get<T>()` (`nestjs-cls`) é tipado como `T`, mas o próprio JSDoc admite `undefined` (`database.service.ts`, `obterBanco()` chamado fora do pipeline HTTP);
    - erro de `catch` (`unknown`) convertido com `as` para ler o código: `postgres-exception.filter.ts` (o filtro global, que pega qualquer coisa lançada no sistema), `s3-compativel-armazenamento.service.ts` (erro do SDK do armazenamento) e os `*.service.remove.ts` de catálogo.
 
 **Critério entre a 1 e a 3:** se a "morte" do código é provada pelo tipo de uma biblioteca formal (Kysely, ENUM do banco), simplifica. Se depende de um `as` sobre um valor `unknown`, em que o TypeScript só finge saber a forma, mantém e documenta.

@@ -10,7 +10,7 @@ export class AreaConhecimentoServiceRemove {
   constructor(private readonly database: DatabaseService) {}
 
   async executar(idAreaConhecimento: number): Promise<void> {
-    await excluirComContagemDeUso(this.database.getDb(), {
+    await excluirComContagemDeUso(this.database.obterBanco(), {
       tabela: 'area_conhecimento',
       coluna: 'id_area_conhecimento',
       id: idAreaConhecimento,

@@ -8,9 +8,9 @@ import { fraseDoEventoFinanceiro } from '../../services/25-pagamento-revisao/uti
 import { ModalConcluirReembolso } from './modal-concluir-reembolso';
 import type { AuthFetch } from '../../services/3-auth/type/auth.type';
 import type { PropsPagina } from '../../services/router/pagina.type';
-import type { ReembolsoManualResponse } from '../../services/25-pagamento-revisao/type/pagamento-revisao.type';
+import type { PagamentoRevisaoResponseRefund } from '../../services/25-pagamento-revisao/type/pagamento-revisao.type';
 
-interface ReembolsoLinha extends ReembolsoManualResponse {
+interface ReembolsoLinha extends PagamentoRevisaoResponseRefund {
   campanha: string;
   meio: string;
   motivo: string;

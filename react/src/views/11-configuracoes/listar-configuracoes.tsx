@@ -31,18 +31,18 @@ export function ListarConfiguracoes({ auth }: PropsPagina) {
   const sincronizarTarifas = async () => {
     setSincronizando(true);
     try {
-      const r = await tarifasApi.sincronizar(auth.authFetch);
-      if (!r.sincronizado) {
+      const resultado = await tarifasApi.sincronizar(auth.authFetch);
+      if (!resultado.sincronizado) {
         mostrar('Nada a sincronizar.', 'O provedor de teste não tem tarifa própria: os parâmetros ficam como estão.', 'aviso');
       } else {
         mostrar(
-          r.alterados > 0 ? `Tarifas atualizadas: ${r.alterados} parâmetro(s).` : 'As tarifas já estavam iguais às do provedor.',
-          r.tarifas
-            ? `Pix ${formatarMoeda(r.tarifas.pix)} · cartão ${r.tarifas.cartaoPercentual}% + ${formatarMoeda(r.tarifas.cartaoFixa)} · boleto ${formatarMoeda(r.tarifas.boleto)}`
+          resultado.alterados > 0 ? `Tarifas atualizadas: ${resultado.alterados} parâmetro(s).` : 'As tarifas já estavam iguais às do provedor.',
+          resultado.tarifas
+            ? `Pix ${formatarMoeda(resultado.tarifas.pix)} · cartão ${resultado.tarifas.cartaoPercentual}% + ${formatarMoeda(resultado.tarifas.cartaoFixa)} · boleto ${formatarMoeda(resultado.tarifas.boleto)}`
             : undefined,
           'sucesso',
         );
-        if (r.alterados > 0) recarregar();
+        if (resultado.alterados > 0) recarregar();
       }
     } catch (erro) {
       mostrar(traduzirErro(erro), undefined, 'erro');

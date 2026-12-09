@@ -17,10 +17,11 @@ import type { PropsPagina } from '../../services/router/pagina.type';
 import { ModalDenunciar } from '../19-denuncia/modal-denunciar';
 import { CartaoCampanha } from './componentes-campanhas';
 import { ListaAtualizacoes } from './lista-atualizacoes';
-import { formatarDataPublica, ordenarAtualizacoes } from './util-campanhas';
+import { formatarDataPublica } from '../../services/constant/util/formatacao.util';
+import { ordenarAtualizacoes } from '../../services/15-atualizacao-campanha/util/atualizacao-campanha.util';
 import { LinkAcademicoExterno } from './links-academicos';
-import { useLinksAcademicos } from './use-links-academicos';
-import { useSeguirCampanhas } from './use-seguir-campanhas';
+import { useLinksAcademicos } from '../../services/7-link-academico/hook/use-links-academicos';
+import { useSeguirCampanhas } from '../../services/16-seguir/hook/use-seguir-campanhas';
 import { useFecharAoClicarFora } from '../../services/constant/hook/use-fechar-ao-clicar-fora';
 
 interface DadosPagina {

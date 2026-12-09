@@ -394,11 +394,11 @@ function ModalEditarPerfil({ auth, perfil, aoFechar, aoAtualizar }: ModalEditarP
 }
 
 function iconePorDispositivo(userAgent: string | null): string {
-  const ua = (userAgent ?? '').toLowerCase();
-  if (ua.includes('mobile') || ua.includes('android') || ua.includes('iphone')) {
+  const textoDoNavegador = (userAgent ?? '').toLowerCase();
+  if (textoDoNavegador.includes('mobile') || textoDoNavegador.includes('android') || textoDoNavegador.includes('iphone')) {
     return 'fa-mobile-screen-button';
   }
-  if (ua.includes('ipad') || ua.includes('tablet')) {
+  if (textoDoNavegador.includes('ipad') || textoDoNavegador.includes('tablet')) {
     return 'fa-tablet-screen-button';
   }
   return 'fa-desktop';
@@ -425,9 +425,9 @@ const SISTEMAS: [RegExp, string][] = [
 ];
 
 function descreverDispositivo(userAgent: string | null): string {
-  const ua = (userAgent ?? '').toLowerCase();
-  const navegador = NAVEGADORES.find(([padrao]) => padrao.test(ua))?.[1];
-  const sistema = SISTEMAS.find(([padrao]) => padrao.test(ua))?.[1];
+  const textoDoNavegador = (userAgent ?? '').toLowerCase();
+  const navegador = NAVEGADORES.find(([padrao]) => padrao.test(textoDoNavegador))?.[1];
+  const sistema = SISTEMAS.find(([padrao]) => padrao.test(textoDoNavegador))?.[1];
   if (navegador && sistema) return `${navegador} no ${sistema}`;
   return navegador ?? sistema ?? 'Dispositivo desconhecido';
 }

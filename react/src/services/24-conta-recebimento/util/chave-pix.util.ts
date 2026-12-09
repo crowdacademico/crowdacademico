@@ -1,10 +1,11 @@
 import type { TipoChavePix } from '../../constant/type/enums-do-banco.gerado';
 import { cnpjValido, cpfValido } from '../../constant/util/validacao.util';
 
-// Máscara e conferência da chave Pix pelo tipo: o campo só aceita o que o tipo permite,
-// já formatado enquanto digita, como o CPF do gov.br. As MESMAS regras de nest/src/24-conta-recebimento/util/
-// chave-pix.util.ts (normalizarChavePix), que continua sendo quem decide: lá a chave é normalizada (só dígitos no
-// CPF/CNPJ, +55 no telefone) antes de ir ao diretório Pix, então a pontuação daqui não atrapalha.
+// Máscara e conferência da chave Pix pelo tipo: o campo só aceita o que o tipo permite, já formatado enquanto digita,
+// como o CPF do gov.br. As MESMAS regras de normalizarChavePix, no Nest
+// (nest/src/24-conta-recebimento/util/conta-recebimento.util.pix-key.ts), que continua sendo quem decide: lá a chave
+// é normalizada (só dígitos no CPF/CNPJ, +55 no telefone) antes de ir ao diretório Pix, então a pontuação daqui não
+// atrapalha.
 
 const digitos = (valor: string) => valor.replace(/\D/g, '');
 

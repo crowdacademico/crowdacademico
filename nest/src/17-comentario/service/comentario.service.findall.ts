@@ -28,7 +28,7 @@ export class ComentarioServiceFindAll {
     paginacao: PaginacaoQueryDto,
   ): Promise<ResultadoPaginado<ComentarioMeuResponse>> {
     const query = this.database
-      .getDb()
+      .obterBanco()
       .selectFrom('comentario')
       .innerJoin('campanha', 'campanha.id_campanha', 'comentario.id_campanha')
       .select(
@@ -63,7 +63,7 @@ export class ComentarioServiceFindAll {
     filtro: ComentarioRequestList,
   ): Promise<ResultadoPaginado<ComentarioResponse>> {
     let query = this.database
-      .getDb()
+      .obterBanco()
       .selectFrom('comentario')
       .leftJoin('usuario', 'usuario.id_usuario', 'comentario.id_pesquisador')
       .select(

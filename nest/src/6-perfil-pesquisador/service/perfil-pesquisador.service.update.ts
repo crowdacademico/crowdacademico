@@ -17,7 +17,7 @@ export class PerfilPesquisadorServiceUpdate {
     idUsuario: number,
     dto: PerfilPesquisadorRequestUpdate,
   ): Promise<PerfilPesquisadorResponse> {
-    const db = this.database.getDb();
+    const db = this.database.obterBanco();
 
     const linha = await db
       .updateTable('perfil_pesquisador')

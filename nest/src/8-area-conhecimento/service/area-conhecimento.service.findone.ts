@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { DatabaseService } from '../../commons/database/database.service';
-import { consultarAreaComPai } from '../util/area-conhecimento.util.consulta';
+import { consultarAreaComPai } from '../util/area-conhecimento.util.query';
 import { AreaConhecimentoConverter } from '../dto/converter/area-conhecimento.converter';
 import { AreaConhecimentoResponse } from '../dto/response/area-conhecimento.response';
 
@@ -12,7 +12,7 @@ export class AreaConhecimentoServiceFindOne {
     idAreaConhecimento: number,
   ): Promise<AreaConhecimentoResponse> {
     // pol_area_select (04): USING(true) - mesma leitura pública do findall.
-    const linha = await consultarAreaComPai(this.database.getDb())
+    const linha = await consultarAreaComPai(this.database.obterBanco())
       .where('area.id_area_conhecimento', '=', idAreaConhecimento)
       .executeTakeFirst();
 

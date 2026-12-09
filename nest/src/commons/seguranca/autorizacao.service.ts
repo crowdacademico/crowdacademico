@@ -19,7 +19,7 @@ export class AutorizacaoService {
     const resultado = await sql<{
       pode: boolean;
     }>`SELECT COALESCE(bool_or(public.tem_permissao(c)), FALSE) AS pode FROM unnest(${lista(codigo)}::text[]) AS c`.execute(
-      this.database.getDb(),
+      this.database.obterBanco(),
     );
     if (!resultado.rows[0]?.pode) {
       throw new ForbiddenException(mensagem);
@@ -37,7 +37,7 @@ export class AutorizacaoService {
       pode: boolean;
     }>`SELECT public.id_usuario_atual() AS eu,
               (SELECT COALESCE(bool_or(public.tem_permissao(c)), FALSE) FROM unnest(${lista(codigo)}::text[]) AS c) AS pode`.execute(
-      this.database.getDb(),
+      this.database.obterBanco(),
     );
     const linha = resultado.rows[0];
     if (linha.eu === idAlvo || linha.pode) {

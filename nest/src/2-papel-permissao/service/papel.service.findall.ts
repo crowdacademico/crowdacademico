@@ -9,7 +9,7 @@ export class PapelServiceFindAll {
   async executar(): Promise<PapelResponse[]> {
     // Catálogo público (pol_papel_select), do maior cargo para o menor (ordem_exibicao, DOCUMENTACAO_BD.md [01-B]).
     const papeis = await this.database
-      .getDb()
+      .obterBanco()
       .selectFrom('papel')
       .select(['id_papel', 'nome', 'codigo', 'descricao', 'ordem_exibicao'])
       .orderBy('ordem_exibicao')

@@ -24,7 +24,7 @@ export class NotificacaoServiceEnqueue {
       : dados;
     const resultado = await sql<{ id: number | null }>`
       SELECT public.enfileirar_notificacao(${idUsuario}::int, ${tipo}::varchar, ${JSON.stringify(completo)}::jsonb) AS id
-    `.execute(this.database.getDb());
+    `.execute(this.database.obterBanco());
     return resultado.rows[0]?.id ?? null;
   }
 }

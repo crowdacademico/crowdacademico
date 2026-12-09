@@ -59,7 +59,7 @@ interface ModalAlterarAreaConhecimentoProps {
 }
 
 // `codigoCnpq`/"Grande área (pai)" não aparecem editáveis (só leitura) -
-// mesmo motivo de sempre: AtualizarAreaConhecimentoRequestDto (Nest) não
+// mesmo motivo de sempre: AreaConhecimentoRequestUpdate (Nest) não
 // os aceita, só nome/ativo podem mudar.
 export function ModalAlterarAreaConhecimento({ auth, area, aoFechar, aoAtualizado }: ModalAlterarAreaConhecimentoProps) {
   const { mostrar } = useToast();

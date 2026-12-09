@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { DatabaseService } from '../../commons/database/database.service';
-import { consultarLogComResponsavel } from '../util/log-auditoria.util.consulta';
+import { consultarLogComResponsavel } from '../util/log-auditoria.util.query';
 import {
   paginar,
   ResultadoPaginado,
@@ -22,7 +22,7 @@ export class LogAuditoriaServiceFindAll {
     // pol_log_auditoria_select (04_rls_policies.sql [04-L]) já exige
     // tem_permissao('log_visualizar') - sem ela, a query abaixo volta
     // vazia (RLS filtra a nível de linha), não dá erro.
-    const consulta = consultarLogComResponsavel(this.database.getDb())
+    const consulta = consultarLogComResponsavel(this.database.obterBanco())
       // Uma tela pode juntar mais de uma tabela (Pontuação: pesos e faixas), separadas por vírgula.
       .where(
         'log_auditoria.tabela',

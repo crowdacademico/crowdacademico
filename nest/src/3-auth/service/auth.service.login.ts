@@ -28,7 +28,7 @@ import {
 } from '../constants/auth.constants';
 import { AuthRequestLogin } from '../dto/request/auth.request-login';
 import { AuthResponseLogin } from '../dto/response/auth.response-login';
-import { AuthResponseExclusaoAgendada } from '../dto/response/auth.response-exclusao-agendada';
+import { AuthResponseScheduledDeletion } from '../dto/response/auth.response-scheduled-deletion';
 import { formatarDataHoraBr } from '../util/auth.util.format-date-time';
 
 // Linha devolvida por conta_exclusao_agendada (03, [03-O]).
@@ -63,8 +63,8 @@ export class AuthServiceLogin {
     dto: AuthRequestLogin,
     ip: string | undefined,
     userAgent: string | undefined,
-  ): Promise<AuthResponseLogin | AuthResponseExclusaoAgendada> {
-    const db = this.database.getDb();
+  ): Promise<AuthResponseLogin | AuthResponseScheduledDeletion> {
+    const db = this.database.obterBanco();
 
     // A única leitura de senha_hash. Conta excluída some pela RLS e recebe a mesma recusa de e-mail errado.
     const usuario = await db
@@ -114,7 +114,7 @@ export class AuthServiceLogin {
     dto: AuthRequestLogin,
     ip: string | undefined,
     userAgent: string | undefined,
-  ): Promise<AuthResponseLogin | AuthResponseExclusaoAgendada> {
+  ): Promise<AuthResponseLogin | AuthResponseScheduledDeletion> {
     const conta = await this.buscarExclusaoAgendada(dto.email, null);
     if (!conta || conta.senha_hash === null) {
       throw loginRecusado();
@@ -133,7 +133,7 @@ export class AuthServiceLogin {
   ): Promise<ContaExclusaoAgendada | undefined> {
     const resultado = await sql<ContaExclusaoAgendada>`
       SELECT * FROM public.conta_exclusao_agendada(${email}, ${googleSub})
-    `.execute(this.database.getDb());
+    `.execute(this.database.obterBanco());
     return resultado.rows[0];
   }
 
@@ -144,7 +144,7 @@ export class AuthServiceLogin {
     reativar: boolean | undefined,
     ip: string | undefined,
     userAgent: string | undefined,
-  ): Promise<AuthResponseLogin | AuthResponseExclusaoAgendada> {
+  ): Promise<AuthResponseLogin | AuthResponseScheduledDeletion> {
     if (!reativar) {
       return {
         exclusaoAgendada: true,
@@ -154,7 +154,7 @@ export class AuthServiceLogin {
 
     const resultado = await sql<{ reativada: boolean }>`
       SELECT public.reativar_conta_usuario(${conta.id_usuario}) AS reativada
-    `.execute(this.database.getDb());
+    `.execute(this.database.obterBanco());
     // FALSE só se o prazo acabou entre o modal e o clique: a conta não existe mais para o login.
     if (!resultado.rows[0]?.reativada) {
       throw loginRecusado();
@@ -177,7 +177,7 @@ export class AuthServiceLogin {
         ? bloqueadoAte
         : ((
             await this.database
-              .getDb()
+              .obterBanco()
               .selectFrom('usuario')
               .select('bloqueado_ate')
               .where('id_usuario', '=', idUsuario)
@@ -196,7 +196,7 @@ export class AuthServiceLogin {
   // barra a renovação. Erro na consulta sobe (500): falha fechada.
   async barrarSuspensao(idUsuario: number): Promise<void> {
     const linha = await this.database
-      .getDb()
+      .obterBanco()
       .selectFrom('usuario')
       .select(['suspenso_ate', 'motivo_suspensao'])
       .where('id_usuario', '=', idUsuario)
@@ -214,7 +214,7 @@ export class AuthServiceLogin {
     ip: string | undefined,
     userAgent: string | undefined,
   ): Promise<AuthResponseLogin> {
-    const db = this.database.getDb();
+    const db = this.database.obterBanco();
     await sql`SELECT public.registrar_login_sucesso(${idUsuario}, ${ip ?? null})`.execute(
       db,
     );
@@ -252,7 +252,7 @@ export class AuthServiceLogin {
     const resultado = await sql<{
       listar_papeis_usuario: string;
     }>`SELECT * FROM listar_papeis_usuario(${idUsuario})`.execute(
-      this.database.getDb(),
+      this.database.obterBanco(),
     );
     return resultado.rows.map((linha) => linha.listar_papeis_usuario);
   }
@@ -262,7 +262,7 @@ export class AuthServiceLogin {
     const resultado = await sql<{
       listar_permissoes_usuario: string;
     }>`SELECT * FROM listar_permissoes_usuario(${idUsuario})`.execute(
-      this.database.getDb(),
+      this.database.obterBanco(),
     );
     return resultado.rows.map((linha) => linha.listar_permissoes_usuario);
   }
@@ -299,7 +299,7 @@ export class AuthServiceLogin {
     // A renovação grava este id na sessão trocada (sessao.id_sessao_sucessora): a linhagem do intervalo de reuso.
     idSessao: number;
   }> {
-    const db = this.database.getDb();
+    const db = this.database.obterBanco();
     const segredo = randomBytes(32).toString('hex');
     const segredoHash = await bcrypt.hash(segredo, CUSTO_BCRYPT_REFRESH_TOKEN);
     // Configurável pelo Painel Admin: cai no padrão hardcoded (30 dias) se a chave não existir/estiver inativa

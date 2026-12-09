@@ -14,7 +14,7 @@ export class AuthServiceLogout {
       throw new UnauthorizedException('Sua sessão terminou. Entre de novo.');
     }
 
-    const db = this.database.getDb();
+    const db = this.database.obterBanco();
     const sessao = await db
       .selectFrom('sessao')
       .select(['id_sessao', 'refresh_token_hash'])

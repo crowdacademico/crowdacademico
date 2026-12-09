@@ -2,7 +2,7 @@ import { API_BASE_URL } from '../../constant/constants/api.constants';
 import { tratarResposta } from '../../constant/api/http.util';
 import type {
   AuthFetch,
-  AuthResponseExclusaoAgendada,
+  AuthResponseScheduledDeletion,
   AuthResponseLogin,
   AuthResponseRegister,
   AuthResponseVerifyEmail,
@@ -17,26 +17,26 @@ export async function login(
   email: string,
   senha: string,
   reativar = false,
-): Promise<AuthResponseLogin | AuthResponseExclusaoAgendada> {
+): Promise<AuthResponseLogin | AuthResponseScheduledDeletion> {
   const resposta = await fetch(`${API_BASE_URL}/auth/login`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(reativar ? { email, senha, reativar } : { email, senha }),
   });
-  return tratarResposta<AuthResponseLogin | AuthResponseExclusaoAgendada>(resposta);
+  return tratarResposta<AuthResponseLogin | AuthResponseScheduledDeletion>(resposta);
 }
 
 // Login com Google: o ID token que o botão do Google entregou. Mesma resposta do login por senha.
 export async function entrarComGoogle(
   credential: string,
   reativar = false,
-): Promise<AuthResponseLogin | AuthResponseExclusaoAgendada> {
+): Promise<AuthResponseLogin | AuthResponseScheduledDeletion> {
   const resposta = await fetch(`${API_BASE_URL}/auth/google`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(reativar ? { credential, reativar } : { credential }),
   });
-  return tratarResposta<AuthResponseLogin | AuthResponseExclusaoAgendada>(resposta);
+  return tratarResposta<AuthResponseLogin | AuthResponseScheduledDeletion>(resposta);
 }
 
 // A renovação devolve o mesmo formato do login (AuthResponseLogin do Nest), com `usuario` e `papeis`.

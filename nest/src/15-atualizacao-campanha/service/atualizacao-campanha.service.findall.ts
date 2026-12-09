@@ -8,7 +8,7 @@ import { ATUALIZACAO_CAMPANHA_COLUNAS_SELECT } from '../constants/atualizacao-ca
 import { AtualizacaoCampanhaConverter } from '../dto/converter/atualizacao-campanha.converter';
 import { PorCampanhaQueryDto } from '../../commons/database/dto/por-campanha.query.dto';
 import { AtualizacaoCampanhaResponse } from '../dto/response/atualizacao-campanha.response';
-import { AnexoAtualizacaoService } from './anexo-atualizacao.service';
+import { AnexoAtualizacaoServiceFindAll } from './anexo-atualizacao.service.findall';
 
 // pol_atualizacao_select (04) já filtra ativo=FALSE fora do alcance de
 // quem não é dono/moderador - sem checagem extra aqui. Cada atualização vem com os anexos.
@@ -16,14 +16,14 @@ import { AnexoAtualizacaoService } from './anexo-atualizacao.service';
 export class AtualizacaoCampanhaServiceFindAll {
   constructor(
     private readonly database: DatabaseService,
-    private readonly anexos: AnexoAtualizacaoService,
+    private readonly anexos: AnexoAtualizacaoServiceFindAll,
   ) {}
 
   async executar(
     filtro: PorCampanhaQueryDto,
   ): Promise<ResultadoPaginado<AtualizacaoCampanhaResponse>> {
     const query = this.database
-      .getDb()
+      .obterBanco()
       .selectFrom('atualizacao_campanha')
       .select(ATUALIZACAO_CAMPANHA_COLUNAS_SELECT)
       .where('id_campanha', '=', filtro.idCampanha)

@@ -8,7 +8,7 @@ export class MarcoCronogramaServiceRemove {
 
   async executar(id: number): Promise<void> {
     await excluirOu404ou403(
-      this.database.getDb(),
+      this.database.obterBanco(),
       'marco_cronograma',
       { id_marco: id },
       'Marco de cronograma não encontrado.',

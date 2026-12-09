@@ -12,7 +12,7 @@ export class UsuarioPapelServiceFindAll {
   // devolve menos linhas (sem erro): não dá para saber se a conta não tem papel ou se só não dava para ver.
   async executar(idUsuario?: number): Promise<UsuarioPapelResponse[]> {
     let query = this.database
-      .getDb()
+      .obterBanco()
       .selectFrom('usuario_papel')
       .innerJoin('papel', 'papel.id_papel', 'usuario_papel.id_papel')
       .select([

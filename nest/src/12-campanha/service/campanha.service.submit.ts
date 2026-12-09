@@ -19,11 +19,11 @@ export class CampanhaServiceSubmit {
 
   async executar(id: number): Promise<CampanhaResponse> {
     await exigirEmailConfirmado(
-      this.database.getDb(),
+      this.database.obterBanco(),
       'enviar a campanha para análise',
     );
     const linha = await this.database
-      .getDb()
+      .obterBanco()
       .updateTable('campanha')
       .set({ status: 'aguardando_aprovacao' })
       .where('id_campanha', '=', id)
@@ -33,7 +33,7 @@ export class CampanhaServiceSubmit {
 
     if (!linha) {
       const existe = await this.database
-        .getDb()
+        .obterBanco()
         .selectFrom('campanha')
         .select('status')
         .where('id_campanha', '=', id)

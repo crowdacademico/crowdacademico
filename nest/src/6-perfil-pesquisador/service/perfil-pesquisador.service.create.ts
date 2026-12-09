@@ -24,12 +24,12 @@ export class PerfilPesquisadorServiceCreate {
     ip: string | undefined,
   ): Promise<PerfilPesquisadorResponse> {
     await exigirEmailConfirmado(
-      this.database.getDb(),
+      this.database.obterBanco(),
       'pedir o perfil de pesquisador',
     );
     const cpf = prepararCpfParaGravar(dto.cpf);
 
-    const db = this.database.getDb();
+    const db = this.database.obterBanco();
 
     // Institucional exige vinculoInstitucional preenchido (validado no DTO);
     // independente precisa gravar NULL de verdade (nunca string vazia) -

@@ -9,7 +9,7 @@ export class PapelPermissaoServiceRemove {
   async executar(idPapel: number, idPermissao: number): Promise<void> {
     // pol_papelperm_delete (04) exige tem_permissao('papel_gerenciar'): sem ela a RLS esconde a linha e a resposta é 403.
     await excluirOu404ou403(
-      this.database.getDb(),
+      this.database.obterBanco(),
       'papel_permissao',
       { id_papel: idPapel, id_permissao: idPermissao },
       'Este papel não tem esta permissão.',

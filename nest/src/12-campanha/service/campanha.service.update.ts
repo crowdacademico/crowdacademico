@@ -39,7 +39,7 @@ export class CampanhaServiceUpdate {
     });
 
     const linha = await this.database
-      .getDb()
+      .obterBanco()
       .updateTable('campanha')
       .set(campos)
       .where('id_campanha', '=', id)
@@ -52,7 +52,7 @@ export class CampanhaServiceUpdate {
       // uma campanha ainda invisível pra quem pediu (fora do alcance de
       // pol_campanha_select também) devolve 404 aqui - não vaza que existe.
       return await distinguir404ou403(
-        this.database.getDb(),
+        this.database.obterBanco(),
         'campanha',
         { id_campanha: id },
         'Campanha não encontrada.',

@@ -16,7 +16,7 @@ export class PerfilPesquisadorServiceInstitutions {
   async executar(): Promise<InstituicaoSugerida[]> {
     const resultado = await sql<{ nome: string; quantidade: number }>`
       SELECT nome, quantidade FROM public.listar_instituicoes_sugeridas()`.execute(
-      this.database.getDb(),
+      this.database.obterBanco(),
     );
     return resultado.rows.map((linha) => ({
       nome: linha.nome,

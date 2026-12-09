@@ -23,29 +23,29 @@ function emPortugues(regra: string, mensagem: string, campo: string): string {
   }
   const numero = /(\d+)/.exec(mensagem)?.[1] ?? '';
   const valores = /following values: (.+)$/.exec(mensagem)?.[1] ?? '';
-  const c = `O campo "${nomeLegivel(campo)}"`;
+  const oCampo = `O campo "${nomeLegivel(campo)}"`;
   const traducoes: Record<string, string> = {
-    whitelistValidation: `${c} não é aceito aqui.`,
-    isString: `${c} precisa ser um texto.`,
-    isInt: `${c} precisa ser um número inteiro.`,
-    isNumber: `${c} precisa ser um número.`,
-    isPositive: `${c} precisa ser maior que zero.`,
-    isNotEmpty: `${c} é obrigatório.`,
-    isDefined: `${c} é obrigatório.`,
-    maxLength: `${c} pode ter no máximo ${numero} caracteres.`,
-    minLength: `${c} precisa ter pelo menos ${numero} caracteres.`,
-    min: `${c} precisa ser no mínimo ${numero}.`,
-    max: `${c} pode ser no máximo ${numero}.`,
-    isDateString: `${c} precisa ser uma data válida.`,
-    isIso8601: `${c} precisa ser uma data válida.`,
-    isBoolean: `${c} precisa ser verdadeiro ou falso.`,
-    isIn: `${c} precisa ser um destes valores: ${valores}.`,
-    isEnum: `${c} precisa ser um destes valores: ${valores}.`,
-    isUrl: `${c} precisa ser uma URL válida.`,
+    whitelistValidation: `${oCampo} não é aceito aqui.`,
+    isString: `${oCampo} precisa ser um texto.`,
+    isInt: `${oCampo} precisa ser um número inteiro.`,
+    isNumber: `${oCampo} precisa ser um número.`,
+    isPositive: `${oCampo} precisa ser maior que zero.`,
+    isNotEmpty: `${oCampo} é obrigatório.`,
+    isDefined: `${oCampo} é obrigatório.`,
+    maxLength: `${oCampo} pode ter no máximo ${numero} caracteres.`,
+    minLength: `${oCampo} precisa ter pelo menos ${numero} caracteres.`,
+    min: `${oCampo} precisa ser no mínimo ${numero}.`,
+    max: `${oCampo} pode ser no máximo ${numero}.`,
+    isDateString: `${oCampo} precisa ser uma data válida.`,
+    isIso8601: `${oCampo} precisa ser uma data válida.`,
+    isBoolean: `${oCampo} precisa ser verdadeiro ou falso.`,
+    isIn: `${oCampo} precisa ser um destes valores: ${valores}.`,
+    isEnum: `${oCampo} precisa ser um destes valores: ${valores}.`,
+    isUrl: `${oCampo} precisa ser uma URL válida.`,
     isEmail: 'E-mail inválido.',
-    isArray: `${c} precisa ser uma lista.`,
+    isArray: `${oCampo} precisa ser uma lista.`,
   };
-  return traducoes[regra] ?? `${c} está com um valor inválido.`;
+  return traducoes[regra] ?? `${oCampo} está com um valor inválido.`;
 }
 
 // Erro 400 do ValidationPipe (main.ts, `exceptionFactory`) com as mensagens separadas por campo, além da lista

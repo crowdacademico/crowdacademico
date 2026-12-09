@@ -15,7 +15,7 @@ export class UsuarioServiceFindOne {
 
   async executar(idUsuario: number): Promise<UsuarioResponse> {
     const usuario = await this.database
-      .getDb()
+      .obterBanco()
       .selectFrom('usuario')
       .select(USUARIO_COLUNAS_SELECT)
       .where('id_usuario', '=', idUsuario)
@@ -34,7 +34,7 @@ export class UsuarioServiceFindOne {
     return {
       ...UsuarioConverter.paraResponseDto(usuario),
       avatarUrl: avatar.url,
-      ehPesquisador: await ehPesquisador(this.database.getDb(), idUsuario),
+      ehPesquisador: await ehPesquisador(this.database.obterBanco(), idUsuario),
     };
   }
 }

@@ -7,7 +7,7 @@ import {
 import { SolicitacaoEncerramentoConverter } from '../dto/converter/solicitacao-encerramento.converter';
 import { SolicitacaoEncerramentoRequestList } from '../dto/request/solicitacao-encerramento.request-list';
 import { SolicitacaoEncerramentoResponse } from '../dto/response/solicitacao-encerramento.response';
-import { consultaSolicitacaoComDetalhes } from './solicitacao-encerramento.util.with-details';
+import { consultaSolicitacaoComDetalhes } from '../util/solicitacao-encerramento.util.with-details';
 
 // pol_solicitacao_select (04): quem decide vê todos; o dono, os das próprias campanhas. Mais recentes primeiro.
 @Injectable()
@@ -17,7 +17,7 @@ export class SolicitacaoEncerramentoServiceFindAll {
   async executar(
     filtro: SolicitacaoEncerramentoRequestList,
   ): Promise<ResultadoPaginado<SolicitacaoEncerramentoResponse>> {
-    let query = consultaSolicitacaoComDetalhes(this.database.getDb());
+    let query = consultaSolicitacaoComDetalhes(this.database.obterBanco());
     if (filtro.status) {
       query = query.where(
         'solicitacao_encerramento.status',

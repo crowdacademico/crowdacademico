@@ -19,7 +19,7 @@ export class ArquivoServiceFindOne {
     // Devolve mesmo se `ativo=false`: quem consome
     // decide o que fazer com um arquivo desativado, a API não esconde.
     const linha = await this.database
-      .getDb()
+      .obterBanco()
       .selectFrom('arquivo')
       .selectAll()
       .where('id_arquivo', '=', idArquivo)

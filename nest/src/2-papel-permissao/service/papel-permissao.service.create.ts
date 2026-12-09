@@ -10,7 +10,7 @@ export class PapelPermissaoServiceCreate {
   async executar(dto: PapelPermissaoRequestCreate): Promise<void> {
     // pol_papelperm_insert (04) exige tem_permissao('papel_gerenciar').
     await this.database
-      .getDb()
+      .obterBanco()
       .insertInto('papel_permissao')
       .values({ id_papel: dto.idPapel, id_permissao: dto.idPermissao })
       .execute()

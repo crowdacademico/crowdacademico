@@ -17,7 +17,7 @@ export class AuthServiceResetPassword {
     const resultado = await sql<{
       redefinir_senha_por_token: boolean;
     }>`SELECT public.redefinir_senha_por_token(${hashTokenVerificacaoEmail(token)}, ${senhaHash})`.execute(
-      this.database.getDb(),
+      this.database.obterBanco(),
     );
     // 400, não 401: mesmo motivo de AuthServiceVerifyEmail (o link é que não serve).
     if (resultado.rows[0]?.redefinir_senha_por_token !== true) {

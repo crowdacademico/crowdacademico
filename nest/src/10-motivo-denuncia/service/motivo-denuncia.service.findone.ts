@@ -10,7 +10,7 @@ export class MotivoDenunciaServiceFindOne {
   async executar(idMotivo: number): Promise<MotivoDenunciaResponse> {
     // pol_motivo_select (04): USING(true) - mesma leitura pública do findall.
     const linha = await this.database
-      .getDb()
+      .obterBanco()
       .selectFrom('motivo_denuncia')
       .selectAll()
       .where('id_motivo', '=', idMotivo)

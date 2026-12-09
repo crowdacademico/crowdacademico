@@ -17,7 +17,7 @@ export class CampanhaServiceFindOne {
   ) {}
 
   async executar(id: number): Promise<CampanhaResponse> {
-    const linha = await selecionarCampanhaComNomes(this.database.getDb())
+    const linha = await selecionarCampanhaComNomes(this.database.obterBanco())
       .where('campanha.id_campanha', '=', id)
       .executeTakeFirst();
 
@@ -48,7 +48,7 @@ export class CampanhaServiceFindOne {
       FROM campanha c
       LEFT JOIN usuario u ON u.id_usuario = c.id_admin
       WHERE c.id_campanha = ${resposta.idCampanha} AND c.aprovado_em IS NOT NULL
-    `.execute(this.database.getDb());
+    `.execute(this.database.obterBanco());
     resposta.nomeAprovador = resultado.rows[0]?.nome ?? null;
   }
 
@@ -74,7 +74,7 @@ export class CampanhaServiceFindOne {
       ) l ON TRUE
       LEFT JOIN usuario u ON u.id_usuario = l.id_usuario_responsavel
       WHERE c.id_campanha = ${resposta.idCampanha} AND c.encerrado_em IS NOT NULL
-    `.execute(this.database.getDb());
+    `.execute(this.database.obterBanco());
     resposta.nomeEncerrador = resultado.rows[0]?.nome ?? null;
   }
 
@@ -90,7 +90,7 @@ export class CampanhaServiceFindOne {
       FROM campanha c
       CROSS JOIN LATERAL (SELECT COALESCE(c.taxa_plataforma, public.config_numero('taxa_plataforma_padrao', 5)) AS taxa) t
       WHERE c.id_campanha = ${resposta.idCampanha}
-    `.execute(this.database.getDb());
+    `.execute(this.database.obterBanco());
     const linha = resultado.rows[0] as
       { liquido: string; taxa: string } | undefined;
     if (linha) {
@@ -107,7 +107,7 @@ export class CampanhaServiceFindOne {
     const resultado = await sql<{ campos: string[] }>`
       SELECT public.fn_campanha_campos_bloqueados(c) AS campos
       FROM campanha c WHERE c.id_campanha = ${resposta.idCampanha}
-    `.execute(this.database.getDb());
+    `.execute(this.database.obterBanco());
     resposta.camposBloqueados = (resultado.rows[0]?.campos ?? []).map(
       (campo) => CAMPO_BLOQUEADO_PARA_DTO[campo] ?? campo,
     );
@@ -122,7 +122,7 @@ export class CampanhaServiceFindOne {
       somente_leitura: boolean;
       prazo_reenvio_ate: Date | null;
     }>`SELECT * FROM public.fn_campanha_situacao_reenvio(${resposta.idCampanha})`.execute(
-      this.database.getDb(),
+      this.database.obterBanco(),
     );
     const situacao = resultado.rows[0];
     resposta.reenviosRestantes = situacao.reenvios_restantes;

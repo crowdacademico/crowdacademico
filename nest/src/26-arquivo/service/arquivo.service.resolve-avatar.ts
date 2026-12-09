@@ -26,7 +26,7 @@ export class ArquivoServiceResolveAvatar {
     }
 
     const arquivo = await this.database
-      .getDb()
+      .obterBanco()
       .selectFrom('arquivo')
       .select('chave')
       .where('id_arquivo', '=', idImagemPerfil)

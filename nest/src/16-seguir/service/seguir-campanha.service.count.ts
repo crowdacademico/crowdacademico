@@ -12,7 +12,7 @@ export class SeguirCampanhaServiceCount {
   async executar(idCampanha: number): Promise<SeguidoresCampanhaResponse> {
     const resultado = await sql<{ total: number }>`
       SELECT public.contar_seguidores_campanha(${idCampanha}::int) AS total
-    `.execute(this.database.getDb());
+    `.execute(this.database.obterBanco());
     return { idCampanha, seguidores: resultado.rows[0]?.total ?? 0 };
   }
 }

@@ -18,7 +18,7 @@ export class RecompensaServiceFindAll {
   ) {}
 
   async executar(idCampanha: number): Promise<MuralResponse> {
-    const db = this.database.getDb();
+    const db = this.database.obterBanco();
     const recompensa = await db
       .selectFrom('recompensa')
       .selectAll()

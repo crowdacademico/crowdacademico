@@ -17,7 +17,7 @@ export class ConfiguracoesServiceCreate {
     const idUsuario = dto.global ? null : idUsuarioAutenticado;
 
     const linha = await this.database
-      .getDb()
+      .obterBanco()
       .insertInto('configuracoes')
       .values({
         id_usuario: idUsuario,

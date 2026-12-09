@@ -18,7 +18,7 @@ export class ContribuicaoServiceSummary {
   async executar(idCampanha: number): Promise<ContribuicaoResponseSummary> {
     const resultado = await sql<LinhaResumo>`
       SELECT * FROM public.resumo_contribuicoes_campanha(${idCampanha})`.execute(
-      this.database.getDb(),
+      this.database.obterBanco(),
     );
     const linha = resultado.rows[0];
     return { pagas: Number(linha.pagas), total: Number(linha.total) };

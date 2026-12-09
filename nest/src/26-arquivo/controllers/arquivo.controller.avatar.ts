@@ -24,7 +24,7 @@ export class ArquivoControllerAvatar {
   @Publico()
   async buscar(@Param('idUsuario', ParseIntPipe) idUsuario: number) {
     const usuario = await this.database
-      .getDb()
+      .obterBanco()
       .selectFrom('usuario')
       .select('id_imagem_perfil')
       .where('id_usuario', '=', idUsuario)

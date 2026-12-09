@@ -35,7 +35,7 @@ import { PagamentoServiceWebhook } from '../../23-pagamento/service/pagamento.se
 import { ContaRecebimentoRequestCreate } from '../../24-conta-recebimento/dto/request/conta-recebimento.request-create';
 import { ContaRecebimentoResponse } from '../../24-conta-recebimento/dto/response/conta-recebimento.response';
 import { ContaRecebimentoServiceCreate } from '../../24-conta-recebimento/service/conta-recebimento.service.create';
-import { normalizarChavePix } from '../../24-conta-recebimento/util/chave-pix.util';
+import { normalizarChavePix } from '../../24-conta-recebimento/util/conta-recebimento.util.pix-key';
 import {
   PagamentoBancadaContribuicao,
   PagamentoBancadaEstado,
@@ -131,7 +131,7 @@ export class PagamentoServiceBancada implements OnModuleInit {
   }
 
   async estado(): Promise<PagamentoBancadaEstado> {
-    const db = this.database.getDb();
+    const db = this.database.obterBanco();
     const contribuicoes = await sql<LinhaContribuicao>`
       SELECT c.id_contribuicao, c.id_campanha, ca.titulo, c.valor, c.taxa_pagamento, c.meio_pagamento::text AS meio_pagamento,
              c.dinheiro_liberado_em, c.status::text AS status,
@@ -257,7 +257,7 @@ export class PagamentoServiceBancada implements OnModuleInit {
     const fake = this.fake();
     const resultado = await sql<{ id_transferencia_api: string | null }>`
       SELECT id_transferencia_api FROM repasse WHERE id_repasse = ${idRepasse}`.execute(
-      this.database.getDb(),
+      this.database.obterBanco(),
     );
     const linha = resultado.rows.at(0);
     if (!linha) {
@@ -340,7 +340,7 @@ export class PagamentoServiceBancada implements OnModuleInit {
   private async idCobranca(idContribuicao: number): Promise<string> {
     const resultado = await sql<{ id_transacao_api: string | null }>`
       SELECT id_transacao_api FROM contribuicao WHERE id_contribuicao = ${idContribuicao}`.execute(
-      this.database.getDb(),
+      this.database.obterBanco(),
     );
     const linha = resultado.rows.at(0);
     if (!linha) {

@@ -29,7 +29,7 @@ export class AuthServiceEmailVerification {
       VERIFICACAO_EMAIL_HORAS_VALIDADE_PADRAO,
     );
     await this.database
-      .getDb()
+      .obterBanco()
       .insertInto('verificacao_email')
       .values({
         id_usuario: idUsuario,
@@ -50,7 +50,7 @@ export class AuthServiceEmailVerification {
   // então os links ainda não usados deixam de valer e sai um novo. Só o último e-mail confirma.
   async reemitir(idUsuario: number): Promise<void> {
     await this.database
-      .getDb()
+      .obterBanco()
       .deleteFrom('verificacao_email')
       .where('id_usuario', '=', idUsuario)
       .where('confirmado_em', 'is', null)

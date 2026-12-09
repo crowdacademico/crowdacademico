@@ -10,7 +10,7 @@ export class AtualizacaoCampanhaServiceRemove {
 
   async executar(id: number): Promise<void> {
     await excluirOu404ou403(
-      this.database.getDb(),
+      this.database.obterBanco(),
       'atualizacao_campanha',
       { id_atualizacao: id },
       'Atualização de campanha não encontrada.',

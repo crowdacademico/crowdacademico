@@ -16,7 +16,7 @@ import { useConfiguracoes } from '../../services/11-configuracoes/hook/use-confi
 import { useBuscar } from '../../services/constant/hook/use-buscar';
 import { CamposVinculoPerfil } from './campos-vinculo-perfil';
 import { CamposChavePix } from '../24-conta-recebimento/campos-chave-pix';
-import { salvarChavePixDoNovoPesquisador } from '../24-conta-recebimento/salvar-chave-pix';
+import { salvarChavePixDoNovoPesquisador } from '../../services/24-conta-recebimento/util/salvar-chave-pix.util';
 import type { TipoChavePix } from '../../services/constant/type/enums-do-banco.gerado';
 import { LinksAcademicosDoUsuario } from '../7-link-academico/links-academicos-do-usuario';
 import { useEnvio } from '../../services/constant/hook/use-envio';

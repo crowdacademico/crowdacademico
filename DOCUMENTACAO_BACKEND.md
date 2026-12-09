@@ -157,10 +157,10 @@ Para a RLS funcionar, então, **toda query precisa rodar numa conexão onde `app
 ### 2.3 `DatabaseService` - o único ponto de acesso
 
 ```ts
-const db = this.database.getDb();   // Kysely<DB> já amarrado à transação desta requisição
+const db = this.database.obterBanco();   // Kysely<DB> já amarrado à transação desta requisição
 ```
 
-`commons/database/database.service.ts` existe para que **nenhum service precise saber** que `nestjs-cls`, `AsyncLocalStorage` ou um `PoolClient` específico existem. Se `getDb()` for chamado fora do pipeline HTTP (num script solto, por exemplo), ele lança um erro explícito em vez de devolver `undefined`.
+`commons/database/database.service.ts` existe para que **nenhum service precise saber** que `nestjs-cls`, `AsyncLocalStorage` ou um `PoolClient` específico existem. Se `obterBanco()` for chamado fora do pipeline HTTP (num script solto, por exemplo), ele lança um erro explícito em vez de devolver `undefined`.
 
 **Regra:** nenhum service do projeto abre `new Pool(...)`, `pool.connect()` ou `pool.query()` próprio. As únicas exceções, deliberadas e comentadas no código, são `DatabaseModule.onModuleInit()` e `HealthController` (que precisam testar a conexão crua, não a transação da requisição).
 
@@ -544,7 +544,7 @@ Este é o "modelo" a copiar ao construir um módulo novo. Os dois exemplos abaix
 ├── dto/response/<nome>.response[-<variante>].ts
 ├── dto/converter/<nome>.converter.ts
 ├── guards/<nome>.guard.<acao>.ts          ← só onde existe (1-usuario, 3-auth)
-└── util/<nome>.util.<acao>.ts            ← só onde faz sentido (3-auth, 12-campanha, 26-arquivo)
+└── util/<nome>.util.<acao>.ts            ← peça auxiliar que mais de um service usa (consulta, conferência)
 ```
 
 📌 **Nome de arquivo: `entidade.camada.ação`, ação em inglês.**
@@ -555,11 +555,17 @@ Este é o "modelo" a copiar ao construir um módulo novo. Os dois exemplos abaix
 - **Regra do idioma, em uma frase:** inglês para a **estrutura** (o papel do arquivo e a ação, no nome do arquivo e da classe); português para o **assunto** e todo o resto (`usuario`, `campanha`, métodos como `.suspender()` e `executar()`, variáveis, campos do JSON e os endereços da API, como `/usuario/:id/suspender`).
 - **Caso-limite:** os endereços da API e os campos do JSON ficam em português porque o React depende deles; mudar custaria reescrever as 119 rotas e o React sem ganho de funcionamento. Os tipos do React que espelham os DTOs usam os mesmos nomes das classes do Nest (ver `DOCUMENTACAO_FRONTEND.md`).
 
+- **Onde a regra não vale, de propósito:**
+  - `23-pagamento` e `4-mail` seguem outro padrão de mercado, "portas e adaptadores": a porta (`ports/`) diz o que o sistema precisa e cada adaptador (`adapters/asaas`, `adapters/brevo`, `adapters/fake`...) fala com um provedor. É o que deixa trocar o Asaas ou o Brevo sem mexer no resto.
+  - `commons/` guarda peças usadas por todos os módulos (`cpf-cifra.util.ts`, `transacao-curta.util.ts`): não são de uma tabela, então o nome diz só o que a peça faz, em português.
+  - No Campo de Testes (só em desenvolvimento), a bancada de pagamento e a caixa de e-mails juntam várias ações num arquivo (`pagamento.controller.bancada.ts`, `email.controller.caixa.ts`): são painéis de ferramentas, não ações, e o nome é o do painel na tela (T5 Bancada de Pagamento, T6 Caixa de E-mails), o mesmo do React.
+  - Variações do mesmo assunto podem dividir um controller: `usuario.controller.suspend.ts` consulta, aplica e revoga a suspensão. Assuntos diferentes (listar e excluir, por exemplo) nunca dividem.
+
 📌 **A regra mais visível do projeto: um arquivo por ação.** Não existe `UsuarioService` com 8 métodos - existem `UsuarioServiceCreate`, `UsuarioServiceUpdate`, `UsuarioServiceRemove`, `UsuarioServiceSuspend`, `UsuarioServiceUnlock`, `UsuarioServiceFindAllLogins`, `UsuarioServiceFindAll` e `UsuarioServiceFindOne`, cada um num arquivo, cada um com um único método público `executar()`. O mesmo vale para controllers.
 
 📌 **O que isso compra.** Duas pessoas mexendo em ações diferentes do mesmo módulo nunca colidem no mesmo arquivo (relevante para um TCC em dupla). Cada arquivo carrega os comentários da *sua* regra, sem virar um arquivo de 600 linhas com contexto de oito assuntos misturados. E a lista de arquivos numa pasta já é a lista de capacidades do módulo.
 
-📌 **O que isso custa.** Muito arquivo (94 controllers, 98 services) e um `@Module` com listas longas de `controllers`/`providers`. O custo é aceito conscientemente.
+📌 **O que isso custa.** Muito arquivo (174 controllers, 192 services) e um `@Module` com listas longas de `controllers`/`providers`. O custo é aceito conscientemente.
 
 **Entity** é sempre um apelido, não uma classe escrita à mão, e mora no próprio `commons/database/db.types.ts`, junto da planta das tabelas:
 
@@ -604,7 +610,7 @@ export class CampanhaServiceCreate {
   constructor(private readonly database: DatabaseService) {}
 
   async executar(dto: CampanhaRequestCreate, idUsuario: number): Promise<CampanhaResponse> {
-    const linha = await this.database.getDb()
+    const linha = await this.database.obterBanco()
       .insertInto('campanha')
       .values({ id_usuario: idUsuario, /* ... */ })
       .returning(CAMPANHA_COLUNAS_SELECT)
@@ -663,7 +669,7 @@ A lista dos títulos acadêmicos válidos não é copiada em cada ficha: vem de 
 
 **`ComentarioServiceUpdate`** - não calcula `ordem_endosso`. Ao endossar, a trigger `validar_comentario_endosso_autor` calcula `MAX(ordem_endosso) + 1` da campanha sob `pg_advisory_xact_lock` (dois endossos ao mesmo tempo na mesma campanha ficam em fila e não repetem o número nem passam do limite), e ao remover o endosso zera a ordem; o service só manda `endossado`. Como o `UPDATE` que não afeta linha nenhuma pode ser "não existe" ou "a RLS barrou", o service usa `distinguir404ou403`. A trigger de limite (`validar_comentario_endosso`) confere `NEW.endossado`, para não depender de a ordem já estar calculada.
 
-**`CampanhaServiceCloseExpired`** (RF-065) - o único service do projeto que roda **fora** do pipeline HTTP, e por isso o único que não usa `DatabaseService.getDb()`:
+**`CampanhaServiceCloseExpired`** (RF-065) - o único service do projeto que roda **fora** do pipeline HTTP, e por isso o único que não usa `DatabaseService.obterBanco()`:
 
 > Sem ele, nada chamaria `encerrar_campanhas_vencidas()` (Postgres, `[05-K-2]`), e uma campanha vencida continuaria `'ativo'` para sempre.
 
@@ -671,11 +677,11 @@ A lista dos títulos acadêmicos válidos não é copiada em cada ficha: vem de 
 - **Não precisa de `app.id_usuario_atual` setado** porque a função é `SECURITY DEFINER` - o mesmo motivo por trás dela existir: bypassa a RLS por desenho (dono da função, não a sessão de quem chama), então não importa que o job não tenha "usuário logado" nenhum. Mesma categoria de `registrar_falha_login`/`registrar_login_sucesso` (`[03-O]`), que também rodam sem sessão.
 - **`@Cron` sozinho não faz nada** sem `ScheduleModule.forRoot()` registrado uma vez em algum módulo raiz (`AppModule`, neste projeto) - é o agendador de verdade rodando por trás; o decorator só registra o handler nele.
 
-#### 🧩 Por que injeta `PG_POOL` direto, e não `DatabaseService.getDb()` - explicado do zero
+#### 🧩 Por que injeta `PG_POOL` direto, e não `DatabaseService.obterBanco()` - explicado do zero
 
 **O que é um "Pool" de conexão, em termos simples.** Abrir uma conexão nova com o banco de dados (o "aperto de mão" inicial entre o Nest e o Postgres) é uma operação relativamente cara - leva um tempinho perceptível, ainda mais num banco na nuvem (Supabase). Se o app abrisse uma conexão nova pra cada consulta e fechasse na hora, ia gastar a maior parte do tempo só "cumprimentando" o banco, não fazendo trabalho de verdade. Um **Pool** resolve isso: é um conjunto de conexões já abertas e prontas, mantidas vivas o tempo todo, que o código **empresta** quando precisa e **devolve** quando termina - como uma fila de guichês já abertos num banco físico, em vez de abrir e fechar guichê a cada cliente nesse mesmo prédio. `PG_POOL` é o nome (token) que este projeto usa pra esse conjunto de conexões - ele já existe desde o primeiríssimo dia do projeto (`DatabaseModule`, seção 2), é o mesmo Pool que sustenta **toda** conversa com o banco, em qualquer rota HTTP.
 
-**Por que o caminho normal (`DatabaseService.getDb()`) não serve aqui.** Em toda rota HTTP normal deste projeto, existe uma etapa que roda **antes** de qualquer service: o `GlobalDbInterceptor` (seção 2.2) pega **uma** conexão emprestada do Pool, abre uma transação nela, avisa ao Postgres "quem está perguntando" (`SET LOCAL app.id_usuario_atual = ...`, é isso que faz a RLS/segurança por linha funcionar) e guarda essa conexão específica num lugar que qualquer service da mesma requisição consegue achar depois (`nestjs-cls`, explicado na seção 15.3) - é esse "achar depois" que `DatabaseService.getDb()` faz. **O problema: um `@Cron` não é uma rota HTTP.** Ninguém visitou nenhuma URL pra disparar isso - o relógio do `@nestjs/schedule` só chama a função do service diretamente, o `GlobalDbInterceptor` **nunca roda**, e por isso nunca existe nenhuma conexão guardada pra `DatabaseService.getDb()` achar. Se eu tivesse tentado usar ele aqui mesmo assim, o próprio código já previa esse erro exato (`database.service.ts`): *"chamado fora de uma requisição com GlobalDbInterceptor já executado - nenhum Kysely disponível no contexto"* - o app teria simplesmente quebrado a cada 15 minutos.
+**Por que o caminho normal (`DatabaseService.obterBanco()`) não serve aqui.** Em toda rota HTTP normal deste projeto, existe uma etapa que roda **antes** de qualquer service: o `GlobalDbInterceptor` (seção 2.2) pega **uma** conexão emprestada do Pool, abre uma transação nela, avisa ao Postgres "quem está perguntando" (`SET LOCAL app.id_usuario_atual = ...`, é isso que faz a RLS/segurança por linha funcionar) e guarda essa conexão específica num lugar que qualquer service da mesma requisição consegue achar depois (`nestjs-cls`, explicado na seção 15.3) - é esse "achar depois" que `DatabaseService.obterBanco()` faz. **O problema: um `@Cron` não é uma rota HTTP.** Ninguém visitou nenhuma URL pra disparar isso - o relógio do `@nestjs/schedule` só chama a função do service diretamente, o `GlobalDbInterceptor` **nunca roda**, e por isso nunca existe nenhuma conexão guardada pra `DatabaseService.obterBanco()` achar. Se eu tivesse tentado usar ele aqui mesmo assim, o próprio código já previa esse erro exato (`database.service.ts`): *"chamado fora de uma requisição com GlobalDbInterceptor já executado - nenhum Kysely disponível no contexto"* - o app teria simplesmente quebrado a cada 15 minutos.
 
 **O que eu fiz em vez disso:** peguei emprestado o **mesmo Pool de sempre** (`PG_POOL`, já existente, `@Inject(PG_POOL)`), mas usei ele **diretamente** - sem passar pela etapa de "abrir transação e avisar quem está perguntando", porque para esta chamada específica isso não faz falta nenhuma: a função `encerrar_campanhas_vencidas()` é `SECURITY DEFINER`, o que (explicado na seção 4 e no `DOCUMENTACAO_BD.md`) significa que ela roda sempre com a MESMA autoridade fixa, não importa quem a chamou - não precisa saber "quem está perguntando" porque a resposta é sempre a mesma. É o equivalente a uma máquina de café que funciona do mesmo jeito não importa qual funcionário aperte o botão, então não precisa nem crachá nem identificação pra usar.
 
@@ -972,7 +978,7 @@ De `nest/.env.example` (bloco `STORAGE_*`):
 
 Este é o único dado do sistema que é **cifrado** (não apenas hasheado). O raciocínio completo - por que Node e não `pgcrypto`, por que duas chaves, o que é um "índice cego" - está em `DOCUMENTACAO_BD.md`, seção `[01-D]`. Aqui fica só o que o backend implementa.
 
-📌 **Quem vê o CPF, em três níveis** (`6-perfil-pesquisador/util/perfil-pesquisador.util.acesso-cpf.ts`). As rotas de perfil são públicas (o perfil público usa as mesmas), então: **inteiro** para o próprio pesquisador e para quem tem `perfil_pesquisador_visualizar_sensivel` ("Ver Dados Sensíveis do Pesquisador (CPF)", o admin); **mascarado**, `***.456.789-**` (`mascararCpf`, o padrão do mercado, o mesmo do Asaas), para quem trabalha com contas (`usuario_visualizar_atendimento` ou `usuario_visualizar_sensivel`: o Curador e o Suporte); e `cpf: null` para todo o resto, inclusive o visitante. A máscara é feita no Nest: o número inteiro nunca chega à tela de quem não pode vê-lo. Testado em `testes-e2e/testes/interface/permissoes-painel.spec.ts`.
+📌 **Quem vê o CPF, em três níveis** (`6-perfil-pesquisador/util/perfil-pesquisador.util.cpf-access.ts`). As rotas de perfil são públicas (o perfil público usa as mesmas), então: **inteiro** para o próprio pesquisador e para quem tem `perfil_pesquisador_visualizar_sensivel` ("Ver Dados Sensíveis do Pesquisador (CPF)", o admin); **mascarado**, `***.456.789-**` (`mascararCpf`, o padrão do mercado, o mesmo do Asaas), para quem trabalha com contas (`usuario_visualizar_atendimento` ou `usuario_visualizar_sensivel`: o Curador e o Suporte); e `cpf: null` para todo o resto, inclusive o visitante. A máscara é feita no Nest: o número inteiro nunca chega à tela de quem não pode vê-lo. Testado em `testes-e2e/testes/interface/permissoes-painel.spec.ts`.
 
 `commons/seguranca/cpf-cifra.util.ts` expõe quatro funções, mais `mascararCpf`:
 
@@ -1103,7 +1109,7 @@ Versões dos termos de uso, de 2 tipos: `cadastro` (o termo da conta, que cobre 
 
 O `bootstrap().catch()` no fim imprime a falha e chama `process.exit(1)` - 📌 é ali que o health-check de `DatabaseModule.onModuleInit()` (conectar como `app_nestjs`) aparece se falhar.
 
-**`GET /health`** (`app/health.controller.ts`) - roda `SELECT 1` no `Pool`. Sem login. 📌 Usa **`@Inject(PG_POOL)` direto**, não `DatabaseService.getDb()`, e o comentário justifica: um health check tem que testar a **fundação** (o Pool abre conexão e roda query?), não passar pela maquinaria de transação por requisição, que é sobre RLS/auditoria de quem fez o quê - irrelevante aqui, ninguém "fez" nada. 📌 Devolve **503**, não 500, quando o banco está fora: a aplicação está de pé, é a **dependência** que caiu - e é essa distinção que a plataforma de deploy usa para decidir entre reiniciar o processo (500, bug de código) ou só esperar (503, o banco volta sozinho).
+**`GET /health`** (`app/health.controller.ts`) - roda `SELECT 1` no `Pool`. Sem login. 📌 Usa **`@Inject(PG_POOL)` direto**, não `DatabaseService.obterBanco()`, e o comentário justifica: um health check tem que testar a **fundação** (o Pool abre conexão e roda query?), não passar pela maquinaria de transação por requisição, que é sobre RLS/auditoria de quem fez o quê - irrelevante aqui, ninguém "fez" nada. 📌 Devolve **503**, não 500, quando o banco está fora: a aplicação está de pé, é a **dependência** que caiu - e é essa distinção que a plataforma de deploy usa para decidir entre reiniciar o processo (500, bug de código) ou só esperar (503, o banco volta sozinho).
 
 **Não existe `GET /` de exemplo.** O `AppModule` só tem o `HealthController`; o "hello world" do scaffold do Nest (`AppController`/`AppService` e os testes de gerador) não faz parte do projeto. `jest` está com `passWithNoTests`, porque não há teste de unidade no `nest/`.
 
@@ -1533,9 +1539,9 @@ Testado com o backend rodando de verdade contra o Postgres real (não só compil
 - **Por que não o cookie `HttpOnly`:** no Render, o site e a API ficam em subdomínios diferentes de `onrender.com`, que o navegador trata como sites diferentes; o Safari e o Chrome bloqueiam cookie entre sites, e a pessoa seria deslogada a cada F5. O cookie só vale com domínio próprio, que o projeto não terá.
 
 📌 **Prazo de carência na exclusão de conta.**
-- Excluir a conta só agenda a exclusão (`excluir_conta_usuario`, `DOCUMENTACAO_BD.md`, [03-O]). Quem excluiu a própria conta e entra de novo dentro do prazo (parâmetro `conta_exclusao_carencia_dias`, 30) recebe, no lugar da sessão, `{ exclusaoAgendada: true, exclusaoDefinitivaEm }` (`AuthResponseExclusaoAgendada`, 200). O React mostra o modal "Sua conta está marcada para exclusão" com a data, os dias que faltam e "Reativar minha conta", que repete o login com `reativar: true`. Vale para senha e Google.
+- Excluir a conta só agenda a exclusão (`excluir_conta_usuario`, `DOCUMENTACAO_BD.md`, [03-O]). Quem excluiu a própria conta e entra de novo dentro do prazo (parâmetro `conta_exclusao_carencia_dias`, 30) recebe, no lugar da sessão, `{ exclusaoAgendada: true, exclusaoDefinitivaEm }` (`AuthResponseScheduledDeletion`, 200). O React mostra o modal "Sua conta está marcada para exclusão" com a data, os dias que faltam e "Reativar minha conta", que repete o login com `reativar: true`. Vale para senha e Google.
 - Só quem acerta a senha (ou o Google) fica sabendo da exclusão agendada; e-mail errado continua com a resposta vaga de sempre. Depois de reativar, as barreiras do login rodam de novo, agora com a conta visível: excluir e reativar não escapa de uma suspensão.
-- `UsuarioServiceFinalizarExclusoes` (`@Cron` às 3h10) roda `finalizar_exclusoes_vencidas()` e apaga do armazenamento as fotos que ela devolve.
+- `UsuarioServiceFinishDeletions` (`@Cron` às 3h10) roda `finalizar_exclusoes_vencidas()` e apaga do armazenamento as fotos que ela devolve.
 
 📌 **E-mail não confirmado: bloqueio parcial.**
 - Quem não confirmou o e-mail entra e navega, mas não pede o perfil de pesquisador, não envia campanha para análise e não comenta (`exigirEmailConfirmado`, `commons/seguranca/email-confirmado.util.ts`, 403). O apoio fica liberado: travar o momento do dinheiro afasta quem quer apoiar; o modal Apoiar mostra o e-mail do recibo para a pessoa conferir.
@@ -1647,14 +1653,14 @@ Testado com o backend rodando de verdade contra o Postgres real (não só compil
 | Porta | `4-mail/ports/envio-email.port.ts` | A "tomada": `enviar(mensagem)`, erro `ErroEnvioEmail` com `recuperavel` |
 | Provedores | `4-mail/adapters/` | `fake` (caixa em memória, a T6), `brevo` (API HTTPS), `smtp` (nodemailer), `nao-configurado`, `redirecionar` (trava de teste) |
 | Escolha | `4-mail/email.config.ts` | `EMAIL_PROVIDER`, com as mesmas regras de `PAYMENT_PROVIDER` |
-| Textos | tabela `modelo_mensagem` + `27-notificacao/util/montar-texto-modelo.ts` | Um texto por `tipo_evento` e canal, editável no painel; `{{campo}}`, `{{#campo}}...{{/campo}}` e `{{^campo}}...{{/campo}}`; nunca quebra por dado faltando |
+| Textos | tabela `modelo_mensagem` + `27-notificacao/util/modelo-mensagem.util.build-text.ts` | Um texto por `tipo_evento` e canal, editável no painel; `{{campo}}`, `{{#campo}}...{{/campo}}` e `{{^campo}}...{{/campo}}`; nunca quebra por dado faltando |
 | Moldura do e-mail | `4-mail/modelos/` | Saudação, botão de cada tipo (`modelos-email.ts`) e o HTML e texto puro (`layout-email.ts`), fixos |
 | Worker | `4-mail/service/email.service.send-pending.ts` | `@Cron` a cada 1 minuto, interruptor `tarefa_envio_email_ligada` (nasce ligado nos dois bancos; o card da T6 desliga quando precisar), lote de 20, `PG_POOL` direto |
 | Fila | `notificacao` + funções de `[05-Q]` | `reservar_proxima_notificacao`, `concluir_notificacao`, `falhar_notificacao` (espera crescente) |
 | Enfileirar pelo Nest | `27-notificacao/service/notificacao.service.enqueue.ts` | Só verificação de conta e recuperação de senha (o token só o Nest conhece) |
 | Painel | `27-notificacao` | `GET /notificacao`, `POST /notificacao/:id/reenviar`, `/cancelar` (só e-mail) |
 | Sino | `27-notificacao/service/notificacao-interna.service.*` | Os avisos do canal `interna` da própria conta, com o texto montado do modelo; marcar como lido |
-| Mensagens | `27-notificacao/service/modelo-mensagem.service.*` | Lista e altera `modelo_mensagem`; recusa campo que o tipo não tem (`CAMPOS_POR_TIPO`) e marca mal fechada (`util/validar-modelo.ts`) |
+| Mensagens | `27-notificacao/service/modelo-mensagem.service.*` | Lista e altera `modelo_mensagem`; recusa campo que o tipo não tem (`CAMPOS_POR_TIPO`) e marca mal fechada (`util/modelo-mensagem.util.validate.ts`) |
 | Campo de Testes | `30-campo-testes/service/email.service.caixa.ts` | A T6 lê `notificacao` pela sessão de quem chamou (os próprios e-mails, ou todos com `notificacao_processar`, desde `teste_caixa_email_limpa_ate_id`; só o "Limpar a caixa" avança esse número), e o Consultar monta o e-mail com `4-mail/modelos/montar-mensagem.ts`, o mesmo do envio; o "Rodar agora" do card da T6 chama a tarefa `email` (`POST /campo-testes/pagamento/tarefas/:tarefa`, com `email`), que manda também o que espera uma nova tentativa (`reservar_proxima_notificacao(TRUE)`) |
 
 - Os e-mails nascem nos gatilhos do banco (`[05-Q]`), não espalhados pelos services do Nest; o Nest só enfileira o que só ele sabe (o token do link).
@@ -1676,7 +1682,7 @@ Testado com o backend rodando de verdade contra o Postgres real (não só compil
 ### 21.2 `18-recompensa` (o Mural dos apoiadores)
 
 - **A recompensa é o Mural dos apoiadores** (RF-103 a RF-105): uma por campanha, criada pelo pesquisador, com o valor mínimo e uma mensagem de agradecimento opcional. Quem soma o mínimo nas contribuições aparece com o nome e a foto na página da campanha; quem apoiou como anônimo (ou sem conta) aparece sem nome.
-- **Rotas** (`RecompensaController`): `GET /recompensa/mural/:idCampanha` (pública: a recompensa ou `null`, quem está no mural e `travada`), `POST /recompensa`, `PATCH /recompensa/:id` e `DELETE /recompensa/:id` (só o dono, pela RLS). A foto vem do banco como chave (`mural_apoiadores`) e o Nest monta a URL (`montarUrlPublica`).
+- **Rotas** (um controller por ação, `recompensa.controller.*`): `GET /recompensa/mural/:idCampanha` (pública: a recompensa ou `null`, quem está no mural e `travada`), `POST /recompensa`, `PATCH /recompensa/:id` e `DELETE /recompensa/:id` (só o dono, pela RLS). A foto vem do banco como chave (`mural_apoiadores`) e o Nest monta a URL (`montarUrlPublica`).
 - **Quem entra e quem sai é do banco** (`mural_apoiadores`, `contribuicao_no_mural`, ver `DOCUMENTACAO_BD.md`, [05-K-1]): conta o pago e o devolvido porque a campanha não deu certo; a desistência e o estorno pelo provedor não contam. Com alguém no mural, mudar o valor mínimo, desativar ou excluir dá 409 (91067).
 - **Por quê:** recompensa em financiamento de ciência vira enfeite e complica muito (tipos, links de entrega, liberação na meta, ganhadores). O Experiment.com, o modelo do projeto, só reconhece quem apoiou. O nome "recompensa" ficou para o módulo poder crescer (faixas, entregas).
 - **Saiu:** título, tipo, quantidade, links e arquivos de entrega, a lista de ganhadores, a rota das recompensas ganhas pela conta (/recompensa/minhas, escrita sem o método de propósito: a suíte 10 confere as rotas citadas) e o aviso `recompensa_liberada`. O modal Apoiar mostra se o valor entra no mural e ganhou a opção "Apoiar como anônimo" (o Nest já aceitava `anonima`).

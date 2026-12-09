@@ -10,7 +10,7 @@ export class ContaRecebimentoServiceFindOne {
 
   async executar(idUsuario: number): Promise<ContaRecebimentoResponse | null> {
     const linha = await this.database
-      .getDb()
+      .obterBanco()
       .selectFrom('perfil_pesquisador')
       .select([
         'tipo_chave_pix',

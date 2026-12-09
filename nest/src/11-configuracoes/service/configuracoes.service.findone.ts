@@ -9,7 +9,7 @@ export class ConfiguracoesServiceFindOne {
 
   async executar(idConfig: number): Promise<ConfiguracoesResponse> {
     const linha = await this.database
-      .getDb()
+      .obterBanco()
       .selectFrom('configuracoes')
       .selectAll()
       .where('id_config', '=', idConfig)

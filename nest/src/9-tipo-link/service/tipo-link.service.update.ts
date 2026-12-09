@@ -19,7 +19,7 @@ export class TipoLinkServiceUpdate {
     idTipolink: number,
     dto: TipoLinkRequestUpdate,
   ): Promise<TipoLinkResponse> {
-    const db = this.database.getDb();
+    const db = this.database.obterBanco();
 
     // null limpa o regex. dominio não aceita null; para limpar, vem array vazio.
     if (dto.regex !== undefined && dto.regex !== null) {

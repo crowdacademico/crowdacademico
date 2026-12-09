@@ -10,9 +10,10 @@ import { useBuscar } from '../../services/constant/hook/use-buscar';
 import { normalizarBusca } from '../../services/constant/util/busca.util';
 import type { PropsPagina } from '../../services/router/pagina.type';
 import { CartaoCampanha, CaixaVaziaPublica } from './componentes-campanhas';
-import { campanhaVisivelNoCatalogo, formatarNumeroVitrine, percentualArrecadado } from './util-campanhas';
+import { campanhaVisivelNoCatalogo, percentualArrecadado } from '../../services/12-campanha/util/campanha-publica.util';
+import { formatarNumeroVitrine } from '../../services/constant/util/formatacao.util';
 import { useDuvidasFrequentes } from './use-duvidas-frequentes';
-import { useSeguirCampanhas } from './use-seguir-campanhas';
+import { useSeguirCampanhas } from '../../services/16-seguir/hook/use-seguir-campanhas';
 
 function iconeDaArea(nome: string) {
   const area = normalizarBusca(nome);

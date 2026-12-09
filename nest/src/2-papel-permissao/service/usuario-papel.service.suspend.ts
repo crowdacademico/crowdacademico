@@ -18,12 +18,12 @@ export class UsuarioPapelServiceSuspend {
     motivo: string,
   ): Promise<void> {
     await sql`SELECT public.suspender_papel_usuario(${idUsuario}, ${idPapel}, ${ate}::timestamptz, ${motivo})`.execute(
-      this.database.getDb(),
+      this.database.obterBanco(),
     );
   }
 
   async revogar(idUsuario: number, idPapel: number): Promise<void> {
-    const db = this.database.getDb();
+    const db = this.database.obterBanco();
     await sql`SELECT public.revogar_suspensao_papel_usuario(${idUsuario}, ${idPapel})`.execute(
       db,
     );

@@ -11,7 +11,7 @@ export class TermoUsoServiceFindOne {
 
   async executar(id: number): Promise<TermoUsoResponse> {
     const linha = await this.database
-      .getDb()
+      .obterBanco()
       .selectFrom('termos_de_uso')
       .select(['id_termo', 'tipo', 'versao', 'conteudo', 'ativo', 'criado_em'])
       .where('id_termo', '=', id)

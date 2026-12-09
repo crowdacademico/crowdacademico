@@ -15,7 +15,7 @@ export class DenunciaServiceContest {
     dto: DenunciaContestacaoRequestCreate,
   ): Promise<void> {
     await sql`SELECT public.contestar_denuncia(${id}, ${dto.texto.trim()})`.execute(
-      this.database.getDb(),
+      this.database.obterBanco(),
     );
   }
 }
