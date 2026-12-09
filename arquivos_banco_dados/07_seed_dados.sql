@@ -1332,6 +1332,32 @@ FROM (VALUES
     (26, 'https://www.youtube.com/watch?v=DNmkfJy9wcU')
 ) AS v(n, url)
 WHERE c.id_campanha = v.n;
+-- Toda descrição do seed termina avisando que a campanha é fictícia, com o crédito da capa ou do vídeo (autor, fonte e
+-- licença). No fim, e não no começo, porque o cartão da Home e do Explorar mostra o começo da descrição.
+UPDATE campanha c
+SET descricao = c.descricao || E'\n\n' || 'Campanha fictícia, criada para demonstrar o CrowdAcadêmico.'
+             || COALESCE(' ' || v.credito, '')
+FROM (SELECT n FROM seed_campanha) s
+LEFT JOIN (VALUES
+    (1,  'Imagem de capa: Edlow, B. L. et al. (Massachusetts General Hospital), Wikimedia Commons, domínio público (CC0).'),
+    (2,  'Imagem de capa: Shixart1985, Wikimedia Commons, licença CC BY 2.0.'),
+    (3,  'Imagem de capa: Meri Vukicevic, Wikimedia Commons, licença CC BY-SA 3.0.'),
+    (4,  'Imagem de capa: Trigueiro martins, Wikimedia Commons, licença CC BY-SA 4.0.'),
+    (5,  'Vídeo de apresentação: canal Fiocruz Bahia, no YouTube.'),
+    (6,  'Vídeo de apresentação: canal Brasil com Ciência, no YouTube.'),
+    (7,  'Imagem de capa: Nick Yudin, Wikimedia Commons, licença CC BY-SA 4.0.'),
+    (8,  'Imagem de capa: Donald Trung, Wikimedia Commons, licença CC BY-SA 4.0.'),
+    (9,  'Vídeo de apresentação: canal Bora Aprender: Meio Ambiente, no YouTube.'),
+    (10, 'Imagem de capa: Adilson Akashi, Wikimedia Commons, licença CC BY-SA 3.0.'),
+    (11, 'Imagem de capa: Patricia Ferrari Laraia, Wikimedia Commons, licença CC BY-SA 4.0.'),
+    (12, 'Imagem de capa: Meloliveira2004, Wikimedia Commons, licença CC BY-SA 4.0.'),
+    (15, 'Vídeo de apresentação: canal Portal de Boas Práticas IFF/Fiocruz, no YouTube.'),
+    (16, 'Vídeo de apresentação: canal Setor de Tecnologias Educacionais (SED/SC), no YouTube.'),
+    (24, 'Imagem de capa: Bibafu, Wikimedia Commons, licença CC BY-SA 3.0.'),
+    (25, 'Vídeo de apresentação: canal Portal de Boas Práticas IFF/Fiocruz, no YouTube.'),
+    (26, 'Vídeo de apresentação: canal TV Brasil, no YouTube.')
+) AS v(n, credito) ON v.n = s.n
+WHERE c.id_campanha = s.n;
 ALTER TABLE campanha ENABLE TRIGGER trg_congela_regras_campanha;
 
 -- [07-E-1b] orcamento_campanha e marco_cronograma de toda campanha que já foi enviada (o rascunho, 13, ainda não
