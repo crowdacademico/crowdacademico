@@ -10,7 +10,7 @@ export class HistoricoRejeicaoServiceFindAll {
 
   async executar(idCampanha: number): Promise<HistoricoRejeicaoResponse[]> {
     const linhas = await this.database
-      .getDb()
+      .obterBanco()
       .selectFrom('historico_rejeicao')
       .leftJoin('usuario', 'usuario.id_usuario', 'historico_rejeicao.id_admin')
       .select([

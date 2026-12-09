@@ -67,7 +67,7 @@ export class EmailServiceCaixa {
       SELECT * FROM notificacao
       WHERE canal = 'email' AND id_notificacao > public.config_numero(${CHAVE_CAIXA_LIMPA_ATE}, 0)
       ORDER BY id_notificacao DESC
-    `.execute(this.database.getDb());
+    `.execute(this.database.obterBanco());
     const modelos = await this.modelos();
     return resultado.rows.map((linha) => ({
       idNotificacao: linha.id_notificacao,
@@ -92,7 +92,7 @@ export class EmailServiceCaixa {
   async previa(idNotificacao: number): Promise<PreviaDoEmail> {
     const resultado = await sql<LinhaNotificacao>`
       SELECT * FROM notificacao WHERE id_notificacao = ${idNotificacao} AND canal = 'email'
-    `.execute(this.database.getDb());
+    `.execute(this.database.obterBanco());
     const linha = resultado.rows[0] as LinhaNotificacao | undefined;
     if (!linha) throw new NotFoundException('E-mail não encontrado.');
 
@@ -135,14 +135,14 @@ export class EmailServiceCaixa {
       UPDATE configuracoes
       SET valor = (SELECT COALESCE(MAX(id_notificacao), 0) FROM notificacao WHERE canal = 'email')::text
       WHERE chave = ${CHAVE_CAIXA_LIMPA_ATE} AND id_usuario IS NULL
-    `.execute(this.database.getDb());
+    `.execute(this.database.obterBanco());
     if (this.envio instanceof FakeEmailAdapter) this.envio.limpar();
   }
 
   // Os mesmos modelos que o worker usa (4-mail/modelos/montar-mensagem.ts), lidos pela sessão da requisição.
   private async modelos(): Promise<Map<string, ModeloEmail>> {
     const linhas = await this.database
-      .getDb()
+      .obterBanco()
       .selectFrom('modelo_mensagem')
       .select(['tipo_evento', 'titulo', 'corpo'])
       .where('canal', '=', 'email')

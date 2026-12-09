@@ -21,7 +21,7 @@ export class TermoUsoServiceUpdate {
       throw new BadRequestException('Nenhum campo para atualizar.');
     }
 
-    const db = this.database.getDb();
+    const db = this.database.obterBanco();
     const linha = await db
       .updateTable('termos_de_uso')
       .set({ conteudo: dto.conteudo })
@@ -32,7 +32,7 @@ export class TermoUsoServiceUpdate {
     if (!linha) {
       // pol_termos_select é aberta, então a segunda consulta separa "não existe" (404) de "sem permissão" (403).
       return await distinguir404ou403(
-        this.database.getDb(),
+        this.database.obterBanco(),
         'termos_de_uso',
         { id_termo: id },
         'Versão do Termo de Uso não encontrada.',

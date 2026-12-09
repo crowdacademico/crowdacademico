@@ -22,8 +22,8 @@ import { paginarClientSide } from '../../services/constant/util/paginacao.util';
 import type { PropsPagina } from '../../services/router/pagina.type';
 import { CartaoCampanha, CaixaVaziaPublica } from './componentes-campanhas';
 import { CartaoPesquisador } from './componentes-pesquisadores';
-import { campanhaVisivelNoCatalogo, percentualArrecadado } from './util-campanhas';
-import { useSeguirCampanhas } from './use-seguir-campanhas';
+import { campanhaVisivelNoCatalogo, percentualArrecadado } from '../../services/12-campanha/util/campanha-publica.util';
+import { useSeguirCampanhas } from '../../services/16-seguir/hook/use-seguir-campanhas';
 
 type FiltroStatus = 'todos' | 'captacao' | 'em-breve' | 'financiados' | 'encerrados';
 type FiltroModelo = 'todos' | ModeloCampanha;

@@ -12,7 +12,7 @@ export class AreaConhecimentoServiceCreate {
   async executar(
     dto: AreaConhecimentoRequestCreate,
   ): Promise<AreaConhecimentoResponse> {
-    const db = this.database.getDb();
+    const db = this.database.obterBanco();
 
     // Hierarquia de 2 níveis: o pai precisa ser grande área, e nada no banco impede um terceiro nível.
     if (dto.idPai !== undefined) {

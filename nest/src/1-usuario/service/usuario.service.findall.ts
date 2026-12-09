@@ -30,7 +30,7 @@ export class UsuarioServiceFindAll {
       'Você não tem permissão para listar os usuários.',
     );
     const query = this.database
-      .getDb()
+      .obterBanco()
       .selectFrom('usuario')
       .select(USUARIO_COLUNAS_SELECT)
       .where('deletado', '=', false)

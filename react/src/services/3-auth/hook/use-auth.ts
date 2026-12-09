@@ -4,9 +4,9 @@ import { API_BASE_URL } from '../../constant/constants/api.constants';
 import * as authApi from '../api/auth.api';
 import type {
   AuthFetch,
-  AuthResponseExclusaoAgendada,
   AuthResponseLogin,
   AuthResponseRegister,
+  AuthResponseScheduledDeletion,
 } from '../type/auth.type';
 import type { UsuarioResponse } from '../../1-usuario/type/usuario.type';
 import { acompanharRequisicao } from '../../../components/layout/barra-carregamento/atividade-rede';
@@ -25,7 +25,7 @@ export class ErroContaExclusaoAgendada extends Error {
   }
 }
 
-function sessaoOuExclusaoAgendada(resultado: AuthResponseLogin | AuthResponseExclusaoAgendada): AuthResponseLogin {
+function sessaoOuExclusaoAgendada(resultado: AuthResponseLogin | AuthResponseScheduledDeletion): AuthResponseLogin {
   if ('exclusaoAgendada' in resultado) {
     throw new ErroContaExclusaoAgendada(resultado.exclusaoDefinitivaEm);
   }
@@ -106,7 +106,7 @@ export function useAuth(): UseAuthReturn {
   const [accessToken, setAccessToken] = useState<string | null>(null);
   const [usuario, setUsuario] = useState<UsuarioResponse | null>(null);
   // Nomes dos papéis da sessão atual: o dropdown do cabeçalho precisa saber se mostra "Painel Admin". Vem de
-  // dentro de LoginResponseDto/RefreshResponseDto (nest/src/3-auth); não é uma checagem de permissão de
+  // dentro de AuthResponseLogin (nest/src/3-auth, no login e na renovação); não é uma checagem de permissão de
   // verdade, só decide o que aparece na UI; toda ação real continua validada pelo backend/RLS a cada
   // requisição.
   const [papeis, setPapeis] = useState<string[]>([]);

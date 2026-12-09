@@ -120,9 +120,9 @@ export class FakeGatewayAdapter
         repasse: this.contadorRepasse,
         evento: this.contadorEvento,
       },
-      cobrancas: [...this.cobrancas.values()].map((c) => ({
-        ...c,
-        estornosPorChave: [...c.estornosPorChave.entries()],
+      cobrancas: [...this.cobrancas.values()].map((cobranca) => ({
+        ...cobranca,
+        estornosPorChave: [...cobranca.estornosPorChave.entries()],
       })),
       cobrancaPorChave: [...this.cobrancaPorChave.entries()],
       repasses: [...this.repasses.values()],
@@ -139,10 +139,10 @@ export class FakeGatewayAdapter
     this.contadorRepasse = estado.contadores.repasse;
     this.contadorEvento = estado.contadores.evento;
     this.cobrancas.clear();
-    for (const c of estado.cobrancas) {
+    for (const cobrancaSalva of estado.cobrancas) {
       const cobranca: CobrancaFake = {
-        ...c,
-        estornosPorChave: new Map(c.estornosPorChave),
+        ...cobrancaSalva,
+        estornosPorChave: new Map(cobrancaSalva.estornosPorChave),
       };
       if (cobranca.pix) {
         cobranca.pix = {
@@ -156,10 +156,11 @@ export class FakeGatewayAdapter
           venceEm: new Date(cobranca.boleto.venceEm),
         };
       }
-      this.cobrancas.set(c.idCobranca, cobranca);
+      this.cobrancas.set(cobrancaSalva.idCobranca, cobranca);
     }
     this.repasses.clear();
-    for (const r of estado.repasses) this.repasses.set(r.idTransferencia, r);
+    for (const repasse of estado.repasses)
+      this.repasses.set(repasse.idTransferencia, repasse);
     this.trocarMapa(this.cobrancaPorChave, estado.cobrancaPorChave);
     this.trocarMapa(this.repassePorChave, estado.repassePorChave);
     this.trocarMapa(this.chavesPix, estado.chavesPix);
@@ -195,19 +196,19 @@ export class FakeGatewayAdapter
   // Confirmação manual (ou a automática, se atrasoConfirmacaoMs foi informado). Idempotente: confirmar duas vezes
   // não emite dois eventos.
   confirmarCobranca(idCobranca: string): void {
-    const c = this.obterCobranca(idCobranca);
-    if (c.status !== 'pendente') return;
-    c.status = 'confirmada';
+    const cobranca = this.obterCobranca(idCobranca);
+    if (cobranca.status !== 'pendente') return;
+    cobranca.status = 'confirmada';
     // Pix e boleto: o dinheiro já está disponível. Cartão: só quando liberarCobranca() for chamado.
-    c.dinheiroLiberado = c.meioPagamento !== 'cartao_credito';
+    cobranca.dinheiroLiberado = cobranca.meioPagamento !== 'cartao_credito';
     this.emitir('FAKE_PAYMENT_CONFIRMED', { payment: { id: idCobranca } });
   }
 
   // Cartão: o provedor libera o dinheiro (no Asaas, cerca de 30 dias depois do pagamento). Idempotente.
   liberarCobranca(idCobranca: string): void {
-    const c = this.obterCobranca(idCobranca);
-    if (c.status !== 'confirmada' || c.dinheiroLiberado) return;
-    c.dinheiroLiberado = true;
+    const cobranca = this.obterCobranca(idCobranca);
+    if (cobranca.status !== 'confirmada' || cobranca.dinheiroLiberado) return;
+    cobranca.dinheiroLiberado = true;
     this.emitir('FAKE_PAYMENT_RECEIVED', { payment: { id: idCobranca } });
   }
 
@@ -223,8 +224,8 @@ export class FakeGatewayAdapter
   }
 
   cancelarCobranca(idCobranca: string): Promise<void> {
-    const c = this.cobrancas.get(idCobranca);
-    if (!c) {
+    const cobranca = this.cobrancas.get(idCobranca);
+    if (!cobranca) {
       return Promise.reject(
         new GatewayPagamentoErro(
           'NAO_ENCONTRADO',
@@ -234,12 +235,12 @@ export class FakeGatewayAdapter
         ),
       );
     }
-    if (c.status === 'pendente') {
-      c.status = 'expirada';
+    if (cobranca.status === 'pendente') {
+      cobranca.status = 'expirada';
       this.mudou();
       return Promise.resolve();
     }
-    if (c.status === 'expirada') return Promise.resolve();
+    if (cobranca.status === 'expirada') return Promise.resolve();
     return Promise.reject(
       new GatewayPagamentoErro(
         'RECUSADO',
@@ -251,23 +252,23 @@ export class FakeGatewayAdapter
   }
 
   expirarCobranca(idCobranca: string): void {
-    const c = this.obterCobranca(idCobranca);
-    if (c.status !== 'pendente') return;
-    c.status = 'expirada';
+    const cobranca = this.obterCobranca(idCobranca);
+    if (cobranca.status !== 'pendente') return;
+    cobranca.status = 'expirada';
     this.emitir('FAKE_PAYMENT_EXPIRED', { payment: { id: idCobranca } });
   }
 
   concluirTransferencia(idTransferencia: string, falhou = false): void {
-    const r = this.obterRepasse(idTransferencia);
-    if (r.status !== 'processando') return;
+    const repasse = this.obterRepasse(idTransferencia);
+    if (repasse.status !== 'processando') return;
     if (falhou) {
-      r.status = 'erro';
-      r.motivoFalha = 'Falha simulada pelo FakeGatewayAdapter';
+      repasse.status = 'erro';
+      repasse.motivoFalha = 'Falha simulada pelo FakeGatewayAdapter';
       this.emitir('FAKE_TRANSFER_FAILED', {
         transfer: { id: idTransferencia },
       });
     } else {
-      r.status = 'concluido';
+      repasse.status = 'concluido';
       this.emitir('FAKE_TRANSFER_DONE', { transfer: { id: idTransferencia } });
     }
   }
@@ -338,8 +339,8 @@ export class FakeGatewayAdapter
   }
 
   consultarCobranca(idCobranca: string): Promise<ResultadoCobranca> {
-    const c = this.cobrancas.get(idCobranca);
-    if (!c) {
+    const cobranca = this.cobrancas.get(idCobranca);
+    if (!cobranca) {
       return Promise.reject(this.naoEncontrado('Cobrança', idCobranca));
     }
     return Promise.resolve(this.copiaCobranca(idCobranca));
@@ -350,13 +351,13 @@ export class FakeGatewayAdapter
     valor?: number,
     opcoes?: { chaveIdempotencia?: string },
   ): Promise<ResultadoEstorno> {
-    const c = this.cobrancas.get(idCobranca);
-    if (!c) {
+    const cobranca = this.cobrancas.get(idCobranca);
+    if (!cobranca) {
       return Promise.reject(this.naoEncontrado('Cobrança', idCobranca));
     }
 
     // Boleto: como no Asaas, o provedor não devolve sozinho; gera um link para quem pagou informar a conta.
-    if (c.meioPagamento === 'boleto') {
+    if (cobranca.meioPagamento === 'boleto') {
       return Promise.reject(
         new GatewayPagamentoErro(
           'RECUSADO',
@@ -368,21 +369,21 @@ export class FakeGatewayAdapter
 
     // Retry do worker com a mesma chave: devolve o resultado anterior, sem estornar de novo.
     const chave = opcoes?.chaveIdempotencia;
-    const anterior = chave ? c.estornosPorChave.get(chave) : undefined;
+    const anterior = chave ? cobranca.estornosPorChave.get(chave) : undefined;
     if (anterior) return Promise.resolve({ ...anterior });
 
-    if (c.status !== 'confirmada') {
+    if (cobranca.status !== 'confirmada') {
       return Promise.reject(
         new GatewayPagamentoErro(
           'RECUSADO',
-          `Só é possível estornar cobrança confirmada (status atual: ${c.status}).`,
+          `Só é possível estornar cobrança confirmada (status atual: ${cobranca.status}).`,
           false,
           400,
         ),
       );
     }
 
-    const restante = arredondar2(c.valor - c.valorEstornado);
+    const restante = arredondar2(cobranca.valor - cobranca.valorEstornado);
     // Valor omitido = devolve tudo que ainda resta. Valor informado = EXATAMENTE esse valor, nunca o cheio.
     const aEstornar = valor === undefined ? restante : arredondar2(valor);
     if (!(aEstornar > 0) || aEstornar > restante) {
@@ -396,17 +397,18 @@ export class FakeGatewayAdapter
       );
     }
 
-    c.valorEstornado = arredondar2(c.valorEstornado + aEstornar);
-    if (c.valorEstornado >= c.valor) c.status = 'estornada';
+    cobranca.valorEstornado = arredondar2(cobranca.valorEstornado + aEstornar);
+    if (cobranca.valorEstornado >= cobranca.valor)
+      cobranca.status = 'estornada';
 
     const resultado: ResultadoEstorno = {
       idCobranca,
       valorEstornado: aEstornar,
-      valorTotalEstornado: c.valorEstornado,
-      status: c.status,
+      valorTotalEstornado: cobranca.valorEstornado,
+      status: cobranca.status,
       concluido: true,
     };
-    if (chave) c.estornosPorChave.set(chave, resultado);
+    if (chave) cobranca.estornosPorChave.set(chave, resultado);
     this.emitir('FAKE_PAYMENT_REFUNDED', { payment: { id: idCobranca } });
     return Promise.resolve({ ...resultado });
   }
@@ -491,18 +493,29 @@ export class FakeGatewayAdapter
   }
 
   extrairAutorizacaoSaque(corpo: unknown): AutorizacaoSaqueDto {
-    const c = (corpo ?? {}) as Record<string, unknown>;
-    const t = (c['transfer'] ?? {}) as Record<string, unknown>;
+    const dados = (corpo ?? {}) as Record<string, unknown>;
+    const dadosTransferencia = (dados['transfer'] ?? {}) as Record<
+      string,
+      unknown
+    >;
     return {
-      tipo: c['type'] === 'TRANSFER' ? 'transferencia' : 'outro',
-      idTransferencia: typeof t['id'] === 'string' ? t['id'] : undefined,
-      referenciaExterna:
-        typeof t['externalReference'] === 'string'
-          ? t['externalReference']
+      tipo: dados['type'] === 'TRANSFER' ? 'transferencia' : 'outro',
+      idTransferencia:
+        typeof dadosTransferencia['id'] === 'string'
+          ? dadosTransferencia['id']
           : undefined,
-      valor: typeof t['value'] === 'number' ? t['value'] : undefined,
+      referenciaExterna:
+        typeof dadosTransferencia['externalReference'] === 'string'
+          ? dadosTransferencia['externalReference']
+          : undefined,
+      valor:
+        typeof dadosTransferencia['value'] === 'number'
+          ? dadosTransferencia['value']
+          : undefined,
       chavePixDestino:
-        typeof t['pixAddressKey'] === 'string' ? t['pixAddressKey'] : undefined,
+        typeof dadosTransferencia['pixAddressKey'] === 'string'
+          ? dadosTransferencia['pixAddressKey']
+          : undefined,
     };
   }
 
@@ -520,12 +533,12 @@ export class FakeGatewayAdapter
   }
 
   extrairEvento(corpo: unknown): EventoPagamentoDto {
-    const p = corpo as Partial<PayloadWebhookFake> | null;
+    const aviso = corpo as Partial<PayloadWebhookFake> | null;
     if (
-      typeof p !== 'object' ||
-      p === null ||
-      typeof p.id !== 'string' ||
-      typeof p.event !== 'string'
+      typeof aviso !== 'object' ||
+      aviso === null ||
+      typeof aviso.id !== 'string' ||
+      typeof aviso.event !== 'string'
     ) {
       throw new GatewayPagamentoErro(
         'RECUSADO',
@@ -536,11 +549,11 @@ export class FakeGatewayAdapter
     }
     return {
       provedor: this.provedor,
-      idEventoExterno: p.id,
-      tipoEvento: TIPOS_EVENTO[p.event] ?? 'desconhecido',
-      tipoEventoOriginal: p.event,
-      idCobranca: p.payment?.id,
-      idTransferencia: p.transfer?.id,
+      idEventoExterno: aviso.id,
+      tipoEvento: TIPOS_EVENTO[aviso.event] ?? 'desconhecido',
+      tipoEventoOriginal: aviso.event,
+      idCobranca: aviso.payment?.id,
+      idTransferencia: aviso.transfer?.id,
       payload: corpo,
     };
   }
@@ -584,51 +597,52 @@ export class FakeGatewayAdapter
   }
 
   private obterCobranca(id: string): CobrancaFake {
-    const c = this.cobrancas.get(id);
-    if (!c) throw this.naoEncontrado('Cobrança', id);
-    return c;
+    const cobranca = this.cobrancas.get(id);
+    if (!cobranca) throw this.naoEncontrado('Cobrança', id);
+    return cobranca;
   }
 
   private obterRepasse(id: string): RepasseFake {
-    const r = this.repasses.get(id);
-    if (!r) throw this.naoEncontrado('Transferência', id);
-    return r;
+    const repasse = this.repasses.get(id);
+    if (!repasse) throw this.naoEncontrado('Transferência', id);
+    return repasse;
   }
 
   // Cópia sem os campos internos do Fake: quem chama só enxerga o ResultadoCobranca da porta, e mutar o resultado
   // devolvido nunca altera o estado do "provedor".
   private copiaCobranca(id: string): ResultadoCobranca {
-    const c = this.obterCobranca(id);
+    const cobranca = this.obterCobranca(id);
     const resultado: ResultadoCobranca = {
-      idCobranca: c.idCobranca,
-      status: c.status,
-      meioPagamento: c.meioPagamento,
-      valor: c.valor,
-      valorEstornado: c.valorEstornado,
-      dinheiroLiberado: c.dinheiroLiberado === true,
+      idCobranca: cobranca.idCobranca,
+      status: cobranca.status,
+      meioPagamento: cobranca.meioPagamento,
+      valor: cobranca.valor,
+      valorEstornado: cobranca.valorEstornado,
+      dinheiroLiberado: cobranca.dinheiroLiberado === true,
     };
-    if (c.pix) resultado.pix = { ...c.pix };
-    if (c.linkPagamento) resultado.linkPagamento = c.linkPagamento;
-    if (c.boleto) resultado.boleto = { ...c.boleto };
-    if (c.idSplit) resultado.idSplit = c.idSplit;
+    if (cobranca.pix) resultado.pix = { ...cobranca.pix };
+    if (cobranca.linkPagamento)
+      resultado.linkPagamento = cobranca.linkPagamento;
+    if (cobranca.boleto) resultado.boleto = { ...cobranca.boleto };
+    if (cobranca.idSplit) resultado.idSplit = cobranca.idSplit;
     return resultado;
   }
 
   private copiaRepasse(id: string): ResultadoRepasse {
-    const r = this.obterRepasse(id);
+    const repasse = this.obterRepasse(id);
     const resultado: ResultadoRepasse = {
-      idTransferencia: r.idTransferencia,
-      status: r.status,
-      valor: r.valor,
+      idTransferencia: repasse.idTransferencia,
+      status: repasse.status,
+      valor: repasse.valor,
     };
-    if (r.motivoFalha) resultado.motivoFalha = r.motivoFalha;
+    if (repasse.motivoFalha) resultado.motivoFalha = repasse.motivoFalha;
     return resultado;
   }
 
-  private naoEncontrado(o: string, id: string): GatewayPagamentoErro {
+  private naoEncontrado(item: string, id: string): GatewayPagamentoErro {
     return new GatewayPagamentoErro(
       'NAO_ENCONTRADO',
-      `${o} não encontrada no Fake: ${id}`,
+      `${item} não encontrada no Fake: ${id}`,
       false,
       404,
     );

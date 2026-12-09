@@ -9,7 +9,7 @@ export class ComentarioServiceRemove {
   constructor(private readonly database: DatabaseService) {}
 
   async executar(id: number): Promise<void> {
-    const db = this.database.getDb();
+    const db = this.database.obterBanco();
     const resultado = await db
       .deleteFrom('comentario')
       .where('id_comentario', '=', id)

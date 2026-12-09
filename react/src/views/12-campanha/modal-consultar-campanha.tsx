@@ -47,7 +47,8 @@ export function ModalConsultarCampanha({ auth, idCampanha, comoDono = false, rep
   const [parte, setParte] = useState<ParteConsultar>('geral');
   const [denuncias, setDenuncias] = useState(0);
   const [pedidos, setPedidos] = useState(0);
-  const ve = (alvo: ParteConsultar) => (parte === 'geral' || parte === alvo ? '' : ' hidden');
+  // Esconde o bloco que não é da parte escolhida no seletor do topo ("Geral" mostra todos).
+  const classeDaParte = (alvo: ParteConsultar) => (parte === 'geral' || parte === alvo ? '' : ' hidden');
   // "Por" ao lado de "Aprovada em": antes da aprovação (os dois com "-") ou com o nome de quem aprovou (só vem para
   // quem pode aprovar). Aprovada sem o nome: "Aprovada em" ocupa a linha sozinha.
   const mostrarAprovador = !campanha?.aprovadoEm || campanha.nomeAprovador !== null;
@@ -121,7 +122,7 @@ export function ModalConsultarCampanha({ auth, idCampanha, comoDono = false, rep
       {campanha && (
         <div className="grade-ficha">
           {campanha.precisaRevisaoScore && (
-            <p className={'lg:col-span-3 legenda enfase fundo-aviso texto-aviso rounded-lg p-3' + ve('dados')}>
+            <p className={'lg:col-span-3 legenda enfase fundo-aviso texto-aviso rounded-lg p-3' + classeDaParte('dados')}>
               O pesquisador está abaixo da pontuação mínima para campanhas. É só um sinal para revisar esta campanha
               com mais cuidado; não impede a aprovação.
             </p>
@@ -132,7 +133,7 @@ export function ModalConsultarCampanha({ auth, idCampanha, comoDono = false, rep
               direito, onde as outras fichas deixam os metadados. Aprovada com "Por" ao lado (quem aprovou, só para
               quem pode aprovar; sem o nome, Aprovada ocupa a linha). Hora sem os segundos: em meia coluna,
               "25/10/2026, 14:30:45" quebrava. */}
-          <div className={'lg:col-span-3' + ve('dados')}>
+          <div className={'lg:col-span-3' + classeDaParte('dados')}>
             <FichaLadoALado
               tituloEsquerda="Dados"
               tituloDireita="Auditoria"
@@ -177,7 +178,7 @@ export function ModalConsultarCampanha({ auth, idCampanha, comoDono = false, rep
           {/* Escondida quando vazia, de propósito: rejeição é minoria, mostrar "nenhuma" sempre seria
               ruído. */}
           {historicoRejeicao.length > 0 && (
-            <div className={'lg:col-span-2' + ve('dados')}>
+            <div className={'lg:col-span-2' + classeDaParte('dados')}>
               <SecaoFicha titulo="Histórico de Rejeições">
                 {historicoRejeicao.map((item) => (
                   <CampoFicha
@@ -192,32 +193,32 @@ export function ModalConsultarCampanha({ auth, idCampanha, comoDono = false, rep
           )}
 
           {/* Financeiro na linha inteira, embaixo de Dados e Auditoria (a mesma peça do Alterar). */}
-          <div className={'lg:col-span-3' + ve('dados')}>
+          <div className={'lg:col-span-3' + classeDaParte('dados')}>
             <SecaoFinanceiroCampanha campanha={campanha} meta={campanha.metaFinanceira} resumoContribuicoes={resumoContribuicoes} repasse={repasse} />
           </div>
 
           {/* Orçamento e cronograma, só para ler: a consulta mostra a campanha inteira. Uma linha divisória antes (com o
               Financeiro à vista): as tabelas começam outro assunto, depois dos campos de Dados, Auditoria e Financeiro. */}
-          <div className={'lg:col-span-3' + (parte === 'geral' ? ' pt-6 border-t borda-padrao' : '') + ve('orcamento')}>
+          <div className={'lg:col-span-3' + (parte === 'geral' ? ' pt-6 border-t borda-padrao' : '') + classeDaParte('orcamento')}>
             <PainelOrcamentoCronograma auth={auth} idCampanha={campanha.idCampanha} podeEditar={false} />
           </div>
 
           {/* Recompensas, só para ler: criar e desativar ficam no Alterar do dono. */}
-          <div className={'lg:col-span-3' + ve('recompensas')}>
+          <div className={'lg:col-span-3' + classeDaParte('recompensas')}>
             <SecaoRecompensasCampanha auth={auth} idCampanha={campanha.idCampanha} podeGerenciar={false} />
           </div>
 
           {/* Atualizações publicadas, só para ler: o que a página pública mostra e o que quem segue recebe. Publicar e
               ocultar ficam no Alterar do dono. */}
           {STATUS_PUBLICADA.has(campanha.status) && (
-            <div className={'lg:col-span-3' + ve('atualizacoes')}>
+            <div className={'lg:col-span-3' + classeDaParte('atualizacoes')}>
               <SecaoAtualizacoesCampanha auth={auth} idCampanha={campanha.idCampanha} podePublicar={false} podeGerenciar={false} />
             </div>
           )}
 
           {comoDono ? (
             // O dono endossa, exclui e denuncia o autor (Minhas Campanhas).
-            <div className={'lg:col-span-3' + ve('comentarios')}>
+            <div className={'lg:col-span-3' + classeDaParte('comentarios')}>
               <SecaoComentariosRecebidos auth={auth} idCampanha={campanha.idCampanha} publicada={campanha.aprovadoEm !== null} />
             </div>
           ) : (
@@ -225,18 +226,18 @@ export function ModalConsultarCampanha({ auth, idCampanha, comoDono = false, rep
             // comentários, os dois últimos paginados pelo servidor.
             <>
               {campanha.aprovadoEm !== null && (
-                <div className={'lg:col-span-3' + ve('comentarios')}>
+                <div className={'lg:col-span-3' + classeDaParte('comentarios')}>
                   <SecaoComentariosEndossados authFetch={auth.authFetch} idCampanha={campanha.idCampanha} />
                 </div>
               )}
-              <div className={'lg:col-span-3' + ve('moderacao')}>
+              <div className={'lg:col-span-3' + classeDaParte('moderacao')}>
                 <SecaoDenunciasCampanha authFetch={auth.authFetch} idCampanha={campanha.idCampanha} aoContar={setDenuncias} />
               </div>
-              <div className={'lg:col-span-3' + ve('moderacao')}>
+              <div className={'lg:col-span-3' + classeDaParte('moderacao')}>
                 <SecaoPedidosEncerramento authFetch={auth.authFetch} idCampanha={campanha.idCampanha} aoContar={setPedidos} />
               </div>
               {campanha.aprovadoEm !== null && (
-                <div className={'lg:col-span-3' + ve('comentarios')}>
+                <div className={'lg:col-span-3' + classeDaParte('comentarios')}>
                   <SecaoComentariosTodos authFetch={auth.authFetch} idCampanha={campanha.idCampanha} />
                 </div>
               )}

@@ -9,7 +9,7 @@ import {
 import { Pool } from 'pg';
 import { PG_POOL } from '../../commons/database/database.constants';
 import { decifrarChavePix } from '../../commons/seguranca/chave-pix-cifra.util';
-import { telefoneSemCodigoDoPais } from '../util/pagamento.util.chave-pix';
+import { telefoneSemCodigoDoPais } from '../util/pagamento.util.pix-key';
 import { type AutorizacaoSaqueDto } from '../dto/autorizacao-saque.dto';
 import { type TipoChavePix } from '../ports/repasse-gateway.port';
 import {

@@ -3,7 +3,7 @@ import { sql } from 'kysely';
 import { DatabaseService } from '../../commons/database/database.service';
 import { SolicitacaoEncerramentoRequestCreate } from '../dto/request/solicitacao-encerramento.request-create';
 import { SolicitacaoEncerramentoResponse } from '../dto/response/solicitacao-encerramento.response';
-import { buscarSolicitacaoComDetalhes } from './solicitacao-encerramento.util.with-details';
+import { buscarSolicitacaoComDetalhes } from '../util/solicitacao-encerramento.util.with-details';
 
 // Cancelar o projeto, sem administrador (RF-068): só o dono e sem Pix pendente válido; o dinheiro já pago volta para quem apoiou.
 // encerrar_campanha_sem_contribuicao() (03) grava o pedido já aprovado (sem admin) e encerra a campanha.
@@ -14,7 +14,7 @@ export class SolicitacaoEncerramentoServiceCloseDirect {
   async executar(
     dto: SolicitacaoEncerramentoRequestCreate,
   ): Promise<SolicitacaoEncerramentoResponse> {
-    const db = this.database.getDb();
+    const db = this.database.obterBanco();
     const resultado = await sql<{
       id: number;
     }>`SELECT public.encerrar_campanha_sem_contribuicao(${dto.idCampanha}, ${dto.justificativa.trim()}) AS id`.execute(

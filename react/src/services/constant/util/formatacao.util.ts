@@ -139,3 +139,35 @@ export function formatarDuracaoMinutos(minutos: number): string {
   if (minutos >= 60 && minutos % 60 === 0) return `${minutos / 60}h`;
   return minutos === 1 ? '1 minuto' : `${minutos} minutos`;
 }
+
+// ---------- Área pública ----------
+
+const DATA_PUBLICA = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'medium' });
+const NUMERO_VITRINE = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1 });
+const SUFIXOS_VITRINE = [
+  { limite: 1_000_000_000_000_000, sufixo: 'Q' },
+  { limite: 1_000_000_000_000, sufixo: 'T' },
+  { limite: 1_000_000_000, sufixo: 'B' },
+  { limite: 1_000_000, sufixo: 'M' },
+  { limite: 1_000, sufixo: 'K' },
+] as const;
+
+// Número grande da vitrine (Home): "1,2K", "R$ 3,4M". O Dashboard usa formatarNumeroCompacto, acima ("78,5 mil").
+export function formatarNumeroVitrine(valor: number, moeda = false): string {
+  const indiceSufixo = SUFIXOS_VITRINE.findIndex(({ limite }) => Math.abs(valor) >= limite);
+  if (indiceSufixo === -1) {
+    return moeda ? formatarMoeda(valor) : new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 }).format(valor);
+  }
+
+  let compacto = SUFIXOS_VITRINE[indiceSufixo];
+  if (indiceSufixo > 0 && Math.abs(valor / compacto.limite) >= 999.95) {
+    compacto = SUFIXOS_VITRINE[indiceSufixo - 1];
+  }
+  const prefixo = moeda ? 'R$ ' : '';
+  return `${prefixo}${NUMERO_VITRINE.format(valor / compacto.limite)}${compacto.sufixo}`;
+}
+
+// Área pública: "29 de nov. de 2026". O painel usa formatarData, acima, em dd/mm/aaaa.
+export function formatarDataPublica(valor: string | null) {
+  return valor ? DATA_PUBLICA.format(new Date(valor)) : 'Não informado';
+}

@@ -4,13 +4,13 @@ import { Inject, Injectable } from '@nestjs/common';
 import {
   cpfParaResposta,
   nivelAcessoCpf,
-} from '../util/perfil-pesquisador.util.acesso-cpf';
+} from '../util/perfil-pesquisador.util.cpf-access';
 import { DatabaseService } from '../../commons/database/database.service';
 import {
   ResultadoPaginado,
   paginar,
 } from '../../commons/database/paginacao.util';
-import { consultarPerfilComNomeEFoto } from '../util/perfil-pesquisador.util.consulta';
+import { consultarPerfilComNomeEFoto } from '../util/perfil-pesquisador.util.query';
 import { PerfilPesquisadorConverter } from '../dto/converter/perfil-pesquisador.converter';
 import { PerfilPesquisadorRequestList } from '../dto/request/perfil-pesquisador.request-list';
 import { PerfilPesquisadorResponse } from '../dto/response/perfil-pesquisador.response';
@@ -28,7 +28,7 @@ export class PerfilPesquisadorServiceFindAll {
     filtro: PerfilPesquisadorRequestList,
     idUsuarioAutenticado: number | null,
   ): Promise<ResultadoPaginado<PerfilPesquisadorResponse>> {
-    const db = this.database.getDb();
+    const db = this.database.obterBanco();
 
     let query = consultarPerfilComNomeEFoto(db).orderBy(
       'perfil_pesquisador.id_usuario',
@@ -55,8 +55,8 @@ export class PerfilPesquisadorServiceFindAll {
       pagina: filtro.pagina,
       tamanho: filtro.tamanho,
     });
-    // CPF: completo, mascarado ou oculto conforme a conta logada (util/perfil-pesquisador.util.acesso-cpf.ts).
-    const nivelCpf = await nivelAcessoCpf(this.database.getDb());
+    // CPF: completo, mascarado ou oculto conforme a conta logada (util/perfil-pesquisador.util.cpf-access.ts).
+    const nivelCpf = await nivelAcessoCpf(this.database.obterBanco());
 
     return {
       ...resultado,

@@ -28,7 +28,7 @@ export class AuthServiceRefresh {
       throw new UnauthorizedException('Sua sessão terminou. Entre de novo.');
     }
 
-    const db = this.database.getDb();
+    const db = this.database.obterBanco();
     // sessao é USING(true): a segurança é o bcrypt.compare. forUpdate(): duas renovações com o mesmo token (várias
     // abas) não giram as duas; a segunda espera e cai no intervalo de reuso.
     const sessao = await db
@@ -132,7 +132,7 @@ export class AuthServiceRefresh {
       return false;
     }
     const sucessor = await this.database
-      .getDb()
+      .obterBanco()
       .selectFrom('sessao')
       .select('id_sessao')
       .where('id_sessao', '=', sessao.id_sessao_sucessora)

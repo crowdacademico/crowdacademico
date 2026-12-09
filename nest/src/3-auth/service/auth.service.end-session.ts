@@ -8,7 +8,7 @@ export class AuthServiceEndSession {
   // Sempre com id_usuario junto do id_sessao (sessao não tem RLS por dono). De outra pessoa ou inexistente: 404.
   async executarUma(idUsuario: number, idSessao: number): Promise<void> {
     const resultado = await this.database
-      .getDb()
+      .obterBanco()
       .updateTable('sessao')
       .set({ revogado_em: new Date() })
       .where('id_sessao', '=', idSessao)
@@ -30,7 +30,7 @@ export class AuthServiceEndSession {
     idSessaoAtual: number,
   ): Promise<number> {
     const resultado = await this.database
-      .getDb()
+      .obterBanco()
       .updateTable('sessao')
       .set({ revogado_em: new Date() })
       .where('id_usuario', '=', idUsuario)

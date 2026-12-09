@@ -1,5 +1,5 @@
 // Comentários de uma campanha (autor, data, texto e posição do endosso), com Endossar/Remover endosso e Excluir para
-// o dono da campanha. Usada nos comentários da campanha (views/12-campanha/secao-comentarios-recebidos.tsx: o dono
+// o dono da campanha. Usada nos comentários da campanha (views/17-comentario/secao-comentarios-recebidos.tsx: o dono
 // age, a gestão só lê) e na Bancada da Campanha.
 
 import { AcaoLinha } from '../acao-linha';

@@ -23,7 +23,7 @@ export class ArquivoServiceRemove {
   // Soft delete (ativo=false): não há GRANT DELETE em arquivo, e a linha pode estar referenciada por FK. Depois apaga
   // o objeto no bucket; se isso falhar, só sobra um objeto órfão, porque nada serve arquivo inativo.
   async executar(idArquivo: number): Promise<void> {
-    const db = this.database.getDb();
+    const db = this.database.obterBanco();
 
     const linha = await db
       .updateTable('arquivo')

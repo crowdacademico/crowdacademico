@@ -10,7 +10,7 @@ export class ContribuicaoServicePublicCount {
   async executar(idCampanha: number): Promise<ContribuicaoResponsePublicCount> {
     const resultado = await sql<{ pagas: number }>`
       SELECT public.contar_apoios_publicos_campanha(${idCampanha}) AS pagas
-    `.execute(this.database.getDb());
+    `.execute(this.database.obterBanco());
     const linha = resultado.rows[0];
     return { pagas: Number(linha.pagas) };
   }

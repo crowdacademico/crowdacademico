@@ -9,7 +9,7 @@ export class NotificacaoServiceCancel {
 
   async executar(idNotificacao: number): Promise<void> {
     await sql`SELECT public.cancelar_notificacao(${idNotificacao}::int)`.execute(
-      this.database.getDb(),
+      this.database.obterBanco(),
     );
   }
 }

@@ -15,7 +15,7 @@ export class TermoUsoServiceFindPending {
     const resultado = await sql<{
       id_termo: number | null;
     }>`SELECT public.fn_termo_uso_pendente(${idUsuario}) AS id_termo`.execute(
-      this.database.getDb(),
+      this.database.obterBanco(),
     );
     return resultado.rows[0]?.id_termo ?? null;
   }
@@ -26,7 +26,7 @@ export class TermoUsoServiceFindPending {
       idTermo === null
         ? undefined
         : await this.database
-            .getDb()
+            .obterBanco()
             .selectFrom('termos_de_uso')
             .select(['id_termo', 'tipo', 'versao', 'conteudo'])
             .where('id_termo', '=', idTermo)

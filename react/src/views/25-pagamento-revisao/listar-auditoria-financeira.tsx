@@ -11,10 +11,10 @@ import { ROTULO_STATUS_REPASSE } from '../../services/23-pagamento/constants/sta
 import { pagamentoRevisaoApi } from '../../services/25-pagamento-revisao/api/pagamento-revisao.api';
 import { formatarDataHora, formatarMoeda } from '../../services/constant/util/formatacao.util';
 import type { PropsPagina } from '../../services/router/pagina.type';
-import type { AuditoriaFinanceiraResponse } from '../../services/25-pagamento-revisao/type/pagamento-revisao.type';
+import type { PagamentoRevisaoResponseAudit } from '../../services/25-pagamento-revisao/type/pagamento-revisao.type';
 import type { StatusContribuicao, StatusRepasse } from '../../services/constant/type/enums-do-banco.gerado';
 
-interface AuditoriaLinha extends AuditoriaFinanceiraResponse {
+interface AuditoriaLinha extends PagamentoRevisaoResponseAudit {
   ehContribuicao: boolean;
   tipoRegistro: string;
   registro: string;
@@ -45,7 +45,7 @@ function rotulo(mapa: Readonly<Record<string, string>>, chave: string | null): s
   return Object.hasOwn(mapa, chave) ? mapa[chave] : chave;
 }
 
-function paraLinha(registro: AuditoriaFinanceiraResponse): AuditoriaLinha {
+function paraLinha(registro: PagamentoRevisaoResponseAudit): AuditoriaLinha {
   const ehContribuicao = registro.idContribuicao !== null;
   const situacoes = ehContribuicao ? ROTULO_STATUS_CONTRIBUICAO : ROTULO_STATUS_REPASSE;
   return {

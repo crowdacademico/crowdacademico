@@ -10,7 +10,7 @@ export class ContaRecebimentoServiceFindAll {
 
   async executar(idUsuario: number): Promise<RepasseResponse[]> {
     const linhas = await this.database
-      .getDb()
+      .obterBanco()
       .selectFrom('repasse')
       .innerJoin('campanha', 'campanha.id_campanha', 'repasse.id_campanha')
       .select([

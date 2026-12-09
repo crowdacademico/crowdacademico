@@ -14,7 +14,7 @@ export class TermoUsoServiceCreate {
 
   async executar(dto: TermoUsoRequestCreate): Promise<TermoUsoResponse> {
     const linha = await this.database
-      .getDb()
+      .obterBanco()
       .insertInto('termos_de_uso')
       .values({
         tipo: dto.tipo,

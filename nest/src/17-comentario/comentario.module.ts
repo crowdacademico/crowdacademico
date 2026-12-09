@@ -1,12 +1,12 @@
 import { Module } from '@nestjs/common';
 import { ComentarioControllerCreate } from './controllers/comentario.controller.create';
 import { ComentarioControllerFindAll } from './controllers/comentario.controller.findall';
-import { ComentarioControllerFindAllModeracao } from './controllers/comentario.controller.findall-moderacao';
+import { ComentarioControllerFindAllModeration } from './controllers/comentario.controller.findall-moderation';
 import { ComentarioControllerRemove } from './controllers/comentario.controller.remove';
 import { ComentarioControllerUpdate } from './controllers/comentario.controller.update';
 import { ComentarioServiceCreate } from './service/comentario.service.create';
 import { ComentarioServiceFindAll } from './service/comentario.service.findall';
-import { ComentarioServiceFindAllModeracao } from './service/comentario.service.findall-moderacao';
+import { ComentarioServiceFindAllModeration } from './service/comentario.service.findall-moderation';
 import { ComentarioServiceRemove } from './service/comentario.service.remove';
 import { ComentarioServiceUpdate } from './service/comentario.service.update';
 
@@ -14,7 +14,7 @@ import { ComentarioServiceUpdate } from './service/comentario.service.update';
   controllers: [
     ComentarioControllerCreate,
     // GET /comentario/moderacao: a tela Comentários da moderação.
-    ComentarioControllerFindAllModeracao,
+    ComentarioControllerFindAllModeration,
     ComentarioControllerFindAll,
     ComentarioControllerUpdate,
     ComentarioControllerRemove,
@@ -22,7 +22,7 @@ import { ComentarioServiceUpdate } from './service/comentario.service.update';
   providers: [
     ComentarioServiceCreate,
     ComentarioServiceFindAll,
-    ComentarioServiceFindAllModeracao,
+    ComentarioServiceFindAllModeration,
     ComentarioServiceUpdate,
     ComentarioServiceRemove,
   ],

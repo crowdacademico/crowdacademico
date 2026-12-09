@@ -20,7 +20,7 @@ export class UsuarioServiceExportData {
   constructor(private readonly database: DatabaseService) {}
 
   async executar(idUsuario: number): Promise<UsuarioResponseExportData> {
-    const db = this.database.getDb();
+    const db = this.database.obterBanco();
 
     const usuario = await db
       .selectFrom('usuario')

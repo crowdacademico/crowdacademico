@@ -10,7 +10,7 @@ export class PermissaoServiceFindAll {
     // pol_permissao_select - mesmo raciocínio de PapelServiceFindAll: só
     // leitura, catálogo mantido direto no banco.
     const permissoes = await this.database
-      .getDb()
+      .obterBanco()
       .selectFrom('permissao')
       .select(['id_permissao', 'nome'])
       .orderBy('id_permissao')

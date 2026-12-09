@@ -14,7 +14,7 @@ export class MotivoDenunciaServiceUpdate {
     idMotivo: number,
     dto: MotivoDenunciaRequestUpdate,
   ): Promise<MotivoDenunciaResponse> {
-    const db = this.database.getDb();
+    const db = this.database.obterBanco();
 
     const campos = camposParaAtualizar({
       descricao: dto.descricao,

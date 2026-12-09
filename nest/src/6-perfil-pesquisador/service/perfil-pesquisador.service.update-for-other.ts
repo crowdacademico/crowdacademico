@@ -16,7 +16,7 @@ export class PerfilPesquisadorServiceUpdateForOther {
     const resultado = await sql<{
       alterar_perfil_pesquisador_de_outro: boolean;
     }>`SELECT public.alterar_perfil_pesquisador_de_outro(${idUsuario}, ${dto.tipoVinculo}, ${dto.vinculoInstitucional ?? null}, ${dto.tituloAcademico})`.execute(
-      this.database.getDb(),
+      this.database.obterBanco(),
     );
     if (resultado.rows[0]?.alterar_perfil_pesquisador_de_outro !== true) {
       throw new NotFoundException('Perfil de pesquisador não encontrado.');

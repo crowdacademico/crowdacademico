@@ -19,7 +19,7 @@ export class PerfilPesquisadorServiceFixCpf {
     const resultado = await sql<{
       corrigir_cpf_pesquisador: boolean;
     }>`SELECT public.corrigir_cpf_pesquisador(${idUsuario}, ${cpf.criptografado}, ${cpf.hash})`.execute(
-      this.database.getDb(),
+      this.database.obterBanco(),
     );
     if (resultado.rows[0]?.corrigir_cpf_pesquisador !== true) {
       throw new NotFoundException('Perfil de pesquisador não encontrado.');

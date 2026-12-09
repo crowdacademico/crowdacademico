@@ -10,7 +10,7 @@ export class MarcoCronogramaServiceFindAll {
 
   async executar(idCampanha: number): Promise<MarcoCronogramaResponse[]> {
     const linhas = await this.database
-      .getDb()
+      .obterBanco()
       .selectFrom('marco_cronograma')
       .select(MARCO_CRONOGRAMA_COLUNAS_SELECT)
       .where('id_campanha', '=', idCampanha)

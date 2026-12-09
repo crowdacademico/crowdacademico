@@ -1,13 +1,15 @@
 import type { MeioPagamento, StatusContribuicao, StatusRepasse } from '../../constant/type/enums-do-banco.gerado';
 
-// Espelha nest/src/25-pagamento-revisao/dto/response/pagamento-revisao.response.ts. As datas chegam como texto ISO.
-// Os três painéis são as FILAS do que o sistema deliberadamente não resolve sozinho: nenhum deles move dinheiro, só
-// destrava o que está parado e deixa o rastro (quem fez, o quê) na auditoria financeira.
+// Espelha nest/src/25-pagamento-revisao/dto/response/ (um arquivo por resposta, pagamento-revisao.response-*.ts). As
+// datas chegam como texto ISO.
+// As três filas (eventos, reembolsos manuais, repasses com atenção) são o que o sistema deliberadamente não resolve
+// sozinho: nenhuma delas move dinheiro, só destrava o que está parado e deixa o rastro (quem fez, o quê) na auditoria
+// financeira.
 
 // Espelha SITUACOES_REVISAO (dto/request/pagamento-revisao.request-list.ts).
 export type SituacaoRevisao = 'processado' | 'vale_tentar_de_novo' | 'em_revisao_manual' | 'revisao_resolvida';
 
-export interface RevisaoPagamentoResponse {
+export interface PagamentoRevisaoResponseEvent {
   idEvento: number;
   provedor: string;
   // Nome do evento COMO O PROVEDOR mandou (ex.: PAYMENT_RECEIVED), não o tipo normalizado do sistema.
@@ -31,7 +33,7 @@ export interface RevisaoPagamentoResponse {
   nomeResolvidoPor: string | null;
 }
 
-export interface ReembolsoManualResponse {
+export interface PagamentoRevisaoResponseRefund {
   idContribuicao: number;
   idCampanha: number;
   // null = contribuição feita sem conta.
@@ -46,7 +48,7 @@ export interface ReembolsoManualResponse {
   contribuinteTemContaVerificada: boolean;
 }
 
-export interface RepasseAtencaoResponse {
+export interface PagamentoRevisaoResponseTransferAttention {
   idRepasse: number;
   idCampanha: number;
   titulo: string;
@@ -59,9 +61,9 @@ export interface RepasseAtencaoResponse {
   aguardandoConta: boolean;
 }
 
-// Espelha ContribuicaoAdminResponse (nest/src/25-pagamento-revisao/dto/response). idApoiador null = contribuição sem
-// conta; idRepasse null = ainda não entrou em repasse.
-export interface ContribuicaoAdminResponse {
+// Espelha PagamentoRevisaoResponseContribution (nest/src/25-pagamento-revisao/dto/response). idApoiador null =
+// contribuição sem conta; idRepasse null = ainda não entrou em repasse.
+export interface PagamentoRevisaoResponseContribution {
   idContribuicao: number;
   idCampanha: number;
   tituloCampanha: string;
@@ -76,9 +78,9 @@ export interface ContribuicaoAdminResponse {
   statusRepasse: StatusRepasse | null;
 }
 
-// Espelha RepasseAdminResponse (nest/src/25-pagamento-revisao/dto/response). aguardandoConta: como em
-// RepasseAtencaoResponse (só muda o rótulo de um repasse pendente).
-export interface RepasseAdminResponse {
+// Espelha PagamentoRevisaoResponseTransfer (nest/src/25-pagamento-revisao/dto/response). aguardandoConta: como em
+// PagamentoRevisaoResponseTransferAttention (só muda o rótulo de um repasse pendente).
+export interface PagamentoRevisaoResponseTransfer {
   idRepasse: number;
   idCampanha: number;
   tituloCampanha: string;
@@ -91,9 +93,9 @@ export interface RepasseAdminResponse {
   repassadoEm: string | null;
 }
 
-// Espelha AuditoriaFinanceiraResponse (nest/src/25-pagamento-revisao/dto/response). Uma linha é de UMA contribuição OU
+// Espelha PagamentoRevisaoResponseAudit (nest/src/25-pagamento-revisao/dto/response). Uma linha é de UMA contribuição OU
 // de UM repasse; idResponsavel null = o próprio sistema (tarefa automática ou aviso do provedor).
-export interface AuditoriaFinanceiraResponse {
+export interface PagamentoRevisaoResponseAudit {
   idAuditoria: number;
   idContribuicao: number | null;
   idRepasse: number | null;

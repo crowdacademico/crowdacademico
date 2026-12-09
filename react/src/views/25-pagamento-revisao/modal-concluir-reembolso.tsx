@@ -17,11 +17,11 @@ import { useErrosFormulario } from '../../services/constant/hook/use-erros-formu
 import { formatarMoeda } from '../../services/constant/util/formatacao.util';
 import { CampoObservacaoRevisao } from './campo-observacao-revisao';
 import type { AuthFetch } from '../../services/3-auth/type/auth.type';
-import type { ReembolsoManualResponse } from '../../services/25-pagamento-revisao/type/pagamento-revisao.type';
+import type { PagamentoRevisaoResponseRefund } from '../../services/25-pagamento-revisao/type/pagamento-revisao.type';
 
 interface ModalConcluirReembolsoProps {
   authFetch: AuthFetch;
-  reembolso: ReembolsoManualResponse;
+  reembolso: PagamentoRevisaoResponseRefund;
   tituloCampanha: string;
   aoFechar: () => void;
   aoConcluido: () => void;

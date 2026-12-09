@@ -25,7 +25,7 @@ export class AuthServiceResendVerification {
       'Sem permissão para reenviar o e-mail de verificação.',
     );
     const usuario = await this.database
-      .getDb()
+      .obterBanco()
       .selectFrom('usuario')
       .select(['email_verificado', 'deletado'])
       .where('id_usuario', '=', idUsuario)

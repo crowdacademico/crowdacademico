@@ -46,9 +46,9 @@ function useProgressoAnimado(alvo: number): number {
     let quadro = 0;
     const comeco = performance.now();
     const passo = (agora: number) => {
-      const t = Math.min((agora - comeco) / DURACAO_MS, 1);
-      setValor(alvo * (1 - Math.pow(1 - t, 3)));
-      if (t < 1) quadro = requestAnimationFrame(passo);
+      const progresso = Math.min((agora - comeco) / DURACAO_MS, 1);
+      setValor(alvo * (1 - Math.pow(1 - progresso, 3)));
+      if (progresso < 1) quadro = requestAnimationFrame(passo);
     };
     quadro = requestAnimationFrame(passo);
     return () => cancelAnimationFrame(quadro);

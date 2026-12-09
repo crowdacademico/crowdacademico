@@ -727,7 +727,7 @@ $$;
 -- Função:     finalizar_exclusoes_vencidas
 -- Assinatura: () -> SETOF TEXT (chaves das fotos de perfil para o Nest apagar do armazenamento)
 -- Bloco:      [03-O]
--- Regra:      Prazo de carência, rodada 1x por dia pelo Nest (UsuarioServiceFinalizarExclusoes). Para
+-- Regra:      Prazo de carência, rodada 1x por dia pelo Nest (UsuarioServiceFinishDeletions). Para
 --             cada conta excluída há mais de configuracoes.conta_exclusao_carencia_dias (30), faz o que não tem
 --             volta: apaga os rascunhos, desativa a foto de perfil e anonimiza a conta (LGPD, Art. 16 e 18, VI):
 --             nome "Conta excluída", e-mail "excluido-<id>@anonimo.invalid" (o endereço fica livre para uma conta

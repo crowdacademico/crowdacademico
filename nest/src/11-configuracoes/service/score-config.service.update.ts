@@ -7,7 +7,7 @@ import { ScoreConfigServiceFindAll } from './score-config.service.findall';
 import {
   conferirIdsUnicos,
   conferirLinhas,
-} from './score-config.util.conferir-linhas';
+} from '../util/score-config.util.check-rows';
 
 // Grava todos os pesos num comando só: a trigger de recálculo roda uma vez (não uma por item), e a soma 100 (90017),
 // o peso negativo (90030) e a dimensão sem subitem ativo (90031) são conferidos logo depois, no estado final.
@@ -19,7 +19,7 @@ export class ScoreConfigServiceUpdate {
   ) {}
 
   async executar(dto: ScoreConfigRequestUpdate): Promise<ScoreConfigResponse> {
-    const db = this.database.getDb();
+    const db = this.database.obterBanco();
     conferirIdsUnicos(dto.itens.map((item) => item.idScoreConfig));
     const valores = sql.join(
       dto.itens.map(

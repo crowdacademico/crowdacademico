@@ -12,7 +12,7 @@ export class ContribuicaoServiceFindAllMine {
 
   async executar(idUsuario: number): Promise<ContribuicaoResponseMine[]> {
     const linhas = await this.database
-      .getDb()
+      .obterBanco()
       .selectFrom('contribuicao as c')
       .leftJoin('campanha as ca', 'ca.id_campanha', 'c.id_campanha')
       .select([

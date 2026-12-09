@@ -31,7 +31,7 @@ export class DashboardServiceSummary {
   constructor(private readonly database: DatabaseService) {}
 
   async executar(): Promise<DashboardResponseSummary> {
-    const db = this.database.getDb();
+    const db = this.database.obterBanco();
 
     // contar_metricas_dashboard() é SECURITY DEFINER: o total do sistema não pode depender de quem está logado.
     const resultado = await sql<LinhaMetricasDashboard>`

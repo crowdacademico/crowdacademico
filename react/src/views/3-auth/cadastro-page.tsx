@@ -13,7 +13,7 @@ import { CampoCpf } from '../../components/input/campo-cpf';
 import { CaixaSenhaNova } from '../../components/input/caixa-senha-nova';
 import { CamposVinculoPerfil } from '../6-perfil-pesquisador/campos-vinculo-perfil';
 import { CamposChavePix } from '../24-conta-recebimento/campos-chave-pix';
-import { salvarChavePixDoNovoPesquisador } from '../24-conta-recebimento/salvar-chave-pix';
+import { salvarChavePixDoNovoPesquisador } from '../../services/24-conta-recebimento/util/salvar-chave-pix.util';
 import type { TipoChavePix } from '../../services/constant/type/enums-do-banco.gerado';
 import { useErroToast } from '../../components/layout/toast/use-erro-toast';
 import { useToast } from '../../components/layout/toast/use-toast';

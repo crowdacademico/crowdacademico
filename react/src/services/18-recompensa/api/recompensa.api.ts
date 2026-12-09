@@ -9,7 +9,7 @@ import type {
 
 const corpo = (metodo: string, dados: object) => ({ method: metodo, body: JSON.stringify(dados) });
 
-// Espelha nest/src/18-recompensa/controllers/recompensa.controller.ts.
+// Espelha nest/src/18-recompensa/controllers/ (um controller por ação: findall, create, update, remove).
 export const recompensaApi = {
   // Público: a recompensa da campanha (ou null) e quem está no Mural dos apoiadores.
   mural: (authFetch: AuthFetch, idCampanha: number): Promise<MuralResponse> =>

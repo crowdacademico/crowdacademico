@@ -16,7 +16,7 @@ export class LinkAcademicoServiceCreate {
     idUsuario: number,
   ): Promise<LinkAcademicoResponse> {
     const linha = await this.database
-      .getDb()
+      .obterBanco()
       .insertInto('link_academico')
       .values({
         id_usuario: idUsuario,

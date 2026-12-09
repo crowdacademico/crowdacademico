@@ -31,7 +31,7 @@ export class UsuarioServiceUpdate {
     dto: UsuarioRequestUpdate,
     quemPede: UsuarioAutenticado,
   ): Promise<UsuarioResponse> {
-    const db = this.database.getDb();
+    const db = this.database.obterBanco();
     const propriaConta = idUsuario === quemPede.idUsuario;
 
     // Na própria conta, trocar a senha exige a senha atual (RF-008): sem isso, quem pegasse uma sessão aberta

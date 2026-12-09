@@ -17,7 +17,7 @@ export class PapelServiceUpdate {
     idPapel: number,
     dto: PapelRequestUpdate,
   ): Promise<PapelResponse> {
-    const db = this.database.getDb();
+    const db = this.database.obterBanco();
     const linha = await db
       .updateTable('papel')
       .set({ nome: dto.nome, descricao: dto.descricao?.trim() || null })

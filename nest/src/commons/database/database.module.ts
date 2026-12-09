@@ -11,7 +11,7 @@ import { GlobalDbInterceptor } from './global-db.interceptor';
 import { PostgresExceptionFilter } from './postgres-exception.filter';
 import { criarPool } from './opcoes-pool.util';
 
-// Global: PG_POOL para jobs e rotas sem transação; o resto usa DatabaseService.getDb(). O Pool conecta como
+// Global: PG_POOL para jobs e rotas sem transação; o resto usa DatabaseService.obterBanco(). O Pool conecta como
 // app_nestjs, nunca superusuário, para a RLS valer (DOCUMENTACAO_BACKEND.md §2.5).
 @Global()
 @Module({

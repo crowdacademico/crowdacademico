@@ -9,7 +9,7 @@ export class LinkAcademicoServiceRemove {
   async executar(id: number): Promise<void> {
     // pol_link_delete (04): dono OU link_academico_gerenciar.
     await excluirOu404ou403(
-      this.database.getDb(),
+      this.database.obterBanco(),
       'link_academico',
       { id_link_academico: id },
       'Link acadêmico não encontrado.',

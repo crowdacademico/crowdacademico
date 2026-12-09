@@ -12,7 +12,7 @@ export class PerfilPesquisadorServiceReactivate {
   constructor(private readonly database: DatabaseService) {}
 
   async executar(idUsuario: number): Promise<void> {
-    const db = this.database.getDb();
+    const db = this.database.obterBanco();
     await sql`SELECT public.reativar_pesquisador(${idUsuario})`.execute(db);
     await exigirQueExista(
       db,

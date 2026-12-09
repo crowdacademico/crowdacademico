@@ -15,7 +15,7 @@ export class OrcamentoCampanhaServiceUpdate {
     dto: OrcamentoCampanhaRequestUpdate,
   ): Promise<OrcamentoCampanhaResponse> {
     const linha = await this.database
-      .getDb()
+      .obterBanco()
       .updateTable('orcamento_campanha')
       .set({
         categoria: dto.categoria,
@@ -31,7 +31,7 @@ export class OrcamentoCampanhaServiceUpdate {
       // pol_orcamento_campanha_update (04): dono da campanha OU
       // campanha_editar.
       return await distinguir404ou403(
-        this.database.getDb(),
+        this.database.obterBanco(),
         'orcamento_campanha',
         { id_orcamento: id },
         'Item de orçamento não encontrado.',

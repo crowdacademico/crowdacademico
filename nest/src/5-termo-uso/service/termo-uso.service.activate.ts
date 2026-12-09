@@ -15,7 +15,7 @@ export class TermoUsoServiceActivate {
 
   async executar(id: number): Promise<TermoUsoResponse> {
     const alvo = await this.database
-      .getDb()
+      .obterBanco()
       .selectFrom('termos_de_uso')
       .select(['id_termo', 'tipo'])
       .where('id_termo', '=', id)
@@ -26,7 +26,7 @@ export class TermoUsoServiceActivate {
     }
 
     await this.database
-      .getDb()
+      .obterBanco()
       .updateTable('termos_de_uso')
       .set({ ativo: false })
       .where('tipo', '=', alvo.tipo)
@@ -35,7 +35,7 @@ export class TermoUsoServiceActivate {
       .execute();
 
     const linha = await this.database
-      .getDb()
+      .obterBanco()
       .updateTable('termos_de_uso')
       .set({ ativo: true })
       .where('id_termo', '=', id)

@@ -9,7 +9,7 @@ export class MotivoDenunciaServiceRemove {
   constructor(private readonly database: DatabaseService) {}
 
   async executar(idMotivo: number): Promise<void> {
-    await excluirComContagemDeUso(this.database.getDb(), {
+    await excluirComContagemDeUso(this.database.obterBanco(), {
       tabela: 'motivo_denuncia',
       coluna: 'id_motivo',
       id: idMotivo,

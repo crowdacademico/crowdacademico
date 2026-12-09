@@ -7,9 +7,9 @@ import { ROTULO_STATUS_CONTRIBUICAO } from '../../services/22-contribuicao/const
 import { ROTULO_STATUS_REPASSE } from '../../services/23-pagamento/constants/status-repasse.constants';
 import { pagamentoRevisaoApi } from '../../services/25-pagamento-revisao/api/pagamento-revisao.api';
 import type { PropsPagina } from '../../services/router/pagina.type';
-import type { ContribuicaoAdminResponse } from '../../services/25-pagamento-revisao/type/pagamento-revisao.type';
+import type { PagamentoRevisaoResponseContribution } from '../../services/25-pagamento-revisao/type/pagamento-revisao.type';
 
-interface ContribuicaoLinha extends ContribuicaoAdminResponse {
+interface ContribuicaoLinha extends PagamentoRevisaoResponseContribution {
   apoiador: string;
   meio: string;
   situacao: string;
@@ -19,7 +19,7 @@ interface ContribuicaoLinha extends ContribuicaoAdminResponse {
 const SEM_CONTA = 'Sem conta';
 const SEM_REPASSE = '-';
 
-function paraLinha(contribuicao: ContribuicaoAdminResponse): ContribuicaoLinha {
+function paraLinha(contribuicao: PagamentoRevisaoResponseContribution): ContribuicaoLinha {
   const nome = contribuicao.nomeApoiador ?? SEM_CONTA;
   return {
     ...contribuicao,

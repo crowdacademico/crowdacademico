@@ -19,7 +19,7 @@ export class CampanhaServiceReject {
     dto: CampanhaRequestReject,
   ): Promise<CampanhaResponse> {
     const linha = await this.database
-      .getDb()
+      .obterBanco()
       .updateTable('campanha')
       .set({
         status: 'rejeitado',
@@ -31,9 +31,13 @@ export class CampanhaServiceReject {
       .executeTakeFirst();
 
     if (!linha) {
-      await exigirAguardandoAprovacao(this.database.getDb(), id, 'rejeitar');
+      await exigirAguardandoAprovacao(
+        this.database.obterBanco(),
+        id,
+        'rejeitar',
+      );
       return await distinguir404ou403(
-        this.database.getDb(),
+        this.database.obterBanco(),
         'campanha',
         { id_campanha: id },
         'Campanha não encontrada.',
@@ -42,7 +46,7 @@ export class CampanhaServiceReject {
     }
 
     await this.database
-      .getDb()
+      .obterBanco()
       .insertInto('historico_rejeicao')
       .values({
         id_campanha: id,

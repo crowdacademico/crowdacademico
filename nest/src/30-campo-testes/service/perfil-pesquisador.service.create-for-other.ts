@@ -28,7 +28,7 @@ export class PerfilPesquisadorServiceCreateForOther {
       dto.tipoVinculo === 'institucional'
         ? (dto.vinculoInstitucional ?? null)
         : null;
-    const db = this.database.getDb();
+    const db = this.database.obterBanco();
 
     await sql`
       SELECT public.criar_perfil_pesquisador_para_outro(

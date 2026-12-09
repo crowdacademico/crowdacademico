@@ -16,9 +16,9 @@ export class ComentarioServiceCreate {
     dto: ComentarioRequestCreate,
     idPesquisador: number,
   ): Promise<ComentarioResponse> {
-    await exigirEmailConfirmado(this.database.getDb(), 'comentar');
+    await exigirEmailConfirmado(this.database.obterBanco(), 'comentar');
     const linha = await this.database
-      .getDb()
+      .obterBanco()
       .insertInto('comentario')
       .values({
         id_campanha: dto.idCampanha,

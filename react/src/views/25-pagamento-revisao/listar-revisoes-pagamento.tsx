@@ -12,10 +12,10 @@ import { ModalResolverRevisao } from './modal-resolver-revisao';
 import { textoValorEvento } from '../../services/25-pagamento-revisao/util/valor-evento.util';
 import { ValorEvento } from './valor-evento';
 import type { PropsPagina } from '../../services/router/pagina.type';
-import type { RevisaoPagamentoResponse } from '../../services/25-pagamento-revisao/type/pagamento-revisao.type';
+import type { PagamentoRevisaoResponseEvent } from '../../services/25-pagamento-revisao/type/pagamento-revisao.type';
 import { ordenarFilaSla } from '../../services/constant/util/fila-sla.util';
 
-interface RevisaoLinha extends RevisaoPagamentoResponse {
+interface RevisaoLinha extends PagamentoRevisaoResponseEvent {
   tipo: string;
   situacaoRotulo: string;
   motivoTexto: string;
@@ -30,12 +30,12 @@ interface RevisaoLinha extends RevisaoPagamentoResponse {
 const renderizarValor = (linha: RevisaoLinha) => <ValorEvento evento={linha} />;
 
 export function ListarRevisoesPagamento({ auth }: PropsPagina) {
-  const [aberto, setAberto] = useState<{ revisao: RevisaoPagamentoResponse; somenteLeitura: boolean } | null>(null);
+  const [aberto, setAberto] = useState<{ revisao: PagamentoRevisaoResponseEvent; somenteLeitura: boolean } | null>(null);
   const [chaveRecarga, setChaveRecarga] = useState(0);
 
   const listar = useCallback(async (): Promise<RevisaoLinha[]> => {
     const revisoes = await pagamentoRevisaoApi.listarRevisoes(auth.authFetch);
-    const esperandoDesde = (revisao: RevisaoPagamentoResponse) => (SITUACOES_PENDENTES.includes(revisao.situacao) ? revisao.recebidoEm : null);
+    const esperandoDesde = (revisao: PagamentoRevisaoResponseEvent) => (SITUACOES_PENDENTES.includes(revisao.situacao) ? revisao.recebidoEm : null);
     return ordenarFilaSla(revisoes, esperandoDesde, (revisao) => revisao.recebidoEm).map((revisao) => ({
       ...revisao,
       tipo: revisao.tipoEvento,

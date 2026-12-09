@@ -15,7 +15,7 @@ export class SeguirPesquisadorServiceCreate {
     dto: SeguirPesquisadorRequestCreate,
     idUsuario: number,
   ): Promise<SeguirPesquisadorResponse> {
-    const db = this.database.getDb();
+    const db = this.database.obterBanco();
     const pesquisador = await db
       .selectFrom('perfil_pesquisador')
       .innerJoin(

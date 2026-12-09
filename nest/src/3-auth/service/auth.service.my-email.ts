@@ -15,7 +15,7 @@ export class AuthServiceMyEmail {
 
   async reenviar(idUsuario: number): Promise<void> {
     const usuario = await this.database
-      .getDb()
+      .obterBanco()
       .selectFrom('usuario')
       .select('email_verificado')
       .where('id_usuario', '=', idUsuario)
@@ -30,7 +30,7 @@ export class AuthServiceMyEmail {
   // endereço novo.
   async alterar(idUsuario: number, email: string): Promise<void> {
     await sql`SELECT public.alterar_email_nao_confirmado(${email})`.execute(
-      this.database.getDb(),
+      this.database.obterBanco(),
     );
     await this.verificacaoEmail.emitir(idUsuario);
   }

@@ -25,7 +25,7 @@ export class TermoUsoServiceAccept {
     }
 
     await this.database
-      .getDb()
+      .obterBanco()
       .insertInto('usuario_termo')
       .values({
         id_usuario: idUsuario,

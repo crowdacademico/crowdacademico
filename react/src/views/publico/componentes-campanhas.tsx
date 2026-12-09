@@ -8,8 +8,8 @@ import {
 } from '../../services/12-campanha/constants/status-campanha.constants';
 import type { CampanhaResponse } from '../../services/12-campanha/type/campanha.type';
 import { useImagemCampanha } from '../../services/12-campanha/hook/use-imagem-campanha';
-import { formatarMoeda } from '../../services/constant/util/formatacao.util';
-import { diasAteInicio, diasRestantes, duracaoDaCaptacao, formatarDataPublica, percentualArrecadado } from './util-campanhas';
+import { formatarDataPublica, formatarMoeda } from '../../services/constant/util/formatacao.util';
+import { diasAteInicio, diasRestantes, duracaoDaCaptacao, percentualArrecadado } from '../../services/12-campanha/util/campanha-publica.util';
 
 function iniciaisPesquisador(nome: string | null): string {
   if (!nome) {

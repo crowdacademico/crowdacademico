@@ -6,7 +6,8 @@ import type { PropsPagina } from '../../services/router/pagina.type';
 import { formatarMoeda } from '../../services/constant/util/formatacao.util';
 import { ROTULO_MEIO_PAGAMENTO } from '../../services/22-contribuicao/constants/contribuicao.constants';
 import type { StatusContribuicao } from '../../services/constant/type/enums-do-banco.gerado';
-import { lerApoio, useSituacaoApoio } from './apoio-em-andamento';
+import { lerApoio } from '../../services/22-contribuicao/util/apoio-em-andamento.util';
+import { useSituacaoApoio } from '../../services/22-contribuicao/hook/use-situacao-apoio';
 import { BotaoSimularPagamento } from './botao-simular-pagamento';
 import { PainelPix } from './painel-pix';
 
@@ -22,10 +23,10 @@ const ROTULOS_STATUS: Record<StatusContribuicao, string> = {
   reembolso_manual: 'Reembolso em análise',
 };
 
-// O apoio em andamento nesta aba (apoio-em-andamento.ts): o Pix gerado no modal Apoiar (o mesmo QR, depois de fechar o
-// modal ou dar F5), ou a volta da página do Asaas no cartão e no boleto (pelo "voltar" do navegador ou pelo retorno
-// automático, ASAAS_URL_RETORNO no Nest). A situação é consultada a cada 15 s enquanto o pagamento não chega: quem confirma
-// é o aviso do Asaas (webhook), nunca esta tela.
+// O apoio em andamento nesta aba (services/22-contribuicao/util/apoio-em-andamento.util.ts): o Pix gerado no modal
+// Apoiar (o mesmo QR, depois de fechar o modal ou dar F5), ou a volta da página do Asaas no cartão e no boleto (pelo
+// "voltar" do navegador ou pelo retorno automático, ASAAS_URL_RETORNO no Nest). A situação é consultada a cada 15 s
+// enquanto o pagamento não chega: quem confirma é o aviso do Asaas (webhook), nunca esta tela.
 export function ApoioConfirmado({ auth }: PropsPagina) {
   const [apoio] = useState(lerApoio);
   const { status, erro: erroConsulta, consultarAgora } = useSituacaoApoio(auth.authFetch, apoio);

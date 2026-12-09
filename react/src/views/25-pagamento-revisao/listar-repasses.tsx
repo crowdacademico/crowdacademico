@@ -4,9 +4,9 @@ import { GenericTable } from '../../components/crud/generic-table';
 import { ROTULO_AGUARDANDO_CONTA, ROTULO_STATUS_REPASSE, rotuloSituacaoRepasse } from '../../services/23-pagamento/constants/status-repasse.constants';
 import { pagamentoRevisaoApi } from '../../services/25-pagamento-revisao/api/pagamento-revisao.api';
 import type { PropsPagina } from '../../services/router/pagina.type';
-import type { RepasseAdminResponse } from '../../services/25-pagamento-revisao/type/pagamento-revisao.type';
+import type { PagamentoRevisaoResponseTransfer } from '../../services/25-pagamento-revisao/type/pagamento-revisao.type';
 
-interface RepasseLinha extends RepasseAdminResponse {
+interface RepasseLinha extends PagamentoRevisaoResponseTransfer {
   situacao: string;
 }
 

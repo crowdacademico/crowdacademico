@@ -3,7 +3,7 @@ import {
   montarParagrafos,
   montarTitulo,
   primeiroNome,
-} from '../../27-notificacao/util/montar-texto-modelo';
+} from '../../27-notificacao/util/modelo-mensagem.util.build-text';
 import type { ConteudoEmail } from './layout-email';
 
 // O texto de cada e-mail vem de modelo_mensagem (o admin edita no painel); aqui fica só o que não é texto: a saudação

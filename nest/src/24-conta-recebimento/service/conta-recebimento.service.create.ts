@@ -31,7 +31,7 @@ import { ContaRecebimentoResponse } from '../dto/response/conta-recebimento.resp
 import {
   documentosCompativeis,
   normalizarChavePix,
-} from '../util/chave-pix.util';
+} from '../util/conta-recebimento.util.pix-key';
 
 // Cadastra ou troca a chave Pix do repasse: lê o CPF do perfil (sem perfil, 403), consulta o DICT fora de transação
 // e exige que o titular seja esse CPF (senão 422). Se o provedor não informa o documento, a chave fica não

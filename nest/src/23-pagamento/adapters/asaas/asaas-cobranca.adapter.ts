@@ -341,16 +341,16 @@ export class AsaasCobrancaAdapter implements CobrancaGatewayPort {
 
   // As tarifas de hoje da conta (GET /myAccount/fees), com o desconto enquanto ele vale. Cartão: à vista.
   async consultarTarifas(): Promise<TarifasProvedor> {
-    const t = await this.http.requisitar<AsaasTarifasConta>(
+    const tarifas = await this.http.requisitar<AsaasTarifasConta>(
       'GET',
       '/myAccount/fees',
     );
     const agora = Date.now();
     const vale = (data: string | null | undefined) =>
       !!data && Date.parse(data.replace(' ', 'T')) > agora;
-    const pix = t.payment.pix;
-    const boleto = t.payment.bankSlip;
-    const cartao = t.payment.creditCard;
+    const pix = tarifas.payment.pix;
+    const boleto = tarifas.payment.bankSlip;
+    const cartao = tarifas.payment.creditCard;
     return {
       pix:
         pix.fixedFeeValueWithDiscount !== null && vale(pix.discountExpiration)
@@ -371,14 +371,14 @@ export class AsaasCobrancaAdapter implements CobrancaGatewayPort {
 
   // Saúde: GET /finance/balance só lê o saldo (não cobra nem muda nada) e prova que a chave vale neste ambiente.
   async verificarConexao(): Promise<VerificacaoGateway> {
-    const r = await this.http.requisitar<{ balance?: number } | null>(
+    const resposta = await this.http.requisitar<{ balance?: number } | null>(
       'GET',
       '/finance/balance',
       { timeoutMs: 8_000 },
     );
     return {
       ambiente: this.config.ambiente === 'production' ? 'producao' : 'sandbox',
-      saldo: typeof r?.balance === 'number' ? r.balance : null,
+      saldo: typeof resposta?.balance === 'number' ? resposta.balance : null,
     };
   }
 

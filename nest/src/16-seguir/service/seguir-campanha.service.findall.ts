@@ -14,7 +14,7 @@ export class SeguirCampanhaServiceFindAll {
 
   async executar(idUsuario: number): Promise<SeguirCampanhaResponse[]> {
     const linhas = await this.database
-      .getDb()
+      .obterBanco()
       .selectFrom('seguir_campanha')
       .select(SEGUIR_CAMPANHA_COLUNAS_SELECT)
       .where('id_usuario', '=', idUsuario)

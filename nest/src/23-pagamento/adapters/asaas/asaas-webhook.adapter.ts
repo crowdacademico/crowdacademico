@@ -94,27 +94,40 @@ export class AsaasWebhookAdapter implements WebhookVerifierPort {
       corpo && typeof corpo === 'object' ? corpo : {}
     ) as AsaasWebhookCorpo;
     if (pedido.type === 'PIX_REFUND') {
-      const r = pedido.pixRefund ?? {};
+      const dadosEstorno = pedido.pixRefund ?? {};
       const cobranca =
-        typeof r.payment === 'string' ? r.payment : r.payment?.id;
+        typeof dadosEstorno.payment === 'string'
+          ? dadosEstorno.payment
+          : dadosEstorno.payment?.id;
       return {
         tipo: 'estorno',
         idCobranca: typeof cobranca === 'string' ? cobranca : undefined,
-        valor: typeof r.value === 'number' ? r.value : undefined,
+        valor:
+          typeof dadosEstorno.value === 'number'
+            ? dadosEstorno.value
+            : undefined,
       };
     }
     if (pedido.type !== 'TRANSFER') return { tipo: 'outro' };
-    const t = pedido.transfer ?? {};
+    const dadosTransferencia = pedido.transfer ?? {};
     return {
       tipo: 'transferencia',
-      idTransferencia: typeof t.id === 'string' ? t.id : undefined,
-      referenciaExterna:
-        typeof t.externalReference === 'string'
-          ? t.externalReference
+      idTransferencia:
+        typeof dadosTransferencia.id === 'string'
+          ? dadosTransferencia.id
           : undefined,
-      valor: typeof t.value === 'number' ? t.value : undefined,
+      referenciaExterna:
+        typeof dadosTransferencia.externalReference === 'string'
+          ? dadosTransferencia.externalReference
+          : undefined,
+      valor:
+        typeof dadosTransferencia.value === 'number'
+          ? dadosTransferencia.value
+          : undefined,
       chavePixDestino:
-        t.pixAddressKey ?? t.bankAccount?.pixAddressKey ?? undefined,
+        dadosTransferencia.pixAddressKey ??
+        dadosTransferencia.bankAccount?.pixAddressKey ??
+        undefined,
     };
   }
 

@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { DatabaseService } from '../../commons/database/database.service';
 import { DenunciaRequestCreate } from '../dto/request/denuncia.request-create';
 import { DenunciaResponse } from '../dto/response/denuncia.response';
-import { buscarDenunciaComDetalhes } from './denuncia.util.with-details';
+import { buscarDenunciaComDetalhes } from '../util/denuncia.util.with-details';
 
 // Toda denúncia nasce 'pendente' e em nome de quem está logado (pol_denuncia_insert, 04). As regras de alvo,
 // motivo, duplicidade e limite por janela são do banco (05).
@@ -14,7 +14,7 @@ export class DenunciaServiceCreate {
     dto: DenunciaRequestCreate,
     idUsuario: number,
   ): Promise<DenunciaResponse> {
-    const db = this.database.getDb();
+    const db = this.database.obterBanco();
     const { id_denuncia } = await db
       .insertInto('denuncia')
       .values({

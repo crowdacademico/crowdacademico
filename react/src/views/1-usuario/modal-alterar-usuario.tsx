@@ -78,7 +78,8 @@ export function ModalAlterarUsuario({ auth, idUsuario, aoFechar, aoAtualizado }:
   const { ocupado: reenviandoVerificacao, executar: executarReenviandoVerificacao } = useEnvio(reportarErro, limparErro);
   const { ocupado: redefinindoSenhaDev, executar: executarRedefinindoSenhaDev } = useEnvio(reportarErro, limparErro);
   const [parte, setParte] = useState<Parte>('geral');
-  const ve = (alvo: Parte) => (parte === 'geral' || parte === alvo ? '' : 'hidden');
+  // Esconde o bloco que não é da parte escolhida no seletor do topo ("Geral" mostra todos).
+  const classeDaParte = (alvo: Parte) => (parte === 'geral' || parte === alvo ? '' : 'hidden');
 
   // Conta: o que está gravado (`base`) e o que está sendo editado.
   const [base, setBase] = useState({ nome: '', avatarUrl: null as string | null });
@@ -327,7 +328,7 @@ export function ModalAlterarUsuario({ auth, idUsuario, aoFechar, aoAtualizado }:
               papéis; o Nome e a lista de papel; o resto e o botão Atribuir), então o Nome e a lista ficam na mesma
               altura, e Metadados e Aceites também. "Perfil de Pesquisador" vem depois, na largura de Dados. Os papéis
               fazem parte de "Conta" no filtro. */}
-          <div className={ve('conta') + ' grade-ficha gap-x-8 gap-y-10'}>
+          <div className={classeDaParte('conta') + ' grade-ficha gap-x-8 gap-y-10'}>
             <div className="lg:col-span-3 space-y-6">
               <PapeisDoUsuario
                 auth={auth}
@@ -556,12 +557,12 @@ export function ModalAlterarUsuario({ auth, idUsuario, aoFechar, aoAtualizado }:
           {parte === 'geral' && <div className="border-t borda-padrao"></div>}
 
           {perfilPesquisador && (
-            <div className={ve('pesquisador') + ' space-y-6'}>
+            <div className={classeDaParte('pesquisador') + ' space-y-6'}>
               <LinksAcademicosDoUsuario auth={auth} idUsuario={idUsuario} nomeUsuario={base.nome} aoMudarScore={setScoreNovo} />
             </div>
           )}
 
-          <div className={ve('moderacao') + ' space-y-6'}>
+          <div className={classeDaParte('moderacao') + ' space-y-6'}>
             {/* Moderação: o título do grupo; dentro, o acesso (desbloquear login) e as duas suspensões. */}
             <h3 className="subtitulo">Moderação</h3>
             <SecaoFicha titulo="Acesso" colunas={1}>

@@ -10,7 +10,7 @@ export class NotificacaoServiceResend {
 
   async executar(idNotificacao: number): Promise<void> {
     await sql`SELECT public.reenviar_notificacao(${idNotificacao}::int)`.execute(
-      this.database.getDb(),
+      this.database.obterBanco(),
     );
   }
 }

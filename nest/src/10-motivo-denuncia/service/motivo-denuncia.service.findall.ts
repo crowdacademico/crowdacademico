@@ -19,7 +19,7 @@ export class MotivoDenunciaServiceFindAll {
     // Ordena por id_motivo (catálogos ordenam por ID, sempre). O seed insere os 8 motivos de 'campanha'
     // primeiro e depois os 4 de 'perfil', então o agrupamento por tipo se mantém.
     let query = this.database
-      .getDb()
+      .obterBanco()
       .selectFrom('motivo_denuncia')
       .selectAll()
       .orderBy('id_motivo');

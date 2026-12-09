@@ -5,7 +5,7 @@ import { MensagemErro } from '../../components/crud/mensagem-erro';
 import { useErroToast } from '../../components/layout/toast/use-erro-toast';
 import { atualizacaoCampanhaApi } from '../../services/15-atualizacao-campanha/api/atualizacao-campanha.api';
 import { ListaAtualizacoes } from './lista-atualizacoes';
-import { ordenarAtualizacoes } from './util-campanhas';
+import { ordenarAtualizacoes } from '../../services/15-atualizacao-campanha/util/atualizacao-campanha.util';
 import type { AtualizacaoCampanhaResponse } from '../../services/15-atualizacao-campanha/type/atualizacao-campanha.type';
 import { campanhaApi } from '../../services/12-campanha/api/campanha.api';
 import type { CampanhaResponse } from '../../services/12-campanha/type/campanha.type';

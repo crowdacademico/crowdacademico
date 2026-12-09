@@ -26,7 +26,7 @@ export class AuthServiceForgotPassword {
   async executar(
     email: string,
   ): Promise<{ tokenRecuperacaoSenhaDev: string | null }> {
-    const db = this.database.getDb();
+    const db = this.database.obterBanco();
     // pol_usuario_select (04) já esconde conta excluída: cai no mesmo caminho de e-mail que não existe.
     const usuario = await db
       .selectFrom('usuario')

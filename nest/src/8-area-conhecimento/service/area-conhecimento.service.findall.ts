@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { DatabaseService } from '../../commons/database/database.service';
-import { consultarAreaComPai } from '../util/area-conhecimento.util.consulta';
+import { consultarAreaComPai } from '../util/area-conhecimento.util.query';
 import {
   ResultadoPaginado,
   paginar,
@@ -19,7 +19,7 @@ export class AreaConhecimentoServiceFindAll {
     // pol_area_select (04_rls_policies.sql [04-C-2]) é USING(true) - catálogo
     // público, lista mesmo sem login (mesmo padrão de
     // ConfiguracoesControllerFindAll/PapelControllerFindAll).
-    let query = consultarAreaComPai(this.database.getDb())
+    let query = consultarAreaComPai(this.database.obterBanco())
       // Por id, como todo catálogo: as 9 grandes áreas e depois as filhas. As filhas de uma: filtro idPai.
       .orderBy('area.id_area_conhecimento');
 

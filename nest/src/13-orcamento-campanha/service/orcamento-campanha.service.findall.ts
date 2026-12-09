@@ -10,7 +10,7 @@ export class OrcamentoCampanhaServiceFindAll {
 
   async executar(idCampanha: number): Promise<OrcamentoCampanhaResponse[]> {
     const linhas = await this.database
-      .getDb()
+      .obterBanco()
       .selectFrom('orcamento_campanha')
       .select(ORCAMENTO_CAMPANHA_COLUNAS_SELECT)
       .where('id_campanha', '=', idCampanha)

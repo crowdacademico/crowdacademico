@@ -22,7 +22,7 @@ export class LinkAcademicoServiceUpdate {
     });
 
     const linha = await this.database
-      .getDb()
+      .obterBanco()
       .updateTable('link_academico')
       .set(campos)
       .where('id_link_academico', '=', id)
@@ -34,7 +34,7 @@ export class LinkAcademicoServiceUpdate {
       // erro é a RLS filtrando - diferencia de "não existe", mesmo padrão de
       // papel.service.update.ts.
       return await distinguir404ou403(
-        this.database.getDb(),
+        this.database.obterBanco(),
         'link_academico',
         { id_link_academico: id },
         'Link acadêmico não encontrado.',

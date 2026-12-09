@@ -7,9 +7,9 @@ import { pagamentoRevisaoApi } from '../../services/25-pagamento-revisao/api/pag
 import { fraseDoEventoFinanceiro } from '../../services/25-pagamento-revisao/util/evento-financeiro.util';
 import { ModalReenfileirarRepasse } from './modal-reenfileirar-repasse';
 import type { PropsPagina } from '../../services/router/pagina.type';
-import type { RepasseAtencaoResponse } from '../../services/25-pagamento-revisao/type/pagamento-revisao.type';
+import type { PagamentoRevisaoResponseTransferAttention } from '../../services/25-pagamento-revisao/type/pagamento-revisao.type';
 
-interface RepasseLinha extends RepasseAtencaoResponse {
+interface RepasseLinha extends PagamentoRevisaoResponseTransferAttention {
   situacao: string;
   motivo: string;
 }
@@ -22,7 +22,7 @@ const ORDEM_SITUACAO = [ROTULO_STATUS_REPASSE.erro, ROTULO_AGUARDANDO_CONTA];
 // "pendentes" cujo dono da campanha ainda não tem chave Pix verificada (o sistema não os pega até ele cadastrar).
 // Alterar abre reenfileirar ou marcar como pago (só repasse em erro); Consultar abre qualquer um só para ler.
 export function ListarRepassesAtencao({ auth }: PropsPagina) {
-  const [aberto, setAberto] = useState<{ repasse: RepasseAtencaoResponse; somenteLeitura: boolean } | null>(null);
+  const [aberto, setAberto] = useState<{ repasse: PagamentoRevisaoResponseTransferAttention; somenteLeitura: boolean } | null>(null);
   const [chaveRecarga, setChaveRecarga] = useState(0);
 
   const listar = useCallback(async (): Promise<RepasseLinha[]> => {

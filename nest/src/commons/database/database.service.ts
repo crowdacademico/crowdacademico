@@ -6,12 +6,13 @@ import { DB } from './db.types';
 
 // Ponto único que qualquer service usa pra falar com o banco - nenhum service
 // precisa saber que existe nestjs-cls, AsyncLocalStorage, Kysely ligado a um
-// client específico ou nada disso, só `this.database.getDb()`.
+// client específico ou nada disso, só `this.database.obterBanco()`.
 @Injectable()
 export class DatabaseService {
   constructor(private readonly cls: ClsService) {}
 
-  getDb(): Kysely<DB> {
+  // Devolve a conexão com o banco desta requisição, já dentro da transação dela e com o usuário logado aplicado.
+  obterBanco(): Kysely<DB> {
     const db = this.cls.get<Kysely<DB>>(CLS_KEY_KYSELY_DB);
     // O tipo de ClsService.get() diz T, mas devolve undefined fora do contexto; a guarda é necessária.
     // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
@@ -20,7 +21,7 @@ export class DatabaseService {
       // dentro do próprio GlobalDbInterceptor antes de ele rodar, ou num
       // script solto) - o interceptor é global, toda rota HTTP passa por ele.
       throw new Error(
-        'DatabaseService.getDb() chamado fora de uma requisição com ' +
+        'DatabaseService.obterBanco() chamado fora de uma requisição com ' +
           'GlobalDbInterceptor já executado - nenhum Kysely disponível no contexto. ' +
           'Se a rota usa @SemTransacaoGlobal(), isso é esperado: use @Inject(PG_POOL) ' +
           '(ver sem-transacao-global.decorator.ts).',

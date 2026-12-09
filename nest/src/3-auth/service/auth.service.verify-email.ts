@@ -16,7 +16,7 @@ export class AuthServiceVerifyEmail {
     const resultado = await sql<{
       confirmar_email_por_token: boolean;
     }>`SELECT public.confirmar_email_por_token(${hash})`.execute(
-      this.database.getDb(),
+      this.database.obterBanco(),
     );
 
     const confirmou = resultado.rows[0]?.confirmar_email_por_token === true;

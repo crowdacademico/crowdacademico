@@ -30,7 +30,7 @@ export class CampanhaServiceFindAll {
     // Ordena por id (catálogo ordena por ID, sempre): `criado_em` do seed nem sempre bate com a ordem de
     // inserção real (algumas linhas foram seedadas com timestamp retroativo), então a ordem por data ficava
     // embaralhada em relação ao id; por ID é estável e previsível.
-    let query = selecionarCampanhaComNomes(this.database.getDb()).orderBy(
+    let query = selecionarCampanhaComNomes(this.database.obterBanco()).orderBy(
       'campanha.id_campanha',
     );
 

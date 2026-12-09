@@ -8,7 +8,7 @@ export class OrcamentoCampanhaServiceRemove {
 
   async executar(id: number): Promise<void> {
     await excluirOu404ou403(
-      this.database.getDb(),
+      this.database.obterBanco(),
       'orcamento_campanha',
       { id_orcamento: id },
       'Item de orçamento não encontrado.',

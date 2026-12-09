@@ -1,6 +1,6 @@
 import type { TipoChavePix } from '../../../commons/database/db.types';
 import { decifrarChavePix } from '../../../commons/seguranca/chave-pix-cifra.util';
-import { mascararChavePix } from '../../util/chave-pix.util';
+import { mascararChavePix } from '../../util/conta-recebimento.util.pix-key';
 import { ContaRecebimentoResponse } from '../response/conta-recebimento.response';
 
 // Colunas da chave Pix em perfil_pesquisador.

@@ -21,7 +21,7 @@ export class UsuarioServiceFindAllLogins {
       'Você só pode ver o seu próprio histórico de login.',
     );
     const linhas = await this.database
-      .getDb()
+      .obterBanco()
       .selectFrom('sessao')
       .select(['criado_em'])
       .where('id_usuario', '=', idUsuario)

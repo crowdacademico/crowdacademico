@@ -6,7 +6,10 @@ import {
   NotificacaoInternaResponse,
   NotificacaoInternaResumo,
 } from '../dto/response/notificacao-interna.response';
-import { montarParagrafos, montarTitulo } from '../util/montar-texto-modelo';
+import {
+  montarParagrafos,
+  montarTitulo,
+} from '../util/modelo-mensagem.util.build-text';
 
 interface LinhaAviso {
   id_notificacao: number;
@@ -32,7 +35,7 @@ export class NotificacaoInternaServiceFindAll {
       WHERE n.canal = 'interna' AND n.id_usuario = public.id_usuario_atual()
       ORDER BY n.criado_em DESC, n.id_notificacao DESC
       LIMIT ${LIMITE_AVISOS_SINO}
-    `.execute(this.database.getDb());
+    `.execute(this.database.obterBanco());
     return resultado.rows.map((linha) => ({
       idNotificacao: linha.id_notificacao,
       tipoEvento: linha.tipo_evento,
@@ -47,7 +50,7 @@ export class NotificacaoInternaServiceFindAll {
     const resultado = await sql<{ n: number }>`
       SELECT count(*)::int AS n FROM notificacao
       WHERE canal = 'interna' AND id_usuario = public.id_usuario_atual() AND lida_em IS NULL
-    `.execute(this.database.getDb());
+    `.execute(this.database.obterBanco());
     return { naoLidas: resultado.rows[0]?.n ?? 0 };
   }
 }

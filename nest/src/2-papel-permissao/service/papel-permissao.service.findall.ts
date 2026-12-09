@@ -11,7 +11,7 @@ export class PapelPermissaoServiceFindAll {
     // nomes junto (a tela de devtools do React não precisa fazer 3
     // requisições e cruzar id na mão).
     const linhas = await this.database
-      .getDb()
+      .obterBanco()
       .selectFrom('papel_permissao')
       .innerJoin('papel', 'papel.id_papel', 'papel_permissao.id_papel')
       .innerJoin(

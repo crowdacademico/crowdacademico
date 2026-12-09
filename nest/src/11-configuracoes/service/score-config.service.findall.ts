@@ -9,7 +9,7 @@ export class ScoreConfigServiceFindAll {
   constructor(private readonly database: DatabaseService) {}
 
   async executar(): Promise<ScoreConfigResponse> {
-    const db = this.database.getDb();
+    const db = this.database.obterBanco();
     const itens = await db
       .selectFrom('score_config')
       .select([

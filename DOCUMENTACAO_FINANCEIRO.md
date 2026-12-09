@@ -40,7 +40,7 @@ Como o dinheiro anda no sistema: quem paga, quanto, para onde vai, quando volta,
 | Chave Pix do pesquisador | `nest/src/24-conta-recebimento` | O pesquisador cadastra a chave Pix onde recebe; o sistema confere no provedor se a chave é do mesmo CPF |
 | Pendências do admin | `nest/src/25-pagamento-revisao` | Avisos que precisam de uma pessoa, reembolsos manuais, repasses com erro e a auditoria financeira (só leitura) |
 | Regras do dinheiro | `arquivos_banco_dados/05_regras_negocio.sql` | Máquina de estados, tarifa, destino do dinheiro, filas, auditoria. O banco é quem decide; o Nest executa |
-| Apoio na área pública | `react/src/views/publico/modal-apoiar.tsx`, `apoio-confirmado.tsx`, `apoio-em-andamento.ts` | O botão "Apoiar" da campanha abre um modal (valor, forma de pagamento quando o cartão é permitido, total com a tarifa) e manda a pessoa para a página de pagamento do provedor; a volta acompanha a situação |
+| Apoio na área pública | `react/src/views/publico/modal-apoiar.tsx`, `apoio-confirmado.tsx`, `react/src/services/22-contribuicao/util/apoio-em-andamento.util.ts` (guarda o apoio na aba) e `hook/use-situacao-apoio.ts` (consulta a situação) | O botão "Apoiar" da campanha abre um modal (valor, forma de pagamento quando o cartão é permitido, total com a tarifa) e manda a pessoa para a página de pagamento do provedor; a volta acompanha a situação |
 | Telas | `react/src/views/24-conta-recebimento`, `react/src/views/25-pagamento-revisao`, `react/src/views/20-solicitacao-encerramento` | Chave Pix e repasses em Minha Conta, pendências no painel, cancelar ou encerrar a campanha |
 | Bancada de pagamento (T5) | `react/src/30-campo-testes`, `nest/src/30-campo-testes` | Faz o papel de quem paga e do provedor para testar o fluxo inteiro pela tela. Só fora de produção |
 
@@ -102,7 +102,7 @@ O sistema não conhece o Asaas: conhece três "tomadas" (ports, em `nest/src/23-
 
 ### 2.4 Como a pessoa apoia (área pública)
 
-Arquivos: `react/src/views/publico/modal-apoiar.tsx`, `painel-pix.tsx`, `apoio-confirmado.tsx` e `apoio-em-andamento.ts`.
+Arquivos: `react/src/views/publico/modal-apoiar.tsx`, `painel-pix.tsx`, `apoio-confirmado.tsx`, `services/22-contribuicao/util/apoio-em-andamento.util.ts` e `services/22-contribuicao/hook/use-situacao-apoio.ts`.
 
 1. Na página da campanha, **Apoiar esta pesquisa** (ou "Apoiar e entrar no mural", no cartão do Mural dos apoiadores) abre o modal **Apoiar**. A pessoa escolhe o valor e vê se ele alcança o mínimo do **Mural dos apoiadores** (RF-103 a RF-105), a tarifa estimada e o total. **Formas de pagamento (heurísticas de Nielsen):** o que a pessoa não pode resolver some: na campanha Tudo ou Nada só aparece o Pix, com uma caixa explicando por quê (o valor pode precisar voltar inteiro, e só o Pix volta sozinho); meio desligado pela plataforma não aparece. O que ela pode resolver aparece apagado, com o caminho: sem conta, cartão e boleto ficam com "Requer conta" e o link para entrar. A ciência do modelo flexível (RF-041) e o aceite dos Termos também ficam no modal.
 2. **Pix:** "Gerar Pix" cria a contribuição e o **QR aparece no próprio modal** (`PainelPix`): imagem, "copia e cola", contagem até expirar (RF-085) e, como alternativa, a mesma cobrança na página do Asaas. A situação é consultada a cada 15 s, e o modal vira "Obrigado pelo apoio!" quando o aviso do Asaas confirma.

@@ -35,10 +35,10 @@ export class PagamentoServiceSyncFees {
   @Cron('0 5 * * *')
   async executarAgendado(): Promise<void> {
     try {
-      const r = await this.sincronizar();
-      if (r.sincronizado) {
+      const resultado = await this.sincronizar();
+      if (resultado.sincronizado) {
         this.logger.log(
-          `Tarifas do provedor ${r.provedor} conferidas: ${r.alterados} parâmetro(s) atualizado(s).`,
+          `Tarifas do provedor ${resultado.provedor} conferidas: ${resultado.alterados} parâmetro(s) atualizado(s).`,
         );
       }
     } catch (erro) {

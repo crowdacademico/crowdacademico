@@ -10,7 +10,7 @@ export class TermoUsoServiceFindAll {
   constructor(private readonly database: DatabaseService) {}
 
   async executar(): Promise<TermoUsoResponse[]> {
-    const db = this.database.getDb();
+    const db = this.database.obterBanco();
     const linhas = await db
       .selectFrom('termos_de_uso')
       .select(['id_termo', 'tipo', 'versao', 'conteudo', 'ativo', 'criado_em'])
@@ -29,7 +29,7 @@ export class TermoUsoServiceFindAll {
   private async contarAceites(): Promise<Map<number, number>> {
     const resultado = await sql<{ id_termo: number; aceites: number }>`
       SELECT id_termo, public.contar_aceites_termo(id_termo) AS aceites FROM termos_de_uso`.execute(
-      this.database.getDb(),
+      this.database.obterBanco(),
     );
     return new Map(
       resultado.rows.map((linha) => [linha.id_termo, linha.aceites]),

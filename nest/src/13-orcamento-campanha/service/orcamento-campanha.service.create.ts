@@ -13,7 +13,7 @@ export class OrcamentoCampanhaServiceCreate {
     dto: OrcamentoCampanhaRequestCreate,
   ): Promise<OrcamentoCampanhaResponse> {
     const linha = await this.database
-      .getDb()
+      .obterBanco()
       .insertInto('orcamento_campanha')
       .values({
         id_campanha: dto.idCampanha,

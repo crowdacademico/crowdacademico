@@ -11,7 +11,7 @@ import { useConfiguracoes } from '../../services/11-configuracoes/hook/use-confi
 import { STATUS_ACEITA_DENUNCIA } from '../../services/12-campanha/constants/status-campanha.constants';
 import { traduzirErro } from '../../services/constant/api/traduzir-erro.util';
 import { API_BASE_URL } from '../../services/constant/constants/api.constants';
-import { useSeguirCampanhas } from './use-seguir-campanhas';
+import { useSeguirCampanhas } from '../../services/16-seguir/hook/use-seguir-campanhas';
 import { CartaoEndosso } from './cartao-endosso';
 import { Tooltip } from '../../components/layout/tooltip';
 import { pedirConfirmacao } from '../../components/crud/confirmacao';

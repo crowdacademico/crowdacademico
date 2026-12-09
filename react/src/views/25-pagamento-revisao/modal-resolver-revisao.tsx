@@ -16,11 +16,11 @@ import { ValorEvento } from './valor-evento';
 import { formatarDataHora, formatarMoeda } from '../../services/constant/util/formatacao.util';
 import { CampoObservacaoRevisao } from './campo-observacao-revisao';
 import type { AuthFetch } from '../../services/3-auth/type/auth.type';
-import type { RevisaoPagamentoResponse } from '../../services/25-pagamento-revisao/type/pagamento-revisao.type';
+import type { PagamentoRevisaoResponseEvent } from '../../services/25-pagamento-revisao/type/pagamento-revisao.type';
 
 interface ModalResolverRevisaoProps {
   authFetch: AuthFetch;
-  revisao: RevisaoPagamentoResponse;
+  revisao: PagamentoRevisaoResponseEvent;
   aoFechar: () => void;
   aoResolvido: () => void;
   // Consultar (olho): só para ler, mesmo com o evento em revisão manual.

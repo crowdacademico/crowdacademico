@@ -12,7 +12,7 @@ export class RecompensaServiceCreate {
 
   async executar(dto: RecompensaRequestCreate): Promise<RecompensaResponse> {
     const linha = await this.database
-      .getDb()
+      .obterBanco()
       .insertInto('recompensa')
       .values({
         id_campanha: dto.idCampanha,

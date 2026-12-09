@@ -14,7 +14,7 @@ export class TermoUsoServiceRemove {
 
   async executar(id: number): Promise<void> {
     const termo = await this.database
-      .getDb()
+      .obterBanco()
       .selectFrom('termos_de_uso')
       .select(['id_termo', 'ativo'])
       .where('id_termo', '=', id)
@@ -31,7 +31,7 @@ export class TermoUsoServiceRemove {
     }
 
     const resultado = await this.database
-      .getDb()
+      .obterBanco()
       .deleteFrom('termos_de_uso')
       .where('id_termo', '=', id)
       .executeTakeFirst();

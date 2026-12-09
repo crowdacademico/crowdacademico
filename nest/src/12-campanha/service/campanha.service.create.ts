@@ -23,7 +23,7 @@ export class CampanhaServiceCreate {
     }
 
     const linha = await this.database
-      .getDb()
+      .obterBanco()
       .insertInto('campanha')
       .values({
         id_usuario: idUsuario,

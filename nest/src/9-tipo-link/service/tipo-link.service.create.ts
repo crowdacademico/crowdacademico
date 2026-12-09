@@ -31,7 +31,7 @@ export class TipoLinkServiceCreate {
       validarRegex(dto.regex);
     }
 
-    const db = this.database.getDb();
+    const db = this.database.obterBanco();
     const linha = await db
       .insertInto('tipo_link')
       .values({

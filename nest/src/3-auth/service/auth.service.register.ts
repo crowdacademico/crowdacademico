@@ -30,7 +30,7 @@ export class AuthServiceRegister {
       senha: dto.senha,
     });
 
-    const db = this.database.getDb();
+    const db = this.database.obterBanco();
 
     // Resolvido pelo SERVIDOR, nunca aceito do corpo da requisição (ver comentário de registrar_aceite_termo(),
     // 03_funcoes_seguranca.sql, [03-D-1], sobre por que isso importa). `'cadastro'` explícito: o cadastro

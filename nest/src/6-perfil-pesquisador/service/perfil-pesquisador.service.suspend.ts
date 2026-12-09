@@ -23,7 +23,7 @@ export class PerfilPesquisadorServiceSuspend {
       'Você só pode ver a suspensão do seu próprio perfil.',
     );
     const linha = await this.database
-      .getDb()
+      .obterBanco()
       .selectFrom('perfil_pesquisador')
       .select(['suspenso_ate', 'motivo_suspensao', 'suspenso_por'])
       .where('id_usuario', '=', idUsuario)
@@ -42,7 +42,7 @@ export class PerfilPesquisadorServiceSuspend {
     motivo: string,
   ): Promise<void> {
     await sql`SELECT public.suspender_pesquisador(${idUsuario}, ${ate}::timestamptz, ${motivo})`.execute(
-      this.database.getDb(),
+      this.database.obterBanco(),
     );
   }
 }

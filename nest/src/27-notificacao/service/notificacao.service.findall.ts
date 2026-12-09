@@ -34,7 +34,7 @@ export class NotificacaoServiceFindAll {
     );
 
     let consulta = this.database
-      .getDb()
+      .obterBanco()
       .selectFrom('notificacao as n')
       .leftJoin('usuario as u', 'u.id_usuario', 'n.id_usuario')
       .leftJoin('modelo_mensagem as m', (juncao) =>
