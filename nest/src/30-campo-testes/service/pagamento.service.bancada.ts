@@ -1,8 +1,7 @@
 import { Cron } from '@nestjs/schedule';
 import {
-  INTERVALO_TAREFA_MINUTOS,
-  TAREFA_AUTOMATICA,
   cronACada,
+  intervalosDasTarefas,
 } from '../../commons/agendamento/tarefa-automatica';
 import {
   ConflictException,
@@ -153,14 +152,7 @@ export class PagamentoServiceBancada implements OnModuleInit {
       provedorDeTeste: this.adapter instanceof FakeGatewayAdapter,
       // De quantos em quantos minutos cada tarefa roda, pela chave do interruptor (o card da T5 mostra).
       intervalosMinutos: {
-        ...Object.fromEntries(
-          (
-            Object.keys(TAREFA_AUTOMATICA) as (keyof typeof TAREFA_AUTOMATICA)[]
-          ).map((tarefa) => [
-            TAREFA_AUTOMATICA[tarefa],
-            INTERVALO_TAREFA_MINUTOS[tarefa],
-          ]),
-        ),
+        ...intervalosDasTarefas(),
         [CHAVE_PAGAMENTO_AUTOMATICO]: INTERVALO_PAGAMENTO_AUTOMATICO_MINUTOS,
       },
       contribuicoes: await Promise.all(

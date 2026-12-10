@@ -1196,6 +1196,7 @@ Os arquivos `arquivos_banco_dados/01` a `08` são colados no SQL Editor do Supab
 | AUTH | POST | `/configuracoes` |
 | AUTH | PATCH · DELETE | `/configuracoes/:id` |
 | AUTH | GET | `/score-config` |
+| AUTH | GET | `/tarefa-automatica` (intervalo de cada tarefa automática) |
 | AUTH | PATCH | `/score-config/pesos` · `/score-config/faixas` |
 | pub | GET | `/termos-uso/ativo` |
 | AUTH | GET | `/termos-uso` · `/termos-uso/:id` · `/termos-uso/pendente` |

@@ -1,7 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { configuracoesApi } from '../../services/11-configuracoes/api/configuracoes.api';
-import { agruparConfiguracoes } from '../../services/11-configuracoes/constants/configuracoes-grupos.constants';
+import { agruparConfiguracoes, GRUPO_TAREFAS } from '../../services/11-configuracoes/constants/configuracoes-grupos.constants';
+import { TAREFAS_DO_SISTEMA } from '../../services/11-configuracoes/constants/tarefas-automaticas.constants';
+import { CardsTarefasAutomaticas } from '../11-configuracoes/cards-tarefas-automaticas';
+import { useErroToast } from '../../components/layout/toast/use-erro-toast';
 import { termoUsoApi } from '../../services/5-termo-uso/api/termo-uso.api';
 import { DESCRICAO_TIPO_TERMO, ROTULO_TIPO_TERMO, TIPOS_TERMO } from '../../services/5-termo-uso/constants/termo-uso-tipos.constants';
 import { ModalAlterarTermoUso } from '../5-termo-uso/modal-alterar-termo-uso';
@@ -58,6 +61,54 @@ const secoesModalArquivo = (valor: (chave: string) => number) => [
       <p>
         Qualquer um destes valores pode ser alterado pelo botão <strong>Alterar</strong>, na
         lista abaixo, sem precisar de deploy nem alterar código.
+      </p>
+    ),
+  },
+];
+
+// Modal "Saiba mais" do grupo Tarefas automáticas.
+const SECOES_MODAL_TAREFAS = [
+  {
+    titulo: 'O que são',
+    conteudo: (
+      <p>
+        Trabalhos que o sistema faz sozinho, de tempos em tempos, sem ninguém clicar em nada. O interruptor serve para
+        pausar uma delas sem parar o resto da plataforma, por exemplo se o provedor de pagamento tiver um problema.
+      </p>
+    ),
+  },
+  {
+    titulo: 'O que acontece ao desligar',
+    conteudo: (
+      <p>
+        A tarefa fica em pausa e nada se perde: o que se acumular é tratado quando alguém religar. Enquanto isso, o
+        dinheiro não é repassado nem devolvido, as campanhas vencidas continuam abertas ou os e-mails não saem, conforme a
+        tarefa. Só quem gerencia os parâmetros pode mudar o interruptor, e cada mudança fica no log de auditoria.
+      </p>
+    ),
+  },
+  {
+    titulo: 'As tarefas sem interruptor',
+    conteudo: (
+      <>
+        <p>O sistema também cuida sozinho da própria manutenção, que não precisa de pausa:</p>
+        <ul className="list-disc pl-5 space-y-1 mt-2">
+          <li>liberar o pesquisador quando a suspensão termina;</li>
+          <li>expirar os rascunhos parados e as campanhas rejeitadas;</li>
+          <li>concluir as exclusões de conta cujo prazo acabou;</li>
+          <li>apagar os registros antigos de auditoria e os arquivos sem dono;</li>
+          <li>atualizar as tarifas do provedor de pagamento.</li>
+        </ul>
+      </>
+    ),
+  },
+  {
+    titulo: 'Por que os minutos não mudam aqui',
+    conteudo: (
+      <p>
+        Um intervalo muito longo atrasaria os repasses e as devoluções; um muito curto faria o servidor consultar o
+        provedor sem parar. As regras, como a espera antes do repasse e o número de tentativas, podem ser alteradas nos
+        grupos abaixo.
       </p>
     ),
   },
@@ -208,17 +259,42 @@ function CardTermoUso({ auth }: { auth: Pick<UseAuthReturn, 'authFetch'> }) {
   );
 }
 
+// As 5 tarefas automáticas em cards, com o interruptor travado para quem só consulta o Dashboard.
+function TarefasDoSistema({ auth }: DashboardRegrasNegocioProps) {
+  const { reportarErro } = useErroToast();
+  const [intervalosMinutos, setIntervalosMinutos] = useState<Partial<Record<string, number>>>({});
+  const podeMudar = auth.permissoes.includes('configuracao_gerenciar');
+
+  useEffect(() => {
+    configuracoesApi.intervalosDasTarefas(auth.authFetch).then(setIntervalosMinutos).catch(reportarErro);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  return (
+    <div className="p-5">
+      <CardsTarefasAutomaticas
+        authFetch={auth.authFetch}
+        cards={TAREFAS_DO_SISTEMA}
+        intervalosMinutos={intervalosMinutos}
+        motivoIndisponivel={() => (podeMudar ? undefined : 'Sua conta pode ver, mas não mudar.')}
+        aoErro={reportarErro}
+      />
+    </div>
+  );
+}
+
 // Aba "Regras do Negócio": as chaves de `configuracoes` (a aba Configurações as mostra numa tabela CRUD crua)
 // aqui em uma segunda forma de olhar para o MESMO dado, agrupado por assunto, mais fácil de escanear. "Alterar"
 // abre o MESMO modal de Parâmetros do Sistema (ModalAlterarConfiguracao): não duplica o formulário de edição aqui,
 // só organiza a leitura.
 interface DashboardRegrasNegocioProps {
-  auth: Pick<UseAuthReturn, 'authFetch'>;
+  auth: Pick<UseAuthReturn, 'authFetch' | 'permissoes'>;
 }
 
 export function DashboardRegrasNegocio({ auth }: DashboardRegrasNegocioProps) {
   const [grupos, setGrupos] = useState<GrupoConfiguracoes[] | null>(null);
   const [modalArquivoAberto, setModalArquivoAberto] = useState(false);
+  const [modalTarefasAberto, setModalTarefasAberto] = useState(false);
   const [alterando, setAlterando] = useState<ConfiguracoesResponse | null>(null);
   const [recarga, setRecarga] = useState(0);
 
@@ -243,7 +319,15 @@ export function DashboardRegrasNegocio({ auth }: DashboardRegrasNegocioProps) {
               {grupo === 'Arquivo' && (
                 <Tooltip texto="Saiba mais" baixo aoClicar={() => setModalArquivoAberto(true)} />
               )}
+              {grupo === GRUPO_TAREFAS && (
+                <Tooltip
+                  texto={'O que o sistema faz sozinho de tempos em tempos. Desligada, a tarefa fica em pausa até alguém religar.\nClique para saber mais.'}
+                  baixo
+                  aoClicar={() => setModalTarefasAberto(true)}
+                />
+              )}
             </div>
+            {grupo === GRUPO_TAREFAS ? <TarefasDoSistema auth={auth} /> : (
             <div className="divide-y divide-solid divide-(--cor-borda)">
               {itens.map((config) => (
                 <div
@@ -269,6 +353,7 @@ export function DashboardRegrasNegocio({ auth }: DashboardRegrasNegocioProps) {
                 </div>
               ))}
             </div>
+            )}
           </div>
         ))
       )}
@@ -280,6 +365,10 @@ export function DashboardRegrasNegocio({ auth }: DashboardRegrasNegocioProps) {
           aoFechar={() => setAlterando(null)}
           aoAtualizado={() => setRecarga((n) => n + 1)}
         />
+      )}
+
+      {modalTarefasAberto && (
+        <ModalDetalhe titulo="Tarefas automáticas" secoes={SECOES_MODAL_TAREFAS} aoFechar={() => setModalTarefasAberto(false)} />
       )}
 
       {modalArquivoAberto && (

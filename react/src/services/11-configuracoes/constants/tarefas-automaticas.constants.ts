@@ -23,7 +23,7 @@ export const TAREFAS_AUTOMATICAS: TarefaAutomatica[] = [
     tarefa: 'repasse',
     rotulo: 'Rodar o repasse',
     icone: 'fa-paper-plane',
-    dica: 'Pede ao provedor a transferência dos repasses na fila que já passaram da carência (repasse_carencia_dias; 0 para testar na hora).',
+    dica: 'Pede ao provedor a transferência dos repasses na fila que já passaram da carência (repasse_carencia_dias).',
   },
   {
     chave: 'tarefa_devolucao_ligada',
@@ -41,7 +41,7 @@ export const TAREFAS_AUTOMATICAS: TarefaAutomatica[] = [
   },
 ];
 
-// O envio de e-mail: card da T6 (Caixa de E-mails), junto da caixa. Ligado no banco de produção; desligado no banco de
+// O envio de e-mail: card do Dashboard e da T6 (Caixa de E-mails). Ligado no banco de produção; desligado no banco de
 // demonstração (07, [07-DEMONSTRACAO]), para o e-mail esperar na fila até alguém conferir e rodar, sem sair sozinho
 // nem gastar a cota do provedor durante os testes.
 export const ENVIO_EMAIL_AUTOMATICO: TarefaAutomatica = {
@@ -49,8 +49,11 @@ export const ENVIO_EMAIL_AUTOMATICO: TarefaAutomatica = {
   tarefa: 'email',
   rotulo: 'Enviar os e-mails',
   icone: 'fa-envelope',
-  dica: 'Envia os e-mails da fila. Ligado, envia sozinho a cada minuto; desligado, eles esperam na fila até o Rodar agora.',
+  dica: 'Envia os e-mails da fila. Ligado, envia sozinho a cada minuto; desligado, eles esperam na fila.',
 };
+
+// As 5 tarefas com interruptor: os cards do Dashboard > Regras do Negócio.
+export const TAREFAS_DO_SISTEMA: TarefaAutomatica[] = [...TAREFAS_AUTOMATICAS, ENVIO_EMAIL_AUTOMATICO];
 
 // Só do Campo de Testes: desligado por padrão; só age no modo rápido (provedor de teste).
 export const PAGAMENTO_AUTOMATICO: TarefaAutomatica = {

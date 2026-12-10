@@ -13,7 +13,7 @@ import { caixaEmailApi, type EmailDaCaixa, type PreviaDoEmail } from '../servico
 import { bancadaPagamentoApi } from '../servicos/api/bancada-pagamento.api';
 import { useChamadaRegistrada } from '../servicos/hook/use-chamada-registrada';
 import { ENVIO_EMAIL_AUTOMATICO } from '../../services/11-configuracoes/constants/tarefas-automaticas.constants';
-import { CardsTarefasAutomaticas } from './cards-tarefas-automaticas';
+import { TarefasComRodarAgora } from './tarefas-com-rodar-agora';
 import type { PropsPagina } from '../../services/router/pagina.type';
 
 interface EmailLinha extends EmailDaCaixa {
@@ -75,7 +75,7 @@ export function CaixaEmails({ auth }: PropsPagina) {
   return (
     <>
       <div className="admin-content-painel">
-        <CardsTarefasAutomaticas
+        <TarefasComRodarAgora
           auth={auth}
           cards={[ENVIO_EMAIL_AUTOMATICO]}
           provedorDeTeste

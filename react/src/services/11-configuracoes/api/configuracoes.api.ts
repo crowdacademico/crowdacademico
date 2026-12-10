@@ -5,7 +5,12 @@ import { desembrulharPaginado, type ResultadoPaginado } from '../../constant/typ
 import type {
   ConfiguracoesRequestUpdate,
   ConfiguracoesResponse,
+  TarefaAutomaticaResponse,
 } from '../type/configuracoes.type';
+
+// Os parâmetros do Campo de Testes (chave teste_...) só servem às telas de desenvolvimento: no site, não aparecem.
+const semParametrosDeTeste = (lista: ConfiguracoesResponse[]): ConfiguracoesResponse[] =>
+  import.meta.env.DEV ? lista : lista.filter((parametro) => !parametro.chave.startsWith('teste_'));
 
 export const configuracoesApi = {
   // GET /configuracoes devolve { dados, total, pagina, tamanho } (mesmo motivo de usuarioApi.listar, ver
@@ -14,7 +19,13 @@ export const configuracoesApi = {
   listar: (authFetch: AuthFetch): Promise<ConfiguracoesResponse[]> =>
     authFetch('/configuracoes')
       .then(tratarResposta<ResultadoPaginado<ConfiguracoesResponse>>)
-      .then(desembrulharPaginado('configurações')),
+      .then(desembrulharPaginado('configurações'))
+      .then(semParametrosDeTeste),
+  // De quantos em quantos minutos cada tarefa automática roda, pela chave do interruptor.
+  intervalosDasTarefas: (authFetch: AuthFetch): Promise<Partial<Record<string, number>>> =>
+    authFetch('/tarefa-automatica')
+      .then(tratarResposta<TarefaAutomaticaResponse[]>)
+      .then((tarefas) => Object.fromEntries(tarefas.map((tarefa) => [tarefa.chave, tarefa.intervaloMinutos]))),
   // Sem authFetch de propósito: pol_config_select (04_rls_policies.sql) já
   // libera as configurações globais (id_usuario IS NULL) pra qualquer um,
   // logado ou não - é o que sustenta useConfiguracoes() em página pública

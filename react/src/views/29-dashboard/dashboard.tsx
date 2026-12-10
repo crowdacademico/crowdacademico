@@ -295,7 +295,7 @@ export function Dashboard({ auth }: DashboardProps) {
   } = useBuscar(() => dashboardApi.buscarResumo(auth.authFetch), [], { mostraTexto: true });
   const [bancoConectado, setBancoConectado] = useState<boolean | null>(null); // null = ainda verificando
   const [abaAtiva, setAbaAtiva] = useState<AbaChave>('visao-geral');
-  const tarefasDesligadas = useTarefasDesligadas(auth.authFetch);
+  const tarefasDesligadas = useTarefasDesligadas(auth.authFetch, abaAtiva);
 
   useEffect(() => {
     dashboardApi

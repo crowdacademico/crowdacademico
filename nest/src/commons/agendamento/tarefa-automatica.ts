@@ -3,7 +3,7 @@ import { Pool } from 'pg';
 import { mensagemDoErro } from '../logging/mensagem-do-erro.util';
 
 // Interruptores das tarefas automáticas: um parâmetro booleano cada (configuracoes, 07), editável em Parâmetros do
-// Sistema e nos cards da T5. Desligada, a execução AGENDADA pula a vez (pausa de operação: ex.: segurar o repasse
+// Sistema e nos cards (Dashboard, T5 e T6). Desligada, a execução AGENDADA pula a vez (pausa de operação: ex.: segurar o repasse
 // durante um problema no provedor); "Rodar agora" da T5 chama a tarefa direto e roda mesmo desligada. Sem a linha do
 // parâmetro, vale ligada (o padrão do sistema é tudo rodando).
 export const TAREFA_AUTOMATICA = {
@@ -15,7 +15,7 @@ export const TAREFA_AUTOMATICA = {
 } as const;
 
 // De quantos em quantos minutos cada tarefa roda. É daqui que sai o @Cron de cada uma (cronACada) e o "a cada N min"
-// que a T5 mostra no card: mudar o intervalo é mudar um número aqui.
+// que o card mostra (Dashboard, T5 e T6): mudar o intervalo é mudar um número aqui.
 export const INTERVALO_TAREFA_MINUTOS: Record<
   keyof typeof TAREFA_AUTOMATICA,
   number
@@ -26,6 +26,15 @@ export const INTERVALO_TAREFA_MINUTOS: Record<
   conferencia: 10,
   envioEmail: 1,
 };
+
+// O intervalo de cada tarefa pela chave do interruptor, o formato que os cards da tela usam.
+export function intervalosDasTarefas(): Record<string, number> {
+  return Object.fromEntries(
+    (Object.keys(TAREFA_AUTOMATICA) as (keyof typeof TAREFA_AUTOMATICA)[]).map(
+      (tarefa) => [TAREFA_AUTOMATICA[tarefa], INTERVALO_TAREFA_MINUTOS[tarefa]],
+    ),
+  );
+}
 
 // Expressão de agendamento "a cada N minutos" para o @Cron.
 export function cronACada(minutos: number): string {

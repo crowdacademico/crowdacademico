@@ -5,7 +5,8 @@ import type { AuthFetch } from '../../3-auth/type/auth.type';
 
 // As tarefas automáticas do sistema que estão DESLIGADAS agora (interruptor = 'false' em configuracoes), para o aviso
 // do Dashboard. Os interruptores são parâmetros internos: quem não pode lê-los recebe a lista vazia (sem aviso).
-export function useTarefasDesligadas(authFetch: AuthFetch): TarefaAutomatica[] {
+// Relê ao trocar de aba: o interruptor fica em Regras do Negócio e o aviso, na Visão Geral.
+export function useTarefasDesligadas(authFetch: AuthFetch, aba: string): TarefaAutomatica[] {
   const [desligadas, setDesligadas] = useState<TarefaAutomatica[]>([]);
   useEffect(() => {
     configuracoesApi
@@ -15,6 +16,6 @@ export function useTarefasDesligadas(authFetch: AuthFetch): TarefaAutomatica[] {
         setDesligadas(TAREFAS_AUTOMATICAS.filter((tarefa) => desligado.has(tarefa.chave)));
       })
       .catch(() => setDesligadas([]));
-  }, [authFetch]);
+  }, [authFetch, aba]);
   return desligadas;
 }

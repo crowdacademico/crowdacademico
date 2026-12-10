@@ -15,6 +15,8 @@ import { ScoreRotuloControllerUpdate } from './controllers/score-rotulo.controll
 import { ScoreConfigServiceFindAll } from './service/score-config.service.findall';
 import { ScoreConfigServiceUpdate } from './service/score-config.service.update';
 import { ScoreRotuloServiceUpdate } from './service/score-rotulo.service.update';
+import { TarefaAutomaticaControllerFindAll } from './controllers/tarefa-automatica.controller.findall';
+import { TarefaAutomaticaServiceFindAll } from './service/tarefa-automatica.service.findall';
 
 @Module({
   controllers: [
@@ -26,6 +28,7 @@ import { ScoreRotuloServiceUpdate } from './service/score-rotulo.service.update'
     ScoreConfigControllerFindAll,
     ScoreConfigControllerUpdate,
     ScoreRotuloControllerUpdate,
+    TarefaAutomaticaControllerFindAll,
   ],
   providers: [
     ConfiguracoesServiceCreate,
@@ -36,6 +39,7 @@ import { ScoreRotuloServiceUpdate } from './service/score-rotulo.service.update'
     ScoreConfigServiceFindAll,
     ScoreConfigServiceUpdate,
     ScoreRotuloServiceUpdate,
+    TarefaAutomaticaServiceFindAll,
   ],
 })
 export class ConfiguracoesModule {}

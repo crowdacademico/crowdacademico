@@ -56,7 +56,7 @@ O sistema não conhece o Asaas: conhece três "tomadas" (ports, em `nest/src/23-
 
 ### 2.2 Tarefas automáticas e os interruptores
 
-**Em palavras simples:** quatro trabalhos do dinheiro o sistema faz sozinho, de tempos em tempos. Cada um tem um interruptor (um parâmetro em Parâmetros do Sistema, grupo "Tarefas automáticas"): ligado, ele roda no horário; desligado, fica em pausa. É o "botão de pausa" de todo sistema de pagamento: se o provedor tiver um problema, o admin segura o repasse sem desligar o resto.
+**Em palavras simples:** quatro trabalhos do dinheiro o sistema faz sozinho, de tempos em tempos. Cada um tem um interruptor (um parâmetro em Parâmetros do Sistema, também nos cards do Dashboard > Regras do Negócio): ligado, ele roda no horário; desligado, fica em pausa. É o "botão de pausa" de todo sistema de pagamento: se o provedor tiver um problema, o admin segura o repasse sem desligar o resto.
 
 | Tarefa | Frequência | Interruptor (parâmetro) | Código |
 |---|---|---|---|
@@ -65,7 +65,7 @@ O sistema não conhece o Asaas: conhece três "tomadas" (ports, em `nest/src/23-
 | Rodar a devolução | 5 min | `tarefa_devolucao_ligada` | `pagamento.service.refund-pending.ts` |
 | Conferir com o provedor | 10 min | `tarefa_conferencia_ligada` | `pagamento.service.reconcile.ts` |
 
-- Os quatro nascem ligados e valem para o sistema inteiro, inclusive em produção. A tarefa agendada confere o interruptor antes de rodar (`nest/src/commons/agendamento/tarefa-automatica.ts`); desligada, pula a vez. O intervalo de cada uma também mora ali (`INTERVALO_TAREFA_MINUTOS`): é dele que sai o agendamento e o "A cada N minutos" que o card da T5 mostra. O "Rodar agora" da T5 roda na hora, ligada ou não.
+- Os quatro nascem ligados e valem para o sistema inteiro, inclusive em produção. A tarefa agendada confere o interruptor antes de rodar (`nest/src/commons/agendamento/tarefa-automatica.ts`); desligada, pula a vez. O intervalo de cada uma também mora ali (`INTERVALO_TAREFA_MINUTOS`): é dele que sai o agendamento e o "A cada N minutos" que o card mostra, no Dashboard e na T5 (`GET /tarefa-automatica`). O "Rodar agora" da T5 roda na hora, ligada ou não.
 - Enquanto alguma estiver desligada, o **Dashboard mostra um aviso** com o nome dela. Mudar o interruptor fica no log de auditoria (como todo parâmetro).
 - **Por quê:** pausar uma tarefa do dinheiro sem desligar o servidor é o padrão de operação de sistemas de pagamento; o aviso evita a pausa esquecida.
 - **Caso-limite:** com "Fechar campanhas vencidas" desligado, as campanhas passam do prazo e continuam "ativas" até alguém religar (ou usar o "Rodar agora"); por isso o aviso do Dashboard é obrigatório.

@@ -24,7 +24,7 @@ import { ModalChavePix, ModalGerarPix } from './modais-bancada-pagamento';
 import { DICA_PENDENTE_T5 } from '../servicos/constants/campo-testes.constants';
 import { ModalConsultarContribuicao } from '../../views/22-contribuicao/modal-consultar-contribuicao';
 import { RegistroChamadas } from './registro-chamadas';
-import { CardsTarefasAutomaticas } from './cards-tarefas-automaticas';
+import { TarefasComRodarAgora } from './tarefas-com-rodar-agora';
 import { PAGAMENTO_AUTOMATICO, TAREFAS_AUTOMATICAS } from '../../services/11-configuracoes/constants/tarefas-automaticas.constants';
 import type { PropsPagina } from '../../services/router/pagina.type';
 
@@ -178,7 +178,7 @@ export function BancadaPagamento({ auth }: PropsPagina) {
       )}
 
       <div className="admin-content-painel">
-        <CardsTarefasAutomaticas
+        <TarefasComRodarAgora
           auth={auth}
           cards={[...TAREFAS_AUTOMATICAS, PAGAMENTO_AUTOMATICO]}
           provedorDeTeste={provedorDeTeste}

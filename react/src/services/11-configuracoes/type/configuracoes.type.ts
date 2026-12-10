@@ -14,6 +14,12 @@ export interface ConfiguracoesResponse {
   publica: boolean;
 }
 
+// Espelha nest/src/11-configuracoes/dto/response/tarefa-automatica.response.ts.
+export interface TarefaAutomaticaResponse {
+  chave: string;
+  intervaloMinutos: number;
+}
+
 // Espelha configuracoes.request-update.ts.
 export interface ConfiguracoesRequestUpdate {
   valor?: string;

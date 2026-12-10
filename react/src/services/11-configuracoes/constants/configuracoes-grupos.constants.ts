@@ -1,13 +1,15 @@
 // Configurações agrupadas por assunto, só na exibição. Chave sem grupo aqui cai em "Outras".
+export const GRUPO_TAREFAS = 'Tarefas automáticas';
+
 const GRUPO_CONFIGURACAO: Record<string, string> = {
   // Interruptores das tarefas automáticas (tarefas-automaticas.constants.ts).
-  tarefa_encerrar_campanhas_ligada: 'Tarefas automáticas',
-  tarefa_repasse_ligada: 'Tarefas automáticas',
-  tarefa_devolucao_ligada: 'Tarefas automáticas',
-  tarefa_conferencia_ligada: 'Tarefas automáticas',
-  tarefa_envio_email_ligada: 'Tarefas automáticas',
-  teste_pagamento_automatico_ligado: 'Tarefas automáticas',
-  // Campo de Testes: até onde a Caixa de E-mails (T6) foi limpa (o Limpar a caixa grava).
+  tarefa_encerrar_campanhas_ligada: GRUPO_TAREFAS,
+  tarefa_repasse_ligada: GRUPO_TAREFAS,
+  tarefa_devolucao_ligada: GRUPO_TAREFAS,
+  tarefa_conferencia_ligada: GRUPO_TAREFAS,
+  tarefa_envio_email_ligada: GRUPO_TAREFAS,
+  // Campo de Testes: o pagamento automático (T5) e até onde a Caixa de E-mails (T6) foi limpa (o Limpar a caixa grava).
+  teste_pagamento_automatico_ligado: 'Campo de Testes',
   teste_caixa_email_limpa_ate_id: 'Campo de Testes',
   // Moderação: cor do tempo de espera nas filas (coluna "esperando").
   espera_atencao_dias: 'Moderação',
@@ -103,7 +105,7 @@ const GRUPO_CONFIGURACAO: Record<string, string> = {
   notificar_novas_campanhas: 'Geral',
 };
 
-const ORDEM_GRUPOS = ['Segurança', 'Financeiro', 'Pagamentos', 'E-mail', 'Tarefas automáticas', 'Campanha', 'Moderação', 'Pontuação / Reputação', 'Arquivo', 'Geral', 'Campo de Testes', 'Outras'];
+const ORDEM_GRUPOS = [GRUPO_TAREFAS, 'Segurança', 'Financeiro', 'Pagamentos', 'E-mail', 'Campanha', 'Moderação', 'Pontuação / Reputação', 'Arquivo', 'Geral', 'Campo de Testes', 'Outras'];
 
 export function grupoConfiguracao(chave: string): string {
   return GRUPO_CONFIGURACAO[chave] ?? 'Outras';
