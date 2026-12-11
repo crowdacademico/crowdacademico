@@ -63,6 +63,10 @@ O painel lista, cria, altera, consulta e exclui os registros dos módulos que o 
 
 ⚠️ **Não há teste automatizado no React.** A conferência é `tsc`, `lint` e `build`, mais os roteiros de navegador e de banco que a equipe roda fora do repositório.
 
+📌 **Tamanho do site (o que o visitante baixa).**
+- **Medida mais recente:** no primeiro acesso, o visitante baixa um JavaScript de 991 kB (280 kB comprimido), com o sistema inteiro. Cerca de um quinto dele são telas do painel admin que o visitante nunca abre (Usuários, Dashboard, Pagamentos, Parâmetros, Denúncias...). O logo é um PNG de 117 kB exibido com 40px de altura. O Campo de Testes não vai para o site publicado.
+- **Como medir de novo** (dentro de `react/`, sem mexer na `dist`): `npx vite build --outDir <pasta temporária> --sourcemap` mostra o tamanho de cada arquivo; `npx source-map-explorer <arquivo .js>` mostra quanto cada biblioteca e cada tela ocupa dentro dele.
+
 ---
 
 ## 3. Estrutura de pastas e nomes

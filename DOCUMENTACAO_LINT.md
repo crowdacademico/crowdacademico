@@ -11,6 +11,7 @@ O que o lint confere nos dois lados do projeto, por que cada regra está ligada 
 5. [Checagem no commit (husky + lint-staged)](#5-checagem-no-commit-husky--lint-staged)
 6. [Quando o lint diz que uma condição é desnecessária](#6-quando-o-lint-diz-que-uma-condição-é-desnecessária)
 7. [Como rodar](#7-como-rodar)
+8. [O que o git ignora e o final de linha](#8-o-que-o-git-ignora-e-o-final-de-linha)
 
 ---
 
@@ -103,3 +104,20 @@ A pessoa faz `git add` e `git commit`, o husky chama o lint-staged, e ele roda o
 - `react/`: `npx eslint .` (ou `npm run lint`).
 - `nest/`: `npx eslint src`. O projeto inteiro de uma vez pode estourar o limite de memória padrão do Node: aumente com `NODE_OPTIONS=--max-old-space-size=8192` antes de dividir por módulo ou desconfiar da máquina.
 - Junto do lint, confira os tipos: `npx tsc --noEmit -p tsconfig.json` no `react/` e no `nest/`.
+
+---
+
+## 8. O que o git ignora e o final de linha
+
+### Arquivos que o git ignora
+
+- **Em palavras simples:** alguns arquivos nunca devem ir para o GitHub, como as pastas `node_modules` (as bibliotecas instaladas, que cada computador baixa sozinho), as pastas `dist` (o código compilado) e o `.env` do Nest (a senha do banco). Os arquivos `.gitignore` são a lista do que o git deve ignorar.
+- **Como é:** existem três `.gitignore`, todos no git e valendo para todo mundo: o da raiz, o do `nest/` e o do `react/`. O que for só de um computador (rascunhos, backups, pastas pessoais) vai no `.git/info/exclude` daquela máquina, que funciona igual mas nunca vai para o git.
+- **Motivo:** cada `.gitignore` precisa ir para o git; senão, no computador de quem clonar o projeto, nada manda ignorar `node_modules`, `dist` ou o `.env` do Nest.
+- **Caso-limite aceito:** o `react/.env` continua no git de propósito (só tem o endereço da API).
+
+### Final de linha dos arquivos (`.gitattributes`)
+
+- **Em palavras simples:** o Windows termina cada linha de texto com dois caracteres invisíveis (CRLF), e o Linux com um (LF). Quando um arquivo troca de um jeito para o outro, o git acha que o arquivo inteiro mudou, mesmo sem nenhuma mudança de verdade.
+- **O que o `.gitattributes` faz:** é um arquivo pequeno na raiz que manda o git guardar todo texto com LF, em qualquer computador e no GitHub. No Windows, o git troca para CRLF ao baixar e volta para LF ao salvar. Imagens, fontes e PDF ficam marcados como binários, e o git não mexe neles.
+- **Motivo:** sem ele, a proteção depende da configuração de cada computador; com ele, a regra fica no projeto.
