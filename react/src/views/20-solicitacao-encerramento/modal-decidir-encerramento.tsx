@@ -39,6 +39,8 @@ export function ModalDecidirEncerramento({ authFetch, pedido, aoFechar, aoDecidi
   const { ocupado, executar } = useEnvio(reportarErro, limparErro);
   const limite = useConfiguracoes().obterNumero('limite_caracteres_justificativa_encerramento', 2000);
   const pendente = pedido.status === 'pendente' && !somenteLeitura;
+  // Para onde vai o dinheiro, pela mesma regra do banco (destino_dinheiro_campanha, DOCUMENTACAO_BD.md [05-K-2]).
+  const bateuMeta = pedido.valorArrecadado !== null && pedido.metaCampanha !== null && pedido.valorArrecadado >= pedido.metaCampanha;
 
   const erros = useErrosFormulario(() => ({
     justificativa:
@@ -125,7 +127,9 @@ export function ModalDecidirEncerramento({ authFetch, pedido, aoFechar, aoDecidi
                 <p>
                   {pedido.modeloCampanha === 'flexivel'
                     ? 'No modelo flexível, o valor arrecadado até aqui vai para o pesquisador.'
-                    : 'No modelo tudo ou nada, todo o valor arrecadado volta para os apoiadores.'}
+                    : bateuMeta
+                      ? 'No modelo tudo ou nada, a meta foi atingida: o valor arrecadado vai para o pesquisador.'
+                      : 'No modelo tudo ou nada, todo o valor arrecadado volta para os apoiadores.'}
                 </p>
               </ModalConfirmacao>
             )}

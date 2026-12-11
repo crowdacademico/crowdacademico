@@ -69,6 +69,19 @@ test('marcada, a sessão sobrevive a reabrir o navegador (localStorage)', async 
   await comSessao(outra);
 });
 
+test('erro passageiro do servidor ao renovar não desloga: a sessão continua guardada e volta no próximo acesso', async ({ page, context }) => {
+  await entrar(page, CONTAS.fernanda, true);
+  const outra = await context.newPage();
+  await outra.route('**/auth/refresh', (rota) => rota.fulfill({ status: 500, body: '{}' }));
+  await outra.goto('/');
+  await semSessao(outra);
+  expect((await gavetas(outra)).local).not.toBeNull();
+
+  await outra.unroute('**/auth/refresh');
+  await outra.reload();
+  await comSessao(outra);
+});
+
 test('o Sair apaga a chave das duas gavetas', async ({ page }) => {
   await entrar(page, CONTAS.fernanda, true);
   await page.getByRole('button', { name: 'Menu da conta' }).click();

@@ -10,6 +10,7 @@ import type {
 } from '../type/auth.type';
 import type { UsuarioResponse } from '../../1-usuario/type/usuario.type';
 import { acompanharRequisicao } from '../../../components/layout/barra-carregamento/atividade-rede';
+import { ErroHttp } from '../../constant/api/http.util';
 
 // Prazo de carência da exclusão de conta: a senha (ou o Google) conferiu, mas a própria pessoa tinha
 // excluído a conta e ainda está no prazo. Não abre sessão: a tela de login pega este erro e mostra o modal com a data
@@ -56,6 +57,12 @@ function gravarToken(token: string, manter: boolean): void {
     // Sem gaveta, a sessão vale só enquanto a página estiver aberta.
   }
 }
+// Só o servidor recusando a sessão (4xx) a encerra. Rede caída, erro 5xx e "espere um pouco" (408, 429) são passageiros:
+// apagar aí deslogava a pessoa por um tropeço do servidor, inclusive na aba nova que renova ao abrir.
+function sessaoRecusada(erro: unknown): boolean {
+  return erro instanceof ErroHttp && erro.status >= 400 && erro.status < 500 && erro.status !== 408 && erro.status !== 429;
+}
+
 // `somenteSe`: apaga só se o token guardado ainda for este (o que acabou de falhar). Com duas abas, a outra pode já
 // ter renovado e gravado um token mais novo na mesma gaveta; apagar sem conferir derrubava a outra aba também.
 function apagarToken(somenteSe?: string): void {
@@ -223,7 +230,9 @@ export function useAuth(): UseAuthReturn {
       return;
     }
     renovarSessao(refreshToken)
-      .catch(() => limparSessao(refreshToken))
+      .catch((erro: unknown) => {
+        if (sessaoRecusada(erro)) limparSessao(refreshToken);
+      })
       .finally(() => setCarregando(false));
   }, [renovarSessao, limparSessao]);
 
@@ -269,8 +278,8 @@ export function useAuth(): UseAuthReturn {
       if (!tokenInicial && refreshInicial) {
         try {
           tokenInicial = (await renovarSessao(refreshInicial)).accessToken;
-        } catch {
-          limparSessao(refreshInicial);
+        } catch (erro) {
+          if (sessaoRecusada(erro)) limparSessao(refreshInicial);
         }
       }
 
@@ -287,8 +296,8 @@ export function useAuth(): UseAuthReturn {
             ...opcoes,
             headers: montarHeaders(renovado.accessToken),
           });
-        } catch {
-          limparSessao(refreshToken);
+        } catch (erro) {
+          if (sessaoRecusada(erro)) limparSessao(refreshToken);
         }
       }
 
