@@ -49,6 +49,15 @@ describe('AsaasHttpClient: classificação dos erros', () => {
     expect(erro.recuperavel).toBe(true);
   });
 
+  it('400 em que o provedor pede "tente novamente" é passageiro', async () => {
+    const erro = await erroDe(
+      400,
+      'Não foi possível concluir a transação. Tente novamente.',
+    );
+    expect(erro.codigo).toBe('REDE');
+    expect(erro.recuperavel).toBe(true);
+  });
+
   it('outro limite (não noturno) continua recusa definitiva', async () => {
     const erro = await erroDe(
       400,
