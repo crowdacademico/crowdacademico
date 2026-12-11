@@ -1294,7 +1294,16 @@ SELECT 'seed/capas/' || v.nome || '.webp', v.nome || '.webp', 'image/webp', v.ta
 FROM (VALUES
     (1, '01-alzheimer', 25220), (2, '02-dislexia', 36580), (3, '03-retinopatia', 33638), (4, '04-caatinga', 319546),
     (7, '07-cadeira-de-rodas', 114388), (8, '08-idosos-exercicio', 115196), (10, '10-nascente', 334942),
-    (11, '11-vale-do-ribeira', 289322), (12, '12-quilombo', 115738)
+    (11, '11-vale-do-ribeira', 289322), (12, '12-quilombo', 115738),
+    (17, '17-abelha-sem-ferrao', 41538),
+    (18, '18-bacterias-intestino', 35152),
+    (19, '19-ponto-de-onibus', 79112),
+    (20, '20-raio-x', 23504),
+    (21, '21-sessao-de-posteres', 113978),
+    (22, '22-mata-atlantica', 189622),
+    (23, '23-combate-dengue', 184916),
+    (27, '27-observacao-de-aves', 110752),
+    (28, '28-estacao-meteorologica', 58314)
 ) AS v(n, nome, tamanho)
 JOIN campanha c ON c.id_campanha = v.n;
 INSERT INTO arquivo (chave, nome_original, tipo_mime, tamanho_bytes, id_usuario_upload, criado_em)
@@ -1309,7 +1318,16 @@ FROM (VALUES
     (3, 'seed/capas/03-retinopatia.webp', TRUE), (4, 'seed/capas/04-caatinga.webp', TRUE),
     (7, 'seed/capas/07-cadeira-de-rodas.webp', TRUE), (8, 'seed/capas/08-idosos-exercicio.webp', FALSE),
     (10, 'seed/capas/10-nascente.webp', FALSE), (11, 'seed/capas/11-vale-do-ribeira.webp', TRUE),
-    (12, 'seed/capas/12-quilombo.webp', FALSE), (24, 'seed/atualizacoes/a14-abelha-nativa.webp', TRUE)
+    (12, 'seed/capas/12-quilombo.webp', FALSE), (24, 'seed/atualizacoes/a14-abelha-nativa.webp', TRUE),
+    (17, 'seed/capas/17-abelha-sem-ferrao.webp', TRUE),
+    (18, 'seed/capas/18-bacterias-intestino.webp', TRUE),
+    (19, 'seed/capas/19-ponto-de-onibus.webp', TRUE),
+    (20, 'seed/capas/20-raio-x.webp', TRUE),
+    (21, 'seed/capas/21-sessao-de-posteres.webp', TRUE),
+    (22, 'seed/capas/22-mata-atlantica.webp', TRUE),
+    (23, 'seed/capas/23-combate-dengue.webp', TRUE),
+    (27, 'seed/capas/27-observacao-de-aves.webp', TRUE),
+    (28, 'seed/capas/28-estacao-meteorologica.webp', TRUE)
 ) AS v(n, chave, banner)
 JOIN arquivo a ON a.chave = v.chave
 WHERE c.id_campanha = v.n;
@@ -1364,6 +1382,15 @@ LEFT JOIN (VALUES
     (15, 'Vídeo de apresentação: canal Portal de Boas Práticas IFF/Fiocruz, no YouTube.'),
     (16, 'Vídeo de apresentação: canal Setor de Tecnologias Educacionais (SED/SC), no YouTube.'),
     (24, 'Imagem de capa: Bibafu, Wikimedia Commons, licença CC BY-SA 3.0.'),
+    (17, 'Imagem de capa: Thiago Mlaker, Wikimedia Commons, domínio público.'),
+    (18, 'Imagem de capa: Nicola Fawcett, Wikimedia Commons, licença CC BY-SA 4.0.'),
+    (19, 'Imagem de capa: André Karwath aka Aka, Wikimedia Commons, licença CC BY-SA 2.5.'),
+    (20, 'Imagem de capa: Stillwaterising, Wikimedia Commons, domínio público (CC0).'),
+    (21, 'Imagem de capa: NOAASatellites, Wikimedia Commons, domínio público.'),
+    (22, 'Imagem de capa: Angeloleithold, Wikimedia Commons, licença CC BY-SA 3.0.'),
+    (23, 'Imagem de capa: Fábio Rodrigues Pozzebom/AB, Wikimedia Commons, licença CC BY 3.0 Brasil.'),
+    (27, 'Imagem de capa: Daniel Schwen, Wikimedia Commons, licença CC BY-SA 4.0.'),
+    (28, 'Imagem de capa: JoJo Eumerus mobile, Wikimedia Commons, licença CC BY-SA 4.0.'),
     (25, 'Vídeo de apresentação: canal Portal de Boas Práticas IFF/Fiocruz, no YouTube.'),
     (26, 'Vídeo de apresentação: canal TV Brasil, no YouTube.')
 ) AS v(n, credito) ON v.n = s.n
