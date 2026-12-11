@@ -72,6 +72,16 @@ test.describe('Área pública', () => {
     await expect(links.nth(1)).toContainText('ORCID');
   });
 
+  test('endereço que não existe mostra "Página não encontrada", com o cabeçalho e o caminho de volta', async ({ page }) => {
+    await page.goto('/endereco-que-nao-existe');
+    await expect(page.getByRole('heading', { level: 1, name: 'Página não encontrada' })).toBeAttached();
+    await expect(page.getByText('Não encontramos esta página.')).toBeVisible();
+    await expect(page.getByRole('banner')).toBeVisible();
+    await expect(page).toHaveTitle(/Página não encontrada/);
+    await page.getByRole('link', { name: 'Ir para o início' }).click();
+    await expect(page).toHaveURL('/');
+  });
+
   test('vídeo do YouTube incorporado na página (RF-057)', async ({ page }) => {
     // Campanha 26: pública e sem capa, com o vídeo da TV Brasil no seed (o banco não deixa ter capa e
     // vídeo juntos, CK_CAMPANHA_VIDEO_OU_IMAGEM_CAPA).

@@ -2,6 +2,7 @@ import { Navigate, Route, Routes, useLocation } from 'react-router';
 import { Layout } from './components/layout/layout';
 import { useAuth } from './services/3-auth/hook/use-auth';
 import { podeVerRota, primeiraTelaDoPainel, ROTAS, ROTAS_ADMIN, ROTAS_CONTA } from './services/router/rotas.constants';
+import { PaginaNaoEncontrada } from './components/layout/pagina-nao-encontrada';
 import { SemAcesso } from './components/layout/painel-admin/sem-acesso';
 import { AdminLayout } from './components/layout/painel-admin/admin-layout';
 import { campoTestes } from './services/router/campo-testes-opcional';
@@ -35,6 +36,7 @@ function App() {
             )}
           />
         ))}
+        <Route path="*" element={<PaginaNaoEncontrada />} />
       </Route>
 
       <Route element={<Layout auth={auth} />}>
@@ -62,6 +64,7 @@ function App() {
               />
             );
           })}
+          <Route path="*" element={<PaginaNaoEncontrada />} />
         </Route>
       </Route>
     </Routes>
