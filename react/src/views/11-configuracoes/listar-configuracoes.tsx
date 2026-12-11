@@ -14,6 +14,7 @@ import type { ConfiguracoesResponse } from '../../services/11-configuracoes/type
 import { tarifasApi } from '../../services/23-pagamento/api/tarifas.api';
 import { useToast } from '../../components/layout/toast/use-toast';
 import { traduzirErro } from '../../services/constant/api/traduzir-erro.util';
+import { Tooltip } from '../../components/layout/tooltip';
 
 // Parâmetros do Sistema. Sem Criar: uma chave só vale se uma regra a lê, então entra pelo seed junto com a
 // regra. assunto serve ao filtro "Assunto", não é coluna.
@@ -64,10 +65,16 @@ export function ListarConfiguracoes({ auth }: PropsPagina) {
       <GenericTable<LinhaParametro>
         titulo="Parâmetros do Sistema"
         acaoTopo={
-          <button type="button" className="btn btn-secondary" disabled={sincronizando} onClick={() => void sincronizarTarifas()} title="Lê no provedor de pagamento as tarifas de hoje (Pix, cartão e boleto) e atualiza os parâmetros. Roda sozinho todo dia às 5h.">
-            <i className="fa-solid fa-rotate" aria-hidden="true" />
-            {sincronizando ? 'Sincronizando...' : 'Sincronizar tarifas com o provedor'}
-          </button>
+          <span className="flex items-center gap-2">
+            <button type="button" className="btn btn-secondary" disabled={sincronizando} onClick={() => void sincronizarTarifas()}>
+              <i className="fa-solid fa-rotate" aria-hidden="true" />
+              {sincronizando ? 'Sincronizando...' : 'Sincronizar tarifas com o provedor'}
+            </button>
+            <Tooltip
+              texto="Lê no provedor de pagamento as tarifas de hoje (Pix, cartão e boleto) e atualiza os parâmetros que mudaram. Uma tarefa automática faz o mesmo todo dia às 5h; o botão é para não esperar."
+              solta
+            />
+          </span>
         }
         colunas={[
           { chave: 'idConfig', rotulo: 'id', tipo: 'id' },

@@ -135,6 +135,8 @@ Arquivos: `react/src/views/publico/modal-apoiar.tsx`, `painel-pix.tsx`, `apoio-c
 
 **Tarifa real, corrigida sozinha.** O valor do parâmetro é só o ponto de partida. Ao criar a cobrança, o provedor informa quanto vai cair de fato na conta; o sistema calcula a tarifa real (cobrado menos líquido), corrige o valor da cobrança antes de mostrar o Pix, o link ou o boleto, e, no Pix e no boleto (tarifas fixas), atualiza o parâmetro `taxa_pagamento_pix` ou `taxa_pagamento_boleto` (a troca fica no log de auditoria). Função: `ajustar_tarifa_pagamento` (05).
 
+**Tarifas sincronizadas todo dia.** Às 5h, uma tarefa automática lê no provedor as tarifas de hoje (Pix, cartão e boleto, com o desconto enquanto vale) e grava nos 4 parâmetros só o que mudou (`pagamento.service.sync-fees.ts`, `sincronizar_tarifas_provedor` no 05). O botão "Sincronizar tarifas com o provedor", em Parâmetros do Sistema, faz o mesmo na hora. O valor cobrado nunca depende disto: o que ficaria velho é o total mostrado antes de pagar.
+
 O cartão de débito existe no tipo `meio_pagamento` do banco, mas o sistema não o aceita (`MEIOS_PAGAMENTO_ACEITOS` em `nest/src/22-contribuicao`).
 
 ---
