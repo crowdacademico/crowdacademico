@@ -24,8 +24,8 @@ async function emTransacao(fn) {
   }
 }
 
-caso('seed: 22 modelos de e-mail e 20 do sino', await um(
-  "SELECT count(*) FILTER (WHERE canal = 'email') || ' ' || count(*) FILTER (WHERE canal = 'interna') FROM modelo_mensagem"), '22 20');
+caso('seed: 23 modelos de e-mail e 21 do sino', await um(
+  "SELECT count(*) FILTER (WHERE canal = 'email') || ' ' || count(*) FILTER (WHERE canal = 'interna') FROM modelo_mensagem"), '23 21');
 caso('seed: verificação de conta e recuperação de senha são as únicas obrigatórias', await um(
   "SELECT string_agg(tipo_evento, ',' ORDER BY tipo_evento) FROM modelo_mensagem WHERE obrigatoria"), 'recuperacao_senha,verificacao_email');
 caso('seed: verificação e recuperação não vão para o sino', await um(

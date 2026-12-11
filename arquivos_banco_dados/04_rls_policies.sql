@@ -349,10 +349,15 @@ ALTER TABLE repasse              FORCE ROW LEVEL SECURITY;
 
 -- Campanhas públicas expõem apenas os status permitidos, preservando as demais para dono/admin.
 DROP POLICY IF EXISTS pol_campanha_select ON campanha;
+-- Quem julga denúncias vê a campanha denunciada (direto ou pelo comentário), mesmo encerrada pela moderação: sem isso
+-- o moderador perdia a campanha do caso que ele mesmo julgou (DOCUMENTACAO_BD.md [04-E]).
 CREATE POLICY pol_campanha_select ON campanha FOR SELECT USING (
     status IN ('ativo', 'sucesso', 'nao_atingido', 'encerrado')
     OR id_usuario = (SELECT public.id_usuario_atual())
     OR (SELECT public.tem_permissao('relatorio_visualizar'))
+    OR ((SELECT public.tem_permissao('denuncia_responder'))
+        AND EXISTS (SELECT 1 FROM denuncia d
+                    WHERE d.id_campanha_alvo = campanha.id_campanha OR d.comentario_id_campanha = campanha.id_campanha))
 );
 -- Exige status_pesquisador = 'ativo': pesquisador suspenso não submete campanha nova.
 DROP POLICY IF EXISTS pol_campanha_insert ON campanha;

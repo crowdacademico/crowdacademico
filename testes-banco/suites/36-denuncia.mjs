@@ -36,6 +36,13 @@ caso('o próprio perfil: 92029', await comoUsuario(db, 12, denunciar({ perfil: 1
 caso('motivo de perfil em denúncia de campanha: 90005', await comoUsuario(db, CONTA_COMUM, denunciar({ campanha: 10 }, MP)), 'ERRO 90005');
 caso('segunda denúncia da mesma conta na mesma campanha: 23505', await comoUsuario(db, JA_DENUNCIOU_10, denunciar({ campanha: 10 }, MC)), 'ERRO 23505');
 
+// Ver a campanha denunciada: a 16 foi encerrada pela moderação depois de denúncias procedentes; a 13 é um rascunho sem denúncia.
+// Leitura com RLS: o bloco dá erro P0002 quando a sessão não enxerga a campanha.
+const ve = (campanha) => `DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM campanha WHERE id_campanha = ${campanha}) THEN RAISE EXCEPTION USING ERRCODE = 'P0002'; END IF; END $$`;
+caso('moderador vê a campanha denunciada, já encerrada pela moderação', await comoUsuario(db, MODERADOR, ve(16)), 'OK');
+caso('moderador não vê campanha sem denúncia fora do ar (rascunho)', await comoUsuario(db, MODERADOR, ve(13)), 'ERRO P0002');
+caso('conta comum não vê a campanha encerrada pela moderação', await comoUsuario(db, CONTA_COMUM, ve(16)), 'ERRO P0002');
+
 // Julgar
 caso('moderador muda status e justificativa', await comoUsuario(db, MODERADOR, `UPDATE denuncia SET status = 'improcedente', justificativa_moderacao = 'Não procede.' WHERE id_denuncia = ${idDenuncia(JA_DENUNCIOU_10, 10)}`), 'OK linhas=1');
 caso('moderador não altera o relato do denunciante: 42501', await comoUsuario(db, MODERADOR, `UPDATE denuncia SET relato = 'outro' WHERE id_denuncia = ${idDenuncia(JA_DENUNCIOU_10, 10)}`), 'ERRO 42501');

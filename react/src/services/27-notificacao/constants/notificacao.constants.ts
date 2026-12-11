@@ -41,6 +41,7 @@ const ROTULO_TIPO_NOTIFICACAO: Partial<Record<string, string>> = {
   campanha_encerrada_moderacao: 'Campanha apoiada encerrada pela moderação',
   devolucao_concluida: 'Devolução concluída',
   repasse_previsto: 'Repasse programado',
+  repasse_concluido: 'Repasse concluído',
   encerramento_aprovado: 'Encerramento antecipado aprovado',
   encerramento_rejeitado: 'Encerramento antecipado rejeitado',
   pesquisador_suspenso: 'Pesquisador suspenso',

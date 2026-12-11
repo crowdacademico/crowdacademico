@@ -7842,6 +7842,36 @@ AFTER INSERT ON repasse
 FOR EACH ROW EXECUTE FUNCTION public.fn_notifica_repasse_previsto();
 
 -- ----------------------------------------------------------------------------
+-- Função:     fn_notifica_repasse_concluido (trigger)
+-- Bloco:      [05-Q]
+-- Regra:      Repasse concluído: o dono da campanha recebe o aviso de que o dinheiro saiu, com o valor líquido. Vale
+--             para a transferência confirmada pelo provedor e para a marcada como paga na revisão.
+-- ----------------------------------------------------------------------------
+CREATE OR REPLACE FUNCTION public.fn_notifica_repasse_concluido()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+    v_dono   INT;
+    v_titulo VARCHAR;
+BEGIN
+    SELECT c.id_usuario, c.titulo INTO v_dono, v_titulo FROM campanha c WHERE c.id_campanha = NEW.id_campanha;
+    PERFORM public.enfileirar_notificacao(v_dono, 'repasse_concluido',
+        jsonb_build_object('id_campanha', NEW.id_campanha, 'titulo', v_titulo, 'valor', NEW.valor_liquido));
+    RETURN NULL;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS trg_notifica_repasse_concluido ON repasse;
+CREATE TRIGGER trg_notifica_repasse_concluido
+AFTER UPDATE OF status ON repasse
+FOR EACH ROW
+WHEN (NEW.status = 'concluido' AND OLD.status IS DISTINCT FROM NEW.status)
+EXECUTE FUNCTION public.fn_notifica_repasse_concluido();
+
+-- ----------------------------------------------------------------------------
 -- Função:     fn_notifica_decisao_encerramento (trigger)
 -- Bloco:      [05-Q]
 -- Regra:      Pedido de encerramento antecipado decidido: o pesquisador recebe a aprovação (RF-070) ou a rejeição com a

@@ -549,7 +549,7 @@ O arquivo segue os blocos do `01`.
 
 #### [04-E] CAMPANHA
 * **Tabelas:** `campanha`, `atualizacao_campanha`, `comentario`, `denuncia`, `recompensa`, `seguir_campanha`, `solicitacao_encerramento`, `historico_rejeicao`, `repasse`.
-* **Campanha visível ao público só nos status publicados** (`ativo`, `sucesso`, `nao_atingido`, `encerrado`); o dono vê as próprias em qualquer status, e quem tem `relatorio_visualizar` vê todas.
+* **Campanha visível ao público só nos status publicados** (`ativo`, `sucesso`, `nao_atingido`, `encerrado`); o dono vê as próprias em qualquer status, e quem tem `relatorio_visualizar` vê todas. Quem julga denúncias (`denuncia_responder`) vê também as campanhas denunciadas, direto ou pelo comentário, mesmo encerradas pela moderação: sem isso, o moderador perdia a campanha do caso que ele mesmo julgou (`pol_campanha_select`).
 * **[04-E-1] `campanha` (UPDATE):** o dono, `campanha_editar`, `campanha_aprovar` ou `campanha_rejeitar`. A RLS não distingue colunas nem transições; quem decide qual transição de status cada permissão abre é a trigger `trg_campanha_valida_transicao` ([05-K-2-C], 92001), e quais campos ficam travados, a de congelamento ([05-K-2-D]).
 * **[04-E-8] `campanha` e `atualizacao_campanha` (INSERT):** exigem pesquisador **ativo** (`EXISTS (... perfil_pesquisador ... status_pesquisador = 'ativo')`), a mesma regra do comentário: pesquisador suspenso não cria campanha nem publica atualização.
 * **Encerrar uma campanha antes do prazo** tem três caminhos, todos com motivo registrado e nenhuma permissão de "encerrar direto": o pedido do dono decidido pelo admin (`solicitacao_encerramento_decidir`, [05-K-2-H]), o "Cancelar o projeto" do dono quando não há dinheiro em jogo, e o encerramento por moderação a partir de uma denúncia ([05-K-2-G]). **Por quê:** encerrar mexe com dinheiro de quem apoiou e precisa ser auditável, como no Catarse e no Experiment.
@@ -1097,7 +1097,7 @@ Concede à role `app_nestjs` (criada no `01`) exatamente os privilégios que a R
   - **8 a 17:** os pesquisadores da demonstração, cada um com uma história (o resumo da pontuação de cada um está no fim do `07`, [07-D-5]).
   - **18 a 20:** quem apoia as campanhas.
   - **21 a 23:** contas comuns zeradas, com o e-mail ainda não verificado; a 21 também fica com o aceite do termo da conta pendente, para demonstrar a tela de aceite (o pesquisador 16 fica pendente no termo de pesquisador).
-- **26 campanhas** (as 22 a 26 dão mais o que testar ao Pesquisador Sistema e mais vida ao site), uma para cada situação, listadas no cabeçalho de [07-E-1] (sucesso com repasse, não atingida com cada devolução numa situação, repasse em erro, "Em breve", rascunho, rejeitada com reenvio, encerrada por moderação, fila de aprovação nas três cores da espera, pedidos de encerramento em cada situação...).
+- **28 campanhas** (as 22, 23, 27 e 28 dão ao Pesquisador Sistema uma de cada fim: em breve, sucesso flexível, tudo-ou-nada que bateu a meta e tudo-ou-nada sem a meta; as 24 a 26 dão mais vida ao site), uma para cada situação, listadas no cabeçalho de [07-E-1] (sucesso com repasse, não atingida com cada devolução numa situação, repasse em erro, "Em breve", rascunho, rejeitada com reenvio, encerrada por moderação, fila de aprovação nas três cores da espera, pedidos de encerramento em cada situação...).
 - **O dinheiro passa pelas funções reais:** toda contribuição nasce pendente, e o resto acontece pelas mesmas funções que o sistema usa com o provedor de verdade ([07-H-5]): o aviso do provedor confirma, o fechamento da campanha cria o repasse ou manda devolver, as tarefas de repasse e de estorno andam, a moderação julga, o admin decide. Funções temporárias (`pg_temp`) só fazem o papel do provedor e datam cada passo. O provedor da demonstração é `seed`, que nenhuma tarefa automática trata: ligar o provedor de verdade nunca tenta cobrar, devolver ou transferir um dado de demonstração.
   - **Por quê:** escrever o resultado à mão não prova nada; passar pelas funções reais prova que elas aceitam cada caminho.
 - **Regras da demonstração:**
@@ -1278,7 +1278,7 @@ O raciocínio de arquitetura por trás de regras que valem para o banco inteiro.
 
 ## Como conferir este inventário
 
-**Contagem do inventário** (contada nos `.sql`; evite repetir estes números em outros documentos, eles envelhecem): **41 tabelas**, **113 policies**, **126 triggers** no `05` (122 comuns e 4 `CONSTRAINT TRIGGER`), **209 funções** (163 no `05`, 44 no `03`, 1 no `08`, 1 no `01`), **65 índices** no `02` e **152 códigos** de ERRCODE próprio (tabelas no `DOCUMENTACAO_ERRCODE.md`).
+**Contagem do inventário** (contada nos `.sql`; evite repetir estes números em outros documentos, eles envelhecem): **41 tabelas**, **113 policies**, **127 triggers** no `05` (123 comuns e 4 `CONSTRAINT TRIGGER`), **210 funções** (164 no `05`, 44 no `03`, 1 no `08`, 1 no `01`), **65 índices** no `02` e **152 códigos** de ERRCODE próprio (tabelas no `DOCUMENTACAO_ERRCODE.md`).
 
 Para recontar direto do banco (no SQL Editor do Supabase ou no banco local):
 

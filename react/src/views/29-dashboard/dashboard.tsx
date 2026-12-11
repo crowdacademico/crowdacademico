@@ -74,7 +74,7 @@ function CelulaNumero({
       <div className="flex items-center gap-2 legenda texto-fraco mb-1">
         <i className={`fa-solid ${icone}`} aria-hidden="true" />
         {rotulo}
-        {dica && <Tooltip texto={dica} baixo />}
+        {dica && <Tooltip texto={dica} solta />}
       </div>
       <div className={'numero-metrica ' + (moeda ? 'numero-metrica--moeda whitespace-nowrap ' : '') + (alerta ? 'texto-erro' : 'texto-forte')}>{valor}</div>
       <div className="legenda texto-fraco mt-1">{detalhe}</div>

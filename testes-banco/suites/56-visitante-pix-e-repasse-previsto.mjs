@@ -52,5 +52,16 @@ const dias = Math.round((new Date(linha[0]?.dados.data_prevista) - Date.now()) /
 caso('a data prevista é hoje + a carência', dias, Number(carencia));
 caso('o e-mail diz se a chave Pix está verificada', linha[0]?.dados.tem_chave_verificada, verificada);
 
+// Repasse concluído: o dono recebe o aviso com o valor líquido (fn_notifica_repasse_concluido, 05).
+caso('o seed avisou o dono de cada repasse concluído', await um("SELECT count(*) FROM notificacao WHERE canal = 'email' AND tipo_evento = 'repasse_concluido'"), await um("SELECT count(*) FROM repasse WHERE status = 'concluido'"));
+await db.exec('BEGIN');
+const antesConcluido = await um('SELECT coalesce(max(id_notificacao), 0) FROM notificacao');
+const pendente = (await db.query("SELECT r.id_repasse, c.id_usuario, r.valor_liquido FROM repasse r JOIN campanha c ON c.id_campanha = r.id_campanha WHERE r.status = 'processando' LIMIT 1")).rows[0];
+await db.exec(`SELECT public.concluir_repasse(${pendente.id_repasse})`);
+const avisos = (await db.query(`SELECT id_usuario, canal, dados FROM notificacao WHERE id_notificacao > ${antesConcluido} AND tipo_evento = 'repasse_concluido'`)).rows;
+await db.exec('ROLLBACK');
+caso('transferência concluída: e-mail e sino para o dono', avisos.filter((a) => a.id_usuario === pendente.id_usuario).map((a) => a.canal).sort().join(','), 'email,interna');
+caso('o aviso leva o valor líquido', Number(avisos[0]?.dados.valor), Number(pendente.valor_liquido));
+
 console.log(`\n${ok} ok, ${falhou} falha(s)`);
 process.exit(falhou ? 1 : 0);

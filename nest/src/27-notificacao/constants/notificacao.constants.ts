@@ -13,6 +13,7 @@ export const TIPO_NOTIFICACAO = {
   campanhaEncerradaModeracao: 'campanha_encerrada_moderacao',
   devolucaoConcluida: 'devolucao_concluida',
   repassePrevisto: 'repasse_previsto',
+  repasseConcluido: 'repasse_concluido',
   encerramentoAprovado: 'encerramento_aprovado',
   encerramentoRejeitado: 'encerramento_rejeitado',
   pesquisadorSuspenso: 'pesquisador_suspenso',
@@ -53,6 +54,7 @@ export const CAMPOS_POR_TIPO: Record<TipoNotificacao, readonly string[]> = {
   campanha_nao_atingida: ['nome', 'titulo'],
   campanha_encerrada_moderacao: ['nome', 'titulo'],
   devolucao_concluida: ['nome', 'titulo', 'valor'],
+  repasse_concluido: ['nome', 'titulo', 'valor'],
   repasse_previsto: [
     'nome',
     'titulo',

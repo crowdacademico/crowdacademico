@@ -1,3 +1,6 @@
+import { useState } from 'react';
+import { createPortal } from 'react-dom';
+
 // Dica de hover única do sistema: Dica dá nome a um controle; Tooltip é o ⓘ avulso. A bolha é aria-hidden; o
 // nome acessível fica no gatilho. direita, esquerda e larga ajustam a posição; alerta é o aviso preso a um campo.
 interface DicaProps {
@@ -31,6 +34,13 @@ export function Dica({ texto, baixo, curta, larga, direita, esquerda, alerta }: 
   );
 }
 
+// A dica solta fica acima do ⓘ, terminando na borda direita dele, sem passar da borda esquerda da tela (256 px é a
+// largura máxima da bolha, mais uma folga), como a dos botões da tabela (acao-linha.tsx).
+function posicaoDicaSolta(elemento: HTMLElement): { topo: number; direita: number } {
+  const caixa = elemento.getBoundingClientRect();
+  return { topo: caixa.top - 8, direita: Math.max(caixa.right, 256 + 8) };
+}
+
 // baixo: abre para baixo, perto do topo de um cartão com overflow-hidden. aoClicar: o ⓘ vira botão (para abrir
 // um ModalDetalhe). icone troca o ⓘ; o texto aceita "\n".
 interface TooltipProps {
@@ -42,9 +52,13 @@ interface TooltipProps {
   direita?: boolean;
   aoClicar?: () => void;
   icone?: string;
+  // Desenhada no <body>, fixa na tela, acima do ⓘ (como a dica dos botões da tabela): para o ⓘ dentro de uma caixa
+  // baixa que corta o que passa dela por cima e por baixo (ex.: os números do Dashboard).
+  solta?: boolean;
 }
 
-export function Tooltip({ texto, baixo = false, esquerda = false, direita = false, aoClicar, icone = 'fa-solid fa-circle-info' }: TooltipProps) {
+export function Tooltip({ texto, baixo = false, esquerda = false, direita = false, aoClicar, icone = 'fa-solid fa-circle-info', solta = false }: TooltipProps) {
+  const [posicao, setPosicao] = useState<{ topo: number; direita: number } | null>(null);
   const classe = 'dica dica--info' + (aoClicar ? ' dica--clicavel' : '');
   const Elemento = aoClicar ? 'button' : 'span';
 
@@ -56,9 +70,23 @@ export function Tooltip({ texto, baixo = false, esquerda = false, direita = fals
       role={aoClicar ? undefined : 'note'}
       onClick={aoClicar}
       aria-label={texto}
+      onMouseEnter={solta ? (evento) => setPosicao(posicaoDicaSolta(evento.currentTarget)) : undefined}
+      onFocus={solta ? (evento) => setPosicao(posicaoDicaSolta(evento.currentTarget)) : undefined}
+      onMouseLeave={solta ? () => setPosicao(null) : undefined}
+      onBlur={solta ? () => setPosicao(null) : undefined}
     >
       <i className={icone} aria-hidden="true"></i>
-      <Dica texto={texto} baixo={baixo} esquerda={esquerda} direita={direita} />
+      {solta ? (
+        posicao &&
+        createPortal(
+          <span className="dica__bolha dica__bolha--solta" aria-hidden="true" style={{ top: posicao.topo, left: posicao.direita }}>
+            {texto}
+          </span>,
+          document.body,
+        )
+      ) : (
+        <Dica texto={texto} baixo={baixo} esquerda={esquerda} direita={direita} />
+      )}
     </Elemento>
   );
 }

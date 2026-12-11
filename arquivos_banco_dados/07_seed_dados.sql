@@ -834,6 +834,8 @@ INSERT INTO modelo_mensagem (tipo_evento, canal, titulo, corpo, ativo, obrigator
  E'"{{titulo}}" foi encerrada pela moderação da plataforma.\n\nA sua contribuição vai ser devolvida. Você recebe outro e-mail quando a devolução for concluída.', TRUE, FALSE),
 ('devolucao_concluida', 'email', 'Sua contribuição foi devolvida',
  E'A devolução da sua contribuição para "{{titulo}}" foi concluída: {{valor}}.\n\nO prazo para o dinheiro aparecer na sua conta depende do seu banco.', TRUE, FALSE),
+('repasse_concluido', 'email', 'Seu repasse foi enviado',
+ E'O repasse de "{{titulo}}" foi concluído: {{valor}} foram enviados para a chave Pix cadastrada na sua conta.\n\nO prazo para o dinheiro aparecer depende do seu banco.', TRUE, FALSE),
 ('repasse_previsto', 'email', 'Seu repasse foi programado',
  E'O repasse de "{{titulo}}" foi programado: {{valor}}, com data prevista para {{data_prevista}}.\n\nO dinheiro vai para a chave Pix cadastrada na sua conta. Confira se ela está certa: a correção da chave é sua responsabilidade.\n\n{{^tem_chave_verificada}}Você ainda não tem chave Pix verificada. Cadastre a chave em Minha Conta; sem ela, o repasse fica esperando.{{/tem_chave_verificada}}', TRUE, FALSE),
 ('encerramento_aprovado', 'email', 'Seu pedido de encerramento foi aprovado',
@@ -872,6 +874,8 @@ INSERT INTO modelo_mensagem (tipo_evento, canal, titulo, corpo, ativo, obrigator
  E'"{{titulo}}" foi encerrada pela moderação. A sua contribuição vai ser devolvida.', TRUE, FALSE),
 ('devolucao_concluida', 'interna', 'Contribuição devolvida',
  E'A devolução para "{{titulo}}" foi concluída: {{valor}}.', TRUE, FALSE),
+('repasse_concluido', 'interna', 'Repasse concluído',
+ E'{{valor}} de "{{titulo}}" foram enviados para a sua chave Pix.', TRUE, FALSE),
 ('repasse_previsto', 'interna', 'Repasse programado',
  E'O repasse de "{{titulo}}" está previsto para {{data_prevista}}.{{^tem_chave_verificada}} Cadastre a sua chave Pix em Minha Conta.{{/tem_chave_verificada}}', TRUE, FALSE),
 ('encerramento_aprovado', 'interna', 'Encerramento aprovado',
@@ -1169,7 +1173,9 @@ FROM (VALUES
     (10, 'RESEARCHGATE', 1, 'https://www.researchgate.net/profile/Carlos-Eduardo-Melo'),
     (13, 'LATTES',       1, 'http://lattes.cnpq.br/1111222233334444'),
     (13, 'ORCID',        2, 'https://orcid.org/0000-0002-9876-5432'),
-    (14, 'RESEARCHGATE', 1, 'https://www.researchgate.net/profile/Juliana-Ferreira-Paz')
+    (14, 'RESEARCHGATE', 1, 'https://www.researchgate.net/profile/Juliana-Ferreira-Paz'),
+    (7,  'LATTES',       1, 'http://lattes.cnpq.br/7777888899990000'),
+    (7,  'ORCID',        2, 'https://orcid.org/0000-0003-7777-8888')
 ) AS v(id_usuario, tipolink_codigo, ordem, url)
 JOIN tipo_link tl ON tl.codigo = v.tipolink_codigo;
 
@@ -1205,6 +1211,8 @@ JOIN tipo_link tl ON tl.codigo = v.tipolink_codigo;
 --   23 Pesquisador Sistema flexível  sucesso: bateu a meta; o repasse espera ("Campanha de Teste 3: Encerrada com
 --                              Sucesso"). As do Pesquisador Sistema
 --                              têm nomes objetivos de teste, não de demonstração.
+--   27 Pesquisador Sistema tudo-ou-nada  sucesso: bateu a meta no prazo; o repasse foi concluído
+--   28 Pesquisador Sistema tudo-ou-nada  não atingida: o prazo acabou sem a meta e todo o dinheiro voltou
 --   24 Eduardo   tudo-ou-nada  "Em breve": aprovada, começa daqui a 14 dias, com capa
 --   25 Patrícia  tudo-ou-nada  ativa, com apoios, comentários e atualização com foto
 --   26 Juliana   flexível      ativa, com apoios, comentários e atualização com foto
@@ -1243,7 +1251,9 @@ INSERT INTO seed_campanha VALUES
     (23, 7,  6,    '4.06.00.00', 'Campanha de Teste 3: Encerrada com Sucesso', 'flexivel', 6000.00, 'Campanha encerrada do Pesquisador Sistema: bateu a meta e o repasse espera. Para testar o fim da campanha, o repasse, o Mural dos apoiadores e os comentários endossados.', -70, -25, 'ativo', -72, -80, -76),
     (24, 12, 6,    '2.05.00.00', 'Abelhas Sem Ferrão como Bioindicadoras em Áreas Agrícolas', 'all-or-nothing', 14000.00, 'Uso de colmeias de abelhas nativas sem ferrão para medir o impacto de agrotóxicos em lavouras do Recôncavo Baiano.', 14, 60, 'ativo', -1, -10, -5),
     (25, 15, 6,    '4.01.00.00', 'Rastreamento de Anemia em Gestantes da Atenção Básica', 'all-or-nothing', 12000.00, 'Exame de hemoglobina com aparelho portátil nas consultas de pré-natal de unidades básicas de saúde, com encaminhamento imediato dos casos.', -12, 33, 'ativo', -13, -20, -16),
-    (26, 14, 6,    '7.08.00.00', 'Olimpíadas de Matemática como Porta de Entrada para a Ciência', 'flexivel', 7000.00, 'Acompanhamento de estudantes de escolas públicas que participaram de olimpíadas de matemática e do efeito disso na escolha por carreiras científicas.', -8, 37, 'ativo', -9, -15, -12);
+    (26, 14, 6,    '7.08.00.00', 'Olimpíadas de Matemática como Porta de Entrada para a Ciência', 'flexivel', 7000.00, 'Acompanhamento de estudantes de escolas públicas que participaram de olimpíadas de matemática e do efeito disso na escolha por carreiras científicas.', -8, 37, 'ativo', -9, -15, -12),
+    (27, 7,  6,    '2.05.00.00', 'Campanha de Teste 4: Tudo ou Nada com a Meta Batida', 'all-or-nothing', 3000.00, 'Campanha tudo-ou-nada do Pesquisador Sistema que bateu a meta no prazo: fechou com sucesso e o repasse foi concluído. Para ver o tudo-ou-nada que deu certo e os repasses recebidos no Estúdio.', -45, -5, 'ativo', -46, -50, -48),
+    (28, 7,  6,    '2.05.00.00', 'Campanha de Teste 5: Tudo ou Nada sem a Meta', 'all-or-nothing', 6000.00, 'Campanha tudo-ou-nada do Pesquisador Sistema que não bateu a meta: o prazo acabou e todo o dinheiro voltou para quem apoiou. Para ver a devolução automática.', -40, -3, 'ativo', -41, -44, -42);
 
 -- Desligadas só nesta carga: trg_campanha_valida_prazo_negocio (as datas de início ficam no passado),
 -- trg_campanha_limite_simultaneo (as que vão fechar mais abaixo ainda estão 'ativo' agora; no fim, ninguém passa do
@@ -1394,7 +1404,9 @@ FROM (VALUES
     (23, 'Material de consumo', 'Kits de vistoria e larvicida biológico', 0.5, 1), (23, 'Bolsas', 'Bolsas para os estudantes agentes de pesquisa', 0.3, 2), (23, 'Serviços de terceiros', 'Identificação das larvas em laboratório', 0.2, 3),
     (24, 'Equipamentos', 'Colmeias racionais para abelhas nativas', 0.5, 1), (24, 'Serviços de terceiros', 'Análise de resíduos de agrotóxicos no mel', 0.3, 2), (24, 'Viagens', 'Visitas às lavouras parceiras', 0.2, 3),
     (25, 'Equipamentos', 'Hemoglobinômetros portáteis', 0.5, 1), (25, 'Material de consumo', 'Lancetas e microcuvetas', 0.3, 2), (25, 'Bolsas', 'Bolsa de enfermagem de pesquisa', 0.2, 3),
-    (26, 'Bolsas', 'Bolsa de iniciação científica (6 meses)', 0.5, 1), (26, 'Viagens', 'Visitas às escolas participantes', 0.3, 2), (26, 'Material de consumo', 'Impressão dos questionários', 0.2, 3)
+    (26, 'Bolsas', 'Bolsa de iniciação científica (6 meses)', 0.5, 1), (26, 'Viagens', 'Visitas às escolas participantes', 0.3, 2), (26, 'Material de consumo', 'Impressão dos questionários', 0.2, 3),
+    (27, 'Equipamentos', 'Gravadores de campo', 0.5, 1), (27, 'Material de consumo', 'Baterias e cartões de memória', 0.3, 2), (27, 'Viagens', 'Saídas de campo', 0.2, 3),
+    (28, 'Equipamentos', 'Estação meteorológica', 0.5, 1), (28, 'Serviços de terceiros', 'Instalação e calibração', 0.3, 2), (28, 'Viagens', 'Visitas de manutenção', 0.2, 3)
 ) AS v(n, categoria, descricao, fracao, ordem)
 JOIN seed_campanha s ON s.n = v.n;
 
@@ -1425,7 +1437,9 @@ FROM (VALUES
     (23, 'Formação dos estudantes', 0.15, 1), (23, 'Vistorias nas escolas', 0.5, 2), (23, 'Mapa dos criadouros', 0.9, 3),
     (24, 'Instalação das colmeias', 0.15, 1), (24, 'Coleta de mel e pólen', 0.5, 2), (24, 'Relatório de resíduos', 0.9, 3),
     (25, 'Treino das equipes de saúde', 0.15, 1), (25, 'Rastreamento nas consultas', 0.5, 2), (25, 'Relatório para a secretaria de saúde', 0.9, 3),
-    (26, 'Lista dos participantes das olimpíadas', 0.15, 1), (26, 'Entrevistas com os estudantes', 0.5, 2), (26, 'Relatório final', 0.9, 3)
+    (26, 'Lista dos participantes das olimpíadas', 0.15, 1), (26, 'Entrevistas com os estudantes', 0.5, 2), (26, 'Relatório final', 0.9, 3),
+    (27, 'Compra dos gravadores', 0.15, 1), (27, 'Gravações em campo', 0.5, 2), (27, 'Relatório das gravações', 0.9, 3),
+    (28, 'Compra da estação', 0.15, 1), (28, 'Instalação', 0.5, 2), (28, 'Primeiros dados publicados', 0.9, 3)
 ) AS v(n, titulo_marco, fracao, ordem)
 JOIN seed_campanha s ON s.n = v.n
 JOIN campanha c ON c.id_campanha = s.n;
@@ -1712,7 +1726,13 @@ INSERT INTO seed_contribuicao VALUES
     (77, 25, NULL,  150.00, 'pix',            TRUE,  -2,   TRUE),
     (78, 26, 19,    500.00, 'pix',            FALSE, -6,   TRUE),
     (79, 26, 8,     250.00, 'pix',            FALSE, -4,   TRUE),
-    (80, 26, 20,    100.00, 'pix',            FALSE, -1,   TRUE);
+    (80, 26, 20,    100.00, 'pix',            FALSE, -1,   TRUE),
+    -- A 27 (tudo-ou-nada do Pesquisador Sistema) bate a meta; a 28 não bate e devolve tudo.
+    (81, 27, 18,   1500.00, 'pix',            FALSE, -40,  TRUE),
+    (82, 27, 19,   1000.00, 'pix',            FALSE, -30,  TRUE),
+    (83, 27, 20,    700.00, 'pix',            FALSE, -20,  TRUE),
+    (84, 28, 18,    800.00, 'pix',            FALSE, -35,  TRUE),
+    (85, 28, 9,     300.00, 'pix',            TRUE,  -25,  TRUE);
 
 ALTER TABLE contribuicao DISABLE TRIGGER trg_valida_status_contribuicao;
 INSERT INTO contribuicao (id_campanha, id_usuario, valor, meio_pagamento, anonima, provedor, id_transacao_api, criado_em)
@@ -2022,6 +2042,8 @@ SELECT pg_temp.transferir(pg_temp.repasse(6), pg_temp.dia(-34));
 SELECT pg_temp.aviso_repasse(pg_temp.repasse(6), 'TRANSFER_FAILED', 'erro', 'A chave Pix de destino não existe mais no banco do recebedor.', pg_temp.dia(-33), 'aplicado');
 SELECT pg_temp.aviso_repasse(pg_temp.repasse(6), 'TRANSFER_DONE', 'concluido', NULL, pg_temp.dia(-32), 'revisao_manual');
 SELECT pg_temp.transferir(pg_temp.repasse(9), pg_temp.dia(-4));
+SELECT pg_temp.transferir(pg_temp.repasse(27), pg_temp.dia(-4));
+SELECT pg_temp.aviso_repasse(pg_temp.repasse(27), 'TRANSFER_DONE', 'concluido', NULL, pg_temp.dia(-4) + INTERVAL '1 hour', 'aplicado');
 
 -- 8. As devoluções, como o worker de estorno as faz (proximo_estorno_pendente, concluir_estorno e
 --    registrar_falha_estorno, 05). Quem apoiou recebe o valor inteiro; a tarifa do provedor não volta.
@@ -2031,6 +2053,7 @@ SELECT pg_temp.transferir(pg_temp.repasse(9), pg_temp.dia(-4));
 --      reembolso manual; 36 também, e uma pessoa já devolveu por fora (concluir_reembolso_manual); 37 falhou por
 --      falta de saldo e vai tentar de novo; 38 ainda está na fila.
 --    Campanha 15 (encerrada antes do prazo sem a meta): tudo devolvido. Campanha 16 (moderação): os Pix devolvidos, o cartão na fila.
+--    Campanha 28 (tudo-ou-nada do Pesquisador Sistema sem a meta): tudo devolvido.
 DO $$
 BEGIN
     PERFORM public.concluir_estorno(32, 1500.00);
@@ -2060,6 +2083,10 @@ BEGIN
     PERFORM public.concluir_estorno(62, 600.00);
     PERFORM public.concluir_estorno(63, 400.00);
     PERFORM pg_temp.datar(pg_temp.dia(-11));
+
+    PERFORM public.concluir_estorno(84, 800.00);
+    PERFORM public.concluir_estorno(85, 300.00);
+    PERFORM pg_temp.datar(pg_temp.dia(-2));
 END;
 $$;
 
