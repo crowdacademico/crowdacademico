@@ -55,12 +55,12 @@ Este documento é o irmão do `DOCUMENTACAO_BD.md`. Ele cobre o backend em NestJ
 | **Supabase** | Só como **host do Postgres** (e, desde então, também do bucket de arquivos - ver seção 8). O Supabase Auth/PostgREST **não** é usado: a autenticação é própria, em `3-auth`. |
 | **`@nestjs/jwt` + `bcrypt`** | Access token (JWT) e hash de senha/segredo de refresh token. |
 | **`class-validator` / `class-transformer`** | Validação de entrada, via `ValidationPipe` global. |
-| **`@nestjs/throttler`** | Rate limit por IP - aplicado em `POST /auth/login` e `POST /auth/cadastro` (ver seção 3). |
+| **`@nestjs/throttler`** | Rate limit por IP: um limite geral de 60 por minuto em toda rota e limites próprios nas rotas sensíveis, como login, cadastro, criar contribuição e cadastrar chave Pix (ver §3.4). |
 | **`helmet`** | Cabeçalhos HTTP de segurança. |
 | **`@aws-sdk/client-s3` + `s3-request-presigner`** | Cliente S3 genérico - usado contra o Supabase Storage, não contra a AWS (ver seção 8). |
 | **`sharp`** | Processamento de imagem no servidor (redimensiona, converte pra WebP, remove EXIF). |
 | **`@nestjs/swagger`** | Documentação interativa da API (`/api`, só fora de produção) - gerada automaticamente a partir dos DTOs já existentes, ver §18. |
-| **`@nestjs/schedule`** | Agendamento (`@Cron`) - 6 jobs hoje: encerramento de campanha vencida, fim da suspensão de pesquisador, expiração de rascunho, expiração de campanha rejeitada, retenção do log de auditoria e limpeza de arquivos sem dono, ver §7.4. |
+| **`@nestjs/schedule`** | Agendamento (`@Cron`): as tarefas automáticas do sistema, como encerrar campanhas vencidas, repassar, devolver, conferir com o provedor, enviar e-mails e as limpezas da madrugada. A lista está em §7.4. |
 
 📌 **Por que Kysely e não TypeORM/Prisma, e `class-validator` em vez de Joi.** Embora nos foi ensinado no semestre passado, pelo professor Francisco, do IFSP Birigui, a usar TypeORM + Joi (nos projetos de sala de aula da disciplina de Programação para Web 2), decidimos não utilizar isso aqui devido ao seguinte:
 
@@ -77,7 +77,7 @@ HATEOAS ("*Hypermedia as the Engine of Application State*") resolve um problema 
 **Não é o caso deste projeto.** O CrowdAcadêmico tem **um cliente só** (o painel React), escrito pela **mesma dupla** que escreve o backend, no **mesmo repositório**, evoluindo junto. Quando um endpoint novo é criado no Nest, a pessoa que cria ele já sabe a URL - não existe momento nenhum em que o frontend "descobre" uma rota em tempo de execução, porque quem escreve o `usuarioApi.buscar(authFetch, id)` (`services/1-usuario/api/usuario.api.ts`, ver §6) é a mesma pessoa que acabou de escrever o `@Get(':id')` no controller. A "descoberta de rota" já acontece - só que em tempo de desenvolvimento (a pessoa lê/escreve o código), não em tempo de execução (o app perguntando pro servidor "o que posso fazer agora?").
 
 **O custo de adotar HATEOAS aqui seria puro, sem contrapartida:**
-- Todo endpoint do sistema (hoje ~100 rotas, `§1.2`) passaria a carregar um bloco `_link` a mais em toda resposta, sem nenhum consumidor real pra ler esse bloco - o React sempre chama a URL que já sabe de cor, nunca segue um link vindo de uma resposta anterior.
+- Todo endpoint do sistema (cerca de 200 rotas, `§1.2`) passaria a carregar um bloco `_link` a mais em toda resposta, sem nenhum consumidor real pra ler esse bloco - o React sempre chama a URL que já sabe de cor, nunca segue um link vindo de uma resposta anterior.
 - Precisaria de um utilitário central gerando esses links (equivalente ao `gerarLinks` do projeto de referência), que é **uma segunda fonte de verdade sobre quais rotas existem**, exatamente o mesmo tipo de duplicação que já evitamos ao escolher `class-validator` em vez de Joi (`§1.1`, acima) - o utilitário de link precisaria ser atualizado toda vez que uma rota mudasse, e nada garantiria que ele não ficasse desatualizado.
 - O modelo de 5 links fixos por recurso (listar/criar/buscar/alterar/excluir) não cobre a maior parte das rotas reais deste projeto - `POST /arquivo/upload/iniciar` + `POST /arquivo/upload/confirmar` (fluxo em 2 passos, `§8`), `GET /dashboard/resumo` (não é CRUD de entidade nenhuma), `POST /usuario/:id/desbloquear`, `GET /usuario/:id/logins` (`§13`). Forçar essas rotas num molde de "5 links padrão" ou exigiria inventar relações de link não-padronizadas caso a caso, ou simplesmente não documentaria essas rotas via HATEOAS de jeito nenhum - custo de manutenção alto pra um ganho que ninguém usaria.
 - A pergunta real que HATEOAS responde ("o que eu posso fazer a partir daqui?") já tem uma resposta mais forte neste projeto: a RLS/matriz de papel × permissão (`§4`, `DOCUMENTACAO_BD.md`). Um `_link` num JSON é só uma sugestão - o cliente pode ignorá-lo, forjá-lo, ou chamar a URL sem nunca ter visto o link. A autorização de verdade, aqui, é sempre reconferida pela RLS no momento da chamada, existindo o link ou não - então um `_link` de "você pode excluir isto" seria, na melhor das hipóteses, decorativo, e na pior, uma promessa que a RLS ainda poderia recusar (ex.: mostrar o link de excluir pra alguém que na prática não tem a permissão, porque o link foi gerado sem essa checagem).
@@ -88,14 +88,14 @@ Nenhuma dessas três escolhas é uma crítica ao que foi ensinado - a disciplina
 
 | Item | Quantidade |
 |---|---|
-| Arquivos `.ts` em `nest/src/` | 413 |
-| Módulos Nest (`*.module.ts`) | 25 (20 de domínio + `DatabaseModule` + `StorageModule` + `ConfiguracaoValorModule` + `LoggingModule` + `AppModule`) |
-| Arquivos de controller | 113 |
-| Arquivos de service | 121 |
-| Rotas HTTP (handlers `@Get`/`@Post`/`@Patch`/`@Delete`) | 119 |
-| DTOs de request / de response | 54 / 36 |
-| Converters | 17 |
-| Pastas de módulo **vazias** (só `.gitkeep`) | 8 |
+| Arquivos `.ts` em `nest/src/`, sem contar os de teste | 692 |
+| Módulos Nest (`*.module.ts`) | 35 (29 de domínio, o Campo de Testes e 5 de infraestrutura: `AppModule`, `DatabaseModule`, `StorageModule`, `ConfiguracaoValorModule` e `LoggingModule`) |
+| Arquivos de controller | 175 |
+| Arquivos de service | 194 |
+| Rotas HTTP (handlers `@Get`/`@Post`/`@Patch`/`@Delete`) | 201 (186 sem o Campo de Testes, que não existe em produção) |
+| DTOs de request / de response | 72 / 60 |
+| Converters | 25 |
+| Tarefas agendadas (`@Cron`) | 13 (12 sem o Campo de Testes) |
 
 > A seção 17 explica como recontar tudo isso - prefira recontar a confiar nos números acima depois de qualquer rodada de trabalho.
 
@@ -201,7 +201,7 @@ export type ModeloCampanha = (typeof MODELOS_CAMPANHA)[number];
 
 📌 **Conferido contra o banco de verdade.**
 - **Em palavras simples:** o `db.types.ts` é a "planta" das tabelas que o Nest usa para não errar nome de coluna. Ela é desenhada à mão, então pode ficar diferente do banco real sem ninguém perceber. Uma ferramenta tira uma "foto" do banco de verdade, e um teste compara a planta com a foto: se alguém mudar uma coluna no banco e esquecer a planta, o teste fica vermelho.
-- O `db.types.ts` manual continua sendo o que a aplicação usa. Ao lado dele fica `db.types.generated.ts`, gerado pelo kysely-codegen a partir dos arquivos `.sql` do banco, e uma suíte de teste do banco (a de conferência de tipos, na pasta local de testes do banco) compara os dois a cada rodada. Ela falha se o manual tiver coluna que não existe, tipo diferente ou lista de valores diferente da do banco. Para gerar de novo: o script de geração de tipos da pasta de testes do banco, ou `npm run db:codegen` no `nest/` com o `.env` apontando para um banco.
+- O `db.types.ts` manual continua sendo o que a aplicação usa. Ao lado dele fica `db.types.generated.ts`, gerado pelo kysely-codegen a partir dos arquivos `.sql` do banco, e a suíte 21 de `testes-banco` (a de conferência de tipos) compara os dois a cada rodada. Ela falha se o manual tiver coluna que não existe, tipo diferente ou lista de valores diferente da do banco. Para gerar de novo: o script de geração de tipos da pasta de testes do banco, ou `npm run db:codegen` no `nest/` com o `.env` apontando para um banco.
 - **Por quê:** trocar direto pelo gerado quebraria dezenas de pontos de compilação, quase todos pela mesma causa: colunas com `DEFAULT` e sem `NOT NULL` (`criado_em`, `ativo`...), que o banco aceita nulas e o manual declara "nunca nulo". A conferência dá a proteção que importa (coluna errada vira teste vermelho) sem mexer nesses lugares nem no banco.
 - **Caso-limite:** 34 colunas continuam com nulidade diferente, listadas como aviso pela suíte. Colunas de texto com `CHECK (col IN (...))` aparecem como texto livre no gerado (o gerador não lê `CHECK`); a suíte confere a lista do manual contra o `CHECK` do 01. O arquivo gerado fica fora do lint.
 
@@ -317,11 +317,14 @@ A conta sem senha não entra pelo formulário de senha (mesma resposta vaga, **s
 
 ### 3.4 Rate limit
 
-`ThrottlerModule` é registrado uma vez só, em `app.module.ts` (é `@Global()`: um segundo `forRoot()` em outro módulo sobrescreveria o primeiro). O limite de verdade de cada rota vem do `@Throttle()` no próprio controller: `POST /auth/login`, `POST /auth/cadastro` e `GET /usuario/eu/exportar-dados` (este por conta, não por IP, ver `1-usuario`).
+`ThrottlerModule` é registrado uma vez só, em `app.module.ts` (é `@Global()`: um segundo `forRoot()` em outro módulo sobrescreveria o primeiro). O padrão dele, 60 pedidos por minuto por IP, vale para toda rota e é só a rede de segurança. As rotas sensíveis declaram o próprio `@Throttle()` no controller:
+- **Entrar e recuperar a conta** (`auth.constants.ts`): login, cadastro, entrar com o Google, esqueci a senha e redefinir a senha (5 por minuto em produção); reenviar e corrigir o próprio e-mail (3 por minuto).
+- **Dinheiro:** criar contribuição (cada chamada cria uma cobrança no provedor), consultar a contribuição (folgado, porque a tela consulta repetidamente até a confirmação), simular o pagamento (só sandbox) e cadastrar a chave Pix (cada chamada consulta o provedor, e a rota é alvo de quem quer testar chaves alheias).
+- **Exportar os próprios dados:** `GET /usuario/eu/exportar-dados`, 1 por hora, por conta e não por IP (ver `1-usuario`).
 
 📌 **A resposta 429 sai em português, com o tempo de espera:** o `errorMessage` do `ThrottlerModule` aponta para `commons/seguranca/mensagem-limite-tentativas.util.ts`, que lê `timeToBlockExpire` (segundos, o mesmo número do cabeçalho `Retry-After`) e devolve "Muitas tentativas em sequência. Tente de novo em 40 segundos" (ou minutos, ou horas). Vale para toda rota com `@Throttle()`.
 
-📌 **Por que só nessas duas.** `bcrypt` é lento **de propósito** (~100ms por operação). Sem limite, derrubar o servidor por CPU é barato: basta mandar muitas requisições em paralelo, com senha errada e sem precisar de conta válida. Login é o endpoint público que dispara `bcrypt.compare` sem exigir login antes; cadastro dispara `bcrypt.hash` e, além do custo de CPU, é o tipo de endpoint público que atrai spam/automação sem exigir **nada** antes.
+📌 **Por que o limite apertado em login e cadastro.** `bcrypt` é lento **de propósito** (~100ms por operação). Sem limite, derrubar o servidor por CPU é barato: basta mandar muitas requisições em paralelo, com senha errada e sem precisar de conta válida. Login é o endpoint público que dispara `bcrypt.compare` sem exigir login antes; cadastro dispara `bcrypt.hash` e, além do custo de CPU, é o tipo de endpoint público que atrai spam/automação sem exigir **nada** antes.
 
 📌 **Isto é ortogonal ao bloqueio por conta.** `configuracoes.limite_tentativas_login` + `registrar_falha_login()` já bloqueiam **uma conta** após N falhas. O throttler protege **o servidor**: um ataque espalhado por várias contas diferentes não aciona o bloqueio do banco, mas aciona este.
 
@@ -553,7 +556,7 @@ Este é o "modelo" a copiar ao construir um módulo novo. Os dois exemplos abaix
 - **Por quê:** misturar português e inglês no nome (`create-para-outro` ao lado de `usuario.service.create`) deixaria o padrão imprevisível.
 - **A classe segue o nome do arquivo:** `usuario.service.suspend.ts` exporta `UsuarioServiceSuspend`; `auth.guard.jwt.ts`, `AuthGuardJwt`. Os arquivos de `11-configuracoes` usam o plural da tabela (`configuracoes.*`, classes `Configuracoes...`).
 - **Regra do idioma, em uma frase:** inglês para a **estrutura** (o papel do arquivo e a ação, no nome do arquivo e da classe); português para o **assunto** e todo o resto (`usuario`, `campanha`, métodos como `.suspender()` e `executar()`, variáveis, campos do JSON e os endereços da API, como `/usuario/:id/suspender`).
-- **Caso-limite:** os endereços da API e os campos do JSON ficam em português porque o React depende deles; mudar custaria reescrever as 119 rotas e o React sem ganho de funcionamento. Os tipos do React que espelham os DTOs usam os mesmos nomes das classes do Nest (ver `DOCUMENTACAO_FRONTEND.md`).
+- **Caso-limite:** os endereços da API e os campos do JSON ficam em português porque o React depende deles; mudar custaria reescrever as cerca de 200 rotas e o React sem ganho de funcionamento. Os tipos do React que espelham os DTOs usam os mesmos nomes das classes do Nest (ver `DOCUMENTACAO_FRONTEND.md`).
 
 - **Onde a regra não vale, de propósito:**
   - `23-pagamento` e `4-mail` seguem outro padrão de mercado, "portas e adaptadores": a porta (`ports/`) diz o que o sistema precisa e cada adaptador (`adapters/asaas`, `adapters/brevo`, `adapters/fake`...) fala com um provedor. É o que deixa trocar o Asaas ou o Brevo sem mexer no resto.
@@ -565,7 +568,7 @@ Este é o "modelo" a copiar ao construir um módulo novo. Os dois exemplos abaix
 
 📌 **O que isso compra.** Duas pessoas mexendo em ações diferentes do mesmo módulo nunca colidem no mesmo arquivo (relevante para um TCC em dupla). Cada arquivo carrega os comentários da *sua* regra, sem virar um arquivo de 600 linhas com contexto de oito assuntos misturados. E a lista de arquivos numa pasta já é a lista de capacidades do módulo.
 
-📌 **O que isso custa.** Muito arquivo (174 controllers, 192 services) e um `@Module` com listas longas de `controllers`/`providers`. O custo é aceito conscientemente.
+📌 **O que isso custa.** Muito arquivo (175 controllers, 194 services) e um `@Module` com listas longas de `controllers`/`providers`. O custo é aceito conscientemente.
 
 **Entity** é sempre um apelido, não uma classe escrita à mão, e mora no próprio `commons/database/db.types.ts`, junto da planta das tabelas:
 
@@ -702,7 +705,7 @@ A lista dos títulos acadêmicos válidos não é copiada em cada ficha: vem de 
 
 Pra comparação de escala: 96 chamadas por dia é um volume desprezível perto do tráfego normal de qualquer aplicação com usuário de verdade - não chega perto de nenhum limite de uso do plano gratuito do Supabase (que é sobre espaço em disco e certas cotas de API, não sobre "número de consultas simples" como esta). Resumindo: nem o intervalo de 15 minutos, nem a query em si, representam risco de lentidão pro sistema.
 
-**Os 6 jobs agendados do sistema.** Todos seguem o molde acima (`PG_POOL` direto, função `SECURITY DEFINER`, `@Cron`):
+**As tarefas agendadas do sistema.** Todas seguem o molde acima (`PG_POOL` direto, função `SECURITY DEFINER`, `@Cron`):
 
 | Job | Cron | Função SQL | O que faz |
 |---|---|---|---|
@@ -712,8 +715,16 @@ Pra comparação de escala: 96 chamadas por dia é um volume desprezível perto 
 | `CampanhaServiceExpireRejected` | de hora em hora | `expirar_campanhas_rejeitadas()` | apaga campanha rejeitada cujo prazo de reenvio (`campanha_rejeitada_prazo_dias`, 30) venceu |
 | `ArquivoServiceCleanOrphans` | 1x por dia, às 4h | `desativar_arquivos_orfaos()` | desativa arquivo que ninguém adotou (nem foto nem anexo) em `arquivo_horas_para_vincular` (24h; 0 = desligado), apaga o objeto do armazenamento e deixa uma linha de rastro |
 | `LogAuditoriaServiceClean` | 1x por dia, às 3h | `limpar_log_auditoria()`, `limpar_ip_aceite_contribuicao()` e `limpar_notificacoes_antigas()` | apaga `log_auditoria` mais velho que `log_auditoria_retencao_dias` (365; 0 = guardar para sempre) e deixa uma linha de rastro com a quantidade e a data de corte; depois apaga o IP do aceite de contribuição mais velho que `ip_aceite_contribuicao_retencao_dias` (1825, 5 anos, o prazo do Termo); por fim apaga as notificações já resolvidas (enviado, falhou, cancelado) mais velhas que `notificacao_retencao_dias` (180; 0 = guardar para sempre; pendente nunca sai) |
+| `UsuarioServiceFinishDeletions` | 1x por dia, às 3h10 | `finalizar_exclusoes_vencidas()` | conclui a exclusão das contas cujo prazo de carência acabou e apaga as fotos delas do armazenamento |
+| `PagamentoServiceSyncFees` | 1x por dia, às 5h | `sincronizar_tarifas_provedor()` | grava nos parâmetros as tarifas que o provedor cobra hoje (também pelo botão de Parâmetros) |
+| `EmailServiceSendPending` | a cada 1 min | `reservar_proxima_notificacao()` e afins | envia os e-mails da fila, com novas tentativas (seção 21) |
+| `PagamentoServiceTransferPending` | a cada 5 min | `reservar_proximo_repasse()` e afins | pede ao provedor a transferência dos repasses na fila (`DOCUMENTACAO_FINANCEIRO.md`, seção 6) |
+| `PagamentoServiceRefundPending` | a cada 5 min | `proximo_estorno_pendente()` e afins | pede ao provedor a devolução das contribuições a devolver (`DOCUMENTACAO_FINANCEIRO.md`, seção 7) |
+| `PagamentoServiceReconcile` | a cada 10 min | `reservar_contribuicoes_para_reconciliar()` e afins | confere com o provedor os pagamentos sem aviso, cancela cobranças mortas e reprocessa avisos parados (`DOCUMENTACAO_FINANCEIRO.md`, seção 8.4) |
 
-Os 6 têm `try/catch` com `logger.error` (incluindo o nome do job). Motivo: o `@Cron` chama o método sem `await` de ninguém, então uma exceção da função SQL vira `unhandledRejection`, e o Node moderno derruba o processo inteiro por causa de um job de limpeza. Só o registro da falha, sem repetir a tentativa: o job roda de novo no próximo ciclo.
+Todas têm `try/catch` com `logger.error` (incluindo o nome do job). Motivo: o `@Cron` chama o método sem `await` de ninguém, então uma exceção da função SQL vira `unhandledRejection`, e o Node moderno derruba o processo inteiro por causa de um job de limpeza. Só o registro da falha, sem repetir a tentativa: o job roda de novo no próximo ciclo.
+
+Cinco delas (encerrar campanhas, repasse, devolução, conferência e e-mail) têm um interruptor em Parâmetros do Sistema e aparecem em cards no Dashboard > Regras do Negócio (`commons/agendamento/tarefa-automatica.ts`). Fora delas, o Campo de Testes tem uma tarefa só de desenvolvimento, o pagamento automático do provedor de teste.
 
 **Ciclo de vida da campanha no Nest** (ver `DOCUMENTACAO_BD.md`, [05-K-2-B], para as regras; o Nest só expõe os endpoints e deixa o banco decidir):
 - `POST /campanha/:id/enviar` (`CampanhaServiceSubmit`): `rascunho -> aguardando_aprovacao` e o reenvio `rejeitado -> aguardando_aprovacao`, no mesmo endpoint. Não repete nenhuma validação: completude, prazo, reenvios, suspensão e limite de simultâneas saem do banco com ERRCODE próprio (90009 a 90011, 90015, 91025, 91026, 92009, 91018).
@@ -1102,7 +1113,9 @@ Versões dos termos de uso, de 2 tipos: `cadastro` (o termo da conta, que cobre 
 
 `main.ts` faz quatro coisas, todas com motivo registrado em comentário:
 
-1. **`app.enableCors()`** - o front (Vite, outra origem) não chamaria a API sem isso.
+1. **`app.enableCors()`** - o front (Vite, outra origem) não chamaria a API sem isso. Fica aberto a qualquer origem.
+   - **Por que não abre CSRF:** o login vai no cabeçalho `Authorization`, nunca em cookie. Um site de terceiros não tem o token de ninguém, então só consegue o que qualquer visitante já consegue (as rotas públicas). CSRF depende de o navegador mandar a credencial sozinho, o que só acontece com cookie.
+   - **O que fica de fora:** restringir a origem ao endereço do site (`PAINEL_URL`) seria a configuração mais fechada. Não muda a segurança dos dados, que é do token e da RLS; só impede outro site de chamar a API pública pelo navegador.
 2. **`set('trust proxy', 1)`** - 📌 sem isso, **em produção atrás de qualquer proxy reverso**, o Express enxerga o IP do **proxy** em toda requisição. Dois efeitos ruins, invisíveis em localhost (onde não há proxy, então nunca aparecem em teste): (a) o `ThrottlerGuard` passaria a contar **todo mundo como o mesmo IP** - o limite de 5/60s viraria global, e uma pessoa tentando logar travaria o login de todos; (b) `sessao.ip` e `usuario.ultimo_login_ip` gravariam sempre o IP do proxy, deixando a auditoria de login inútil. O valor `1` confia só no primeiro salto; aumentar só se o deploy tiver proxies encadeados.
 3. **`app.use(helmet())`** - acrescenta cabeçalhos de segurança que o Express não manda sozinho (HSTS, `X-Content-Type-Options`, `X-Frame-Options`, CSP básico). Sem configuração, porque os padrões já cobrem o caso de uso (API pura, sem servir HTML).
 4. **`useGlobalPipes(new ValidationPipe(...))`** - ver §6.1.
@@ -1354,7 +1367,7 @@ Nenhuma delas roda em produção - ficam de fora do processo que o Render execut
 | Testes | `jest`, `ts-jest`, `@types/jest`, `supertest`, `@types/supertest` | `jest` roda os testes; `supertest` faz requisição HTTP contra a aplicação Nest sem precisar de servidor real de pé - pensado para testes de integração da API; hoje não há nenhum teste de unidade nem e2e no `nest/`, e as regras de negócio são testadas no banco (`testes-banco/`). |
 | Tipos para bibliotecas JS puras | `@types/bcrypt`, `@types/express`, `@types/node`, `@types/pg` | `bcrypt`/`express`/`node`/`pg` não vêm com tipo TypeScript embutido - esses pacotes só adicionam a definição de tipo, zero código em tempo de execução. |
 | Ferramental Nest | `@nestjs/cli`, `@nestjs/schematics`, `@nestjs/testing` | CLI (`nest generate`, `nest build`) e utilitário de teste do próprio framework. |
-| Geração de tipo do banco | `kysely-codegen` | Geraria `db.types.ts` automaticamente a partir do schema real do Postgres - **nunca rodou de fato neste projeto** (⚠️ ver seção 16, `db.types.ts` é escrito à mão até hoje). |
+| Geração de tipo do banco | `kysely-codegen` | Gera o `db.types.generated.ts` a partir dos `.sql` (`npm run gerar-tipos` em `testes-banco`), que a suíte 21 compara com o `db.types.ts` escrito à mão (§2.6). |
 
 ---
 
@@ -1397,7 +1410,7 @@ Reunidos de todas as seções, para servir de checklist.
 
 ### Débitos técnicos
 
-7. ⚠️ **`db.types.ts` é escrito à mão**, com `npm run db:codegen` disponível e nunca rodado. Divergência com o `.sql` só aparece em runtime. (§2.6)
+7. ⚠️ **`db.types.ts` é escrito à mão.** O `db.types.generated.ts`, gerado dos `.sql`, fica ao lado, e a suíte 21 de `testes-banco` compara os dois a cada rodada: coluna errada vira teste vermelho, e não erro em produção. (§2.6)
 8. ✅ **`perfil-pesquisador.service.create` diferencia as duas `UNIQUE`** pelo mapa central de duplicidade (perfil repetido e CPF repetido têm mensagens próprias). (§5.1)
 9. ✅ **`ordem_endosso` é calculada no banco** (trigger `validar_comentario_endosso_autor`, sob lock por campanha): dois endossos ao mesmo tempo não repetem o número. (§7.4)
 10. ✅ **`GET /dashboard/resumo` exige login e a permissão `relatorio_visualizar`** (checada dentro de `contar_metricas_dashboard()`, ERRCODE 92011). (§13)
@@ -1411,7 +1424,8 @@ Reunidos de todas as seções, para servir de checklist.
 15. ⚠️ **Funções `SECURITY DEFINER` precisam ser criadas pelo SQL Editor do Supabase**, nunca pela `DATABASE_URL` de `app_nestjs` - criar por ali "funciona" sem erro e produz uma função que **não bypassa RLS nenhuma**, porque quem bypassa é o **dono** da função. O erro só aparece na hora de usar.
 16. ⚠️ **A regra de ciclo de vida do bucket** (apagar `pendente/` com mais de 24h) é configuração de painel, não código. Se ninguém configurou, os órfãos ficam para sempre. (§8.8)
 17. ⚠️ **O bucket precisa estar em domínio separado do site.** (§8.8)
-18. ⚠️ **`auditoria_financeira`/`repasse` com escrita `USING (true)`** - o furo aberto no caminho do dinheiro. (§14, item 9)
+18. ✅ **`auditoria_financeira` e `repasse` não têm regra de escrita para o `app_nestjs`**: só as funções `SECURITY DEFINER` do `05` gravam nessas tabelas, então o Nest não consegue alterar dinheiro nem a trilha de auditoria por fora delas (`DOCUMENTACAO_BD.md`, [04-E-7]).
+19. ⚠️ **Backup:** o projeto não tem rotina de cópia de segurança própria. Os arquivos `01` a `08` recriam a estrutura e a demonstração a qualquer momento, mas o que pessoas criassem no site publicado (contas, campanhas, apoios) se perderia. Com uso real, o caminho é uma cópia diária do banco (`pg_dump` agendado ou o backup do plano pago do Supabase) e do bucket.
 
 ---
 
@@ -1537,6 +1551,7 @@ Testado com o backend rodando de verdade contra o Postgres real (não só compil
 - **Por quê:** sem isso, o ladrão que usasse a cópia primeiro ficava com uma sessão viva, e o dono só via "sessão terminou". É o padrão da OWASP e da Auth0 para rotação de refresh token.
 - **Cuidados:** (1) o segredo é conferido antes, para ninguém derrubar as sessões de outra pessoa só adivinhando um id; (2) a revogação vai por uma conexão própria do pool, como o `registrar_falha_login`, porque o 401 dá `ROLLBACK`; (3) uma janela de 1 minuto (`PRAZO_CORRIDA_REUSO_MS`) não conta como roubo: duas abas renovando juntas e a renovação repetida depois de uma queda de rede.
 - **Linhagem explícita:** a janela de 1 minuto exige a linhagem, para duas abas abertas não derrubarem a sessão. A sessão trocada guarda `id_sessao_sucessora`; o token velho só ganha um par novo se voltar em menos de 1 minuto **e** a sucessora ainda estiver ativa (`dentroDoIntervaloDeReuso`). Fora disso, é reuso. No React (`use-auth.ts`), a aba que perde a corrida relê o token guardado e, se outra aba já trocou, renova com o novo; e só apaga o token guardado se ele ainda for o que falhou (`apagarToken(somenteSe)`), para não derrubar a aba vizinha. O logout continua limpando tudo.
+- **Defesa contra XSS (script injetado roubar o token):** o React escapa todo texto antes de mostrar, e o projeto não usa `dangerouslySetInnerHTML` em nenhum lugar; a prévia de e-mail do Campo de Testes abre num `iframe` com `sandbox` sem permissões. Se um token vazasse mesmo assim, o de acesso vale só 15 minutos, e a sessão pode ser encerrada no banco (Minha Conta, suspensão ou troca de senha), o que invalida a renovação.
 - **Por que não o cookie `HttpOnly`:** no Render, o site e a API ficam em subdomínios diferentes de `onrender.com`, que o navegador trata como sites diferentes; o Safari e o Chrome bloqueiam cookie entre sites, e a pessoa seria deslogada a cada F5. O cookie só vale com domínio próprio, que o projeto não terá.
 
 📌 **Prazo de carência na exclusão de conta.**

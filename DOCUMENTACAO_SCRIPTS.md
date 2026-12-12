@@ -6,6 +6,14 @@ Todo `npm run` e todo script que **não vem pronto** do Nest, do Vite ou do Play
 
 Os comandos que já vêm das ferramentas (`build`, `start`, `start:dev`, `lint`, `format`, `test`, `dev`, `preview`...) não estão aqui; ver `DOCUMENTACAO_BACKEND.md`, `DOCUMENTACAO_FRONTEND.md` e `DOCUMENTACAO_LINT.md`.
 
+## 📑 Índice
+
+1. [Nest (`nest/`)](#1-nest-nest)
+2. [React (`react/`)](#2-react-react)
+3. [Testes de ponta a ponta (`testes-e2e/`)](#3-testes-de-ponta-a-ponta-testes-e2e)
+4. [Regras do banco (`testes-banco/`)](#4-regras-do-banco-testes-banco)
+5. [Revisão do commit (raiz)](#5-revisão-do-commit-raiz)
+
 ---
 
 ## 1. Nest (`nest/`)
@@ -32,6 +40,11 @@ Os comandos que já vêm das ferramentas (`build`, `start`, `start:dev`, `lint`,
 | `npm run relatorio` | `testes-e2e/relatorio.mjs` | Roda **tudo** (banco, interface, API, axe, desempenho) e grava o relatório com data em `resultados/`. É de lá que saem os números para a banca. `--sem-banco` pula a suíte do banco; `--so-relatorio` só relê a última rodada. |
 | `npm run banco` | `testes-e2e/ambiente/banco-local.mjs` | Postgres descartável na porta 5434, montado com 01 a 08 e o seed. Nunca toca no Supabase. |
 | (chamado pelo Playwright) | `testes-e2e/ambiente/iniciar-nest.mjs` | Compila e sobe o Nest dos testes na porta 3101, com pagamento e e-mail de teste. |
+
+**Ordem dos testes:**
+- O `npm run relatorio` já roda o `npm test` de `testes-banco` antes dos testes de tela: não precisa rodar os dois.
+- Rode um de cada vez. Dois ao mesmo tempo disputam as portas do banco descartável e do servidor de teste.
+- Se algum código ou documento mudar enquanto o relatório roda, rode `npm test` em `testes-banco` no fim: as suítes 7 e 10 leem a documentação e podem ter conferido a versão de antes.
 
 ## 4. Regras do banco (`testes-banco/`)
 

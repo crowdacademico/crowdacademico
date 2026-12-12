@@ -2,6 +2,27 @@
 
 📌 **Referência:** o TCC final entregue à banca, com RF-001 a RF-127 e RNF-01 a RNF-17. Cada entrada diz onde o requisito está no banco, no Nest e na tela.
 
+## 📑 Índice
+
+1. [Como ler](#como-ler)
+2. [RU/RS - não têm rastreabilidade individual aqui](#rurs---não-têm-rastreabilidade-individual-aqui)
+3. [Usuário (RF-001 a RF-019)](#grupo-usuário-rf-001-a-rf-019)
+4. [Perfil Pesquisador (RF-020 a RF-034)](#grupo-perfil-pesquisador-rf-020-a-rf-034)
+5. [Campanha All-or-Nothing (RF-035 a RF-038)](#grupo-campanha-all-or-nothing-rf-035-a-rf-038)
+6. [Campanha Flexível (RF-039 a RF-041)](#grupo-campanha-flexível-rf-039-a-rf-041)
+7. [Campanha Geral (RF-042 a RF-076)](#grupo-campanha-geral-rf-042-a-rf-076)
+8. [Contribuições (RF-077 a RF-088)](#grupo-contribuições-rf-077-a-rf-088)
+9. [Dashboard (RF-089 a RF-092)](#grupo-dashboard-rf-089-a-rf-092)
+10. [Administração (RF-093 a RF-095)](#grupo-administração-rf-093-a-rf-095)
+11. [Comentários (RF-096 a RF-102)](#grupo-comentários-rf-096-a-rf-102)
+12. [Mural dos apoiadores (RF-103 a RF-105)](#grupo-mural-dos-apoiadores-rf-103-a-rf-105)
+13. [Moderação (RF-106 a RF-125)](#grupo-moderação-rf-106-a-rf-125)
+14. [Notificações (RF-126 a RF-127)](#grupo-notificações-rf-126-a-rf-127)
+15. [Requisitos Não Funcionais (RNF) - tratamento mais leve](#requisitos-não-funcionais-rnf---tratamento-mais-leve)
+16. [Resumo executivo](#resumo-executivo)
+
+---
+
 ## Como ler
 
 Cada RF ganha duas colunas de status:
@@ -75,7 +96,7 @@ RS-04 (gateway de pagamento) e RS-07 (sandbox): o gateway é o Asaas, usado em s
 - **RF-040** (repasse independente da meta) - Banco ✅ · Nest ✅ (flexível sempre vai para repasse, com ou sem meta; `23-pagamento`).
 - **RF-041** (aviso de cobrança imediata antes de contribuir, doador confirma ciência) - Banco ➖ (é UI) · Nest ✅ · Tela ✅. Na campanha flexível o modal Apoiar mostra o aviso e a caixa de ciência; sem ela o botão não avança, e a API recusa sem `cienteModeloFlexivel` e grava a data em `contribuicao.ciencia_modelo_em`.
 
-## Grupo: Campanha Geral (RF-042 a RF-065)
+## Grupo: Campanha Geral (RF-042 a RF-076)
 
 - **RF-042** (orçamento: soma igual à meta, mínimo verificado no envio E na aprovação) - Banco ✅ (`fn_valida_completude_campanha`, gatilho `trg_campanha_valida_completude`) · Nest ✅ (`POST /campanha/:id/enviar`; o erro chega traduzido).
 - **RF-043** (orçamento congela na aprovação, sem exceção nem Admin) - Banco ✅ (`fn_congela_orcamento_campanha`) · Nest ✅ (regra é 100% trigger de banco, vale sempre).
@@ -161,7 +182,9 @@ As regras de endosso estão em `[04-E-3]`/`[04-E-4]` do `DOCUMENTACAO_BD.md`.
 - **RF-101** (não pode comentar na própria campanha) - Banco ✅ (checagem documentada) · Nest ✅.
 - **RF-102** (comentário/endosso sobrevive ao encerramento, some se moderação oculta a página) - Banco ✅ (`[04-E-4]`; `pol_comentario_select` só mostra o endossado de campanha que a pessoa enxerga, `[04-E-3]`, suíte PGlite 43) · Nest ✅ (`GET /comentario` lê pela regra do banco: sobrevive a sucesso e encerramento antecipado, some no encerramento por moderação, dono e moderação continuam vendo).
 
-## Grupo: Mural dos apoiadores (RF-103 a RF-105),; o texto do PDF final é o do sistema
+## Grupo: Mural dos apoiadores (RF-103 a RF-105)
+
+O texto destes requisitos é o do PDF final, que descreve o que o sistema faz.
 
 - **RF-103** (a recompensa é o Mural dos apoiadores, simbólica, uma por campanha, criada pelo pesquisador) - Banco ✅ (`recompensa` com `UK_RECOMPENSA_CAMPANHA`; `mural_apoiadores`) · Nest ✅ (`18-recompensa`) · React ✅ (Mural dos apoiadores na página da campanha, seção Recompensa no Alterar e no Estúdio).
 - **RF-104** (valor mínimo pela soma das contribuições da pessoa; com alguém no mural, o mínimo não muda e a recompensa não sai) - Banco ✅ (`contribuicao_conta_mural`, `fn_recompensa_trava`, 91067) · Nest ✅ · React ✅.
