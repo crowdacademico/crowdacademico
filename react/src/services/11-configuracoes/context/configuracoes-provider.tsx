@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { configuracoesApi } from '../api/configuracoes.api';
 import { ConfiguracoesContext, type ValorConfiguracao } from './configuracoes-context';
 import type { ConfiguracoesResponse } from '../type/configuracoes.type';
@@ -24,18 +24,25 @@ function converterValor(linha: ConfiguracoesResponse): ValorConfiguracao | null 
   }
 }
 
+// Ao voltar para a aba, os parâmetros são buscados de novo, no máximo uma vez a cada 30 segundos.
+const INTERVALO_MINIMO_RECARGA_MS = 30_000;
+
 interface ConfiguracoesProviderProps {
   children: ReactNode;
 }
 
-// Carrega uma vez as configurações globais, para qualquer tela ler valores de negócio (taxa, valor mínimo...)
-// por obterConfiguracao(), sem escrevê-los no JSX.
+// Carrega as configurações globais, para qualquer tela ler valores de negócio (taxa, valor mínimo...) por
+// obterConfiguracao(), sem escrevê-los no JSX. Busca de novo depois de uma alteração (recarregar) e quando a pessoa
+// volta para a aba: uma tarifa sincronizada às 5h ou mudada em outra aba aparece sem F5.
 export function ConfiguracoesProvider({ children }: ConfiguracoesProviderProps) {
   const [valores, setValores] = useState<Record<string, ValorConfiguracao | null>>({});
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState<Error | null>(null);
 
-  useEffect(() => {
+  const ultimaBusca = useRef(0);
+
+  const recarregar = useCallback(() => {
+    ultimaBusca.current = Date.now();
     configuracoesApi
       .buscarPublicas()
       .then((linhas) => {
@@ -52,6 +59,17 @@ export function ConfiguracoesProvider({ children }: ConfiguracoesProviderProps) 
       })
       .finally(() => setCarregando(false));
   }, []);
+
+  useEffect(() => {
+    recarregar();
+    const aoVoltarParaAba = () => {
+      if (document.visibilityState === 'visible' && Date.now() - ultimaBusca.current >= INTERVALO_MINIMO_RECARGA_MS) {
+        recarregar();
+      }
+    };
+    document.addEventListener('visibilitychange', aoVoltarParaAba);
+    return () => document.removeEventListener('visibilitychange', aoVoltarParaAba);
+  }, [recarregar]);
 
   // valorPadrao é obrigatório aqui de propósito: enquanto `carregando` (ou
   // se a chave não existir/estiver inativa), a tela precisa de algo pra
@@ -74,7 +92,7 @@ export function ConfiguracoesProvider({ children }: ConfiguracoesProviderProps) 
 
   return (
     <ConfiguracoesContext.Provider
-      value={{ carregando, erro, obterConfiguracao, obterNumero }}
+      value={{ carregando, erro, obterConfiguracao, obterNumero, recarregar }}
     >
       {children}
     </ConfiguracoesContext.Provider>

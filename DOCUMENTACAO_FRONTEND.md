@@ -365,7 +365,7 @@ Peças de tela compartilhadas entre módulos: `views/1-usuario/modais-usuario.ts
 
 | Provider | Para quê |
 |---|---|
-| `ConfiguracoesProvider` (`services/11-configuracoes/context/`) | carrega uma vez os parâmetros públicos e expõe `obterConfiguracao(chave, padrao)` e `obterNumero(chave, padrao)` (limites, prazos e valores; o padrão também vale se a linha não for número): nenhuma regra de negócio escrita no JSX. Converte o valor pelo `tipo` da linha e só usa linhas ativas. O `padrao` é só o valor durante o carregamento |
+| `ConfiguracoesProvider` (`services/11-configuracoes/context/`) | carrega os parâmetros públicos ao abrir o site, de novo ao voltar para a aba (no máximo a cada 30 s) e depois de uma alteração no painel (`recarregar()`, chamado pelo Alterar de Parâmetros e pelo Sincronizar tarifas), e expõe `obterConfiguracao(chave, padrao)` e `obterNumero(chave, padrao)` (limites, prazos e valores; o padrão também vale se a linha não for número): nenhuma regra de negócio escrita no JSX. Converte o valor pelo `tipo` da linha e só usa linhas ativas. O `padrao` é só o valor durante o carregamento |
 | `ToastProvider` (`components/layout/toast/`) | `useToast().mostrar(titulo, descricao, tipo)` |
 
 📌 **Critério para um módulo ganhar `context/`:** o dado é lido por telas **sem parentesco** e é caro ou errado buscar de novo. Parâmetros passam; a lista de campanhas não (cada tela busca a sua). Formato: uma pasta `context/` só, com contexto e provider em arquivos separados (o recarregamento rápido do Vite quebra quando um arquivo mistura componente e hook).

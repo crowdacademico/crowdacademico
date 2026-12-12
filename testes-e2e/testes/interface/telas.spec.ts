@@ -54,9 +54,9 @@ test.describe('Área pública', () => {
   });
 
   test('pesquisador sem link acadêmico: nenhum link aparece na campanha (RF-027)', async ({ page }) => {
-    const [{ n }] = await sql<{ n: number }>('select count(*)::int n from link_academico where id_usuario = 7');
-    test.skip(n > 0, 'o seed dá link ao pesquisador 7');
-    await page.goto('/campanha/21');
+    const [{ n }] = await sql<{ n: number }>('select count(*)::int n from link_academico where id_usuario = 15');
+    test.skip(n > 0, 'o seed dá link à pesquisadora 15');
+    await page.goto('/campanha/25');
     const cartao = page.locator('section', { has: page.getByRole('heading', { name: 'Pesquisador Responsável' }) });
     await expect(cartao).toBeVisible();
     await expect(cartao.locator('a[target="_blank"]')).toHaveCount(0);

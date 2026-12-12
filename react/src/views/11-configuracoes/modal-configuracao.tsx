@@ -12,6 +12,7 @@ import { CaixaMarcacao } from '../../components/input/caixa-marcacao';
 import { InputDinheiro } from '../../components/input/input-dinheiro';
 import { formatarMoeda } from '../../services/constant/util/formatacao.util';
 import { configuracoesApi } from '../../services/11-configuracoes/api/configuracoes.api';
+import { useConfiguracoes } from '../../services/11-configuracoes/hook/use-configuracoes';
 import type { UseAuthReturn } from '../../services/3-auth/hook/use-auth';
 import { erroForaDaFaixa } from '../../services/11-configuracoes/constants/configuracoes-faixas.constants';
 import { parMinMaxDaConfiguracao } from '../../services/11-configuracoes/constants/configuracoes-pares-min-max.constants';
@@ -104,6 +105,8 @@ export function ModalAlterarConfiguracao({ auth, configuracao, aoFechar, aoAtual
     ativo !== configuracao.ativo ||
     publica !== configuracao.publica;
   const fechar = useFecharComAviso(sujo, aoFechar);
+  // O site inteiro lê os parâmetros públicos do ConfiguracoesProvider: depois de salvar, ele busca de novo.
+  const { recarregar: recarregarConfiguracoes } = useConfiguracoes();
 
   // O valor precisa combinar com o tipo; a vírgula dos centavos vira ponto, que é o que o banco guarda.
   const regexValor = REGEX_VALOR[configuracao.tipo];
@@ -120,6 +123,7 @@ export function ModalAlterarConfiguracao({ auth, configuracao, aoFechar, aoAtual
     await executarEnviando(async () => {
       await configuracoesApi.atualizar(auth.authFetch, configuracao.idConfig, { valor: valorGravado, descricao, ativo, publica });
       mostrar('Parâmetro alterado com sucesso.', `ID: ${configuracao.idConfig} foi alterado`);
+      recarregarConfiguracoes();
       aoAtualizado();
       aoFechar();
     });

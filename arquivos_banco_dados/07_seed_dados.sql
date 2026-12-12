@@ -1204,7 +1204,7 @@ JOIN tipo_link tl ON tl.codigo = v.tipolink_codigo;
 --   19 Vinícius  tudo-ou-nada  na fila há 40 dias; dono na faixa Atenção
 --   20 Bruno     tudo-ou-nada  na fila há 3 dias, com 2 marcos: o checklist "Pronta para aprovar?" mostra o que falta
 --                              (no uso real o envio barra isso; só aconteceria se os parâmetros mudassem depois)
---   21 Pesquisador Sistema     ativa e sem comentário, para testar comentário e endosso pelo login rápido (não é da
+--   21 Pesquisador Sistema     ativa, sem capa e com um comentário endossado, para testar comentário e endosso (não é da
 --                              demonstração: a faceta Origem do Campo de Testes a mostra como "teste"); tem apoios,
 --                              atualizações e Mural dos apoiadores
 --   22 Pesquisador Sistema flexível  "Em breve": aprovada, começa daqui a 10 dias ("Campanha de Teste 2: Em Breve")
@@ -1246,7 +1246,7 @@ INSERT INTO seed_campanha VALUES
     (18, 11, NULL, '4.05.00.00', 'Estudo sobre Microbiota Intestinal em Pacientes Oncológicos', 'all-or-nothing', 20000.00, 'Caracterização da microbiota intestinal e sua relação com resposta a quimioterapia em pacientes com câncer colorretal.', 12, 52, 'aguardando_aprovacao', NULL, -30, -2),
     (19, 16, NULL, '6.07.00.00', 'Percepção de Segurança no Transporte Público Noturno', 'all-or-nothing', 6000.00, 'Questionário e entrevistas com usuárias do transporte público noturno sobre percepção de segurança e rotas evitadas.', 6, 36, 'aguardando_aprovacao', NULL, -45, -40),
     (20, 9,  NULL, '1.03.00.00', 'Nova Plataforma de Diagnóstico por Imagem com Machine Learning', 'all-or-nothing', 30000.00, 'Sistema de apoio ao diagnóstico radiológico baseado em visão computacional, validado com dados de dois hospitais universitários.', 10, 45, 'aguardando_aprovacao', NULL, -5, -3),
-    (21, 7,  6,    '6.07.00.00', 'Campanha de Teste: Comentários e Endosso', 'flexivel', 10000.00, 'Campanha ativa para testar comentários, endosso e atualizações. Comente em nome de um pesquisador na Bancada da Campanha; endosse entrando como Pesquisador Sistema, em Minhas Campanhas.', -5, 40, 'ativo', -5, -7, -6),
+    (21, 7,  6,    '6.07.00.00', 'Campanha de Teste: Comentários e Endosso', 'flexivel', 1000.00, 'Campanha ativa para testar comentários, endosso e atualizações. Comente em nome de um pesquisador na Bancada da Campanha; endosse entrando como Pesquisador Sistema, em Minhas Campanhas.', -5, 40, 'ativo', -5, -7, -6),
     (22, 7,  6,    '2.05.00.00', 'Campanha de Teste 2: Em Breve', 'flexivel', 9000.00, 'Campanha "Em breve" do Pesquisador Sistema: aprovada, começa daqui a 10 dias. Para testar a contagem regressiva, a página antes do início e a campanha que ainda não aceita apoio.', 10, 55, 'ativo', -1, -9, -4),
     (23, 7,  6,    '4.06.00.00', 'Campanha de Teste 3: Encerrada com Sucesso', 'flexivel', 6000.00, 'Campanha encerrada do Pesquisador Sistema: bateu a meta e o repasse espera. Para testar o fim da campanha, o repasse, o Mural dos apoiadores e os comentários endossados.', -70, -25, 'ativo', -72, -80, -76),
     (24, 12, 6,    '2.05.00.00', 'Abelhas Sem Ferrão como Bioindicadoras em Áreas Agrícolas', 'all-or-nothing', 14000.00, 'Uso de colmeias de abelhas nativas sem ferrão para medir o impacto de agrotóxicos em lavouras do Recôncavo Baiano.', 14, 60, 'ativo', -1, -10, -5),
@@ -1299,7 +1299,6 @@ FROM (VALUES
     (18, '18-bacterias-intestino', 35152),
     (19, '19-ponto-de-onibus', 79112),
     (20, '20-raio-x', 23504),
-    (21, '21-sessao-de-posteres', 113978),
     (22, '22-mata-atlantica', 189622),
     (23, '23-combate-dengue', 184916),
     (27, '27-observacao-de-aves', 110752),
@@ -1323,7 +1322,6 @@ FROM (VALUES
     (18, 'seed/capas/18-bacterias-intestino.webp', TRUE),
     (19, 'seed/capas/19-ponto-de-onibus.webp', TRUE),
     (20, 'seed/capas/20-raio-x.webp', TRUE),
-    (21, 'seed/capas/21-sessao-de-posteres.webp', TRUE),
     (22, 'seed/capas/22-mata-atlantica.webp', TRUE),
     (23, 'seed/capas/23-combate-dengue.webp', TRUE),
     (27, 'seed/capas/27-observacao-de-aves.webp', TRUE),
@@ -1386,7 +1384,6 @@ LEFT JOIN (VALUES
     (18, 'Imagem de capa: Nicola Fawcett, Wikimedia Commons, licença CC BY-SA 4.0.'),
     (19, 'Imagem de capa: André Karwath aka Aka, Wikimedia Commons, licença CC BY-SA 2.5.'),
     (20, 'Imagem de capa: Stillwaterising, Wikimedia Commons, domínio público (CC0).'),
-    (21, 'Imagem de capa: NOAASatellites, Wikimedia Commons, domínio público.'),
     (22, 'Imagem de capa: Angeloleithold, Wikimedia Commons, licença CC BY-SA 3.0.'),
     (23, 'Imagem de capa: Fábio Rodrigues Pozzebom/AB, Wikimedia Commons, licença CC BY 3.0 Brasil.'),
     (27, 'Imagem de capa: Daniel Schwen, Wikimedia Commons, licença CC BY-SA 4.0.'),
@@ -1612,6 +1609,7 @@ FROM (VALUES
     (10, 8,  'Mapa público dos resultados é exatamente o que as prefeituras precisam.', -20),
     (10, 10, 'Vocês vão repetir a coleta na época de chuva? A qualidade da água muda bastante.', -12),
     (16, 8,  'Não encontrei a autorização da secretaria de educação para a coleta nas escolas.', -30),
+    (21, 8,  'Teste de Endosso em Campanhas', -2),
     (23, 9,  'Envolver os próprios estudantes na vistoria é uma ideia excelente: vira aula de ciência na prática.', -58),
     (23, 13, 'Vocês vão comparar com os dados de notificação de dengue dos bairros das escolas?', -50),
     (23, 11, 'Parabéns pela meta! Fico feliz de ver pesquisa em saúde pública com a comunidade escolar.', -27),
@@ -1635,7 +1633,7 @@ BEGIN
         SELECT c.id_comentario, ca.id_usuario AS dono
         FROM comentario c
         JOIN campanha ca ON ca.id_campanha = c.id_campanha
-        JOIN (VALUES (1, 9), (1, 10), (3, 9), (3, 12), (4, 8), (5, 14), (6, 13), (10, 8), (23, 9), (23, 11), (25, 8), (26, 10))
+        JOIN (VALUES (1, 9), (1, 10), (3, 9), (3, 12), (4, 8), (5, 14), (6, 13), (10, 8), (21, 8), (23, 9), (23, 11), (25, 8), (26, 10))
             AS e(id_campanha, id_pesquisador)
           ON e.id_campanha = c.id_campanha AND e.id_pesquisador = c.id_pesquisador
         ORDER BY c.criado_em

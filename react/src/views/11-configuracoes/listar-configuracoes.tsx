@@ -15,6 +15,7 @@ import { tarifasApi } from '../../services/23-pagamento/api/tarifas.api';
 import { useToast } from '../../components/layout/toast/use-toast';
 import { traduzirErro } from '../../services/constant/api/traduzir-erro.util';
 import { Tooltip } from '../../components/layout/tooltip';
+import { useConfiguracoes } from '../../services/11-configuracoes/hook/use-configuracoes';
 
 // Parâmetros do Sistema. Sem Criar: uma chave só vale se uma regra a lê, então entra pelo seed junto com a
 // regra. assunto serve ao filtro "Assunto", não é coluna.
@@ -28,6 +29,7 @@ export function ListarConfiguracoes({ auth }: PropsPagina) {
   // Sincronizar as tarifas com o provedor: as 4 de pagamento passam a ser as que o provedor cobra hoje (com o
   // desconto enquanto vale). A tarefa diária das 5h faz o mesmo; o botão é para não esperar. O log abaixo mostra o de/para.
   const { mostrar } = useToast();
+  const { recarregar: recarregarConfiguracoes } = useConfiguracoes();
   const [sincronizando, setSincronizando] = useState(false);
   const sincronizarTarifas = async () => {
     setSincronizando(true);
@@ -43,7 +45,10 @@ export function ListarConfiguracoes({ auth }: PropsPagina) {
             : undefined,
           'sucesso',
         );
-        if (resultado.alterados > 0) recarregar();
+        if (resultado.alterados > 0) {
+          recarregar();
+          recarregarConfiguracoes();
+        }
       }
     } catch (erro) {
       mostrar(traduzirErro(erro), undefined, 'erro');
