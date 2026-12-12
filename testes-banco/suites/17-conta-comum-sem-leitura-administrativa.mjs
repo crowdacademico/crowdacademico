@@ -32,9 +32,9 @@ for (const [nome, id] of Object.entries(CONTAS)) {
   caso(`${nome} lê todos os usuários`, Number(usuarios.valor) === total, JSON.stringify(usuarios));
   const metricas = await comoConta(id, 'SELECT total_usuarios FROM contar_metricas_dashboard()');
   caso(`${nome} NÃO lê as métricas do painel`, Boolean(metricas.erro), JSON.stringify(metricas));
-  // O Suporte lê os papéis de todos (atendimento, [04-D-4b]); as outras contas, só os próprios.
+  // O Suporte e o Moderador leem os papéis de todos (atendimento, [04-D-4b]); as outras contas, só os próprios.
   const papeis = await comoConta(id, 'SELECT count(DISTINCT id_usuario) FROM usuario_papel');
-  if (nome === 'suporte') {
+  if (nome === 'suporte' || nome === 'moderador') {
     caso(`${nome} lê os papéis de todos (atendimento)`, Number(papeis.valor) > 1, JSON.stringify(papeis));
   } else {
     caso(`${nome} lê só os próprios papéis`, Number(papeis.valor) <= 1, JSON.stringify(papeis));

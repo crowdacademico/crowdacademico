@@ -29,7 +29,7 @@ await caso('admin (1) vê todos os vínculos de papel', 'OK', async () => {
   if (n !== totalPapeis) falha(`VE_${n}_DE_${totalPapeis}`);
   return n;
 });
-for (const [nome, id] of [['pesquisador (17)', 17], ['moderador (3)', 3]]) {
+for (const [nome, id] of [['pesquisador (17)', 17]]) {
   await caso(`${nome} vê só os próprios vínculos de papel`, 'OK', async () => {
     await como(id);
     const r = await q('select id_usuario from usuario_papel');
@@ -38,12 +38,14 @@ for (const [nome, id] of [['pesquisador (17)', 17], ['moderador (3)', 3]]) {
     return r.length;
   });
 }
-await caso('suporte (5) vê todos os vínculos de papel (atendimento)', 'OK', async () => {
-  await como(5);
-  const n = (await q('select count(*)::int n from usuario_papel'))[0].n;
-  if (n !== totalPapeis) falha(`VE_${n}_DE_${totalPapeis}`);
-  return n;
-});
+for (const [nome, id] of [['suporte (5)', 5], ['moderador (3)', 3]]) {
+  await caso(`${nome} vê todos os vínculos de papel (atendimento)`, 'OK', async () => {
+    await como(id);
+    const n = (await q('select count(*)::int n from usuario_papel'))[0].n;
+    if (n !== totalPapeis) falha(`VE_${n}_DE_${totalPapeis}`);
+    return n;
+  });
+}
 
 // ---- usuario_termo
 const totalAceites = (await q('select count(*)::int n from usuario_termo'))[0].n;

@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useImperativeHandle, useRef, useState, type ReactNode, type Ref } from 'react';
 import { AcaoLinha } from '../acao-linha';
 import { CabecalhoAcoes, CelulaAcoesLivre } from '../colunas/5-coluna-acoes';
 import { Tooltip } from '../../layout/tooltip';
@@ -23,6 +23,15 @@ export interface ColunaEditavel<T, F> {
   principal?: boolean;
 }
 
+// O que o modal em volta usa para não perder o que foi digitado sem clicar em "+ adicionar" (ou em Salvar, na edição).
+export interface ControleLinhas {
+  temPendente: () => boolean;
+  // Grava as linhas preenchidas e ignora as vazias. false = alguma ficou (incompleta ou recusada), com o aviso na tela.
+  salvarPendentes: () => Promise<boolean>;
+}
+
+const iguais = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+
 interface TabelaEditavelProps<T, F> {
   linhas: T[];
   chave: (linha: T) => number;
@@ -38,6 +47,7 @@ interface TabelaEditavelProps<T, F> {
   // Mínimo de registros que a tabela pede (ex.: 3 marcos no cronograma): enquanto faltar, aparecem linhas de
   // adicionar até completar o mínimo, já abertas; depois, só uma. Cada linha salva sozinha no "+ adicionar".
   minimoLinhas?: number;
+  controle?: Ref<ControleLinhas>;
 }
 
 const classeCelula = (centralizada?: boolean) => (centralizada ? 'crud-tabela__celula--centralizada' : undefined);
@@ -54,6 +64,7 @@ export function TabelaEditavel<T, F>({
   podeEditar = true,
   podeAdicionar = podeEditar,
   minimoLinhas = 0,
+  controle,
 }: TabelaEditavelProps<T, F>) {
   // Um formulário por linha de adicionar; a linha i que não está no array usa o formVazio.
   const [novos, setNovos] = useState<F[]>([]);
@@ -72,17 +83,39 @@ export function TabelaEditavel<T, F>({
   const mudarEdicao = (parcial: Partial<F>) => setEdicao((atual) => ({ ...atual, ...parcial }));
 
   // Deu certo: a linha salva sai do array (vira registro), e as outras continuam com o que já foi digitado.
-  const adicionar = async (indice: number) => {
-    if (await aoAdicionar(formNovo(indice))) {
-      setNovos((atuais) => atuais.filter((_, i) => i !== indice));
-    }
+  // A linha que já está sendo gravada não é enviada de novo ("+ adicionar" seguido de "Próximo").
+  const enviando = useRef(new Map<F, Promise<boolean>>());
+  const adicionar = (form: F): Promise<boolean> => {
+    const emAndamento = enviando.current.get(form);
+    if (emAndamento) return emAndamento;
+    const envio = aoAdicionar(form)
+      .then((deuCerto) => {
+        if (deuCerto) setNovos((atuais) => atuais.filter((novo) => novo !== form));
+        return deuCerto;
+      })
+      .finally(() => enviando.current.delete(form));
+    enviando.current.set(form, envio);
+    return envio;
   };
 
-  const salvar = async (linha: T) => {
-    if (await aoSalvar(linha, edicao)) {
-      setIdEditando(null);
-    }
+  const salvar = async (linha: T): Promise<boolean> => {
+    const deuCerto = await aoSalvar(linha, edicao);
+    if (deuCerto) setIdEditando(null);
+    return deuCerto;
   };
+
+  const novosPreenchidos = novos.filter((form) => !iguais(form, formVazio));
+  const linhaAlterada = linhas.find((linha) => idEditando === chave(linha) && !iguais(edicao, paraForm(linha)));
+  useImperativeHandle(controle, () => ({
+    temPendente: () => novosPreenchidos.length > 0 || linhaAlterada !== undefined,
+    salvarPendentes: async () => {
+      if (linhaAlterada !== undefined && !(await salvar(linhaAlterada))) return false;
+      for (const form of novosPreenchidos) {
+        if (!(await adicionar(form))) return false;
+      }
+      return true;
+    },
+  }));
 
   return (
     <>
@@ -145,7 +178,7 @@ export function TabelaEditavel<T, F>({
                     <td key={coluna.rotulo}>{coluna.campo(formNovo(indice), mudarNovo(indice))}</td>
                   ))}
                   <CelulaAcoesLivre>
-                    <button type="button" className="btn btn-sucesso btn-pequeno whitespace-nowrap" onClick={() => void adicionar(indice)}>
+                    <button type="button" className="btn btn-sucesso btn-pequeno whitespace-nowrap" onClick={() => void adicionar(formNovo(indice))}>
                       + adicionar
                     </button>
                   </CelulaAcoesLivre>

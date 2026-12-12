@@ -170,32 +170,41 @@ export class AsaasCobrancaAdapter implements CobrancaGatewayPort {
           params.expiraEm,
         );
       }
-      const resultado = this.paraResultado(pagamento);
-      switch (params.meioPagamento) {
-        case 'pix':
-          return {
-            ...resultado,
-            pix: await this.pixDaCobranca(pagamento.id, params.expiraEm),
-            linkPagamento: linkPagamentoAsaas(pagamento),
-          };
-        case 'boleto':
-          return {
-            ...resultado,
-            boleto: await dadosBoletoAsaas(
-              this.http,
-              pagamento,
-              params.expiraEm,
-            ),
-          };
-        default:
-          return {
-            ...resultado,
-            linkPagamento: linkPagamentoAsaas(pagamento),
-          };
-      }
+      return await this.comoPagar(
+        pagamento,
+        params.meioPagamento,
+        params.expiraEm,
+      );
     } catch (erro) {
       await this.cancelarCobranca(pagamento.id).catch(() => undefined);
       throw erro;
+    }
+  }
+
+  // O resultado com o que a tela mostra para pagar: o QR do Pix, o boleto ou a página do cartão.
+  private async comoPagar(
+    pagamento: AsaasPayment,
+    meioPagamento: MeioPagamentoGateway,
+    expiraEm: Date,
+  ): Promise<ResultadoCobranca> {
+    const resultado = this.paraResultado(pagamento);
+    switch (meioPagamento) {
+      case 'pix':
+        return {
+          ...resultado,
+          pix: await this.pixDaCobranca(pagamento.id, expiraEm),
+          linkPagamento: linkPagamentoAsaas(pagamento),
+        };
+      case 'boleto':
+        return {
+          ...resultado,
+          boleto: await dadosBoletoAsaas(this.http, pagamento, expiraEm),
+        };
+      default:
+        return {
+          ...resultado,
+          linkPagamento: linkPagamentoAsaas(pagamento),
+        };
     }
   }
 
@@ -264,8 +273,15 @@ export class AsaasCobrancaAdapter implements CobrancaGatewayPort {
     return atual;
   }
 
-  async consultarCobranca(idCobranca: string): Promise<ResultadoCobranca> {
-    return this.paraResultado(await this.obter(idCobranca));
+  async consultarCobranca(
+    idCobranca: string,
+    pagarAte?: Date,
+  ): Promise<ResultadoCobranca> {
+    const pagamento = await this.obter(idCobranca);
+    const resultado = this.paraResultado(pagamento);
+    return pagarAte && resultado.status === 'pendente'
+      ? this.comoPagar(pagamento, resultado.meioPagamento, pagarAte)
+      : resultado;
   }
 
   // Estorno total (valor omitido) ou parcial. Idempotência pela descrição ("ref:<chave>"): um retry nunca devolve

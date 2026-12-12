@@ -225,6 +225,9 @@ WHERE (p.nome, perm.nome) IN (
     ('moderador', 'atualizacao_moderar'),
     -- RF-118: fecha o ciclo de julgar uma denúncia e agir sobre ela sem precisar do admin (ver nota em [07-B-2]).
     ('moderador', 'campanha_encerrar_moderacao'),
+    -- Quem julga denúncia precisa conhecer a conta e o pesquisador denunciados: a mesma leitura do Suporte e do
+    -- Curador, com o CPF mascarado. Só leitura.
+    ('moderador', 'usuario_visualizar_atendimento'),
     -- revisor: vê tudo do funcionamento (relatórios, pontuação, auditoria financeira e log), sem dados pessoais e sem
     -- alterar nada. Mudar pesos e faixas da pontuação (score_editar) é só do admin.
     ('revisor', 'relatorio_visualizar'),

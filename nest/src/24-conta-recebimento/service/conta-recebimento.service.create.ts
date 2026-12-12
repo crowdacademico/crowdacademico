@@ -63,7 +63,9 @@ export class ContaRecebimentoServiceCreate {
       throw erro;
     }
     if (!consulta.existe) {
-      throw new UnprocessableEntityException(MENSAGEM_CHAVE_NAO_ENCONTRADA);
+      throw new UnprocessableEntityException(
+        consulta.motivoNaoEncontrada ?? MENSAGEM_CHAVE_NAO_ENCONTRADA,
+      );
     }
     if (
       consulta.documentoTitular &&

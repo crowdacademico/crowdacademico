@@ -17,7 +17,7 @@ import type { MeioApoioPublico } from '../../services/22-contribuicao/type/contr
 import type { UseAuthReturn } from '../../services/3-auth/hook/use-auth';
 import { ErroHttp } from '../../services/constant/api/http.util';
 import { formatarDataHora, formatarMoeda } from '../../services/constant/util/formatacao.util';
-import { guardarApoio, lerApoio, type ApoioEmAndamento } from '../../services/22-contribuicao/util/apoio-em-andamento.util';
+import { guardarApoio, lerApoio, paraApoio, type ApoioEmAndamento } from '../../services/22-contribuicao/util/apoio-em-andamento.util';
 import { useSituacaoApoio } from '../../services/22-contribuicao/hook/use-situacao-apoio';
 import { BotaoSimularPagamento } from './botao-simular-pagamento';
 import { PainelPix } from './painel-pix';
@@ -48,20 +48,12 @@ interface OpcaoMeio {
 
 const centavos = (valor: number) => Math.round(valor * 100) / 100;
 
-function ehProvedorTeste(link: string | undefined): boolean {
-  if (!link) return false;
-  try {
-    return new URL(link).hostname === 'fake.local';
-  } catch {
-    return false;
-  }
-}
-
 // Pix mostra o QR aqui (PainelPix); cartão e boleto vão à página do Asaas e voltam em /apoio-confirmado. Formas
 // que não valem ficam apagadas, com o motivo; as regras são do banco.
 export function ModalApoiar({ auth, campanha, recompensa, valorInicial, aoFechar }: ModalApoiarProps) {
   const navigate = useNavigate();
   const { obterNumero, obterConfiguracao } = useConfiguracoes();
+  const prazoDesistencia = obterNumero('desistencia_prazo_dias', 7);
   const minimo = obterNumero('valor_minimo_contribuicao', 5);
   const tarifaPix = obterNumero('taxa_pagamento_pix', 1.99);
   const cartaoLigado = String(obterConfiguracao('cartao_habilitado', true)) === 'true';
@@ -184,6 +176,8 @@ export function ModalApoiar({ auth, campanha, recompensa, valorInicial, aoFechar
             : null;
   const valorOk = valor !== '' && erroValor === null;
 
+  const entraNoMural = recompensa !== null && valorOk && numero >= recompensa.valorMinimo;
+
   // A mesma conta do banco (fn_contribuicao_define_taxa_pagamento, 05): estimativa; o Asaas pode acertar centavos.
   const tarifa = !valorOk
     ? null
@@ -225,21 +219,7 @@ export function ModalApoiar({ auth, campanha, recompensa, valorInicial, aoFechar
         ...(flexivel ? { cienteModeloFlexivel: true } : {}),
         ...(auth.usuario && anonima ? { anonima: true } : {}),
       });
-      const link = meioUsado === 'boleto' ? criada.boleto?.link : criada.linkPagamento;
-      const apoio: ApoioEmAndamento = {
-        idContribuicao: criada.idContribuicao,
-        tokenSessao: criada.tokenSessao,
-        idCampanha: campanha.idCampanha,
-        tituloCampanha: campanha.titulo,
-        valor: criada.valor,
-        taxaPagamento: criada.taxaPagamento,
-        valorCobrado: criada.valorCobrado,
-        meioPagamento: criada.meioPagamento,
-        criadoEm: criada.criadoEm,
-        linkPagamento: link ?? '',
-        pix: criada.pix,
-        provedorTeste: ehProvedorTeste(link),
-      };
+      const apoio = paraApoio(criada, campanha.titulo);
       if (meioUsado === 'pix') {
         if (!criada.pix) {
           setBloqueado(true);
@@ -250,7 +230,7 @@ export function ModalApoiar({ auth, campanha, recompensa, valorInicial, aoFechar
         setApoioPix(apoio);
         return;
       }
-      if (!link) {
+      if (!apoio.linkPagamento) {
         setBloqueado(true);
         setErro('A cobrança foi registrada, mas a página de pagamento não veio. Não tente de novo agora; fale com o suporte.');
         return;
@@ -262,7 +242,7 @@ export function ModalApoiar({ auth, campanha, recompensa, valorInicial, aoFechar
       }
       // O "voltar" do navegador, na página do Asaas, cai no acompanhamento (e não de novo neste modal).
       window.history.replaceState(null, '', '/apoio-confirmado');
-      window.location.assign(link);
+      window.location.assign(apoio.linkPagamento);
     } catch (falha: unknown) {
       // O servidor RESPONDEU (qualquer status): ou recusou antes de cobrar (valor, campanha fechada, termo), ou o Asaas
       // falhou e o Nest já marcou a contribuição como 'erro' e cancelou a cobrança (contribuicao.service.create.ts). Nos
@@ -469,41 +449,47 @@ export function ModalApoiar({ auth, campanha, recompensa, valorInicial, aoFechar
 
       {recompensa && (
         <SecaoFicha titulo="Mural dos apoiadores" colunas={1}>
-          <div className="paragrafo texto-padrao" aria-live="polite">
-            {valorOk && numero >= recompensa.valorMinimo ? (
-              <p>
-                Com {formatarMoeda(numero)}, você entra no <span className="enfase texto-forte">Mural dos apoiadores</span> desta
-                campanha{anonima ? ', como anônimo' : ', com o seu nome e a sua foto'}.
-              </p>
-            ) : (
-              <>
-                <p className="texto-fraco">
-                  Quem soma {formatarMoeda(recompensa.valorMinimo)} em apoios a esta campanha entra no Mural dos apoiadores
-                  (contam também os seus apoios anteriores).
+          <div aria-live="polite">
+            <CaixaAviso
+              titulo={entraNoMural ? 'Você entra no Mural dos apoiadores' : `Entre no mural a partir de ${formatarMoeda(recompensa.valorMinimo)}`}
+              tom="info"
+              icone="fa-users"
+              espacado
+            >
+              {entraNoMural ? (
+                <p>
+                  Com {formatarMoeda(numero)}, você aparece no mural desta campanha{anonima || !auth.usuario ? ', como anônimo' : ', com o seu nome e a sua foto'}.
                 </p>
-                <button type="button" onClick={() => setValor(recompensa.valorMinimo.toFixed(2))} className="link-texto mt-1 text-left">
-                  Apoiar com {formatarMoeda(recompensa.valorMinimo)} e entrar no mural
-                </button>
-              </>
-            )}
-            {auth.usuario && (
-              <label className="flex items-start gap-3 cursor-pointer mt-3">
-                <input type="checkbox" checked={anonima} onChange={(evento) => setAnonima(evento.target.checked)} className="mt-1 w-4 h-4 accent-primary" />
-                <span>
-                  Apoiar como anônimo
-                  <span className="block legenda texto-fraco">No mural, você aparece sem nome e sem foto.</span>
-                </span>
-              </label>
-            )}
-            {!auth.usuario && (
-              <p className="legenda texto-fraco mt-2">
-                Sem conta, você aparece no mural como anônimo.{' '}
-                <Link to="/login" state={{ voltarPara: voltarAoApoio }} className="link-texto">
-                  Entre
-                </Link>{' '}
-                para aparecer com o seu nome.
-              </p>
-            )}
+              ) : (
+                <>
+                  <p>
+                    Quem soma {formatarMoeda(recompensa.valorMinimo)} em apoios a esta campanha entra no Mural dos apoiadores
+                    (contam também os seus apoios anteriores).
+                  </p>
+                  <button type="button" onClick={() => setValor(recompensa.valorMinimo.toFixed(2))} className="link-texto link-texto--cor-herdada text-left">
+                    Apoiar com {formatarMoeda(recompensa.valorMinimo)} e entrar no mural
+                  </button>
+                </>
+              )}
+              {auth.usuario && (
+                <label className="flex items-start gap-3 cursor-pointer">
+                  <input type="checkbox" checked={anonima} onChange={(evento) => setAnonima(evento.target.checked)} className="mt-1 w-4 h-4 accent-primary" />
+                  <span>
+                    Apoiar como anônimo
+                    <span className="block legenda texto-herdado">No mural, você aparece sem nome e sem foto.</span>
+                  </span>
+                </label>
+              )}
+              {!auth.usuario && (
+                <p>
+                  Sem conta, você aparece no mural como anônimo.{' '}
+                  <Link to="/login" state={{ voltarPara: voltarAoApoio }} className="link-texto link-texto--cor-herdada">
+                    Entre
+                  </Link>{' '}
+                  para aparecer com o seu nome.
+                </p>
+              )}
+            </CaixaAviso>
           </div>
         </SecaoFicha>
       )}
@@ -528,7 +514,7 @@ export function ModalApoiar({ auth, campanha, recompensa, valorInicial, aoFechar
           <CaixaAviso titulo="Campanha flexível" icone="fa-triangle-exclamation" espacado>
             <p>
               O valor vai para o pesquisador no fim da campanha, <strong>mesmo que a meta não seja atingida</strong>. Ele só volta
-              se a moderação da plataforma encerrar a campanha.
+              se você desistir em até {prazoDesistencia} dias ou se a moderação da plataforma encerrar a campanha.
             </p>
             <label className="flex items-start gap-3 cursor-pointer">
               <input

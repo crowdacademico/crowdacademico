@@ -1,4 +1,4 @@
-import { useId, useState, type ReactNode } from 'react';
+import { useId, useRef, useState, type ReactNode } from 'react';
 import { BadgeStatusCampanha } from '../../components/crud/badge-status-campanha';
 import {
   ROTULO_MODELO_CAMPANHA,
@@ -10,6 +10,8 @@ import { CampoFicha, SecaoFicha } from '../../components/crud/ficha-consulta';
 import { ModalFicha } from '../../components/crud/modal-ficha';
 import { CaixaAviso } from '../../components/crud/caixa-aviso';
 import { FiltroPartes, type ParteTela } from '../../components/crud/filtro-partes';
+import type { ControleLinhas } from '../../components/crud/tabelas/tabela-editavel';
+import { useFecharComAviso } from '../../components/crud/use-alteracao-nao-salva';
 import { RodapeAcoes } from '../../components/crud/rodape-acoes';
 import { useErroToast } from '../../components/layout/toast/use-erro-toast';
 import { useToast } from '../../components/layout/toast/use-toast';
@@ -177,6 +179,15 @@ export function ModalAlterarCampanha({
     ...(!travado('idImagemCapa') ? { idImagemCapa: dados.idImagemCapa, capaNoBanner: dados.capaNoBanner } : {}),
   });
 
+  // Linha do orçamento ou do cronograma digitada sem o "+ adicionar": Salvar e Enviar gravam; Cancelar e X perguntam.
+  const linhasRef = useRef<ControleLinhas>(null);
+  const fechar = useFecharComAviso(false, aoFechar, () => linhasRef.current?.temPendente() === true);
+  const gravarLinhas = async () => {
+    const deuCerto = !linhasRef.current || (await linhasRef.current.salvarPendentes());
+    if (!deuCerto) setParte('orcamento');
+    return deuCerto;
+  };
+
   const salvar = async () => {
     if (!form || !form.titulo.trim()) return;
     if (
@@ -190,6 +201,7 @@ export function ModalAlterarCampanha({
       return;
     }
     await executarTrabalhando(async () => {
+      if (!(await gravarLinhas())) return;
       await campanhaApi.atualizar(auth.authFetch, idCampanha, corpo(form));
       mostrar('Campanha alterada com sucesso.');
       aoMudar();
@@ -205,6 +217,7 @@ export function ModalAlterarCampanha({
       return;
     }
     await executarTrabalhando(async () => {
+      if (!(await gravarLinhas())) return;
       await campanhaApi.atualizar(auth.authFetch, idCampanha, corpo(form));
       if (comDatasAtualizadas) {
         await campanhaApi.deslizarDatas(auth.authFetch, idCampanha, new Date().toISOString());
@@ -273,10 +286,10 @@ export function ModalAlterarCampanha({
             ]
           : undefined
       }
-      aoFechar={aoFechar}
+      aoFechar={fechar}
       rodape={
         <RodapeAcoes
-          aoCancelar={aoFechar}
+          aoCancelar={fechar}
           rotuloCancelar={edicaoTravada ? 'Fechar' : 'Cancelar'}
           acao={[
             ...(edicaoTravada ? [] : [{ rotulo: 'Salvar', ocupado: trabalhando, aoClicar: () => void salvar() }]),
@@ -504,6 +517,7 @@ export function ModalAlterarCampanha({
                 {/* Uma linha divisória antes das tabelas, como no Consultar: começa outro assunto, depois do Financeiro. */}
                 <div className={classeDaParte('orcamento').trim() + (comDados ? ' pt-6 border-t borda-padrao' : '')}>
                   <PainelOrcamentoCronograma
+                    controle={linhasRef}
                     auth={auth}
                     idCampanha={idCampanha}
                     podeEditar={podeEditarItens}

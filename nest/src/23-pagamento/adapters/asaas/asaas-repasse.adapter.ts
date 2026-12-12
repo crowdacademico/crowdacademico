@@ -39,6 +39,10 @@ export function statusRepasseDeDominio(status: string): StatusRepasseGateway {
   }
 }
 
+// Chaves que o sandbox aceita: .Tutorial-plataforma-pagamento-sandbox.md, Parte 10.
+const MENSAGEM_CHAVE_REAL_NO_SANDBOX =
+  'Chave Pix não encontrada. Este é o ambiente de testes do Asaas, que não reconhece chaves reais.';
+
 // Transferência Pix ao pesquisador (POST /transfers) e consulta de titularidade da chave (DICT). O Asaas não tem
 // idempotência: a chave vai em externalReference, e antes de transferir procura-se uma com essa referência; junto
 // com a validação de saque, impede pagar o mesmo repasse duas vezes. Se o filtro dateCreated[ge] for recusado, a
@@ -113,7 +117,13 @@ export class AsaasRepasseAdapter implements RepasseGatewayPort {
         erro instanceof GatewayPagamentoErro &&
         erro.codigo === 'NAO_ENCONTRADO'
       ) {
-        return { existe: false };
+        return {
+          existe: false,
+          motivoNaoEncontrada:
+            this.config.ambiente === 'sandbox'
+              ? MENSAGEM_CHAVE_REAL_NO_SANDBOX
+              : undefined,
+        };
       }
       throw erro;
     }

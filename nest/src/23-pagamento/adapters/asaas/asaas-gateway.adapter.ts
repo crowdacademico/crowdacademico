@@ -45,8 +45,11 @@ export class AsaasGatewayAdapter
   criarCobranca(params: CriarCobrancaParams): Promise<ResultadoCobranca> {
     return this.cobranca.criarCobranca(params);
   }
-  consultarCobranca(idCobranca: string): Promise<ResultadoCobranca> {
-    return this.cobranca.consultarCobranca(idCobranca);
+  consultarCobranca(
+    idCobranca: string,
+    pagarAte?: Date,
+  ): Promise<ResultadoCobranca> {
+    return this.cobranca.consultarCobranca(idCobranca, pagarAte);
   }
   estornar(
     idCobranca: string,

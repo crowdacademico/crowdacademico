@@ -9,8 +9,11 @@ import {
 } from '@nestjs/common';
 import { Throttle, ThrottlerGuard } from '@nestjs/throttler';
 import type { Request } from 'express';
+import { UsuarioAtual } from '../../commons/auth/usuario-atual.decorator';
+import type { UsuarioAutenticado } from '../../commons/auth/usuario-autenticado.interface';
 import { Publico } from '../../commons/auth/publico.decorator';
 import { SemTransacaoGlobal } from '../../commons/database/sem-transacao-global.decorator';
+import { ContribuicaoResponseCreate } from '../dto/response/contribuicao.response-create';
 import { ContribuicaoResponseFind } from '../dto/response/contribuicao.response-find';
 import { ContribuicaoServiceFind } from '../service/contribuicao.service.find';
 
@@ -36,5 +39,17 @@ export class ContribuicaoControllerFind {
     @Req() request: Request,
   ): Promise<ContribuicaoResponseFind> {
     return this.service.executar(idContribuicao, request.user, tokenSessao);
+  }
+
+  // Reabre o pagamento pendente (Minha Conta). Exige login: só o dono. @SemTransacaoGlobal(): chama o provedor no meio.
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
+  @UseGuards(ThrottlerGuard)
+  @Get(':idContribuicao/pagamento')
+  @SemTransacaoGlobal()
+  buscarPagamento(
+    @Param('idContribuicao', ParseIntPipe) idContribuicao: number,
+    @UsuarioAtual() usuario: UsuarioAutenticado,
+  ): Promise<ContribuicaoResponseCreate> {
+    return this.service.buscarPagamento(idContribuicao, usuario.idUsuario);
   }
 }

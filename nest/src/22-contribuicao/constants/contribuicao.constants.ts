@@ -40,5 +40,9 @@ export const MENSAGEM_PAGAMENTO_INDISPONIVEL =
   'O pagamento está temporariamente indisponível. Tente novamente mais tarde.';
 export const MENSAGEM_COBRANCA_FALHOU =
   'Não foi possível gerar a cobrança agora. Tente novamente em instantes.';
+export const MENSAGEM_NAO_AGUARDA_PAGAMENTO =
+  'Esta contribuição não está mais aguardando pagamento. Atualize a página para ver a situação.';
+export const MENSAGEM_PAGAMENTO_NAO_REABERTO =
+  'Não foi possível abrir este pagamento agora. Tente de novo em instantes ou faça um novo apoio; o pagamento antigo vence sozinho.';
 export const MENSAGEM_COBRANCA_RECUSADA =
   'O provedor de pagamento recusou a cobrança.';

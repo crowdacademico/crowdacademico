@@ -1,10 +1,12 @@
 import { useCallback, useState } from 'react';
+import { useNavigate } from 'react-router';
 import { ModalConsultarContribuicao } from './modal-consultar-contribuicao';
 import { BadgeStatusContribuicao } from '../../components/crud/badge-status-contribuicao';
 import { GenericTable } from '../../components/crud/generic-table';
 import { contribuicaoApi } from '../../services/22-contribuicao/api/contribuicao.api';
 import { ROTULO_MEIO_PAGAMENTO } from '../../services/22-contribuicao/constants/contribuicao.constants';
 import { ROTULO_STATUS_CONTRIBUICAO } from '../../services/22-contribuicao/constants/status-contribuicao.constants';
+import { guardarApoio, paraApoio } from '../../services/22-contribuicao/util/apoio-em-andamento.util';
 import type { UseAuthReturn } from '../../services/3-auth/hook/use-auth';
 import type { MinhaContribuicao } from '../../services/22-contribuicao/type/contribuicao.type';
 import { pedirConfirmacao } from '../../components/crud/confirmacao';
@@ -26,6 +28,8 @@ interface ContribuicaoLinha extends MinhaContribuicao {
 export function AbaMinhasContribuicoes({ auth }: { auth: Pick<UseAuthReturn, 'authFetch'> }) {
   const [consultando, setConsultando] = useState<ContribuicaoLinha | null>(null);
   const [chaveRecarga, setChaveRecarga] = useState(0);
+  const navigate = useNavigate();
+  const [abrindo, setAbrindo] = useState<number | null>(null);
   const [desistindo, setDesistindo] = useState<number | null>(null);
   const { mostrar } = useToast();
   const prazoDesistencia = useConfiguracoes().obterNumero('desistencia_prazo_dias', 7);
@@ -57,6 +61,21 @@ export function AbaMinhasContribuicoes({ auth }: { auth: Pick<UseAuthReturn, 'au
     }
   }
 
+  // A tela do apoio em andamento já mostra o QR, a contagem e a confirmação: aqui só busca o pagamento e vai para lá.
+  async function pagar(linha: ContribuicaoLinha): Promise<void> {
+    if (abrindo !== null) return;
+    setAbrindo(linha.idContribuicao);
+    try {
+      guardarApoio(paraApoio(await contribuicaoApi.pagamento(auth.authFetch, linha.idContribuicao), linha.campanha));
+      void navigate('/apoio-confirmado');
+    } catch (erro: unknown) {
+      mostrar(traduzirErro(erro), undefined, 'erro');
+      setChaveRecarga((atual) => atual + 1);
+    } finally {
+      setAbrindo(null);
+    }
+  }
+
   const listar = useCallback(async (): Promise<ContribuicaoLinha[]> => {
     const lista = await contribuicaoApi.minhas(auth.authFetch);
     return lista.map((c) => ({
@@ -73,7 +92,7 @@ export function AbaMinhasContribuicoes({ auth }: { auth: Pick<UseAuthReturn, 'au
       <GenericTable<ContribuicaoLinha>
         titulo="Minhas contribuições"
         nivelTitulo={2}
-        ajuda={`Todas as contribuições feitas com esta conta, da mais nova para a mais antiga, com a situação de cada uma (paga, devolvida, vencida...). Mural: você está no Mural dos apoiadores daquela campanha (a soma dos seus apoios alcançou o mínimo do pesquisador). A tarifa é a do meio de pagamento, paga por cima do valor; Consultar mostra o total cobrado. Até ${prazoDesistencia} dias depois de apoiar, você pode desistir de uma contribuição paga e receber o valor de volta (a tarifa não volta).`}
+        ajuda={`Todas as contribuições feitas com esta conta, da mais nova para a mais antiga, com a situação de cada uma (paga, devolvida, vencida...). Mural: você está no Mural dos apoiadores daquela campanha (a soma dos seus apoios alcançou o mínimo do pesquisador). A tarifa é a do meio de pagamento, paga por cima do valor; Consultar mostra o total cobrado. Aguardando pagamento: Pagar abre de novo o QR do Pix enquanto ele vale. Até ${prazoDesistencia} dias depois de apoiar, você pode desistir de uma contribuição paga e receber o valor de volta (a tarifa não volta).`}
         colunas={[
           { chave: 'campanha', rotulo: 'campanha', tipo: 'nome', umaLinha: true },
           { chave: 'valor', rotulo: 'valor', tipo: 'dinheiro' },
@@ -92,8 +111,12 @@ export function AbaMinhasContribuicoes({ auth }: { auth: Pick<UseAuthReturn, 'au
         chavePrimaria="idContribuicao"
         listar={listar}
         chaveRecarga={chaveRecarga}
-        acoes={{ consultar: (linha) => setConsultando(linha), desistirApoio: (linha) => void desistir(linha) }}
+        acoes={{ consultar: (linha) => setConsultando(linha), pagarApoio: (linha) => void pagar(linha), desistirApoio: (linha) => void desistir(linha) }}
         acaoIndisponivel={(linha, acao) => {
+          if (acao === 'pagarApoio') {
+            if (linha.status !== 'pendente') return null;
+            return abrindo !== null ? 'Abrindo o pagamento...' : undefined;
+          }
           if (acao !== 'desistirApoio') return undefined;
           if (!podeDesistir(linha)) return null;
           return desistindo !== null ? 'Aguarde o pedido anterior.' : undefined;

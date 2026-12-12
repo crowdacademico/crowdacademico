@@ -29,11 +29,13 @@ const ACOES_SISTEMA: DefinicaoAcao<AcaoSistema>[] = [
 
 // Ações próprias das páginas públicas.
 
-export type AcaoPublica = 'endossarComentario' | 'removerEndosso' | 'desistirApoio';
+export type AcaoPublica = 'endossarComentario' | 'removerEndosso' | 'pagarApoio' | 'desistirApoio';
 
 const ACOES_PUBLICAS: DefinicaoAcao<AcaoPublica>[] = [
   { acao: 'endossarComentario', rotulo: 'Endossar comentário', icone: 'fa-heart', variante: 'alterar' },
   { acao: 'removerEndosso', rotulo: 'Remover endosso', icone: 'fa-heart-crack' },
+  // Minha Conta > Contribuições: reabre o QR do Pix (ou a página do cartão e o boleto) da contribuição pendente.
+  { acao: 'pagarApoio', rotulo: 'Pagar', icone: 'fa-qrcode', variante: 'alterar' },
   // Minha Conta > Financeiro: direito de arrependimento (CDC, art. 49), dentro de desistencia_prazo_dias.
   { acao: 'desistirApoio', rotulo: 'Desistir do apoio', icone: 'fa-rotate-left', variante: 'erro' },
 ];

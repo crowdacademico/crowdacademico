@@ -1,5 +1,6 @@
 import { TabelaEditavel } from './tabela-editavel';
-import type { ColunaEditavel } from './tabela-editavel';
+import type { Ref } from 'react';
+import type { ColunaEditavel, ControleLinhas } from './tabela-editavel';
 import { InputDinheiro } from '../../input/input-dinheiro';
 import { useToast } from '../../layout/toast/use-toast';
 import { formatarMoeda } from '../../../services/constant/util/formatacao.util';
@@ -63,15 +64,16 @@ interface TabelaItensOrcamentoProps {
   aoAdicionar: (dados: DadosItemOrcamento) => Promise<boolean>;
   aoSalvar: (item: OrcamentoCampanhaResponse, dados: DadosItemOrcamento) => Promise<boolean>;
   aoExcluir: (item: OrcamentoCampanhaResponse) => void;
+  controle?: Ref<ControleLinhas>;
 }
 
-export function TabelaItensOrcamento({ itens, podeEditar, aoAdicionar, aoSalvar, aoExcluir }: TabelaItensOrcamentoProps) {
+export function TabelaItensOrcamento({ itens, podeEditar, aoAdicionar, aoSalvar, aoExcluir, controle }: TabelaItensOrcamentoProps) {
   const { mostrar } = useToast();
   // Campo obrigatório vazio: avisa em vez de o botão não fazer nada.
   const conferir = (form: FormItem, enviar: (dados: DadosItemOrcamento) => Promise<boolean>) => {
     const dados = paraDados(form);
     if (dados) return enviar(dados);
-    mostrar('Preencha a categoria e o valor do item.', undefined, 'aviso');
+    mostrar('Preencha a categoria e o valor do item.', 'Ou limpe a linha para seguir sem ela.', 'aviso');
     return Promise.resolve(false);
   };
 
@@ -87,6 +89,7 @@ export function TabelaItensOrcamento({ itens, podeEditar, aoAdicionar, aoSalvar,
         aoAdicionar={(form) => conferir(form, aoAdicionar)}
         aoSalvar={(item, form) => conferir(form, (dados) => aoSalvar(item, dados))}
         aoExcluir={aoExcluir}
+        controle={controle}
       />
     </>
   );

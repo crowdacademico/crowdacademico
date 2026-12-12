@@ -8,7 +8,7 @@ import { entrarPelaTela, ipNovo, SENHA, URL_API } from '../apoio';
 const CONTAS = {
   admin: 'admin@crowdacademico.com.br',
   curador: 'curador@crowdacademico.com.br', // aprova e rejeita campanhas, catálogos, relatório, pesquisadores e contas (só leitura)
-  moderador: 'moderador@crowdacademico.com.br', // denúncias, comentários, atualizações, encerrar por moderação
+  moderador: 'moderador@crowdacademico.com.br', // denúncias, comentários, atualizações, encerrar por moderação, pesquisadores e contas (só leitura)
   suporte: 'suporte.sistema@crowdacademico.com.br', // atendimento: ver usuários, desbloquear, reenviar verificação, conferir e-mails
   revisor: 'revisor@crowdacademico.com.br', // relatório, auditoria financeira, repasses e pontuação (só leitura), log
 };
@@ -17,7 +17,7 @@ const CONTAS = {
 const ESPERADO: Record<keyof typeof CONTAS, { ve: string[]; naoVe: string[]; proibida: string }> = {
   admin: { ve: ['Dashboard', 'Usuários', 'Parâmetros do Sistema', 'Aprovar Campanhas', 'Denúncias', 'Auditoria Financeira'], naoVe: [], proibida: '' },
   curador: { ve: ['Dashboard', 'Aprovar Campanhas', 'Campanhas', 'Áreas do Conhecimento', 'Pesquisadores', 'Usuários'], naoVe: ['Notificações', 'Parâmetros do Sistema', 'Denúncias', 'Comentários', 'Auditoria Financeira', 'Papéis & Permissões'], proibida: '/admin/parametros-sistema' },
-  moderador: { ve: ['Denúncias', 'Atualizações', 'Comentários', 'Campanhas'], naoVe: ['Dashboard', 'Aprovar Campanhas', 'Usuários', 'Parâmetros do Sistema', 'Repasses'], proibida: '/admin/usuarios' },
+  moderador: { ve: ['Denúncias', 'Atualizações', 'Comentários', 'Campanhas', 'Usuários', 'Pesquisadores'], naoVe: ['Dashboard', 'Aprovar Campanhas', 'Parâmetros do Sistema', 'Repasses'], proibida: '/admin/aprovar-campanhas' },
   suporte: { ve: ['Usuários', 'Notificações'], naoVe: ['Dashboard', 'Aprovar Campanhas', 'Denúncias', 'Parâmetros do Sistema', 'Contribuições'], proibida: '/admin/denuncias' },
   revisor: { ve: ['Dashboard', 'Auditoria Financeira', 'Repasses', 'Pontuação (Score)', 'Campanhas'], naoVe: ['Aprovar Campanhas', 'Denúncias', 'Usuários', 'Parâmetros do Sistema'], proibida: '/admin/aprovar-campanhas' },
 };

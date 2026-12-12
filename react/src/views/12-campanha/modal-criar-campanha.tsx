@@ -1,5 +1,6 @@
-import { useEffect, useId, useState, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { SecaoFicha } from '../../components/crud/ficha-consulta';
+import type { ControleLinhas } from '../../components/crud/tabelas/tabela-editavel';
 import { RodapeAcoes } from '../../components/crud/rodape-acoes';
 import { useFecharComAviso } from '../../components/crud/use-alteracao-nao-salva';
 import { ModalFicha } from '../../components/crud/modal-ficha';
@@ -174,11 +175,18 @@ export function ModalCriarCampanha({
     aoFechar();
   });
 
+  // Sair do orçamento ou do cronograma grava a linha digitada sem o "+ adicionar"; incompleta, a pessoa fica e vê o que falta.
+  const linhasRef = useRef<ControleLinhas>(null);
+  const sairDosItens = (depois: () => void) =>
+    void executarTrabalhando(async () => {
+      if (!linhasRef.current || (await linhasRef.current.salvarPendentes())) depois();
+    });
+
   const irPara = (destino: Etapa) => {
     if (etapa === 'dados') {
       void avancarDosDados(destino);
     } else {
-      setEtapa(destino);
+      sairDosItens(() => setEtapa(destino));
     }
   };
 
@@ -194,17 +202,19 @@ export function ModalCriarCampanha({
     });
   };
 
-  // Tudo já está gravado (os Dados ao sair da etapa, orçamento e cronograma na hora): só fecha e confirma.
+  // Os Dados já foram gravados ao sair da etapa; falta só a linha digitada e não adicionada.
   const salvarRascunhoESair = () => {
     if (idCampanha === null) {
       return;
     }
-    mostrar('Rascunho salvo.', 'Dá para continuar depois, de onde parou.');
-    aoFechar();
+    sairDosItens(() => {
+      mostrar('Rascunho salvo.', 'Dá para continuar depois, de onde parou.');
+      aoFechar();
+    });
   };
 
-  // Fechar com mudança não gravada na etapa Dados pergunta antes. Orçamento e cronograma gravam na hora.
-  const fechar = useFecharComAviso(sujo, aoFechar);
+  // Fechar com mudança não gravada nos Dados, ou com linha digitada e não adicionada, pergunta antes.
+  const fechar = useFecharComAviso(sujo, aoFechar, () => linhasRef.current?.temPendente() === true);
 
   const subtitulo = [
     contexto,
@@ -236,20 +246,22 @@ export function ModalCriarCampanha({
       />
     ) : etapa === 'orcamento' ? (
       <RodapeAcoes
-        aoCancelar={() => setEtapa('dados')}
+        aoCancelar={() => irPara('dados')}
+        cancelarDesabilitado={trabalhando}
         rotuloCancelar="Voltar"
         acao={[
           { rotulo: 'Salvar rascunho', desabilitado: trabalhando, aoClicar: salvarRascunhoESair },
-          { rotulo: 'Próximo', aoClicar: () => setEtapa('cronograma') },
+          { rotulo: 'Próximo', rotuloOcupado: 'Salvando...', ocupado: trabalhando, aoClicar: () => irPara('cronograma') },
         ]}
       />
     ) : etapa === 'cronograma' ? (
       <RodapeAcoes
-        aoCancelar={() => setEtapa('orcamento')}
+        aoCancelar={() => irPara('orcamento')}
+        cancelarDesabilitado={trabalhando}
         rotuloCancelar="Voltar"
         acao={[
           { rotulo: 'Salvar rascunho', desabilitado: trabalhando, aoClicar: salvarRascunhoESair },
-          { rotulo: 'Próximo', aoClicar: () => setEtapa('revisao') },
+          { rotulo: 'Próximo', rotuloOcupado: 'Salvando...', ocupado: trabalhando, aoClicar: () => irPara('revisao') },
         ]}
       />
     ) : (
@@ -276,7 +288,7 @@ export function ModalCriarCampanha({
         titulo={idRascunho === undefined ? 'Criar Campanha' : 'Continuar rascunho'}
         carregando={carregandoRascunho}
         // Um clique sem querer no fundo escurecido derrubaria o passo a passo; só fecha por Cancelar ou pelo X.
-        // Depois da etapa 1 a campanha já está salva como rascunho: fechar não perde nada.
+        // Depois da etapa 1 a campanha já está salva como rascunho; o que faltar gravar, o `fechar` pergunta.
         fecharAoClicarFora={false}
         subtitulo={subtitulo}
         badges={[selo]}
@@ -325,6 +337,7 @@ export function ModalCriarCampanha({
                 // `key`: a etapa troca só a prop `abaFixa`, e o painel guarda a aba no próprio estado; sem remontar,
                 // Cronograma continuaria mostrando a tabela de Orçamento.
                 key={etapa}
+                controle={linhasRef}
                 auth={auth}
                 idCampanha={idCampanha}
                 podeEditar

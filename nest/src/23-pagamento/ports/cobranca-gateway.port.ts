@@ -49,7 +49,11 @@ export interface CobrancaGatewayPort {
   criarCobranca(params: CriarCobrancaParams): Promise<ResultadoCobranca>;
 
   // Estado ATUAL no provedor. O webhook usa isto para nunca confiar só no payload recebido.
-  consultarCobranca(idCobranca: string): Promise<ResultadoCobranca>;
+  // Com `pagarAte`, a cobrança ainda pendente vem com o que a tela precisa para pagar (QR do Pix, página ou boleto).
+  consultarCobranca(
+    idCobranca: string,
+    pagarAte?: Date,
+  ): Promise<ResultadoCobranca>;
 
   // `valor` omitido = estorno do que ainda resta (integral). `valor` informado = estorno parcial, devolve
   // EXATAMENTE esse valor: é como o tudo-ou-nada devolve a contribuição sem a tarifa de pagamento (paga por cima).

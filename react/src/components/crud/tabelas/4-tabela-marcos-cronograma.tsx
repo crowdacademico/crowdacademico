@@ -1,4 +1,5 @@
-import { TabelaEditavel, type ColunaEditavel } from './tabela-editavel';
+import type { Ref } from 'react';
+import { TabelaEditavel, type ColunaEditavel, type ControleLinhas } from './tabela-editavel';
 import { formatarData } from '../../../services/constant/util/formatacao.util';
 import type { MarcoCronogramaResponse } from '../../../services/14-marco-cronograma/type/marco-cronograma.type';
 import { dataLocal, inicioDoDia } from '../../../services/12-campanha/util/prazo-campanha.util';
@@ -39,6 +40,7 @@ interface TabelaMarcosCronogramaProps {
   aoAdicionar: (dados: DadosMarco) => Promise<boolean>;
   aoSalvar: (marco: MarcoCronogramaResponse, dados: DadosMarco) => Promise<boolean>;
   aoExcluir: (marco: MarcoCronogramaResponse) => void;
+  controle?: Ref<ControleLinhas>;
 }
 
 export function TabelaMarcosCronograma({
@@ -49,6 +51,7 @@ export function TabelaMarcosCronograma({
   aoAdicionar,
   aoSalvar,
   aoExcluir,
+  controle,
 }: TabelaMarcosCronogramaProps) {
   // Limite da descrição lido de Parâmetros (limite_caracteres_descricao_marco); quem barra de verdade é o banco
   // (fn_valida_limite_texto_livre). O maxLength só evita a pessoa descobrir o limite num erro depois.
@@ -58,7 +61,7 @@ export function TabelaMarcosCronograma({
   const conferir = (form: FormMarco, enviar: (dados: DadosMarco) => Promise<boolean>) => {
     const dados = paraDados(form);
     if (dados) return enviar(dados);
-    mostrar('Preencha o título e a data prevista do marco.', undefined, 'aviso');
+    mostrar('Preencha o título e a data prevista do marco.', 'Ou limpe a linha para seguir sem ela.', 'aviso');
     return Promise.resolve(false);
   };
 
@@ -115,6 +118,7 @@ export function TabelaMarcosCronograma({
         aoAdicionar={(form) => conferir(form, aoAdicionar)}
         aoSalvar={(marco, form) => conferir(form, (dados) => aoSalvar(marco, dados))}
         aoExcluir={aoExcluir}
+        controle={controle}
       />
     </>
   );

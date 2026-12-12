@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useImperativeHandle, useRef, useState, type Ref } from 'react';
+import type { ControleLinhas } from '../../components/crud/tabelas/tabela-editavel';
 import { TabelaItensOrcamento, type DadosItemOrcamento } from '../../components/crud/tabelas/3-tabela-itens-orcamento';
 import { TabelaMarcosCronograma, type DadosMarco } from '../../components/crud/tabelas/4-tabela-marcos-cronograma';
 import { useErroToast } from '../../components/layout/toast/use-erro-toast';
@@ -29,6 +30,8 @@ interface PainelOrcamentoCronogramaProps {
   dataInicioCampanha?: string;
   // Mínimo de marcos: no Criar, as linhas que faltam já aparecem abertas (ver tabela-editavel.tsx).
   minimoMarcos?: number;
+  // As linhas digitadas e ainda não gravadas das duas tabelas (ver ControleLinhas).
+  controle?: Ref<ControleLinhas>;
 }
 
 export function PainelOrcamentoCronograma({
@@ -40,6 +43,7 @@ export function PainelOrcamentoCronograma({
   abaFixa,
   dataInicioCampanha,
   minimoMarcos,
+  controle,
 }: PainelOrcamentoCronogramaProps) {
   const { reportarErro } = useErroToast();
   const [orcamento, setOrcamento] = useState<OrcamentoCampanhaResponse[]>([]);
@@ -89,6 +93,18 @@ export function PainelOrcamentoCronograma({
     }
   };
 
+  const linhasOrcamento = useRef<ControleLinhas>(null);
+  const linhasCronograma = useRef<ControleLinhas>(null);
+  useImperativeHandle(controle, () => ({
+    temPendente: () => [linhasOrcamento, linhasCronograma].some((tabela) => tabela.current?.temPendente()),
+    salvarPendentes: async () => {
+      for (const tabela of [linhasOrcamento, linhasCronograma]) {
+        if (tabela.current && !(await tabela.current.salvarPendentes())) return false;
+      }
+      return true;
+    },
+  }));
+
   return (
     <div className="@container">
       <div className={juntas ? 'grid grid-cols-1 gap-6 @3xl:grid-cols-2 @3xl:gap-0' : undefined}>
@@ -96,6 +112,7 @@ export function PainelOrcamentoCronograma({
           <div className={juntas ? 'min-w-0 @3xl:pr-6' : undefined}>
             {titulo('Orçamento')}
             <TabelaItensOrcamento
+              controle={linhasOrcamento}
               itens={orcamento}
               podeEditar={podeEditar}
               aoAdicionar={(dados: DadosItemOrcamento) => executar(() => orcamentoCampanhaApi.criar(auth.authFetch, { idCampanha, ...dados }))}
@@ -109,6 +126,7 @@ export function PainelOrcamentoCronograma({
           <div className={juntas ? 'min-w-0 @3xl:pl-6 @3xl:border-l borda-padrao' : undefined}>
             {titulo('Cronograma')}
             <TabelaMarcosCronograma
+              controle={linhasCronograma}
               marcos={cronograma}
               podeEditar={podeEditarCronograma}
               dataInicioCampanha={dataInicioCampanha}

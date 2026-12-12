@@ -22,6 +22,9 @@ const ROTULO_OPERACAO: Partial<Record<OperacaoLogAuditoria, string>> = {
 
 type Aba = 'notificacoes' | 'atividade';
 
+// De quanto em quanto tempo o sino confere se chegou aviso novo, só com a aba do navegador à vista.
+const INTERVALO_CONFERIR_MS = 30_000;
+
 interface SinoAtividadeProps {
   auth: Pick<UseAuthReturn, 'authFetch'>;
 }
@@ -33,46 +36,64 @@ interface SinoAtividadeProps {
 export function SinoAtividade({ auth }: SinoAtividadeProps) {
   const [aberto, setAberto] = useState(false);
   const [aba, setAba] = useState<Aba>('notificacoes');
-  const [carregando, setCarregando] = useState(false);
-  const [avisos, setAvisos] = useState<NotificacaoInternaResponse[]>([]);
+  // null = ainda não buscados.
+  const [avisos, setAvisos] = useState<NotificacaoInternaResponse[] | null>(null);
+  const [carregandoAtividade, setCarregandoAtividade] = useState(false);
   const [atividade, setAtividade] = useState<LogAuditoriaResponse[] | null>(null);
   const [naoLidas, setNaoLidas] = useState(0);
   // Aviso aberto no modal (clicar no aviso, fora do "Marcar como lida"): texto inteiro, sem cortar.
   const [lendo, setLendo] = useState<NotificacaoInternaResponse | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
 
+  // Fechado, confere só o número; com a lista aberta, a lista inteira. Ao abrir, fechar ou voltar para a aba, na hora.
+  const lendoLista = aberto && aba === 'notificacoes';
   useEffect(() => {
-    notificacaoInternaApi
-      .naoLidas(auth.authFetch)
-      .then(setNaoLidas)
-      .catch(() => {});
-  }, [auth.authFetch]);
+    let vigente = true;
+    const conferirNumero = async () => {
+      const total = await notificacaoInternaApi.naoLidas(auth.authFetch);
+      if (vigente) setNaoLidas(total);
+    };
+    const conferirLista = async () => {
+      const lista = await notificacaoInternaApi.listar(auth.authFetch);
+      if (!vigente) return;
+      setAvisos(lista);
+      setNaoLidas(lista.filter((aviso) => !aviso.lidaEm).length);
+    };
+    const conferir = () => {
+      if (document.hidden) return;
+      (lendoLista ? conferirLista() : conferirNumero()).catch(() => setAvisos((atuais) => atuais ?? []));
+    };
+    conferir();
+    const intervalo = window.setInterval(conferir, INTERVALO_CONFERIR_MS);
+    document.addEventListener('visibilitychange', conferir);
+    return () => {
+      vigente = false;
+      window.clearInterval(intervalo);
+      document.removeEventListener('visibilitychange', conferir);
+    };
+  }, [auth.authFetch, lendoLista]);
 
   useFecharAoClicarFora(containerRef, aberto, () => setAberto(false));
 
-  // Os avisos recarregam a cada abertura (chegam a qualquer momento); a atividade, só na primeira vez que a aba abre.
-  const carregar = (qual: Aba) => {
-    if (qual === 'atividade' && atividade !== null) return;
-    setCarregando(true);
-    const pedido =
-      qual === 'notificacoes'
-        ? notificacaoInternaApi.listar(auth.authFetch).then((lista) => {
-            setAvisos(lista);
-            setNaoLidas(lista.filter((aviso) => !aviso.lidaEm).length);
-          })
-        : logAuditoriaApi.minhaAtividade(auth.authFetch).then(setAtividade);
-    pedido.catch(() => {}).finally(() => setCarregando(false));
+  // A atividade é buscada só na primeira vez que a aba dela aparece.
+  const aoMostrar = (qual: Aba) => {
+    if (qual !== 'atividade' || atividade !== null) return;
+    setCarregandoAtividade(true);
+    logAuditoriaApi
+      .minhaAtividade(auth.authFetch)
+      .then(setAtividade)
+      .catch(() => {})
+      .finally(() => setCarregandoAtividade(false));
   };
 
   const aoAbrir = () => {
-    const abrindoAgora = !aberto;
-    setAberto(abrindoAgora);
-    if (abrindoAgora) carregar(aba);
+    setAberto(!aberto);
+    if (!aberto) aoMostrar(aba);
   };
 
   const aoTrocarAba = (nova: Aba) => {
     setAba(nova);
-    carregar(nova);
+    aoMostrar(nova);
   };
 
   const marcarLido = (idNotificacao?: number) => {
@@ -84,7 +105,7 @@ export function SinoAtividade({ auth }: SinoAtividadeProps) {
     pedido
       .then(() => {
         setAvisos((lista) =>
-          lista.map((aviso) =>
+          (lista ?? []).map((aviso) =>
             idNotificacao === undefined || aviso.idNotificacao === idNotificacao ? { ...aviso, lidaEm: aviso.lidaEm ?? agora } : aviso,
           ),
         );
@@ -128,10 +149,10 @@ export function SinoAtividade({ auth }: SinoAtividadeProps) {
           </div>
 
           <div className="max-h-80 overflow-y-auto rolagem-estavel">
-            {carregando ? (
-              <Carregando className="px-4 py-6 text-center" />
-            ) : aba === 'notificacoes' ? (
-              avisos.length === 0 ? (
+            {aba === 'notificacoes' ? (
+              avisos === null ? (
+                <Carregando className="px-4 py-6 text-center" />
+              ) : avisos.length === 0 ? (
                 <p className="paragrafo px-4 py-6 texto-fraco text-center">Nenhuma notificação por enquanto.</p>
               ) : (
                 avisos.map((aviso) => (
@@ -168,6 +189,8 @@ export function SinoAtividade({ auth }: SinoAtividadeProps) {
                   </div>
                 ))
               )
+            ) : carregandoAtividade ? (
+              <Carregando className="px-4 py-6 text-center" />
             ) : !atividade || atividade.length === 0 ? (
               <p className="paragrafo px-4 py-6 texto-fraco text-center">Nenhuma ação recente sua registrada.</p>
             ) : (
@@ -183,7 +206,7 @@ export function SinoAtividade({ auth }: SinoAtividadeProps) {
             )}
           </div>
 
-          {aba === 'notificacoes' && naoLidas > 0 && !carregando && (
+          {aba === 'notificacoes' && naoLidas > 0 && avisos !== null && (
             <div className="px-4 py-2 border-t borda-padrao fundo-sutil text-right">
               <button type="button" onClick={() => marcarLido()} className="legenda enfase texto-marca hover-texto-forte">
                 Marcar todas como lidas

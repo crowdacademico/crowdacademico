@@ -34,11 +34,12 @@ export async function confirmarSaida(sujo: boolean): Promise<boolean> {
 }
 
 // Os dois juntos, como todo modal de criar/alterar usa: avisa o navegador enquanto houver alteração não salva e
-// devolve o `fechar` que pergunta antes de sair (X, Cancelar, Esc).
-export function useFecharComAviso(sujo: boolean, aoFechar: () => void): () => void {
+// devolve o `fechar` que pergunta antes de sair (X, Cancelar, Esc). `haPendente` é conferido no clique: o que só a
+// tabela de dentro sabe (linha digitada e não adicionada).
+export function useFecharComAviso(sujo: boolean, aoFechar: () => void, haPendente?: () => boolean): () => void {
   useAvisoAlteracaoNaoSalva(sujo);
   return () => {
-    void confirmarSaida(sujo).then((sair) => {
+    void confirmarSaida(sujo || haPendente?.() === true).then((sair) => {
       if (sair) aoFechar();
     });
   };

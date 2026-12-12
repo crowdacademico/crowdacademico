@@ -108,6 +108,7 @@ Cada letra tem exatamente um significado, do `01` ao `08`. Para achar tudo sobre
   * Julga denúncias e decide as contestações da pontuação das denúncias julgadas por outra pessoa.
   * Oculta comentários e atualizações de campanha.
   * Encerra campanha por moderação (RF-118).
+  * Vê as telas Usuários e Pesquisadores (`usuario_visualizar_atendimento`, a mesma leitura do Suporte e do Curador), para conhecer quem foi denunciado, com o CPF mascarado. Só leitura: suspender conta continua só com o admin.
 * **Suporte:** atende problemas de acesso à conta.
   * Desbloqueia login e reenvia o e-mail de verificação; vê a lista de contas, a ficha e o histórico de login (`usuario_visualizar_atendimento`), sem dados sensíveis nem a fila de e-mails.
   * Não encerra sessões de outra pessoa nem cancela pedido de nova senha, e não precisa: a própria pessoa encerra as sessões em Minha Conta, trocar a senha pelo "Esqueci a senha" derruba todas, a suspensão também, e o pedido de nova senha vence sozinho (`recuperacao_senha_minutos_validade`). Conta invadida em que o dono perdeu o próprio e-mail: o admin suspende a conta, o que derruba as sessões.
