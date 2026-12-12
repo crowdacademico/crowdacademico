@@ -55,7 +55,7 @@ Este documento é o irmão do `DOCUMENTACAO_BD.md`. Ele cobre o backend em NestJ
 | **Supabase** | Só como **host do Postgres** (e, desde então, também do bucket de arquivos - ver seção 8). O Supabase Auth/PostgREST **não** é usado: a autenticação é própria, em `3-auth`. |
 | **`@nestjs/jwt` + `bcrypt`** | Access token (JWT) e hash de senha/segredo de refresh token. |
 | **`class-validator` / `class-transformer`** | Validação de entrada, via `ValidationPipe` global. |
-| **`@nestjs/throttler`** | Rate limit por IP: um limite geral de 60 por minuto em toda rota e limites próprios nas rotas sensíveis, como login, cadastro, criar contribuição e cadastrar chave Pix (ver §3.4). |
+| **`@nestjs/throttler`** | Rate limit por IP, só nas rotas sensíveis, como login, cadastro, criar contribuição e cadastrar chave Pix (ver §3.4). |
 | **`helmet`** | Cabeçalhos HTTP de segurança. |
 | **`@aws-sdk/client-s3` + `s3-request-presigner`** | Cliente S3 genérico - usado contra o Supabase Storage, não contra a AWS (ver seção 8). |
 | **`sharp`** | Processamento de imagem no servidor (redimensiona, converte pra WebP, remove EXIF). |
@@ -317,7 +317,7 @@ A conta sem senha não entra pelo formulário de senha (mesma resposta vaga, **s
 
 ### 3.4 Rate limit
 
-`ThrottlerModule` é registrado uma vez só, em `app.module.ts` (é `@Global()`: um segundo `forRoot()` em outro módulo sobrescreveria o primeiro). O padrão dele, 60 pedidos por minuto por IP, vale para toda rota e é só a rede de segurança. As rotas sensíveis declaram o próprio `@Throttle()` no controller:
+`ThrottlerModule` é registrado uma vez só, em `app.module.ts` (é `@Global()`: um segundo `forRoot()` em outro módulo sobrescreveria o primeiro). **Não há limite global:** o `ThrottlerGuard` não é registrado para o app inteiro, então só é limitada a rota que o declara no controller (`@UseGuards(ThrottlerGuard)`), com o próprio `@Throttle()`. O padrão de 60 por minuto do `forRoot()` só valeria para uma rota que usasse o guard sem dizer o limite. As rotas limitadas:
 - **Entrar e recuperar a conta** (`auth.constants.ts`): login, cadastro, entrar com o Google, esqueci a senha e redefinir a senha (5 por minuto em produção); reenviar e corrigir o próprio e-mail (3 por minuto).
 - **Dinheiro:** criar contribuição (cada chamada cria uma cobrança no provedor), consultar a contribuição (folgado, porque a tela consulta repetidamente até a confirmação), simular o pagamento (só sandbox) e cadastrar a chave Pix (cada chamada consulta o provedor, e a rota é alvo de quem quer testar chaves alheias).
 - **Exportar os próprios dados:** `GET /usuario/eu/exportar-dados`, 1 por hora, por conta e não por IP (ver `1-usuario`).
@@ -1346,7 +1346,7 @@ Carrega variáveis de ambiente (`.env`) através do `ConfigService`, injetável 
 
 ### 15.7b Agendamento - `@nestjs/schedule`
 
-Fecha o RF-065 (encerramento automático de campanha vencida, ver §7.4, `CampanhaServiceCloseExpired`). É o pacote oficial do NestJS para `@Cron`/`@Interval`/`@Timeout` - registra um agendador de verdade por trás do decorator via `ScheduleModule.forRoot()` (uma vez, em `AppModule`). Usam: os 6 jobs de §7.4, as tarefas automáticas do pagamento (`DOCUMENTACAO_FINANCEIRO.md`, seção 2.2) e o envio de e-mail (seção 21).
+Fecha o RF-065 (encerramento automático de campanha vencida, ver §7.4, `CampanhaServiceCloseExpired`). É o pacote oficial do NestJS para `@Cron`/`@Interval`/`@Timeout` - registra um agendador de verdade por trás do decorator via `ScheduleModule.forRoot()` (uma vez, em `AppModule`). As tarefas que o usam estão em §7.4.
 
 ### 15.8 Armazenamento de arquivo - `@aws-sdk/client-s3` + `@aws-sdk/s3-request-presigner` + `sharp`
 

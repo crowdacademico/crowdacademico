@@ -44,8 +44,8 @@ import { CampoTestesModule } from '../30-campo-testes/campo-testes.module';
     ConfigModule.forRoot({ isGlobal: true }),
     // Agendador do @Cron (RF-065): sem ele registrado aqui, nenhum @Cron do app roda.
     ScheduleModule.forRoot(),
-    // UM só ThrottlerModule.forRoot() no app: o módulo é global, e um segundo forRoot() sobrescreveria este. O
-    // padrão (60/min) é rede de segurança; rota sensível declara o próprio @Throttle() no controller.
+    // UM só ThrottlerModule.forRoot() no app: o módulo é global, e um segundo forRoot() sobrescreveria este. Não
+    // limita nada sozinho: só a rota com @UseGuards(ThrottlerGuard) é limitada (DOCUMENTACAO_BACKEND.md §3.4).
     ThrottlerModule.forRoot({
       throttlers: [{ ttl: 60_000, limit: 60 }],
       errorMessage: mensagemLimiteTentativas,
