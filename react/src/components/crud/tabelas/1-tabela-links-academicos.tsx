@@ -56,8 +56,9 @@ export function TabelaLinksAcademicos({ links, tiposLink, edicao }: TabelaLinksA
           editavel: false,
           exibir: (link) => {
             const posicao = links.indexOf(link);
+            // Espaço da coluna Ações entre as setas: colado, o Descer cobria o meio do Subir e levava o clique.
             return (
-              <span className="inline-flex">
+              <span className="crud-tabela__acoes">
                 <AcaoLinha
                   rotulo="Subir"
                   icone="fa-arrow-up"
