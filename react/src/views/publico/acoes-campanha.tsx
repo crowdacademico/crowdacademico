@@ -10,7 +10,6 @@ import type { ComentarioMeuResponse } from '../../services/17-comentario/type/co
 import { useConfiguracoes } from '../../services/11-configuracoes/hook/use-configuracoes';
 import { STATUS_ACEITA_DENUNCIA } from '../../services/12-campanha/constants/status-campanha.constants';
 import { traduzirErro } from '../../services/constant/api/traduzir-erro.util';
-import { API_BASE_URL } from '../../services/constant/constants/api.constants';
 import { useSeguirCampanhas } from '../../services/16-seguir/hook/use-seguir-campanhas';
 import { CartaoEndosso } from './cartao-endosso';
 import { Tooltip } from '../../components/layout/tooltip';
@@ -52,9 +51,10 @@ export function CartaoAcoesCampanha({ auth, campanha }: AcoesCampanhaProps) {
   const ehDono = auth.usuario?.idUsuario === campanha.idUsuario;
   const segue = seguidas.has(idCampanha);
   const ocupado = carregando || emAtualizacao.has(idCampanha);
-  // O link compartilhado é o da prévia (Nest, GET /compartilhar/campanha/:id): o robô do WhatsApp/LinkedIn/X lê dali o
-  // título e a capa (Open Graph), e quem clica é mandado na hora para a página da campanha.
-  const endereco = `${API_BASE_URL.replace(/\/+$/, '')}/compartilhar/campanha/${idCampanha}`;
+  // O link compartilhado é o da prévia (Nest, GET /compartilhar/campanha/:id), no endereço do próprio site: a regra de
+  // Rewrite do site estático no Render repassa /compartilhar/* ao Nest. O robô do WhatsApp/LinkedIn/X lê dali o título e
+  // a capa (Open Graph), e quem clica é mandado na hora para a página da campanha.
+  const endereco = `${window.location.origin}/compartilhar/campanha/${idCampanha}`;
   const textoCompartilhar = `Apoie a pesquisa "${campanha.titulo}" no CrowdAcadêmico`;
   const podeCompartilharNativo = typeof navigator.share === 'function';
 

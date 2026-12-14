@@ -1,4 +1,4 @@
-import { useImperativeHandle, useRef, useState, type ReactNode, type Ref } from 'react';
+import { useEffect, useImperativeHandle, useRef, useState, type ReactNode, type Ref } from 'react';
 import { AcaoLinha } from '../acao-linha';
 import { CabecalhoAcoes, CelulaAcoesLivre } from '../colunas/5-coluna-acoes';
 import { Tooltip } from '../../layout/tooltip';
@@ -48,6 +48,8 @@ interface TabelaEditavelProps<T, F> {
   // adicionar até completar o mínimo, já abertas; depois, só uma. Cada linha salva sozinha no "+ adicionar".
   minimoLinhas?: number;
   controle?: Ref<ControleLinhas>;
+  // Avisa quando passa a ter (ou deixa de ter) linha digitada e não gravada: o modal liga o Salvar por causa dela.
+  aoMudarPendente?: (pendente: boolean) => void;
 }
 
 const classeCelula = (centralizada?: boolean) => (centralizada ? 'crud-tabela__celula--centralizada' : undefined);
@@ -65,6 +67,7 @@ export function TabelaEditavel<T, F>({
   podeAdicionar = podeEditar,
   minimoLinhas = 0,
   controle,
+  aoMudarPendente,
 }: TabelaEditavelProps<T, F>) {
   // Um formulário por linha de adicionar; a linha i que não está no array usa o formVazio.
   const [novos, setNovos] = useState<F[]>([]);
@@ -106,8 +109,12 @@ export function TabelaEditavel<T, F>({
 
   const novosPreenchidos = novos.filter((form) => !iguais(form, formVazio));
   const linhaAlterada = linhas.find((linha) => idEditando === chave(linha) && !iguais(edicao, paraForm(linha)));
+  const pendente = novosPreenchidos.length > 0 || linhaAlterada !== undefined;
+  useEffect(() => {
+    aoMudarPendente?.(pendente);
+  }, [aoMudarPendente, pendente]);
   useImperativeHandle(controle, () => ({
-    temPendente: () => novosPreenchidos.length > 0 || linhaAlterada !== undefined,
+    temPendente: () => pendente,
     salvarPendentes: async () => {
       if (linhaAlterada !== undefined && !(await salvar(linhaAlterada))) return false;
       for (const form of novosPreenchidos) {

@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useState, type Ref } from 'react';
 import { BotaoMostrarEsconder } from '../../components/crud/botao-mostrar-esconder';
 import { CaixaAviso } from '../../components/crud/caixa-aviso';
 import { TabelaLinksAcademicos } from '../../components/crud/tabelas/1-tabela-links-academicos';
+import type { ControleLinhas } from '../../components/crud/tabelas/tabela-editavel';
 import { useErroToast } from '../../components/layout/toast/use-erro-toast';
 import { useToast } from '../../components/layout/toast/use-toast';
 import { useAvisoScore } from '../../services/6-perfil-pesquisador/hook/use-aviso-score';
@@ -26,6 +27,9 @@ interface LinksAcademicosDoUsuarioProps {
   // Enquanto o perfil de pesquisador não existe, só pesquisador tem link: a tabela aparece vazia, sem edição, com
   // este aviso no lugar.
   bloqueadoAte?: string;
+  // Link digitado sem o "+ adicionar" (ver ControleLinhas): o modal em volta grava no Salvar e pergunta antes de fechar.
+  controle?: Ref<ControleLinhas>;
+  aoMudarPendente?: (pendente: boolean) => void;
 }
 
 // Links acadêmicos de um pesquisador (Alterar Usuário e o upgrade de perfil). Cada ação grava na hora; o erro vai no
@@ -37,6 +41,8 @@ export function LinksAcademicosDoUsuario({
   aoMudarScore,
   contaPropria = false,
   bloqueadoAte,
+  controle,
+  aoMudarPendente,
 }: LinksAcademicosDoUsuarioProps) {
   const limiteLinks = useConfiguracoes().obterNumero('limite_links_academicos_perfil', 5);
   // Só os tipos que podem ir no perfil do pesquisador.
@@ -60,6 +66,8 @@ export function LinksAcademicosDoUsuario({
       contaPropria={contaPropria}
       limiteLinks={limiteLinks}
       tiposLink={tiposLink ?? []}
+      controle={controle}
+      aoMudarPendente={aoMudarPendente}
     />
   );
 }
@@ -72,9 +80,21 @@ interface LinksEditaveisProps {
   contaPropria: boolean;
   limiteLinks: number;
   tiposLink: TipoLinkResponse[];
+  controle?: Ref<ControleLinhas>;
+  aoMudarPendente?: (pendente: boolean) => void;
 }
 
-function LinksEditaveis({ auth, idUsuario, nomeUsuario, aoMudarScore, contaPropria, limiteLinks, tiposLink }: LinksEditaveisProps) {
+function LinksEditaveis({
+  auth,
+  idUsuario,
+  nomeUsuario,
+  aoMudarScore,
+  contaPropria,
+  limiteLinks,
+  tiposLink,
+  controle,
+  aoMudarPendente,
+}: LinksEditaveisProps) {
   const { mostrar } = useToast();
   const { reportarErro } = useErroToast();
   const { dado, recarregar } = useBuscar(() => linkAcademicoApi.listarDoUsuario(auth.authFetch, idUsuario), [idUsuario]);
@@ -151,6 +171,8 @@ function LinksEditaveis({ auth, idUsuario, nomeUsuario, aoMudarScore, contaPropr
           aoSalvar: salvarLink,
           aoExcluir: (link) => void removerLink(link),
           aoMover: moverLink,
+          controle,
+          aoMudarPendente,
         }}
       />
       {/* Exemplos de link só para o admin no painel (conta de outra pessoa); na própria conta (área pública), não. */}

@@ -6,6 +6,7 @@ import { FiltroPartes, type ParteTela } from '../../components/crud/filtro-parte
 import { CampoSomenteLeitura } from '../../components/crud/campo-somente-leitura';
 import { MensagemErro } from '../../components/crud/mensagem-erro';
 import type { EstadoSuspensao } from '../../components/crud/secao-suspensao';
+import type { ControleLinhas } from '../../components/crud/tabelas/tabela-editavel';
 import { suspensaoVigente } from '../../services/constant/util/suspensao.util';
 import { ModalFicha } from '../../components/crud/modal-ficha';
 import { RodapeAcoes } from '../../components/crud/rodape-acoes';
@@ -150,10 +151,13 @@ export function ModalAlterarUsuario({ auth, idUsuario, aoFechar, aoAtualizado }:
           formPerfil.tituloAcademico !== basePerfil.tituloAcademico && 'título acadêmico',
         ].filter((item): item is string => Boolean(item))
       : [];
+  // Link acadêmico digitado sem o "+ adicionar": conta como mudança, o Salvar grava e o Fechar pergunta.
+  const linksRef = useRef<ControleLinhas>(null);
+  const [linkPendente, setLinkPendente] = useState(false);
   const sujoConta = mudancasConta.length > 0;
   const sujoPerfil = mudancasPerfil.length > 0;
-  const mudancas = [...mudancasConta, ...mudancasPerfil];
-  const fechar = useFecharComAviso(sujoConta || sujoPerfil, () => {
+  const mudancas = [...mudancasConta, ...mudancasPerfil, ...(linkPendente ? ['link acadêmico'] : [])];
+  const fechar = useFecharComAviso(sujoConta || sujoPerfil || linkPendente, () => {
     aoAtualizado();
     aoFechar();
   });
@@ -174,6 +178,8 @@ export function ModalAlterarUsuario({ auth, idUsuario, aoFechar, aoAtualizado }:
     const contaOk = !sujoConta || conta.tentarEnviar();
     const perfilOk = !sujoPerfil || perfil.tentarEnviar();
     if (!contaOk || !perfilOk) return;
+    if (linksRef.current && !(await linksRef.current.salvarPendentes())) return;
+    if (!sujoConta && !sujoPerfil) return;
     await executarSalvando(async () => {
       if (sujoConta) {
         await usuarioApi.atualizar(auth.authFetch, idUsuario, {
@@ -307,7 +313,7 @@ export function ModalAlterarUsuario({ auth, idUsuario, aoFechar, aoAtualizado }:
               rotulo: 'Salvar',
               rotuloOcupado: 'Salvando...',
               ocupado: salvando,
-              desabilitado: !sujoConta && !sujoPerfil,
+              desabilitado: !sujoConta && !sujoPerfil && !linkPendente,
               aoClicar: () => void salvar(),
             }}
           />
@@ -558,7 +564,14 @@ export function ModalAlterarUsuario({ auth, idUsuario, aoFechar, aoAtualizado }:
 
           {perfilPesquisador && (
             <div className={classeDaParte('pesquisador') + ' space-y-6'}>
-              <LinksAcademicosDoUsuario auth={auth} idUsuario={idUsuario} nomeUsuario={base.nome} aoMudarScore={setScoreNovo} />
+              <LinksAcademicosDoUsuario
+                auth={auth}
+                idUsuario={idUsuario}
+                nomeUsuario={base.nome}
+                aoMudarScore={setScoreNovo}
+                controle={linksRef}
+                aoMudarPendente={setLinkPendente}
+              />
             </div>
           )}
 

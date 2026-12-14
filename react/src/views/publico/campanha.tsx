@@ -176,7 +176,8 @@ export function Campanha({ auth }: PropsPagina) {
   const linkPrincipal = linksPesquisador?.[0] ?? null;
   const percentual = campanha ? percentualArrecadado(campanha) : null;
   const publicada = campanha ? STATUS_PUBLICADA.has(campanha.status) : false;
-  const dias = campanha ? diasRestantes(campanha.dataFim) : null;
+  // Encerrada antes do prazo: a data de fim ainda está no futuro, mas não sobra dia nenhum.
+  const dias = campanha ? (publicada && campanha.status !== 'ativo' ? 0 : diasRestantes(campanha.dataFim)) : null;
   const aceitaApoios = campanha !== null && campanhaAceitaApoios(campanha);
   // Comentar (o microfone ao lado de "Endosso"): só para pesquisador logado que não é o dono, em campanha publicada que
   // aceita comentário (RF-096).

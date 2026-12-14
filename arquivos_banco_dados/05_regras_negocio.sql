@@ -2579,6 +2579,28 @@ AS $$
 $$;
 
 -- ----------------------------------------------------------------------------
+-- Função:     titulo_campanha_apoiada
+-- Assinatura: (p_id_campanha INT) -> VARCHAR
+-- Bloco:      [05-K-1]
+-- Regra:      O título da campanha para o histórico de quem apoiou (RF-009). A campanha encerrada pela moderação
+--             some da RLS (pol_campanha_select, 04) para todos, mas quem apoiou continua vendo o nome dela no
+--             próprio histórico. Só o título, e só para quem tem contribuição na campanha; NULL para os outros.
+-- ----------------------------------------------------------------------------
+CREATE OR REPLACE FUNCTION public.titulo_campanha_apoiada(p_id_campanha INT)
+RETURNS VARCHAR
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public, pg_temp
+AS $$
+    SELECT ca.titulo
+    FROM campanha ca
+    WHERE ca.id_campanha = p_id_campanha
+      AND EXISTS (SELECT 1 FROM contribuicao c
+                  WHERE c.id_campanha = ca.id_campanha AND c.id_usuario = public.id_usuario_atual());
+$$;
+
+-- ----------------------------------------------------------------------------
 -- Função:     fn_recompensa_trava
 -- Assinatura: () -> TRIGGER
 -- Bloco:      [05-K-1]

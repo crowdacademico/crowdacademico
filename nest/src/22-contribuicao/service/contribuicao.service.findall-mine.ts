@@ -14,11 +14,9 @@ export class ContribuicaoServiceFindAllMine {
     const linhas = await this.database
       .obterBanco()
       .selectFrom('contribuicao as c')
-      .leftJoin('campanha as ca', 'ca.id_campanha', 'c.id_campanha')
       .select([
         'c.id_contribuicao',
         'c.id_campanha',
-        'ca.titulo as titulo_campanha',
         'c.valor',
         'c.taxa_pagamento',
         'c.id_repasse',
@@ -30,6 +28,12 @@ export class ContribuicaoServiceFindAllMine {
       .select(
         sql<boolean>`public.contribuicao_no_mural(c.id_contribuicao)`.as(
           'no_mural',
+        ),
+      )
+      // Pela função: a RLS esconde a campanha encerrada pela moderação até de quem apoiou (DOCUMENTACAO_BD.md [05-K-1]).
+      .select(
+        sql<string | null>`public.titulo_campanha_apoiada(c.id_campanha)`.as(
+          'titulo_campanha',
         ),
       )
       .where('c.id_usuario', '=', idUsuario)

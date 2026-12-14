@@ -724,7 +724,7 @@ INSERT INTO configuracoes (id_usuario, chave, valor, tipo, descricao, ativo, pub
 (NULL, 'boleto_vencimento_dias',     '3',     'inteiro',  'Dias, contados da contribuição, até o vencimento do boleto', TRUE, TRUE),
 -- Workers de pagamento (23-pagamento no Nest; funções em 05, [05-K-2]): repasse ao pesquisador, devolução do
 -- tudo-ou-nada e reconciliação com o provedor.
-(NULL, 'repasse_carencia_dias',                  '15',   'inteiro', 'Dias, contados de quando o repasse é criado (o fim da campanha), antes de o dinheiro ir para o pesquisador: janela para estorno, contestação de cartão e devolução por fraude do Pix (MED)', TRUE, FALSE),
+(NULL, 'repasse_carencia_dias',                  '15',   'inteiro', 'Dias, contados de quando o repasse é criado (o fim da campanha), antes de o dinheiro ir para o pesquisador: janela para estorno, contestação de cartão e devolução por fraude do Pix (MED)', TRUE, TRUE),
 (NULL, 'repasse_lease_minutos',                  '10',   'inteiro', 'Minutos que um repasse fica reservado para um worker antes de outro poder tentar',          TRUE, FALSE),
 (NULL, 'repasse_max_tentativas',                 '8',    'inteiro', 'Tentativas de transferência de um repasse antes de ele parar em erro (o admin reenfileira)', TRUE, FALSE),
 (NULL, 'repasse_backoff_base_minutos',           '15',   'inteiro', 'Espera, em minutos, antes da 2ª tentativa de repasse (dobra a cada falha)',                 TRUE, FALSE),

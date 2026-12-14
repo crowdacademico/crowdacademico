@@ -1,4 +1,5 @@
-import { TabelaEditavel, type ColunaEditavel } from './tabela-editavel';
+import type { Ref } from 'react';
+import { TabelaEditavel, type ColunaEditavel, type ControleLinhas } from './tabela-editavel';
 import { TextoResumido } from '../texto-resumido';
 import { AcaoLinha } from '../acao-linha';
 import type { TipoLinkResponse } from '../../../services/9-tipo-link/type/tipo-link.type';
@@ -39,6 +40,9 @@ interface TabelaLinksAcademicosProps {
     aoExcluir: (link: LinkAcademicoResponse) => void;
     // Sobe (-1) ou desce (+1) o link uma posição (RF-025: links reordenáveis).
     aoMover?: (link: LinkAcademicoResponse, deslocamento: -1 | 1) => void;
+    // Link digitado sem o "+ adicionar": o modal em volta grava no Salvar e pergunta antes de fechar.
+    controle?: Ref<ControleLinhas>;
+    aoMudarPendente?: (pendente: boolean) => void;
   };
 }
 
@@ -91,7 +95,8 @@ export function TabelaLinksAcademicos({ links, tiposLink, edicao }: TabelaLinksA
       campo: (form, mudar) => (
         <select aria-label="Tipo do link" value={form.idTipoLink} onChange={(evento) => mudar({ idTipoLink: evento.target.value })} className="input-padrao">
           <option value="">Tipo...</option>
-          {tiposLink.map((tipo) => (
+          {/* Só os ativos na escolha; a lista inteira fica para o nome do tipo de um link que já existe. */}
+          {tiposLink.filter((tipo) => tipo.ativo).map((tipo) => (
             <option key={tipo.idTipolink} value={tipo.idTipolink}>
               {tipo.nome}
             </option>
@@ -140,6 +145,8 @@ export function TabelaLinksAcademicos({ links, tiposLink, edicao }: TabelaLinksA
         edicao && form.url ? edicao.aoSalvar(link, paraDados({ ...form, idTipoLink: String(link.idTipoLink) })) : NAO_EDITA()
       }
       aoExcluir={(link) => edicao?.aoExcluir(link)}
+      controle={edicao?.controle}
+      aoMudarPendente={edicao?.aoMudarPendente}
     />
   );
 }
