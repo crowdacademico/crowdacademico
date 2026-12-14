@@ -1110,9 +1110,11 @@ INSERT INTO configuracoes (id_usuario, chave, valor, tipo, descricao, ativo, pub
 -- (chave-pix-cifra.util.ts) e também é fictícia. Se CPF_ENCRYPTION_KEY/CPF_INDEX_KEY forem trocadas, estas linhas
 -- passam a ser indecifráveis: para um banco de dev/seed, basta rodar o seed de novo com uma chave nova.
 -- chave_pix_verificada_em: a titularidade foi confirmada logo depois do cadastro da chave. A Renata (11) e o
--- Gabriel (17) não cadastraram chave: o repasse da Renata espera na fila ("aguardando conta").
+-- Gabriel (17) não cadastraram chave: o repasse da Renata espera na fila ("aguardando conta"). O Pesquisador Sistema (7)
+-- usa um dos três pares de CPF e chave que o sandbox do Asaas aceita (cliente-a00002@pix.bcb.gov.br, 999.922.222-63):
+-- um repasse novo para ele conclui de verdade no sandbox.
 INSERT INTO perfil_pesquisador (id_usuario, cpf_criptografado, cpf_hash, tipo_vinculo, vinculo_institucional, titulo_academico, status_pesquisador, ativado_em, tipo_chave_pix, chave_pix_criptografada, chave_pix_verificada_em) VALUES
-(7,  'v1:uUtOS/UIKkMBczzR:wKf1XU/T4DU7wxlBRIN9XA==:EdujkWtk43mcH08=', 'e44f434dd801bdcb2846daafc2646d428b8b8fe6ef64b37513c8c25ec219b639', 'institucional', 'IFSP - INSTITUTO FEDERAL DE EDUCAÇÃO, CIÊNCIA E TECNOLOGIA DE SÃO PAULO', 'doutor',   'ativo', '2026-01-01 00:10:00', NULL, NULL, NULL),
+(7,  'v1:KIr+5t7e4VcBcccu:pqeTeentGiLn6HEkIUOvDQ==:KIxIdMj5eaPtTj0=', '4946f7308631c624016774faef68872d7c8b02124f71ce69dfed0d6aa6159415', 'institucional', 'IFSP - INSTITUTO FEDERAL DE EDUCAÇÃO, CIÊNCIA E TECNOLOGIA DE SÃO PAULO', 'doutor',   'ativo', '2026-01-01 00:10:00', 'email', 'v1:oiPBAqFW7vCHp1wI:SYhDTgE75R9iwQ5I3XMBGw==:AKNrQbs7qc3Tr8Qcn1x653fxhdGVXJEVPIsrZ3o=', '2026-01-02 10:00:00'),
 (8,  'v1:mWTFzqRm8FMW14/u:iMiDqsRSTJ4KUyzcmKP18w==:bR7wgOpNkI+vSJ4=', '1610ee8b3555955f9e79eba6efa88324a4c30ced46b4bee5e6f2b6b3ed605797', 'institucional', 'USP - UNIVERSIDADE DE SÃO PAULO',                   'doutor',   'ativo', '2026-01-10 09:05:00', 'email',     'v1:DIg7v8LA7dyr+Hqc:/t3SmH58SpMInR0yfJkHNw==:pHcryKbuuai0kI/pNqU1pOw=', '2026-01-12 10:00:00'),
 (9,  'v1:LEFw0QnUeHqL2X91:6kAh7osqA4mnvClzmJIEpA==:YdQlSK3Dr/mdlFw=', 'a36805b35ddfe2257718bedd4035fd49afa11d5e3602285131419df0827d49f1', 'institucional', 'UFRGS - UNIVERSIDADE FEDERAL DO RIO GRANDE DO SUL', 'doutor',   'ativo', '2026-01-20 09:10:00', 'aleatoria', 'v1:EfKf5Hclz5tm/h+T:KJmGoeQeWZSNRaipD4HNUA==:KVxgWW8ltrfAJpbXZALbopeudEZSFV2yqIM0w9LTrmCP9PwI', '2026-01-22 10:00:00'),
 (10, 'v1:biXIzmT/+Z0OVzgl:y8lT16d44wlXzCKzGAsK9A==:HxBEvdcXcZk8bHY=', 'b3b4544a4ec41edae5514228ab14306250a0fce3bc3f149f8a0ed92be2536dd8', 'institucional', 'UNICAMP - UNIVERSIDADE ESTADUAL DE CAMPINAS',       'mestre',   'ativo', '2026-02-03 10:40:00', 'telefone',  'v1:I+ZcnKpeMi97idPx:NfCZ9KymQMW8UvQMGQu2mA==:8XC0qKatn99KCCOfdXo=', '2026-02-05 10:00:00'),
@@ -1211,7 +1213,7 @@ JOIN tipo_link tl ON tl.codigo = v.tipolink_codigo;
 --                              demonstração: a faceta Origem do Campo de Testes a mostra como "teste"); tem apoios,
 --                              atualizações e Mural dos apoiadores
 --   22 Pesquisador Sistema flexível  "Em breve": aprovada, começa daqui a 10 dias ("Campanha de Teste 2: Em Breve")
---   23 Pesquisador Sistema flexível  sucesso: bateu a meta; o repasse espera ("Campanha de Teste 3: Encerrada com
+--   23 Pesquisador Sistema flexível  sucesso: bateu a meta; o repasse foi concluído ("Campanha de Teste 3: Encerrada com
 --                              Sucesso"). As do Pesquisador Sistema
 --                              têm nomes objetivos de teste, não de demonstração.
 --   27 Pesquisador Sistema tudo-ou-nada  sucesso: bateu a meta no prazo; o repasse foi concluído
@@ -1251,7 +1253,7 @@ INSERT INTO seed_campanha VALUES
     (20, 9,  NULL, '1.03.00.00', 'Nova Plataforma de Diagnóstico por Imagem com Machine Learning', 'all-or-nothing', 30000.00, 'Sistema de apoio ao diagnóstico radiológico baseado em visão computacional, validado com dados de dois hospitais universitários.', 10, 45, 'aguardando_aprovacao', NULL, -5, -3),
     (21, 7,  6,    '6.07.00.00', 'Campanha de Teste: Comentários e Endosso', 'flexivel', 1000.00, 'Campanha ativa para testar comentários, endosso e atualizações. Comente em nome de um pesquisador na Bancada da Campanha; endosse entrando como Pesquisador Sistema, em Minhas Campanhas.', -5, 40, 'ativo', -5, -7, -6),
     (22, 7,  6,    '2.05.00.00', 'Campanha de Teste 2: Em Breve', 'flexivel', 9000.00, 'Campanha "Em breve" do Pesquisador Sistema: aprovada, começa daqui a 10 dias. Para testar a contagem regressiva, a página antes do início e a campanha que ainda não aceita apoio.', 10, 55, 'ativo', -1, -9, -4),
-    (23, 7,  6,    '4.06.00.00', 'Campanha de Teste 3: Encerrada com Sucesso', 'flexivel', 6000.00, 'Campanha encerrada do Pesquisador Sistema: bateu a meta e o repasse espera. Para testar o fim da campanha, o repasse, o Mural dos apoiadores e os comentários endossados.', -70, -25, 'ativo', -72, -80, -76),
+    (23, 7,  6,    '4.06.00.00', 'Campanha de Teste 3: Encerrada com Sucesso', 'flexivel', 6000.00, 'Campanha encerrada do Pesquisador Sistema: bateu a meta e o repasse foi concluído. Para testar o fim da campanha, o repasse, o Mural dos apoiadores e os comentários endossados.', -70, -25, 'ativo', -72, -80, -76),
     (24, 12, 6,    '2.05.00.00', 'Abelhas Sem Ferrão como Bioindicadoras em Áreas Agrícolas', 'all-or-nothing', 14000.00, 'Uso de colmeias de abelhas nativas sem ferrão para medir o impacto de agrotóxicos em lavouras do Recôncavo Baiano.', 14, 60, 'ativo', -1, -10, -5),
     (25, 15, 6,    '4.01.00.00', 'Rastreamento de Anemia em Gestantes da Atenção Básica', 'all-or-nothing', 12000.00, 'Exame de hemoglobina com aparelho portátil nas consultas de pré-natal de unidades básicas de saúde, com encaminhamento imediato dos casos.', -12, 33, 'ativo', -13, -20, -16),
     (26, 14, 6,    '7.08.00.00', 'Olimpíadas de Matemática como Porta de Entrada para a Ciência', 'flexivel', 7000.00, 'Acompanhamento de estudantes de escolas públicas que participaram de olimpíadas de matemática e do efeito disso na escolha por carreiras científicas.', -8, 37, 'ativo', -9, -15, -12),
@@ -2057,7 +2059,8 @@ UPDATE repasse SET provedor = 'seed' WHERE provedor IS NULL;
 --    (TRANSFER_FAILED: a chave Pix de destino não existe mais) e fica em erro, esperando alguém corrigir e recolocar
 --    na fila; depois chega um TRANSFER_DONE atrasado da mesma transferência, que o sistema não aplica: o provedor diz
 --    que concluiu e o registro diz que falhou, e o aviso vai para revisão manual. A do Eduardo está em andamento. A da
---    Renata nem começou: ela ainda não cadastrou a chave Pix ("aguardando conta").
+--    Renata nem começou: ela ainda não cadastrou a chave Pix ("aguardando conta"). A 23 já nasce concluída: o Pesquisador
+--    Sistema tem a chave do sandbox, e um repasse pendente dele sairia de verdade a cada recriação do banco.
 SELECT pg_temp.transferir(pg_temp.repasse(1), pg_temp.dia(-184));
 SELECT pg_temp.aviso_repasse(pg_temp.repasse(1), 'TRANSFER_DONE', 'concluido', NULL, pg_temp.dia(-183), 'aplicado');
 SELECT pg_temp.transferir(pg_temp.repasse(4), pg_temp.dia(-104));
@@ -2072,6 +2075,8 @@ SELECT pg_temp.aviso_repasse(pg_temp.repasse(6), 'TRANSFER_DONE', 'concluido', N
 SELECT pg_temp.transferir(pg_temp.repasse(9), pg_temp.dia(-4));
 SELECT pg_temp.transferir(pg_temp.repasse(27), pg_temp.dia(-4));
 SELECT pg_temp.aviso_repasse(pg_temp.repasse(27), 'TRANSFER_DONE', 'concluido', NULL, pg_temp.dia(-4) + INTERVAL '1 hour', 'aplicado');
+SELECT pg_temp.transferir(pg_temp.repasse(23), pg_temp.dia(-10));
+SELECT pg_temp.aviso_repasse(pg_temp.repasse(23), 'TRANSFER_DONE', 'concluido', NULL, pg_temp.dia(-10) + INTERVAL '1 hour', 'aplicado');
 
 -- 8. As devoluções, como o worker de estorno as faz (proximo_estorno_pendente, concluir_estorno e
 --    registrar_falha_estorno, 05). Quem apoiou recebe o valor inteiro; a tarifa do provedor não volta.

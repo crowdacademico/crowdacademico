@@ -13,6 +13,16 @@ const FAIXAS: Record<string, FaixaConfiguracao> = {
     maximo: 60,
     motivo: 'O link de redefinição de senha vale no máximo 1 hora (RF-007).',
   },
+  repasse_lease_minutos: {
+    minimo: 1,
+    maximo: 60,
+    motivo: 'Em 0, a trava some e o Asaas é consultado sem parar.',
+  },
+  email_lease_minutos: {
+    minimo: 1,
+    maximo: 60,
+    motivo: 'Em 0, a trava some e o mesmo e-mail é pego sem parar.',
+  },
 };
 
 export function faixaDaConfiguracao(chave: string): FaixaConfiguracao | null {

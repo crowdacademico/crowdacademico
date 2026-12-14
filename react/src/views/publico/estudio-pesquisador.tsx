@@ -462,7 +462,7 @@ function PainelRecompensas({ auth, campanhas }: { auth: PropsPagina['auth']; cam
             </>
           }
           remover={() => recompensaApi.excluir(auth.authFetch, excluindo.idRecompensa)}
-          mensagemSucesso="Recompensa excluída."
+          mensagemSucesso="Mural dos apoiadores excluído."
           aoFechar={() => setExcluindo(null)}
           aoExcluido={recarregar}
         />

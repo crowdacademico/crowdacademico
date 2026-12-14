@@ -910,14 +910,17 @@ CREATE CONSTRAINT TRIGGER trg_configuracoes_pares_min_max
 
 -- Faixa permitida de um parâmetro (ERRCODE 90043). Para os parâmetros cujo requisito fixa um teto, o painel
 -- não pode gravar valor fora dele. Hoje: recuperacao_senha_minutos_validade entre 1 e 60 (RF-007: o link de
--- redefinição vale no máximo 1 hora; 0 faria o link nascer vencido). Chave nova com teto entra na lista v_faixas e no
+-- redefinição vale no máximo 1 hora; 0 faria o link nascer vencido) e as travas repasse_lease_minutos e
+-- email_lease_minutos entre 1 e 60 (em 0 a reserva some e o mesmo item é pego sem parar). Chave nova com teto entra na lista v_faixas e no
 -- espelho do React (configuracoes-faixas.constants.ts). DOCUMENTACAO_BD.md [05-K-2-C].
 CREATE OR REPLACE FUNCTION public.fn_valida_faixa_configuracoes()
 RETURNS TRIGGER LANGUAGE plpgsql AS $$
 DECLARE
     -- chave, mínimo, máximo, motivo (vai na mensagem)
     v_faixas TEXT[][] := ARRAY[
-        ['recuperacao_senha_minutos_validade', '1', '60', 'o link de redefinição de senha vale no máximo 1 hora']
+        ['recuperacao_senha_minutos_validade', '1', '60', 'o link de redefinição de senha vale no máximo 1 hora'],
+        ['repasse_lease_minutos', '1', '60', 'em 0 a trava some e o Asaas é consultado sem parar'],
+        ['email_lease_minutos',   '1', '60', 'em 0 a trava some e o mesmo e-mail é pego sem parar']
     ];
     v_faixa TEXT[];
 BEGIN
