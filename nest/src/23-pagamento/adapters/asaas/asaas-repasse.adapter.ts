@@ -39,7 +39,7 @@ export function statusRepasseDeDominio(status: string): StatusRepasseGateway {
   }
 }
 
-// Chaves que o sandbox aceita: .Tutorial-plataforma-pagamento-sandbox.md, Parte 10.
+// Chaves que o sandbox aceita: .Tutorial-plataforma-pagamento-sandbox.md, "Chaves Pix aceitas no sandbox".
 const MENSAGEM_CHAVE_REAL_NO_SANDBOX =
   'Chave Pix não encontrada. Este é o ambiente de testes do Asaas, que não reconhece chaves reais.';
 
