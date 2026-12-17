@@ -53,7 +53,7 @@ const PRINCIPIOS = [
 ] as const;
 
 // Quem criou a plataforma, em faixas: a foto ao lado das informações, como as páginas "Sobre" e
-// "Equipe" de muitos sites. As duas faixas têm sempre a mesma altura (grade de linhas iguais) e as fotos o mesmo
+// "Equipe" de muitos sites. As faixas têm sempre a mesma altura (grade de linhas iguais) e as fotos o mesmo
 // tamanho (400x500, WebP, ~10 KB; ver react/public/imagens). Campo vazio não aparece.
 interface Criador {
   nome: string;
@@ -69,7 +69,7 @@ const CRIADORES: readonly Criador[] = [
     nome: 'Lucas Novais de Oliveira',
     foto: '/imagens/criador-lucas-novais.webp',
     papel: 'Cocriador do CrowdAcadêmico',
-    formacao: 'Tecnologia em Sistemas para Internet · IFSP, câmpus Birigui',
+    formacao: 'Tecnologia em Sistemas para Internet no Instituto Federal de São Paulo - Câmpus Birigui',
     resumo:
       'Programador full-stack em formação. Tem formação técnica em Administração pela Etec e voltou a estudar para se aprofundar em programação, a área que sempre o interessou.',
     links: [
@@ -81,12 +81,22 @@ const CRIADORES: readonly Criador[] = [
     nome: 'Alexia Eduarda Celice Ferreira',
     foto: '/imagens/criador-alexia.webp',
     papel: 'Cocriadora do CrowdAcadêmico',
-    formacao: 'Tecnologia em Sistemas para Internet · IFSP, câmpus Birigui',
+    formacao: 'Tecnologia em Sistemas para Internet no Instituto Federal de São Paulo - Câmpus Birigui',
     resumo:
       'Programadora full-stack em formação. É técnica em Informática integrado ao ensino médio e gosta de estudar e aprender coisas novas na área de tecnologia.',
     links: [
       { rotulo: 'E-mail de Alexia', href: 'mailto:alexia.eduarda@aluno.ifsp.edu.br', icone: 'fa-solid fa-envelope', texto: 'alexia.eduarda@aluno.ifsp.edu.br' },
       { rotulo: 'GitHub de Alexia', href: 'https://github.com/Alexia01Edu', icone: 'fa-brands fa-github', texto: 'github.com/Alexia01Edu' },
+    ],
+  },
+  {
+    nome: 'Dr. Rogério Pinto Alexandre',
+    foto: '/imagens/criador-rogerio.webp',
+    papel: 'Orientador e Cocriador do CrowdAcadêmico',
+    formacao: 'Professor Titular no Instituto Federal de São Paulo - Câmpus Birigui',
+    links: [
+      { rotulo: 'E-mail de Rogério', href: 'mailto:rpalexandre@ifsp.edu.br', icone: 'fa-solid fa-envelope', texto: 'rpalexandre@ifsp.edu.br' },
+      { rotulo: 'CV Lattes de Rogério', href: 'https://busca-cv-lattes.cnpq.br/curriculo/3980407261409241', icone: 'fa-solid fa-file-lines', texto: 'CV Lattes' },
     ],
   },
 ];
@@ -256,6 +266,17 @@ export function Sobre() {
               <FaixaCriador key={criador.nome} criador={criador} />
             ))}
           </ul>
+        </section>
+
+        <section aria-labelledby="sobre-direitos" className="mb-14">
+          <h2 id="sobre-direitos" className="titulo-secao mb-4">
+            Direitos autorais
+          </h2>
+          <p className="paragrafo texto-padrao">
+            &copy; 2026 Alexia Eduarda Celice Ferreira, Lucas Novais de Oliveira e Rogério Pinto Alexandre. Todos os
+            direitos reservados. Obra e software desenvolvidos como Trabalho de Conclusão de Curso no Instituto Federal
+            de São Paulo, câmpus Birigui.
+          </p>
         </section>
 
         <section aria-label="Continue conhecendo a plataforma" className="pagina-publica__cartao">
